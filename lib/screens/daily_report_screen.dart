@@ -15,13 +15,13 @@ import 'daily_report/report_header.dart';
 class DailyReportScreen extends StatelessWidget {
   const DailyReportScreen({
     super.key,
-    required this.stall,
+    required this.horse,
     required this.report,
     this.clock,
   });
 
-  /// The bay whose horse the report is for. Must be occupied.
-  final Stall stall;
+  /// The horse the report is for.
+  final Horse horse;
 
   /// The day showing.
   final DailyReport report;
@@ -70,8 +70,7 @@ class DailyReportScreen extends StatelessWidget {
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 480),
                     child: ReportBody(
-                      stall: stall,
-                      horse: stall.horse!,
+                      horse: horse,
                       report: report,
                       today: today,
                       onPlay: (moment, frame) => _play(context, moment, frame),

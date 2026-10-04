@@ -1,13 +1,13 @@
-import '../../models/horse_report.dart';
+import 'package:hcs_app/models/horse_report.dart';
 
 /// The folio for one horse, newest first, running back [days] days from
 /// [today].
 ///
-/// The same folio for every horse, as with [kDemoHorseDay]. Two weeks of
+/// The same folio for every horse, as with [kFixtureHorseDay]. Two weeks of
 /// days repeat back through it: the latest week averages 95.8%, the one
-/// before it 94.6%, and the first entry is the day [kDemoHorseDay] shows,
+/// before it 94.6%, and the first entry is the day [kFixtureHorseDay] shows,
 /// figure for figure, so the folio's "today" agrees with the dashboard.
-List<DailyReport> demoFolio(DateTime today, {int days = 60}) {
+List<DailyReport> fixtureFolio(DateTime today, {int days = 60}) {
   final midnight = DateTime(today.year, today.month, today.day);
   return [
     for (var i = 0; i < days; i++)
@@ -19,7 +19,7 @@ List<DailyReport> demoFolio(DateTime today, {int days = 60}) {
   ];
 }
 
-/// A day of the demo folio before it is given a date.
+/// A day of the fixture folio before it is given a date.
 class _Day {
   const _Day({
     required this.title,
@@ -41,7 +41,7 @@ class _Day {
   final double eaten;
   final double activeHours;
   final int careVisits;
-  final List<ReportMoment> moments;
+  final List<_Moment> moments;
 
   DailyReport on(DateTime date) => DailyReport(
     date: date,
@@ -56,11 +56,27 @@ class _Day {
     activeGoalHours: 4,
     careVisits: careVisits,
     careScheduled: 5,
-    moments: moments,
+    moments: [for (final m in moments) m.on(date)],
   );
 }
 
-/// Newest first. The first day is [kDemoHorseDay]: 36 litres from its five
+/// A moment of the fixture folio before it is given a date.
+class _Moment {
+  const _Moment(this.hour, this.minute, this.place, this.title);
+
+  final int hour;
+  final int minute;
+  final String place;
+  final String title;
+
+  ReportMoment on(DateTime date) => ReportMoment(
+    at: DateTime(date.year, date.month, date.day, hour, minute),
+    place: place,
+    title: title,
+  );
+}
+
+/// Newest first. The first day is [kFixtureHorseDay]: 36 litres from its five
 /// drinks against a 38.5 litre target, 9.1 kg from its three feeds and 98%
 /// of the ration, 250 minutes on the move and five care visits, with its
 /// moments at the times of the paddock spell and the midday hay.
@@ -74,8 +90,8 @@ const List<_Day> _kFortnight = [
     eaten: 0.98,
     activeHours: 250 / 60,
     moments: [
-      ReportMoment('09:00', 'Meadow Paddock', 'Morning Paddock Turnout'),
-      ReportMoment('12:30', 'Smart Stable', 'Midday Nutrition & Rest'),
+      _Moment(9, 0, 'Meadow Paddock', 'Morning Paddock Turnout'),
+      _Moment(12, 30, 'Smart Stable', 'Midday Nutrition & Rest'),
     ],
   ),
   _Day(
@@ -87,8 +103,8 @@ const List<_Day> _kFortnight = [
     eaten: 0.96,
     activeHours: 5.1,
     moments: [
-      ReportMoment('10:15', 'Schooling Ring', 'Canter Sets'),
-      ReportMoment('20:40', 'Night Track', 'Floodlit Gallop'),
+      _Moment(10, 15, 'Schooling Ring', 'Canter Sets'),
+      _Moment(20, 40, 'Night Track', 'Floodlit Gallop'),
     ],
   ),
   _Day(
@@ -100,8 +116,8 @@ const List<_Day> _kFortnight = [
     eaten: 0.99,
     activeHours: 2.2,
     moments: [
-      ReportMoment('11:05', 'Smart Stable', 'Long Lie-Down'),
-      ReportMoment('16:30', 'Smart Stable', 'Evening Hay Net'),
+      _Moment(11, 5, 'Smart Stable', 'Long Lie-Down'),
+      _Moment(16, 30, 'Smart Stable', 'Evening Hay Net'),
     ],
   ),
   _Day(
@@ -113,8 +129,8 @@ const List<_Day> _kFortnight = [
     eaten: 0.94,
     activeHours: 3.4,
     moments: [
-      ReportMoment('08:45', 'Arena', 'Warmup Circuit'),
-      ReportMoment('14:10', 'Grooming Bay', 'Full Groom & Mane Pull'),
+      _Moment(8, 45, 'Arena', 'Warmup Circuit'),
+      _Moment(14, 10, 'Grooming Bay', 'Full Groom & Mane Pull'),
     ],
   ),
   _Day(
@@ -127,8 +143,8 @@ const List<_Day> _kFortnight = [
     activeHours: 5.6,
     careVisits: 4,
     moments: [
-      ReportMoment('09:30', 'Meadow Paddock', 'Liberty in the Pasture'),
-      ReportMoment('15:50', 'Meadow Paddock', 'A Roll in the Sun'),
+      _Moment(9, 30, 'Meadow Paddock', 'Liberty in the Pasture'),
+      _Moment(15, 50, 'Meadow Paddock', 'A Roll in the Sun'),
     ],
   ),
   _Day(
@@ -140,8 +156,8 @@ const List<_Day> _kFortnight = [
     eaten: 0.97,
     activeHours: 3.0,
     moments: [
-      ReportMoment('10:00', 'Forge', 'Farrier Visit'),
-      ReportMoment('15:20', 'Arena', 'Stretching on the Lunge'),
+      _Moment(10, 0, 'Forge', 'Farrier Visit'),
+      _Moment(15, 20, 'Arena', 'Stretching on the Lunge'),
     ],
   ),
   _Day(
@@ -153,8 +169,8 @@ const List<_Day> _kFortnight = [
     eaten: 1.0,
     activeHours: 3.8,
     moments: [
-      ReportMoment('09:15', 'Arena', 'Flatwork Session'),
-      ReportMoment('18:05', 'Smart Stable', 'Clean Manger'),
+      _Moment(9, 15, 'Arena', 'Flatwork Session'),
+      _Moment(18, 5, 'Smart Stable', 'Clean Manger'),
     ],
   ),
   _Day(
@@ -166,8 +182,8 @@ const List<_Day> _kFortnight = [
     eaten: 0.95,
     activeHours: 4.4,
     moments: [
-      ReportMoment('08:20', 'Hacking Trail', 'Long Walk Out'),
-      ReportMoment('13:40', 'Wash Bay', 'Cool-Down Hose'),
+      _Moment(8, 20, 'Hacking Trail', 'Long Walk Out'),
+      _Moment(13, 40, 'Wash Bay', 'Cool-Down Hose'),
     ],
   ),
   _Day(
@@ -180,8 +196,8 @@ const List<_Day> _kFortnight = [
     activeHours: 2.9,
     careVisits: 4,
     moments: [
-      ReportMoment('17:30', 'Smart Stable', 'Pacing the Box'),
-      ReportMoment('19:10', 'Smart Stable', 'Groom Settles Him'),
+      _Moment(17, 30, 'Smart Stable', 'Pacing the Box'),
+      _Moment(19, 10, 'Smart Stable', 'Groom Settles Him'),
     ],
   ),
   _Day(
@@ -193,8 +209,8 @@ const List<_Day> _kFortnight = [
     eaten: 0.97,
     activeHours: 3.6,
     moments: [
-      ReportMoment('10:30', 'Dressage Arena', 'Collected Trot'),
-      ReportMoment('11:10', 'Dressage Arena', 'Final Halt & Salute'),
+      _Moment(10, 30, 'Dressage Arena', 'Collected Trot'),
+      _Moment(11, 10, 'Dressage Arena', 'Final Halt & Salute'),
     ],
   ),
   _Day(
@@ -206,8 +222,8 @@ const List<_Day> _kFortnight = [
     eaten: 0.93,
     activeHours: 4.8,
     moments: [
-      ReportMoment('08:10', 'Grooming Bay', 'Hoof Pick & Coronet Check'),
-      ReportMoment('11:45', 'Meadow Paddock', 'Afternoon Turnout'),
+      _Moment(8, 10, 'Grooming Bay', 'Hoof Pick & Coronet Check'),
+      _Moment(11, 45, 'Meadow Paddock', 'Afternoon Turnout'),
     ],
   ),
   _Day(
@@ -219,8 +235,8 @@ const List<_Day> _kFortnight = [
     eaten: 0.95,
     activeHours: 4.1,
     moments: [
-      ReportMoment('09:40', 'Hill Track', 'Gradient Intervals'),
-      ReportMoment('12:20', 'Smart Stable', 'Long Drink at the Waterer'),
+      _Moment(9, 40, 'Hill Track', 'Gradient Intervals'),
+      _Moment(12, 20, 'Smart Stable', 'Long Drink at the Waterer'),
     ],
   ),
   _Day(
@@ -232,8 +248,8 @@ const List<_Day> _kFortnight = [
     eaten: 0.99,
     activeHours: 1.6,
     moments: [
-      ReportMoment('10:50', 'Smart Stable', 'Watching the Rain'),
-      ReportMoment('15:15', 'Smart Stable', 'Hay Net Emptied'),
+      _Moment(10, 50, 'Smart Stable', 'Watching the Rain'),
+      _Moment(15, 15, 'Smart Stable', 'Hay Net Emptied'),
     ],
   ),
   _Day(
@@ -245,8 +261,8 @@ const List<_Day> _kFortnight = [
     eaten: 0.98,
     activeHours: 2.7,
     moments: [
-      ReportMoment('09:00', 'Vet Bay', 'Routine Examination'),
-      ReportMoment('09:35', 'Arena', 'Trot-Up on the Lunge'),
+      _Moment(9, 0, 'Vet Bay', 'Routine Examination'),
+      _Moment(9, 35, 'Arena', 'Trot-Up on the Lunge'),
     ],
   ),
 ];

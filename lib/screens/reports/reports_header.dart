@@ -11,13 +11,11 @@ import 'reports_text.dart';
 class ReportsHeader extends StatelessWidget {
   const ReportsHeader({
     super.key,
-    required this.stall,
-    required this.name,
+    required this.horse,
     required this.onPickDate,
   });
 
-  final Stall stall;
-  final String name;
+  final Horse horse;
   final VoidCallback onPickDate;
 
   @override
@@ -36,11 +34,11 @@ class ReportsHeader extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                _StallPortrait(stall: stall, size: 36),
+                _StallPortrait(horse: horse, size: 36),
                 const SizedBox(width: 10),
                 Flexible(
                   child: Text(
-                    name,
+                    horse.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: ReportsText.serif(20, weight: FontWeight.w600),
@@ -61,14 +59,14 @@ class ReportsHeader extends StatelessWidget {
   }
 }
 
-/// The horse's head, cut out of its bay's stall-camera still.
+/// The horse's head, cut out of its stall-camera still.
 ///
 /// tool/render_stall_cameras.py frames every bay the same way, with the
 /// horse's face at [_face] in a 2:1 frame, so one crop fits all six.
 class _StallPortrait extends StatelessWidget {
-  const _StallPortrait({required this.stall, required this.size});
+  const _StallPortrait({required this.horse, required this.size});
 
-  final Stall stall;
+  final Horse horse;
   final double size;
 
   /// Where the face sits in the frame, as fractions of its width and height.
@@ -97,7 +95,7 @@ class _StallPortrait extends StatelessWidget {
               top: size / 2 - _face.dy * height,
               width: width,
               height: height,
-              child: Image.asset(stall.liveFrame, fit: BoxFit.fill),
+              child: Image.asset(horse.liveFrame, fit: BoxFit.fill),
             ),
           ],
         ),

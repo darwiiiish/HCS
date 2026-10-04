@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_3d_controller/flutter_3d_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:hcs_app/navigation/app_router.dart';
 import 'package:hcs_app/screens/horse_selection_screen.dart';
 import 'package:hcs_app/theme/stable_look.dart';
+
+import 'fixtures/fixture_app.dart';
+import 'fixtures/fixture_stable_repository.dart';
 
 /// Stands in for the WebView-backed viewer, and reports the model as loaded so
 /// the loading overlay lifts and the screen can settle. See the same fake in
@@ -70,8 +72,9 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
         MaterialApp(
-          onGenerateRoute: const AppRouter().onGenerateRoute,
+          onGenerateRoute: fixtureRouter().onGenerateRoute,
           home: HorseSelectionScreen(
+            repository: FixtureStableRepository(),
             clock: clock,
             viewerBuilder: (
               context, {

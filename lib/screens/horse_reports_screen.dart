@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../data/demo_stable_repository.dart';
 import '../data/stable_repository.dart';
+import '../data/stable_update.dart';
 import '../models/horse.dart';
 import '../models/horse_report.dart';
 import '../models/member.dart';
 import '../navigation/app_routes.dart';
 import '../theme/app_colors.dart';
 import '../widgets/app_nav_bar.dart';
+import '../widgets/live_read.dart';
+import '../widgets/load_states.dart';
 import '../widgets/member_drawer.dart';
 import 'reports/report_feed.dart';
 import 'reports/reports_header.dart';
@@ -16,18 +18,20 @@ import 'reports/week_mean.dart';
 
 /// One horse's reports, opened from the reports tab on its dashboard: the
 /// mean wellness over the last week, then every day's report, newest first.
-/// Each day opens its daily report.
+/// Each day opens its daily report. Today's report leads, built live, and
+/// the folio is read again whenever the club files or edits a report or the
+/// cameras see something new today.
 class HorseReportsScreen extends StatefulWidget {
   const HorseReportsScreen({
     super.key,
-    required this.stall,
+    required this.horse,
+    required this.repository,
     this.clock,
     this.member = Member.guest,
-    this.repository = const DemoStableRepository(),
   });
 
-  /// The bay whose horse the reports are for. Must be occupied.
-  final Stall stall;
+  /// The horse the reports are for.
+  final Horse horse;
 
   /// Where the horse's folio comes from.
   final StableRepository repository;
@@ -46,22 +50,22 @@ class HorseReportsScreen extends StatefulWidget {
 /// How many days the mean at the top covers, today included.
 const _meanDays = 7;
 
-class _HorseReportsScreenState extends State<HorseReportsScreen> {
-  late final DateTime _today = DateUtils.dateOnly(
-    (widget.clock ?? DateTime.now)(),
-  );
+class _HorseReportsScreenState extends State<HorseReportsScreen>
+    with LiveRead<HorseReportsScreen, List<DailyReport>> {
+  DateTime get _today => DateUtils.dateOnly((widget.clock ?? DateTime.now)());
 
-  /// The folio, newest first.
-  late final List<DailyReport> _reports = widget.repository.folioFor(
-    widget.stall,
-    today: _today,
-  );
+  /// The folio, newest first; empty until it has been read.
+  List<DailyReport> get _reports => liveValue ?? const [];
 
-  Horse get _horse => widget.stall.horse!;
+  @override
+  Future<List<DailyReport>> fetch() => widget.repository.folioFor(widget.horse);
 
-  /// The reports from the last [_meanDays] days, newest first.
-  List<DailyReport> get _lastWeek =>
-      reportsInLastDays(_reports, today: _today, days: _meanDays);
+  @override
+  Stream<StableUpdate> get updates => widget.repository.updates;
+
+  @override
+  bool isStale(StableUpdate update) =>
+      update.touchesReportsOf(widget.horse.id);
 
   /// The reports always stand over their horse's dashboard, which stands
   /// over the stable: the dashboard is one step back and home is all the way.
@@ -85,7 +89,7 @@ class _HorseReportsScreenState extends State<HorseReportsScreen> {
   void _openReport(DailyReport report) {
     HapticFeedback.selectionClick();
     Navigator.of(context)
-        .openDailyReport(widget.stall, report, clock: widget.clock);
+        .openDailyReport(widget.horse, report, clock: widget.clock);
   }
 
   /// Opens the report for a day picked from the calendar.
@@ -113,7 +117,8 @@ class _HorseReportsScreenState extends State<HorseReportsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final week = _lastWeek;
+    final reports = liveValue;
+    final error = liveError;
     return Scaffold(
       backgroundColor: AppColors.surface,
       drawer: MemberDrawer(member: widget.member),
@@ -129,40 +134,43 @@ class _HorseReportsScreenState extends State<HorseReportsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                ReportsHeader(
-                  stall: widget.stall,
-                  name: _horse.name,
-                  onPickDate: _pickDate,
-                ),
+                ReportsHeader(horse: widget.horse, onPickDate: _pickDate),
                 Expanded(
-                  child: SingleChildScrollView(
-                    padding: EdgeInsets.fromLTRB(
-                      16,
-                      4,
-                      16,
-                      24 + MediaQuery.of(context).padding.bottom,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        WeekMean(
-                          days: _meanDays,
-                          mean: meanWellness(week),
-                          values: [for (final r in week.reversed) r.wellness],
-                        ),
-                        ReportFeed(
-                          reports: _reports,
-                          today: _today,
-                          onOpen: _openReport,
-                        ),
-                      ],
-                    ),
-                  ),
+                  child: reports != null
+                      ? _buildFolio(context, reports)
+                      : error != null
+                      ? LoadFailureView(error: error, onRetry: reread)
+                      : const LoadingView(),
                 ),
               ],
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildFolio(BuildContext context, List<DailyReport> reports) {
+    final today = _today;
+    // The reports from the last [_meanDays] days, newest first.
+    final week = reportsInLastDays(reports, today: today, days: _meanDays);
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(
+        16,
+        4,
+        16,
+        24 + MediaQuery.of(context).padding.bottom,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          WeekMean(
+            days: _meanDays,
+            mean: meanWellness(week),
+            values: [for (final r in week.reversed) r.wellness],
+          ),
+          ReportFeed(reports: reports, today: today, onOpen: _openReport),
+        ],
       ),
     );
   }

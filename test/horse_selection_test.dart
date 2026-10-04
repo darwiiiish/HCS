@@ -5,10 +5,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_3d_controller/flutter_3d_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:hcs_app/navigation/app_router.dart';
+import 'package:hcs_app/data/stable_update.dart';
+import 'package:hcs_app/models/horse.dart';
 import 'package:hcs_app/screens/horse_dashboard_screen.dart';
 import 'package:hcs_app/screens/horse_reports_screen.dart';
 import 'package:hcs_app/screens/horse_selection_screen.dart';
+
+import 'fixtures/fixture_app.dart';
+import 'fixtures/fixture_horses.dart';
+import 'fixtures/fixture_stable_repository.dart';
 
 /// Stands in for [Flutter3DViewer], which cannot build under `flutter_test`
 /// because no `InAppWebViewPlatform` implementation is registered there.
@@ -60,15 +65,21 @@ Future<void> _loadFonts() async {
   }
 }
 
-Future<void> pumpStable(WidgetTester tester) async {
+/// Opens the stable on [repository], by default the six fixture horses.
+Future<FixtureStableRepository> pumpStable(
+  WidgetTester tester, {
+  FixtureStableRepository? repository,
+}) async {
   tester.view.physicalSize = const Size(390 * 3, 844 * 3);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
 
+  final stable = repository ?? FixtureStableRepository();
   await tester.pumpWidget(
     MaterialApp(
-      onGenerateRoute: const AppRouter().onGenerateRoute,
+      onGenerateRoute: fixtureRouter(repository: stable).onGenerateRoute,
       home: HorseSelectionScreen(
+        repository: stable,
         viewerBuilder: (
           context, {
           required controller,
@@ -79,6 +90,29 @@ Future<void> pumpStable(WidgetTester tester) async {
     ),
   );
   await tester.pumpAndSettle();
+  return stable;
+}
+
+/// A seventh horse, for a member with more horses than the ring has bays.
+const _zephyr = Horse(
+  id: 'zephyr',
+  name: 'Zephyr',
+  breed: 'Akhal-Teke',
+  age: 4,
+  height: 15.3,
+  discipline: 'Flat Racing',
+  coat: 'Golden dun',
+  coatPreset: HorseCoat.chestnut,
+  lineage: 'Gelishikli',
+  status: HorseStatus.training,
+  stallCode: '07',
+);
+
+/// The dashboard's camera never stops moving, so it cannot settle.
+Future<void> _pumpABit(WidgetTester tester) async {
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
 }
 
 void main() {
@@ -161,6 +195,108 @@ void main() {
     }
     expect(find.byType(HorseDashboardScreen), findsNothing);
     expect(find.text('Obsidian Crown'), findsOneWidget);
+  });
+
+  group("the member's own horses", () {
+    testWidgets('a member with no horses sees an empty yard', (tester) async {
+      await pumpStable(
+        tester,
+        repository: FixtureStableRepository(roster: const []),
+      );
+
+      expect(find.text('No horses yet'), findsOneWidget);
+      expect(find.text('ENTER STALL'), findsNothing);
+      expect(find.byIcon(Icons.chevron_right), findsNothing);
+    });
+
+    testWidgets('a member with one horse has nothing to step to', (
+      tester,
+    ) async {
+      await pumpStable(
+        tester,
+        repository: FixtureStableRepository(roster: [kFixtureHorses[4]]),
+      );
+
+      expect(find.text('Marzouk'), findsOneWidget);
+      expect(find.text('ENTER STALL'), findsOneWidget);
+      expect(find.byIcon(Icons.chevron_left), findsNothing);
+      expect(find.byIcon(Icons.chevron_right), findsNothing);
+    });
+
+    testWidgets('more horses than bays all come round, then wrap', (
+      tester,
+    ) async {
+      await pumpStable(
+        tester,
+        repository: FixtureStableRepository(
+          roster: [...kFixtureHorses, _zephyr],
+        ),
+      );
+
+      for (var i = 0; i < 6; i++) {
+        await tester.tap(find.byIcon(Icons.chevron_right));
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('Zephyr'), findsOneWidget);
+      expect(find.text('BAY 07'), findsOneWidget);
+
+      await tester.tap(find.byIcon(Icons.chevron_right));
+      await tester.pumpAndSettle();
+      expect(find.text('Obsidian Crown'), findsOneWidget);
+    });
+
+    testWidgets('a horse the club assigns walks in without a reload', (
+      tester,
+    ) async {
+      final stable = await pumpStable(
+        tester,
+        repository: FixtureStableRepository(roster: const []),
+      );
+      expect(find.text('No horses yet'), findsOneWidget);
+
+      stable
+        ..roster = [kFixtureHorses[1]]
+        ..push(const HorsesChanged());
+      await tester.pumpAndSettle();
+
+      expect(find.text('Saffron'), findsOneWidget);
+      expect(find.text('ENTER STALL'), findsOneWidget);
+    });
+
+    testWidgets('the horse in front stays in front when the list changes', (
+      tester,
+    ) async {
+      final stable = await pumpStable(tester);
+      await tester.tap(find.byIcon(Icons.chevron_right));
+      await tester.pumpAndSettle();
+      expect(find.text('Saffron'), findsOneWidget);
+
+      // The club takes the first horse away; Saffron moves up the list.
+      stable
+        ..roster = kFixtureHorses.skip(1).toList()
+        ..push(const HorsesChanged());
+      await tester.pumpAndSettle();
+
+      expect(find.text('Saffron'), findsOneWidget);
+    });
+
+    testWidgets('a member whose horse is taken away is brought back out', (
+      tester,
+    ) async {
+      final stable = await pumpStable(tester);
+      await tester.tap(find.text('ENTER STALL'));
+      await _pumpABit(tester);
+      expect(find.byType(HorseDashboardScreen), findsOneWidget);
+
+      stable
+        ..roster = kFixtureHorses.skip(1).toList()
+        ..push(const HorsesChanged());
+      await _pumpABit(tester);
+
+      expect(find.byType(HorseDashboardScreen), findsNothing);
+      expect(find.text('That horse is no longer in your stable.'), findsOneWidget);
+      expect(find.text('Saffron'), findsOneWidget);
+    });
   });
 
   group('bottom bar', () {

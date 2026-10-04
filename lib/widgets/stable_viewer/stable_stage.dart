@@ -25,9 +25,10 @@ typedef StageScriptRunner = void Function(String code);
 ///
 /// [StableViewer.turntablePattern] is the line between the two.
 ///
-/// ### One horse in the yard
+/// ### One horse in the yard, in its owner's coat
 ///
-/// Only the horse in the bay on the mark is in the scene. The other five are
+/// Only the horse in the bay on the mark is in the scene, wearing the coat
+/// of whichever of the member's horses it stands for ([dress]). The other five are
 /// taken out — not drawn, not skinned, and not reachable by a tap's ray — and
 /// their bays stand empty until they are turned to. Each horse is a skinned
 /// mesh of ~65k triangles, and model-viewer switches frustum culling off for
@@ -91,8 +92,8 @@ class StableStage {
   }
 
   /// Puts the ring at [degrees] with no movement, with the horse of [bay]
-  /// (1-based) the only one in the yard, rigging the lights on the way if this
-  /// is the first call after a load.
+  /// (1-based) the only one in the yard — or none, for [bay] 0 — rigging the
+  /// lights on the way if this is the first call after a load.
   ///
   /// Safe to call before the model has finished arriving: the script waits for
   /// the scene and then seats the ring.
@@ -110,6 +111,19 @@ class StableStage {
   /// would wind the whole yard backwards to get to the same place.
   void turnTo(double degrees, int bay, Duration duration) {
     _call('spin(${jsNumber(degrees)},${duration.inMilliseconds},$bay)');
+  }
+
+  /// Dresses the horse of [bay] (1-based) in the coat [material], one of the
+  /// coat materials the model carries (see [HorseCoat]).
+  ///
+  /// The ring has six bays and a member any number of horses, so a bay is
+  /// dressed for whichever horse is about to stand in it: call this before
+  /// [settle] or [turnTo] brings the bay forward, and the horse arrives in
+  /// its own coat. Safe before the model has loaded; the script keeps the
+  /// coat and puts it on once the horses exist.
+  void dress(int bay, String material) {
+    assert(RegExp(r'^\w+$').hasMatch(material), 'bad material: $material');
+    _call('dress($bay,"$material")');
   }
 
   /// Moves the yard's light to [look] over [duration]: the lamps and the glow

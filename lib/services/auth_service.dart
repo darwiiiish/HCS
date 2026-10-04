@@ -1,22 +1,34 @@
 import '../models/member.dart';
 
-/// Signs a member in to the stable. The portal depends on this, not on how
-/// the club checks credentials, so the real sign-in can replace
-/// [DemoAuthService] without the screen changing.
+/// Signs a member in to the stable and keeps them signed in. The portal and
+/// the menu depend on this, not on how the club checks credentials.
 abstract interface class AuthService {
   /// Resolves to the member [login] belongs to once the credentials are
-  /// accepted.
-  Future<Member> signIn({required String login, required String password});
+  /// accepted; throws an [AuthException] saying why when they are not.
+  /// With [remember] the session outlives the app being closed.
+  Future<Member> signIn({
+    required String login,
+    required String password,
+    bool remember = true,
+  });
+
+  /// The member a remembered session belongs to, or null when there is none
+  /// (or it has expired).
+  Future<Member?> restore();
+
+  Future<void> signOut();
+
+  /// Fires when the club ends the session from its side: the member was
+  /// deactivated, their password reset, or the session ran out.
+  Stream<void> get sessionEnded;
 }
 
-/// Stands in for the club's sign-in until it exists: it takes as long as a
-/// round trip would, then lets anyone in with what they typed.
-class DemoAuthService implements AuthService {
-  const DemoAuthService({this.delay = const Duration(seconds: 1)});
+/// Why signing in did not work, in words for the member.
+class AuthException implements Exception {
+  const AuthException(this.message);
 
-  final Duration delay;
+  final String message;
 
   @override
-  Future<Member> signIn({required String login, required String password}) =>
-      Future.delayed(delay, () => Member(login: login.trim()));
+  String toString() => message;
 }

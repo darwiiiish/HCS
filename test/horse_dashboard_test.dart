@@ -4,19 +4,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hcs_app/config/stall_camera.dart';
-import 'package:hcs_app/data/demo/demo_horse_day.dart';
-import 'package:hcs_app/data/demo/demo_stalls.dart';
 import 'package:hcs_app/models/horse.dart';
 import 'package:hcs_app/models/horse_day.dart';
 import 'package:hcs_app/models/member.dart';
-import 'package:hcs_app/navigation/app_router.dart';
 import 'package:hcs_app/screens/horse_dashboard_screen.dart';
 import 'package:hcs_app/screens/login_screen.dart';
 import 'package:hcs_app/theme/app_colors.dart';
 import 'package:hcs_app/utils/formatters.dart';
 
+import 'fixtures/fixture_app.dart';
+import 'fixtures/fixture_horse_day.dart';
+import 'fixtures/fixture_horses.dart';
+import 'fixtures/fixture_stable_repository.dart';
+
 /// Marzouk, in bay 5 — the horse in the design.
-final Stall _marzouk = kMemberStalls[4];
+final Horse _marzouk = kFixtureHorses[4];
 
 Future<void> _loadFonts() async {
   final manifest = json.decode(
@@ -36,7 +38,7 @@ Future<void> _loadFonts() async {
 /// it pumps past the entrance and the rings filling instead.
 Future<void> _pumpDashboard(
   WidgetTester tester, {
-  Stall? stall,
+  Horse? horse,
   Member member = Member.guest,
   double width = 390,
   double height = 844,
@@ -47,7 +49,7 @@ Future<void> _pumpDashboard(
   tester.view.padding = const FakeViewPadding(top: 47 * dpr, bottom: 34 * dpr);
   addTearDown(tester.view.reset);
 
-  final target = stall ?? _marzouk;
+  final target = horse ?? _marzouk;
   // A decode left over from an earlier test never completes in this one.
   imageCache.clear();
   await tester.pumpWidget(
@@ -65,9 +67,10 @@ Future<void> _pumpDashboard(
           onPrimary: AppColors.onPrimary,
         ),
       ),
-      onGenerateRoute: const AppRouter().onGenerateRoute,
+      onGenerateRoute: fixtureRouter().onGenerateRoute,
       home: HorseDashboardScreen(
-        stall: target,
+        horse: target,
+        repository: FixtureStableRepository(),
         clock: () => DateTime(2026, 9, 27, 16, 42, 7),
         member: member,
       ),
@@ -93,7 +96,7 @@ void main() {
   ) async {
     await _pumpDashboard(
       tester,
-      member: const Member(login: 'sara.el-masry@example.com'),
+      member: const Member(id: 'm', email: 'sara.el-masry@example.com'),
     );
 
     await tester.tap(find.byIcon(Icons.menu));
@@ -140,17 +143,17 @@ void main() {
   testWidgets('every horse in the ring lays out without overflowing', (
     tester,
   ) async {
-    for (final stall in kMemberStalls.where((s) => !s.isVacant)) {
+    for (final horse in kFixtureHorses) {
       // A small phone, where the names and tiles are tightest.
-      await _pumpDashboard(tester, stall: stall, width: 360, height: 640);
-      expect(tester.takeException(), isNull, reason: stall.horse!.name);
+      await _pumpDashboard(tester, horse: horse, width: 360, height: 640);
+      expect(tester.takeException(), isNull, reason: horse.name);
     }
   });
 
-  testWidgets('the demo day adds up to the figures the design shows', (
+  testWidgets('the fixture day adds up to the figures the design shows', (
     tester,
   ) async {
-    final day = kDemoHorseDay;
+    final day = kFixtureHorseDay;
     expect(day.hydration.litres, closeTo(36, 0.01));
     expect((day.hydration.progress * 100).round(), 94);
     expect(day.activity.hours.toStringAsFixed(1), '4.2');
@@ -199,6 +202,9 @@ void main() {
     testWidgets('dashboard', (tester) async {
       // Tall enough to show the whole page without scrolling it.
       await _pumpDashboard(tester, height: 1060);
+      // The day arrives a frame after the screen opens; give the camera's
+      // drift that frame back so it is caught where the design has it.
+      await tester.pump(const Duration(milliseconds: 100));
       await expectLater(
         find.byType(HorseDashboardScreen),
         matchesGoldenFile('goldens/horse_dashboard.png'),

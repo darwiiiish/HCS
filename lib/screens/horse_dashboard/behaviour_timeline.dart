@@ -13,12 +13,34 @@ import 'vital.dart';
 class BehaviourTimeline extends StatelessWidget {
   const BehaviourTimeline({super.key, required this.postures});
 
+  /// How many postures fit across the panel.
+  static const maxShown = 4;
+
+  /// The day's postures, oldest first; only the last [maxShown] are shown.
   final List<Posture> postures;
 
   @override
   Widget build(BuildContext context) {
+    if (postures.isEmpty) {
+      return const DashboardPanel(
+        padding: EdgeInsets.fromLTRB(20, 22, 20, 22),
+        child: Text(
+          'The stall camera has not seen this horse settle yet today.',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontFamily: AppFonts.sans,
+            fontSize: 13,
+            height: 18 / 13,
+            color: AppColors.onSurfaceVariant,
+          ),
+        ),
+      );
+    }
+    final shown = postures.length > maxShown
+        ? postures.sublist(postures.length - maxShown)
+        : postures;
     final children = <Widget>[];
-    for (var i = 0; i < postures.length; i++) {
+    for (var i = 0; i < shown.length; i++) {
       if (i > 0) {
         children.add(
           Expanded(
@@ -39,8 +61,8 @@ class BehaviourTimeline extends StatelessWidget {
         Expanded(
           flex: 5,
           child: _PostureNode(
-            posture: postures[i],
-            current: i == postures.length - 1,
+            posture: shown[i],
+            current: i == shown.length - 1,
           ),
         ),
       );

@@ -1,22 +1,26 @@
 import '../models/horse.dart';
 import '../models/horse_day.dart';
 import '../models/horse_report.dart';
+import 'stable_update.dart';
 
-/// Where the screens get the member's stable from: the bays and their
-/// horses, what each stall recorded today, and each horse's history.
+/// Where the screens get the member's stable from: their horses, what each
+/// horse's stall recorded today, and each horse's history, plus word of
+/// when any of that changes.
 ///
-/// The screens depend on this, not on where the data lives, so the club's
-/// API can replace [DemoStableRepository] without any screen changing.
-/// Reads are synchronous for now because the only source is in memory; a
-/// networked source would make them asynchronous.
+/// The screens depend on this, not on where the data lives:
+/// [ApiStableRepository] reads the club's API, and the tests use fixtures.
 abstract interface class StableRepository {
-  /// The member's bays, in ring order, [Stall.count] of them.
-  List<Stall> get stalls;
+  /// The signed-in member's horses, in the order the stable ring shows them.
+  /// May be empty, and has no fixed length.
+  Future<List<Horse>> horses();
 
-  /// Everything the stall's sensors and cameras recorded about its horse
-  /// today.
-  HorseDay dayFor(Stall stall);
+  /// Everything the stall's cameras recorded about [horse] today.
+  Future<HorseDay> dayFor(Horse horse);
 
-  /// The horse's daily reports, newest first, running back from [today].
-  List<DailyReport> folioFor(Stall stall, {required DateTime today});
+  /// [horse]'s daily reports, newest first; today's, built live, leads.
+  Future<List<DailyReport>> folioFor(Horse horse);
+
+  /// Tells the screens what changed at the club since they last read it, so
+  /// they can read it again. Broadcast; never errors.
+  Stream<StableUpdate> get updates;
 }

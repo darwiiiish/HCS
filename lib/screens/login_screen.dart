@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../models/member.dart';
 import '../navigation/app_routes.dart';
 import '../services/auth_service.dart';
 import '../theme/app_colors.dart';
@@ -57,7 +58,7 @@ const double _kScalableGapsTotal =
     _kBottomGap;
 
 class LoginPage extends StatefulWidget {
-  const LoginPage({super.key, this.authService = const DemoAuthService()});
+  const LoginPage({super.key, required this.authService});
 
   /// Checks the credentials typed into the portal.
   final AuthService authService;
@@ -136,10 +137,20 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
 
     FocusScope.of(context).unfocus();
     setState(() => _portalState = PortalState.authenticating);
-    final member = await widget.authService.signIn(
-      login: _emailController.text,
-      password: _passwordController.text,
-    );
+    final Member member;
+    try {
+      member = await widget.authService.signIn(
+        login: _emailController.text,
+        password: _passwordController.text,
+        remember: _rememberMe,
+      );
+    } on AuthException catch (error) {
+      if (!mounted) return;
+      setState(() => _portalState = PortalState.idle);
+      _pulseController.forward(from: 0).then((_) => _pulseController.reverse());
+      _tell(error.message);
+      return;
+    }
     if (!mounted) return;
     setState(() => _portalState = PortalState.unlocked);
     // Let "SANCTUM UNLOCKED" be read before the stable opens.
@@ -151,17 +162,26 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
     });
   }
 
+  /// Members are given their keys by the club, so a lost one is reset there.
   void _onForgotKey() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        backgroundColor: AppColors.surfaceContainerHigh,
-        content: Text(
-          'A secure dispatch code has been transmitted to your dedicated '
-          'private conciergerie.',
-          style: TextStyle(color: AppColors.onSurfaceVariant),
-        ),
-      ),
+    _tell(
+      'Ask the club office to reset your password; they will give you a '
+      'new one to sign in with.',
     );
+  }
+
+  void _tell(String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          backgroundColor: AppColors.surfaceContainerHigh,
+          content: Text(
+            message,
+            style: const TextStyle(color: AppColors.onSurfaceVariant),
+          ),
+        ),
+      );
   }
 
   @override

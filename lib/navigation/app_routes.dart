@@ -22,16 +22,16 @@ class StableRouteArgs {
   final Member member;
 }
 
-/// What [AppRoutes.dashboard] and [AppRoutes.reports] open with: the bay
-/// whose horse they are about, which must be occupied.
-class StallRouteArgs {
-  const StallRouteArgs({
-    required this.stall,
+/// What [AppRoutes.dashboard] and [AppRoutes.reports] open with: the horse
+/// they are about.
+class HorseRouteArgs {
+  const HorseRouteArgs({
+    required this.horse,
     this.member = Member.guest,
     this.clock,
   });
 
-  final Stall stall;
+  final Horse horse;
   final Member member;
 
   /// What counts as now. Null for the phone's clock.
@@ -41,12 +41,12 @@ class StallRouteArgs {
 /// What [AppRoutes.dailyReport] opens with.
 class DailyReportRouteArgs {
   const DailyReportRouteArgs({
-    required this.stall,
+    required this.horse,
     required this.report,
     this.clock,
   });
 
-  final Stall stall;
+  final Horse horse;
   final DailyReport report;
 
   /// What counts as today. Null for the phone's clock.
@@ -62,30 +62,30 @@ extension AppNavigation on NavigatorState {
   );
 
   Future<void> openDashboard(
-    Stall stall, {
+    Horse horse, {
     Member member = Member.guest,
     DateTime Function()? clock,
   }) => pushNamed<void>(
     AppRoutes.dashboard,
-    arguments: StallRouteArgs(stall: stall, member: member, clock: clock),
+    arguments: HorseRouteArgs(horse: horse, member: member, clock: clock),
   );
 
   Future<void> openReports(
-    Stall stall, {
+    Horse horse, {
     Member member = Member.guest,
     DateTime Function()? clock,
   }) => pushNamed<void>(
     AppRoutes.reports,
-    arguments: StallRouteArgs(stall: stall, member: member, clock: clock),
+    arguments: HorseRouteArgs(horse: horse, member: member, clock: clock),
   );
 
   Future<void> openDailyReport(
-    Stall stall,
+    Horse horse,
     DailyReport report, {
     DateTime Function()? clock,
   }) => pushNamed<void>(
     AppRoutes.dailyReport,
-    arguments: DailyReportRouteArgs(stall: stall, report: report, clock: clock),
+    arguments: DailyReportRouteArgs(horse: horse, report: report, clock: clock),
   );
 
   /// A fresh portal with nothing left behind it, so back cannot return to

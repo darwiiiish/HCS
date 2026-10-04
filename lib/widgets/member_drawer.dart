@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../models/member.dart';
 import '../navigation/app_routes.dart';
+import '../services/auth_scope.dart';
 import '../theme/app_colors.dart';
 
 /// The menu behind the hamburger at the top left of the stable and the
@@ -35,6 +36,7 @@ class MemberDrawer extends StatelessWidget {
 
   Future<void> _logOut(BuildContext context) async {
     HapticFeedback.selectionClick();
+    final auth = AuthScope.maybeOf(context);
     final navigator = Navigator.of(context);
     navigator.pop();
     final confirmed = await showDialog<bool>(
@@ -75,6 +77,7 @@ class MemberDrawer extends StatelessWidget {
       ),
     );
     if (confirmed != true) return;
+    await auth?.signOut();
     navigator.returnToLogin();
   }
 
@@ -210,7 +213,7 @@ class _MemberName extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          'PRIVATE MEMBER',
+          member.role.label.toUpperCase(),
           style: _label.copyWith(color: AppColors.primary),
         ),
       ],
@@ -258,8 +261,8 @@ class _MemberProfileSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final rows = <(String, String)>[
       ('Name', member.displayName),
-      ('Signed in as', member.login.isEmpty ? '—' : member.login),
-      ('Membership', 'Private member'),
+      ('Signed in as', member.email.isEmpty ? '—' : member.email),
+      ('Membership', member.role.label),
     ];
     return SafeArea(
       child: Container(

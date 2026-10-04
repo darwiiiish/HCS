@@ -2,6 +2,10 @@
 # emulator, not the desktop preview). Plug the phone in, make sure USB
 # debugging is on and you've accepted the "Allow USB debugging?" prompt on
 # the device, then run: .\physical.ps1
+#
+# The app talks to the club's API at $env:API_BASE_URL. Without one it uses
+# the development API on this machine: `adb reverse` makes the phone's own
+# localhost:3000 reach this computer's, over the USB cable.
 
 $env:JAVA_HOME = "D:\dev\jdk"
 $env:ANDROID_HOME = "D:\dev\android-sdk"
@@ -31,7 +35,7 @@ while (-not $device -and $attempts -lt 15) {
             Write-Host "Multiple phones detected:"
             $physical | ForEach-Object { Write-Host "  - $($_.name) ($($_.id))" }
             Write-Host "Launching the device picker..."
-            flutter run
+            flutter run --dart-define=API_BASE_URL=$(if ($env:API_BASE_URL) { $env:API_BASE_URL } else { "http://10.0.2.2:3000" })
             exit $LASTEXITCODE
         }
         $device = $physical
@@ -49,5 +53,11 @@ if (-not $device) {
     exit 1
 }
 
-Write-Host "Running on $($device.name) ($($device.id))..."
-flutter run -d $device.id
+$api = $env:API_BASE_URL
+if (-not $api) {
+    adb -s $device.id reverse tcp:3000 tcp:3000 | Out-Null
+    $api = "http://localhost:3000"
+}
+
+Write-Host "Running on $($device.name) ($($device.id)) against $api..."
+flutter run -d $device.id --dart-define=API_BASE_URL=$api

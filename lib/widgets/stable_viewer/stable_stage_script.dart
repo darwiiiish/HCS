@@ -96,7 +96,7 @@ ${_pixelDensityCapJs(capPixelDensity)}
   // scale on exposure and on the ambient. 1, 1, 1 is the yard at night.
   var stage = {
     turn: 0, scene: null, parts: null, frame: 0, tries: 0,
-    horses: null, front: 0, shown: [],
+    horses: null, front: 0, shown: [], coats: {}, materials: null,
     mood: {
       lamp: ${StableStage.jsNumber(look.lampLevel)},
       exposure: ${StableStage.jsNumber(look.exposureScale)},
@@ -192,6 +192,42 @@ ${_pixelDensityCapJs(capPixelDensity)}
     }
     if (stage.scene.queueRender) stage.scene.queueRender();
   }
+
+  // The coats the model was built with, by material name: one per horse as
+  // the artist dressed them. The horses share one mesh, so every coat's
+  // texture fits every horse, and any bay can wear any of them.
+  function materialsOf(horses) {
+    var materials = {};
+    for (var i = 0; i < horses.length; i++) {
+      for (var j = 0; j < horses[i].meshes.length; j++) {
+        var material = horses[i].meshes[j].material;
+        if (material && !Array.isArray(material) && material.name) {
+          materials[material.name] = material;
+        }
+      }
+    }
+    return materials;
+  }
+
+  // Puts the coat asked for on the horse of [bay], if both exist yet.
+  function wear(bay) {
+    if (!stage.horses || !stage.materials) return;
+    var material = stage.materials[stage.coats[bay]];
+    if (!material) return;
+    for (var i = 0; i < stage.horses.length; i++) {
+      var horse = stage.horses[i];
+      if (horse.bay !== bay) continue;
+      for (var j = 0; j < horse.meshes.length; j++) {
+        horse.meshes[j].material = material;
+      }
+    }
+  }
+
+  stage.dress = function (bay, name) {
+    stage.coats[bay] = name;
+    wear(bay);
+    if (stage.scene && stage.scene.queueRender) stage.scene.queueRender();
+  };
 
   // Hangs the key light over the mark at the front of the ring and points it
   // straight down at the stall standing there. Squaring the light up first is
@@ -332,6 +368,9 @@ ${_pixelDensityCapJs(capPixelDensity)}
     stage.scene = scene;
     stage.parts = parts;
     stage.horses = horsesOf(parts);
+    stage.materials = materialsOf(stage.horses);
+    // Coats asked for before the scene was in reach.
+    for (var bay in stage.coats) wear(Number(bay));
     // Undo anything the fallback below did before the scene came within
     // reach, so the yard is not turned twice over.
     el.orientation = "0deg 0deg 0deg";

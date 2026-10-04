@@ -9,27 +9,27 @@ import '../../utils/formatters.dart';
 import 'sheet_parts.dart';
 import 'vital.dart';
 
-/// Opens [vital]'s sheet for [stall] over the dashboard, breaking [day] down
+/// Opens [vital]'s sheet for [horse] over the dashboard, breaking [day] down
 /// event by event.
 void showVitalSheet(
   BuildContext context, {
   required Vital vital,
-  required Stall stall,
+  required Horse horse,
   required HorseDay day,
 }) {
   final sheet = switch (vital) {
-    Vital.hydration => _HydrationSheet(stall: stall, day: day),
-    Vital.nutrition => _NutritionSheet(stall: stall, day: day),
-    Vital.activity => _ActivitySheet(stall: stall, day: day),
-    Vital.care => _CareSheet(stall: stall, day: day),
+    Vital.hydration => _HydrationSheet(horse: horse, day: day),
+    Vital.nutrition => _NutritionSheet(horse: horse, day: day),
+    Vital.activity => _ActivitySheet(horse: horse, day: day),
+    Vital.care => _CareSheet(horse: horse, day: day),
   };
   showDashboardSheet(context, sheet);
 }
 
 class _HydrationSheet extends StatelessWidget {
-  const _HydrationSheet({required this.stall, required this.day});
+  const _HydrationSheet({required this.horse, required this.day});
 
-  final Stall stall;
+  final Horse horse;
   final HorseDay day;
 
   @override
@@ -38,7 +38,7 @@ class _HydrationSheet extends StatelessWidget {
     final tint = Vital.hydration.tint;
     return SheetFrame(
       title: 'Hydration Telemetry',
-      source: '${stall.plate} • Automatic waterer sensor',
+      source: '${horse.plate} • Automatic waterer sensor',
       tint: tint,
       children: [
         SummaryCard(
@@ -54,7 +54,7 @@ class _HydrationSheet extends StatelessWidget {
             duration: drink.durationLabel,
             figure: '${drink.litres.toStringAsFixed(1)} L',
             tint: tint,
-            frame: stall.clipFrame,
+            frame: horse.clipFrame,
             frameAlignment: clipCropFor(i),
             tags: ['WATERER', drink.time],
             viewerTitle: 'Drink at the waterer',
@@ -68,9 +68,9 @@ class _HydrationSheet extends StatelessWidget {
 }
 
 class _NutritionSheet extends StatelessWidget {
-  const _NutritionSheet({required this.stall, required this.day});
+  const _NutritionSheet({required this.horse, required this.day});
 
-  final Stall stall;
+  final Horse horse;
   final HorseDay day;
 
   @override
@@ -79,7 +79,7 @@ class _NutritionSheet extends StatelessWidget {
     final tint = Vital.nutrition.tint;
     return SheetFrame(
       title: 'Nutrition Intake & Feeding',
-      source: '${stall.plate} • Feed manger & precision scale',
+      source: '${horse.plate} • Feed manger & precision scale',
       tint: tint,
       children: [
         SummaryCard(
@@ -95,7 +95,7 @@ class _NutritionSheet extends StatelessWidget {
             duration: '${feed.minutes}m',
             figure: '${feed.kilograms.toStringAsFixed(1)} kg',
             tint: tint,
-            frame: stall.clipFrame,
+            frame: horse.clipFrame,
             frameAlignment: clipCropFor(i + 1),
             tags: ['MANGER', feed.time],
             viewerTitle: feed.name,
@@ -106,9 +106,9 @@ class _NutritionSheet extends StatelessWidget {
 }
 
 class _ActivitySheet extends StatelessWidget {
-  const _ActivitySheet({required this.stall, required this.day});
+  const _ActivitySheet({required this.horse, required this.day});
 
-  final Stall stall;
+  final Horse horse;
   final HorseDay day;
 
   @override
@@ -117,7 +117,7 @@ class _ActivitySheet extends StatelessWidget {
     final tint = Vital.activity.tint;
     return SheetFrame(
       title: 'Daily Movement & Activity',
-      source: '${stall.plate} & North paddock • Motion AI',
+      source: '${horse.plate} & paddock • Vision AI',
       tint: tint,
       children: [
         SummaryCard(
@@ -155,11 +155,11 @@ class _ActivitySheet extends StatelessWidget {
             figure: minutesLabel(session.minutes),
             tint: tint,
             frame: session.place == ActivityPlace.stall
-                ? stall.clipFrame
-                : stall.liveFrame,
+                ? horse.clipFrame
+                : horse.liveFrame,
             frameAlignment: clipCropFor(i + 2),
             tags: [
-              session.place == ActivityPlace.paddock ? 'PADDOCK' : stall.plate,
+              session.place == ActivityPlace.paddock ? 'PADDOCK' : horse.plate,
               session.time,
             ],
             viewerTitle: session.name,
@@ -225,9 +225,9 @@ class _PlaceStat extends StatelessWidget {
 }
 
 class _CareSheet extends StatelessWidget {
-  const _CareSheet({required this.stall, required this.day});
+  const _CareSheet({required this.horse, required this.day});
 
-  final Stall stall;
+  final Horse horse;
   final HorseDay day;
 
   @override
@@ -237,7 +237,7 @@ class _CareSheet extends StatelessWidget {
     final total = care.entries.length;
     return SheetFrame(
       title: 'Daily Care & Groom Log',
-      source: '${stall.plate} • Groom ${care.groom}',
+      source: '${horse.plate} • Groom ${care.groom}',
       tint: tint,
       children: [
         SummaryCard(
@@ -252,7 +252,7 @@ class _CareSheet extends StatelessWidget {
             title: entry.task,
             duration: '${entry.minutes}m',
             tint: tint,
-            frame: i.isEven ? stall.clipFrame : stall.liveFrame,
+            frame: i.isEven ? horse.clipFrame : horse.liveFrame,
             frameAlignment: clipCropFor(i),
             tags: [
               'ENTRY ${(total - i).toString().padLeft(2, '0')}',

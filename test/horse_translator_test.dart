@@ -1,7 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hcs_app/controllers/horse_translator.dart';
-import 'package:hcs_app/data/demo/demo_folio.dart';
 import 'package:hcs_app/models/horse_report.dart';
+
+import 'fixtures/fixture_folio.dart';
 
 void main() {
   group('HorseTranslator', () {
@@ -49,7 +50,7 @@ void main() {
 
   test('reportsInLastDays keeps the week ending today, newest first', () {
     final today = DateTime(2026, 10, 3);
-    final folio = demoFolio(today, days: 10);
+    final folio = fixtureFolio(today, days: 10);
 
     final week = reportsInLastDays(folio, today: today, days: 7);
 

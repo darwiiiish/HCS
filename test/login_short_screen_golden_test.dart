@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hcs_app/screens/login_screen.dart';
+
+import 'fixtures/fixture_auth_service.dart';
 import 'package:hcs_app/theme/app_colors.dart';
 
 /// Renders the login screen at a realistic short-phone height (iPhone
@@ -56,7 +58,7 @@ void main() {
             onPrimary: AppColors.onPrimary,
           ),
         ),
-        home: const LoginPage(),
+        home: LoginPage(authService: FixtureAuthService()),
       ),
     );
 

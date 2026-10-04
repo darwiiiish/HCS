@@ -14,14 +14,12 @@ import 'vitality_ring.dart';
 class ReportBody extends StatelessWidget {
   const ReportBody({
     super.key,
-    required this.stall,
     required this.horse,
     required this.report,
     required this.today,
     required this.onPlay,
   });
 
-  final Stall stall;
   final Horse horse;
   final DailyReport report;
   final DateTime today;
@@ -48,7 +46,7 @@ class ReportBody extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _Identity(stall: stall, horse: horse, showStatus: isToday),
+        _Identity(horse: horse, showStatus: isToday),
         const SizedBox(height: 32),
         Center(child: VitalityRing(score: report.wellness)),
         const SizedBox(height: 20),
@@ -137,7 +135,7 @@ class ReportBody extends StatelessWidget {
             moment: moment,
             // Stills of the bay until the cameras are connected; see
             // tool/render_stall_cameras.py.
-            frame: i.isEven ? stall.clipFrame : stall.liveFrame,
+            frame: i.isEven ? horse.clipFrame : horse.liveFrame,
             onPlay: onPlay,
           ),
         ],
@@ -149,12 +147,10 @@ class ReportBody extends StatelessWidget {
 /// The horse's name and breed, and on today's report where it is now.
 class _Identity extends StatelessWidget {
   const _Identity({
-    required this.stall,
     required this.horse,
     required this.showStatus,
   });
 
-  final Stall stall;
   final Horse horse;
 
   /// The status is the horse's now, so it only belongs on today's report.
@@ -163,8 +159,8 @@ class _Identity extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final where = showStatus
-        ? '${stall.plate} • ${horse.status.label}'.toUpperCase()
-        : stall.plate;
+        ? '${horse.plate} • ${horse.status.label}'.toUpperCase()
+        : horse.plate;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [

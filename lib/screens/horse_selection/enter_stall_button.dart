@@ -2,19 +2,22 @@ import '../../theme/app_fonts.dart';
 
 import 'package:flutter/material.dart';
 
-import '../../models/horse.dart';
 import '../../theme/app_colors.dart';
 
-/// Gold gradient CTA for an occupied bay; a quieter outlined variant when the
-/// bay is empty and there is nothing to walk out.
+/// The gold gradient ENTER STALL call to action under the horse's card, or
+/// with [EnterStallButton.quiet] an outlined one for anything else the card
+/// offers (trying again when the stable could not be read).
 class EnterStallButton extends StatelessWidget {
-  const EnterStallButton({
+  const EnterStallButton({super.key, required this.onPressed}) : label = null;
+
+  const EnterStallButton.quiet({
     super.key,
-    required this.stall,
+    required String this.label,
     required this.onPressed,
   });
 
-  final Stall stall;
+  /// The quiet variant's words; null for ENTER STALL.
+  final String? label;
   final VoidCallback onPressed;
 
   @override
@@ -28,7 +31,7 @@ class EnterStallButton extends StatelessWidget {
       color: AppColors.surfaceContainerLowest,
     );
 
-    if (stall.isVacant) {
+    if (label != null) {
       return GestureDetector(
         onTap: onPressed,
         child: Container(
@@ -41,7 +44,7 @@ class EnterStallButton extends StatelessWidget {
             ),
           ),
           child: Text(
-            'ENQUIRE ABOUT THIS BAY',
+            label!,
             style: labelStyle.copyWith(
               color: AppColors.primary.withValues(alpha: 0.9),
             ),

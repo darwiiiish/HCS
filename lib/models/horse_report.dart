@@ -1,9 +1,8 @@
+import '../utils/formatters.dart';
+
 /// One day in a horse's archive folio: the name the stable gave the day, the
 /// figures its dashboard showed by the end of it, and the moments the stall
-/// camera kept.
-///
-/// Placeholder data until the stable's telemetry API keeps a history comes
-/// from [StableRepository].
+/// camera kept. Filed by the API after each day ends; today's is built live.
 class DailyReport {
   const DailyReport({
     required this.date,
@@ -20,6 +19,29 @@ class DailyReport {
     required this.careScheduled,
     required this.moments,
   });
+
+  factory DailyReport.fromJson(Map<String, dynamic> json) {
+    final date = DateTime.parse(json['date'] as String);
+    return DailyReport(
+      // The club's calendar day, as a local midnight.
+      date: DateTime(date.year, date.month, date.day),
+      title: json['title'] as String,
+      mood: json['mood'] as String,
+      wellness: _double(json['wellness']),
+      litres: _double(json['litres']),
+      litresTarget: _double(json['litresTarget']),
+      kilograms: _double(json['kilograms']),
+      eaten: _double(json['eaten']),
+      activeHours: _double(json['activeHours']),
+      activeGoalHours: _double(json['activeGoalHours']),
+      careVisits: (json['careVisits'] as num).toInt(),
+      careScheduled: (json['careScheduled'] as num).toInt(),
+      moments: [
+        for (final m in json['moments'] as List)
+          ReportMoment.fromJson(m as Map<String, dynamic>),
+      ],
+    );
+  }
 
   /// The day, at midnight.
   final DateTime date;
@@ -53,16 +75,31 @@ class DailyReport {
   /// The day's highlights from the stall camera, earliest first.
   final List<ReportMoment> moments;
 
-  double get hydration => (litres / litresTarget).clamp(0, 1);
+  double get hydration => litresTarget > 0
+      ? (litres / litresTarget).clamp(0, 1).toDouble()
+      : 0;
 }
 
 /// A clip the stall camera kept from the day.
 class ReportMoment {
-  const ReportMoment(this.time, this.place, this.title);
+  const ReportMoment({
+    required this.at,
+    required this.place,
+    required this.title,
+  });
 
-  final String time;
+  factory ReportMoment.fromJson(Map<String, dynamic> json) => ReportMoment(
+    at: DateTime.parse(json['at'] as String).toLocal(),
+    place: json['place'] as String,
+    title: json['title'] as String,
+  );
+
+  final DateTime at;
   final String place;
   final String title;
+
+  /// When, on the phone's clock: `09:00`.
+  String get time => clockLabel(at);
 }
 
 /// The reports in [reports] dated within the [days] days ending on [today],
@@ -84,3 +121,5 @@ double? meanWellness(Iterable<DailyReport> reports) {
   if (reports.isEmpty) return null;
   return reports.fold<double>(0, (sum, r) => sum + r.wellness) / reports.length;
 }
+
+double _double(Object? value) => (value as num?)?.toDouble() ?? 0;

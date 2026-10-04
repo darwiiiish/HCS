@@ -12,6 +12,11 @@ String shortWeekday(DateTime date) =>
 /// `September` → `Sep`.
 String shortMonth(DateTime date) => kMonthNames[date.month - 1].substring(0, 3);
 
+/// An instant on a 24-hour clock: `14:22`.
+String clockLabel(DateTime time) =>
+    '${time.hour.toString().padLeft(2, '0')}:'
+    '${time.minute.toString().padLeft(2, '0')}';
+
 /// `100` → `1h 40m`, `8` → `8m`, `150` → `2h 30m`.
 String minutesLabel(int minutes) {
   final h = minutes ~/ 60;

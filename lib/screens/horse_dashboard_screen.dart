@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../config/stall_camera.dart';
-import '../data/demo_stable_repository.dart';
 import '../data/stable_repository.dart';
+import '../data/stable_update.dart';
 import '../models/horse.dart';
 import '../models/horse_day.dart';
 import '../models/member.dart';
@@ -12,6 +12,8 @@ import '../theme/app_colors.dart';
 import '../utils/formatters.dart';
 import '../widgets/app_nav_bar.dart';
 import '../widgets/camera/footage_viewer.dart';
+import '../widgets/live_read.dart';
+import '../widgets/load_states.dart';
 import '../widgets/member_drawer.dart';
 import 'horse_dashboard/behaviour_timeline.dart';
 import 'horse_dashboard/dashboard_chrome.dart';
@@ -34,30 +36,36 @@ import 'horse_dashboard/wellness_card.dart';
 /// card's small tiles, since those are the same four numbers. See
 /// [showVitalSheet].
 ///
+/// ### Live
+///
+/// The day is read from the club when the screen opens and read again
+/// whenever the club says the horse's cameras have seen something new, so
+/// the figures move while the member watches.
+///
 /// ### The camera
 ///
-/// The stall cameras are not wired to the app yet, so the live feed and the
-/// clips are stills of this horse's own bay, rendered from the stable's
-/// .blend by tool/render_stall_cameras.py. The feed drifts slowly and keeps
-/// the phone's time so it reads as a camera rather than a photo; when the
-/// stream exists, [LiveFeed] is the one widget to swap.
+/// The stall cameras' streams are not wired to the app yet, so the live feed
+/// and the clips are stills of a horse in this horse's coat, rendered from
+/// the stable's .blend by tool/render_stall_cameras.py. The feed drifts
+/// slowly and keeps the phone's time so it reads as a camera rather than a
+/// photo; when the stream exists ([Horse.streamUrl]), [LiveFeed] is the one
+/// widget to swap.
 class HorseDashboardScreen extends StatefulWidget {
   const HorseDashboardScreen({
     super.key,
-    required this.stall,
+    required this.horse,
+    required this.repository,
     this.clock,
     this.member = Member.guest,
-    this.repository = const DemoStableRepository(),
   });
 
   /// Who is signed in, for the menu behind the hamburger.
   final Member member;
 
-  /// The bay being looked at. Must be occupied: an empty bay has no
-  /// dashboard, and the selection screen does not offer one.
-  final Stall stall;
+  /// The horse being looked at.
+  final Horse horse;
 
-  /// Where the stall's day comes from.
+  /// Where the horse's day comes from.
   final StableRepository repository;
 
   /// The time the camera's clock shows. Defaults to [DateTime.now]; tests
@@ -69,15 +77,29 @@ class HorseDashboardScreen extends StatefulWidget {
 }
 
 class _HorseDashboardScreenState extends State<HorseDashboardScreen>
-    with SingleTickerProviderStateMixin {
-  late final HorseDay _day = widget.repository.dayFor(widget.stall);
-
+    with SingleTickerProviderStateMixin, LiveRead<HorseDashboardScreen, HorseDay> {
   late final AnimationController _entrance = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 900),
-  )..forward();
+  );
 
-  Horse get _horse => widget.stall.horse!;
+  Horse get _horse => widget.horse;
+
+  @override
+  Future<HorseDay> fetch() => widget.repository.dayFor(widget.horse);
+
+  @override
+  Stream<StableUpdate> get updates => widget.repository.updates;
+
+  @override
+  bool isStale(StableUpdate update) => update.touchesDayOf(widget.horse.id);
+
+  @override
+  void onFirstValue() => _entrance.forward();
+
+  /// What the camera says the horse is doing, before anything is seen today.
+  String _liveStatus(HorseDay day) =>
+      day.currentPosture?.kind.liveLabel ?? 'Watching';
 
   DateTime Function() get _clock => widget.clock ?? DateTime.now;
 
@@ -87,24 +109,24 @@ class _HorseDashboardScreenState extends State<HorseDashboardScreen>
     super.dispose();
   }
 
-  void _openVital(Vital vital) {
+  void _openVital(HorseDay day, Vital vital) {
     HapticFeedback.selectionClick();
-    showVitalSheet(context, vital: vital, stall: widget.stall, day: _day);
+    showVitalSheet(context, vital: vital, horse: _horse, day: day);
   }
 
   void _openReports() {
     HapticFeedback.selectionClick();
     Navigator.of(context)
-        .openReports(widget.stall, member: widget.member, clock: widget.clock);
+        .openReports(_horse, member: widget.member, clock: widget.clock);
   }
 
-  void _openLiveFeed() {
+  void _openLiveFeed(HorseDay day) {
     HapticFeedback.selectionClick();
     Navigator.of(context).push(
       FootageViewer.route(
-        frame: widget.stall.liveFrame,
-        title: '${_horse.name} · ${sentenceCase(widget.stall.plate)}',
-        detail: 'CAM 01 · ${_day.currentPosture.kind.liveLabel.toUpperCase()}',
+        frame: _horse.liveFrame,
+        title: '${_horse.name} · ${sentenceCase(_horse.plate)}',
+        detail: 'CAM 01 · ${_liveStatus(day).toUpperCase()}',
         live: true,
         clock: _clock,
       ),
@@ -133,8 +155,8 @@ class _HorseDashboardScreenState extends State<HorseDashboardScreen>
 
   @override
   Widget build(BuildContext context) {
-    final vitals = vitalReadings(_day);
-
+    final day = liveValue;
+    final error = liveError;
     return Scaffold(
       backgroundColor: AppColors.surface,
       drawer: MemberDrawer(member: widget.member),
@@ -158,63 +180,63 @@ class _HorseDashboardScreenState extends State<HorseDashboardScreen>
             bottom: false,
             child: Column(
               children: [
-                _rise(0, DashboardHeader(name: _horse.name)),
+                DashboardHeader(name: _horse.name),
                 Expanded(
-                  child: SingleChildScrollView(
-                    padding: EdgeInsets.fromLTRB(
-                      16,
-                      6,
-                      16,
-                      24 + MediaQuery.of(context).padding.bottom,
-                    ),
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 520),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            _rise(
-                              1,
-                              LiveFeed(
-                                frame: widget.stall.liveFrame,
-                                status: _day.currentPosture.kind.liveLabel,
-                                clock: _clock,
-                                onExpand: _openLiveFeed,
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                            _rise(
-                              2,
-                              WellnessCard(
-                                score: _day.wellness,
-                                vitals: vitals,
-                                onOpen: _openVital,
-                              ),
-                            ),
-                            const SizedBox(height: 26),
-                            _rise(3, const SectionTitle('Vitality')),
-                            const SizedBox(height: 14),
-                            _rise(
-                              3,
-                              VitalGrid(vitals: vitals, onOpen: _openVital),
-                            ),
-                            const SizedBox(height: 26),
-                            _rise(4, const SectionTitle('Behaviour Timeline')),
-                            const SizedBox(height: 14),
-                            _rise(
-                              4,
-                              BehaviourTimeline(postures: _day.behaviour),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
+                  child: day != null
+                      ? _buildDay(context, day)
+                      : error != null
+                      ? LoadFailureView(error: error, onRetry: reread)
+                      : const LoadingView(),
                 ),
               ],
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildDay(BuildContext context, HorseDay day) {
+    final vitals = vitalReadings(day);
+    void open(Vital vital) => _openVital(day, vital);
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(
+        16,
+        6,
+        16,
+        24 + MediaQuery.of(context).padding.bottom,
+      ),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 520),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _rise(
+                1,
+                LiveFeed(
+                  frame: _horse.liveFrame,
+                  status: _liveStatus(day),
+                  clock: _clock,
+                  onExpand: () => _openLiveFeed(day),
+                ),
+              ),
+              const SizedBox(height: 16),
+              _rise(
+                2,
+                WellnessCard(score: day.wellness, vitals: vitals, onOpen: open),
+              ),
+              const SizedBox(height: 26),
+              _rise(3, const SectionTitle('Vitality')),
+              const SizedBox(height: 14),
+              _rise(3, VitalGrid(vitals: vitals, onOpen: open)),
+              const SizedBox(height: 26),
+              _rise(4, const SectionTitle('Behaviour Timeline')),
+              const SizedBox(height: 14),
+              _rise(4, BehaviourTimeline(postures: day.behaviour)),
+            ],
+          ),
+        ),
       ),
     );
   }

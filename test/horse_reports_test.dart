@@ -4,20 +4,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hcs_app/config/stall_camera.dart';
-import 'package:hcs_app/data/demo/demo_folio.dart';
-import 'package:hcs_app/data/demo/demo_horse_day.dart';
-import 'package:hcs_app/data/demo/demo_stalls.dart';
 import 'package:hcs_app/models/horse.dart';
 import 'package:hcs_app/models/horse_report.dart';
 import 'package:hcs_app/models/member.dart';
-import 'package:hcs_app/navigation/app_router.dart';
 import 'package:hcs_app/screens/daily_report_screen.dart';
 import 'package:hcs_app/screens/horse_dashboard_screen.dart';
 import 'package:hcs_app/screens/horse_reports_screen.dart';
 import 'package:hcs_app/theme/app_colors.dart';
 
+import 'fixtures/fixture_app.dart';
+import 'fixtures/fixture_folio.dart';
+import 'fixtures/fixture_horse_day.dart';
+import 'fixtures/fixture_horses.dart';
+import 'fixtures/fixture_stable_repository.dart';
+
 /// Marzouk, in bay 5 — the horse in the design.
-final Stall _marzouk = kMemberStalls[4];
+final Horse _marzouk = kFixtureHorses[4];
 
 /// A Sunday.
 DateTime _clock() => DateTime(2026, 9, 27, 16, 42, 7);
@@ -58,20 +60,25 @@ void _sizeView(WidgetTester tester, {double width = 390, double height = 844}) {
 
 Future<void> _pumpReports(
   WidgetTester tester, {
-  Stall? stall,
+  Horse? horse,
   Member member = Member.guest,
   double width = 390,
   double height = 844,
 }) async {
   _sizeView(tester, width: width, height: height);
-  final target = stall ?? _marzouk;
+  final target = horse ?? _marzouk;
   imageCache.clear();
   await tester.pumpWidget(
     MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: _theme(),
-      onGenerateRoute: const AppRouter().onGenerateRoute,
-      home: HorseReportsScreen(stall: target, clock: _clock, member: member),
+      onGenerateRoute: fixtureRouter(today: _clock).onGenerateRoute,
+      home: HorseReportsScreen(
+        horse: target,
+        repository: FixtureStableRepository(today: _clock),
+        clock: _clock,
+        member: member,
+      ),
     ),
   );
   await tester.runAsync(() async {
@@ -84,22 +91,22 @@ Future<void> _pumpReports(
 
 Future<void> _pumpDaily(
   WidgetTester tester, {
-  Stall? stall,
+  Horse? horse,
   DateTime? date,
   double width = 390,
   double height = 844,
 }) async {
   _sizeView(tester, width: width, height: height);
-  final target = stall ?? _marzouk;
-  final folio = demoFolio(_clock());
+  final target = horse ?? _marzouk;
+  final folio = fixtureFolio(_clock());
   imageCache.clear();
   await tester.pumpWidget(
     MaterialApp(
       debugShowCheckedModeBanner: false,
       theme: _theme(),
-      onGenerateRoute: const AppRouter().onGenerateRoute,
+      onGenerateRoute: fixtureRouter(today: _clock).onGenerateRoute,
       home: DailyReportScreen(
-        stall: target,
+        horse: target,
         report: date == null
             ? folio.first
             : folio.firstWhere((r) => DateUtils.isSameDay(r.date, date)),
@@ -120,8 +127,8 @@ void main() {
   // the golden capture.
   setUpAll(_loadFonts);
 
-  test('the demo folio agrees with the design and with the dashboard', () {
-    final folio = demoFolio(_clock());
+  test('the fixture folio agrees with the design and with the dashboard', () {
+    final folio = fixtureFolio(_clock());
     expect(folio, hasLength(60));
     expect(folio.first.date, DateTime(2026, 9, 27));
     expect(folio[1].date, DateTime(2026, 9, 26));
@@ -132,7 +139,7 @@ void main() {
     expect((week * 100).toStringAsFixed(1), '95.8');
     expect(((week - before) * 100).toStringAsFixed(1), '1.2');
 
-    final day = kDemoHorseDay;
+    final day = kFixtureHorseDay;
     final today = folio.first;
     expect(today.wellness, day.wellness);
     expect(today.litres, closeTo(day.hydration.litres, 0.001));
@@ -253,16 +260,16 @@ void main() {
   testWidgets('every horse\'s daily report fits a narrow phone', (
     tester,
   ) async {
-    for (final stall in kMemberStalls) {
-      await _pumpDaily(tester, stall: stall, width: 320, height: 640);
-      expect(tester.takeException(), isNull, reason: stall.horse!.name);
+    for (final horse in kFixtureHorses) {
+      await _pumpDaily(tester, horse: horse, width: 320, height: 640);
+      expect(tester.takeException(), isNull, reason: horse.name);
     }
   });
 
   testWidgets('the hamburger opens the member menu', (tester) async {
     await _pumpReports(
       tester,
-      member: const Member(login: 'sara.el-masry@example.com'),
+      member: const Member(id: 'm', email: 'sara.el-masry@example.com'),
     );
 
     await tester.tap(find.byIcon(Icons.menu));
@@ -274,10 +281,10 @@ void main() {
   testWidgets('every horse lays out on a narrow phone without overflowing', (
     tester,
   ) async {
-    for (final stall in kMemberStalls) {
-      await _pumpReports(tester, stall: stall, width: 320, height: 640);
-      expect(tester.takeException(), isNull, reason: stall.horse!.name);
-      expect(find.text(stall.horse!.name), findsOneWidget);
+    for (final horse in kFixtureHorses) {
+      await _pumpReports(tester, horse: horse, width: 320, height: 640);
+      expect(tester.takeException(), isNull, reason: horse.name);
+      expect(find.text(horse.name), findsOneWidget);
     }
   });
 
@@ -289,8 +296,12 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: _theme(),
-        onGenerateRoute: const AppRouter().onGenerateRoute,
-        home: HorseDashboardScreen(stall: _marzouk, clock: _clock),
+        onGenerateRoute: fixtureRouter(today: _clock).onGenerateRoute,
+        home: HorseDashboardScreen(
+          horse: _marzouk,
+          repository: FixtureStableRepository(today: _clock),
+          clock: _clock,
+        ),
       ),
     );
     // The dashboard's camera keeps animating, so it never settles.

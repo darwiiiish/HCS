@@ -7,25 +7,106 @@ import '../../theme/app_colors.dart';
 import '../../theme/horse_status_tint.dart';
 import 'translator_box.dart';
 
-/// The sheet under the yard, showing whoever is standing in the bay in front.
+/// The sheet under the yard, showing the member's horse in the bay in front.
 class StallCard extends StatelessWidget {
   const StallCard({
     super.key,
-    required this.stall,
+    required this.horse,
     required this.compact,
     required this.translation,
     required this.onShowTranslationHistory,
   });
 
-  final Stall stall;
+  final Horse horse;
   final bool compact;
 
-  /// The translator box's current line for this stall's horse, or null when
-  /// it has nothing to say right now.
+  /// The translator box's current line for this horse, or null when it has
+  /// nothing to say right now.
   final String? translation;
 
   /// Opens the log of everything the translator box has shown this visit.
   final VoidCallback onShowTranslationHistory;
+
+  @override
+  Widget build(BuildContext context) {
+    return _CardShell(
+      compact: compact,
+      // Keyed on the horse so moving round the ring cross-fades the details
+      // instead of snapping them.
+      child: _HorseDetails(
+        key: ValueKey('horse-${horse.id}'),
+        horse: horse,
+        compact: compact,
+        translation: translation,
+        onShowTranslationHistory: onShowTranslationHistory,
+      ),
+    );
+  }
+}
+
+/// The sheet under the yard when there is no horse to show: none assigned
+/// yet, the stable still being read, or the read having failed.
+class StableNoticeCard extends StatelessWidget {
+  const StableNoticeCard({
+    super.key,
+    required this.compact,
+    required this.title,
+    required this.message,
+    this.chip,
+  });
+
+  final bool compact;
+  final String title;
+  final String message;
+
+  /// A small label beside the title's plate, e.g. "EMPTY".
+  final String? chip;
+
+  @override
+  Widget build(BuildContext context) {
+    return _CardShell(
+      compact: compact,
+      child: Column(
+        key: ValueKey('notice-$title'),
+        crossAxisAlignment: CrossAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (chip != null) _NeutralChip(label: chip!),
+          if (chip != null) const SizedBox(height: 14),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: AppFonts.serif,
+              fontSize: 28,
+              height: 1.15,
+              fontWeight: FontWeight.w500,
+              color: AppColors.onSurface.withValues(alpha: 0.55),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: AppFonts.sans,
+              fontSize: 12,
+              height: 18 / 12,
+              color: AppColors.outline.withValues(alpha: 0.9),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The card itself: a raised sheet that cross-fades whatever it holds.
+class _CardShell extends StatelessWidget {
+  const _CardShell({required this.compact, required this.child});
+
+  final bool compact;
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
@@ -52,23 +133,10 @@ class StallCard extends StatelessWidget {
           ),
         ],
       ),
-      // Keyed on the bay so moving round the ring cross-fades the details
-      // instead of snapping them.
       child: AnimatedSwitcher(
         duration: const Duration(milliseconds: 280),
         switchInCurve: Curves.easeOut,
-        child: stall.isVacant
-            ? _VacantDetails(
-                key: ValueKey('vacant-${stall.index}'),
-                stall: stall,
-              )
-            : _HorseDetails(
-                key: ValueKey('horse-${stall.index}'),
-                stall: stall,
-                compact: compact,
-                translation: translation,
-                onShowTranslationHistory: onShowTranslationHistory,
-              ),
+        child: child,
       ),
     );
   }
@@ -77,25 +145,24 @@ class StallCard extends StatelessWidget {
 class _HorseDetails extends StatelessWidget {
   const _HorseDetails({
     super.key,
-    required this.stall,
+    required this.horse,
     required this.compact,
     required this.translation,
     required this.onShowTranslationHistory,
   });
 
-  final Stall stall;
+  final Horse horse;
   final bool compact;
   final String? translation;
   final VoidCallback onShowTranslationHistory;
 
   @override
   Widget build(BuildContext context) {
-    final horse = stall.horse!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
       children: [
-        _BayPlate(plate: stall.plate),
+        _BayPlate(plate: horse.plate),
         SizedBox(height: compact ? 10 : 14),
         Text(
           horse.name,
@@ -153,53 +220,6 @@ class _HorseDetails extends StatelessWidget {
         ),
         SizedBox(height: compact ? 12 : 16),
         TranslatorBox(line: translation, onTap: onShowTranslationHistory),
-      ],
-    );
-  }
-}
-
-class _VacantDetails extends StatelessWidget {
-  const _VacantDetails({super.key, required this.stall});
-
-  final Stall stall;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _BayPlate(plate: stall.plate),
-            const SizedBox(width: 12),
-            const _NeutralChip(label: 'EMPTY'),
-          ],
-        ),
-        const SizedBox(height: 14),
-        Text(
-          'Vacant',
-          style: TextStyle(
-            fontFamily: AppFonts.serif,
-            fontSize: 28,
-            height: 1.15,
-            fontWeight: FontWeight.w500,
-            color: AppColors.onSurface.withValues(alpha: 0.55),
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          'This bay is bedded down and waiting. Speak to the secretary to '
-          'move a horse in.',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontFamily: AppFonts.sans,
-            fontSize: 12,
-            height: 18 / 12,
-            color: AppColors.outline.withValues(alpha: 0.9),
-          ),
-        ),
       ],
     );
   }
