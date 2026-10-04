@@ -1,0 +1,327 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:hcs_app/config/stall_camera.dart';
+import 'package:hcs_app/data/demo/demo_folio.dart';
+import 'package:hcs_app/data/demo/demo_horse_day.dart';
+import 'package:hcs_app/data/demo/demo_stalls.dart';
+import 'package:hcs_app/models/horse.dart';
+import 'package:hcs_app/models/horse_report.dart';
+import 'package:hcs_app/models/member.dart';
+import 'package:hcs_app/navigation/app_router.dart';
+import 'package:hcs_app/screens/daily_report_screen.dart';
+import 'package:hcs_app/screens/horse_dashboard_screen.dart';
+import 'package:hcs_app/screens/horse_reports_screen.dart';
+import 'package:hcs_app/theme/app_colors.dart';
+
+/// Marzouk, in bay 5 — the horse in the design.
+final Stall _marzouk = kMemberStalls[4];
+
+/// A Sunday.
+DateTime _clock() => DateTime(2026, 9, 27, 16, 42, 7);
+
+Future<void> _loadFonts() async {
+  final manifest = json.decode(
+    await rootBundle.loadString('FontManifest.json'),
+  ) as List<dynamic>;
+  for (final family in manifest.cast<Map<String, dynamic>>()) {
+    final loader = FontLoader(family['family'] as String);
+    for (final font in (family['fonts'] as List).cast<Map<String, dynamic>>()) {
+      loader.addFont(rootBundle.load(font['asset'] as String));
+    }
+    await loader.load();
+  }
+}
+
+ThemeData _theme() => ThemeData(
+  brightness: Brightness.dark,
+  fontFamily: 'Manrope',
+  scaffoldBackgroundColor: AppColors.surface,
+  colorScheme: ColorScheme.fromSeed(
+    seedColor: AppColors.primary,
+    brightness: Brightness.dark,
+    surface: AppColors.surface,
+    primary: AppColors.primary,
+    onPrimary: AppColors.onPrimary,
+  ),
+);
+
+void _sizeView(WidgetTester tester, {double width = 390, double height = 844}) {
+  const dpr = 3.0;
+  tester.view.physicalSize = Size(width * dpr, height * dpr);
+  tester.view.devicePixelRatio = dpr;
+  tester.view.padding = const FakeViewPadding(top: 47 * dpr, bottom: 34 * dpr);
+  addTearDown(tester.view.reset);
+}
+
+Future<void> _pumpReports(
+  WidgetTester tester, {
+  Stall? stall,
+  Member member = Member.guest,
+  double width = 390,
+  double height = 844,
+}) async {
+  _sizeView(tester, width: width, height: height);
+  final target = stall ?? _marzouk;
+  imageCache.clear();
+  await tester.pumpWidget(
+    MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: _theme(),
+      onGenerateRoute: const AppRouter().onGenerateRoute,
+      home: HorseReportsScreen(stall: target, clock: _clock, member: member),
+    ),
+  );
+  await tester.runAsync(() async {
+    final context = tester.element(find.byType(HorseReportsScreen));
+    await precacheImage(AssetImage(target.liveFrame), context);
+    await precacheImage(AssetImage(target.clipFrame), context);
+  });
+  await tester.pumpAndSettle();
+}
+
+Future<void> _pumpDaily(
+  WidgetTester tester, {
+  Stall? stall,
+  DateTime? date,
+  double width = 390,
+  double height = 844,
+}) async {
+  _sizeView(tester, width: width, height: height);
+  final target = stall ?? _marzouk;
+  final folio = demoFolio(_clock());
+  imageCache.clear();
+  await tester.pumpWidget(
+    MaterialApp(
+      debugShowCheckedModeBanner: false,
+      theme: _theme(),
+      onGenerateRoute: const AppRouter().onGenerateRoute,
+      home: DailyReportScreen(
+        stall: target,
+        report: date == null
+            ? folio.first
+            : folio.firstWhere((r) => DateUtils.isSameDay(r.date, date)),
+        clock: _clock,
+      ),
+    ),
+  );
+  await tester.runAsync(() async {
+    final context = tester.element(find.byType(DailyReportScreen));
+    await precacheImage(AssetImage(target.liveFrame), context);
+    await precacheImage(AssetImage(target.clipFrame), context);
+  });
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  // Once for the file: registering the families again in a later test hangs
+  // the golden capture.
+  setUpAll(_loadFonts);
+
+  test('the demo folio agrees with the design and with the dashboard', () {
+    final folio = demoFolio(_clock());
+    expect(folio, hasLength(60));
+    expect(folio.first.date, DateTime(2026, 9, 27));
+    expect(folio[1].date, DateTime(2026, 9, 26));
+    expect(folio.last.date, DateTime(2026, 7, 30));
+
+    final week = meanWellness(folio.take(7))!;
+    final before = meanWellness(folio.skip(7).take(7))!;
+    expect((week * 100).toStringAsFixed(1), '95.8');
+    expect(((week - before) * 100).toStringAsFixed(1), '1.2');
+
+    final day = kDemoHorseDay;
+    final today = folio.first;
+    expect(today.wellness, day.wellness);
+    expect(today.litres, closeTo(day.hydration.litres, 0.001));
+    expect(today.litresTarget, day.hydration.target);
+    expect(today.kilograms, closeTo(day.nutrition.kilograms, 0.001));
+    expect(today.activeGoalHours, day.activity.goalHours);
+    expect(today.eaten, day.nutrition.consumed);
+    expect(today.activeHours, closeTo(day.activity.hours, 0.001));
+    expect(today.careVisits, day.care.entries.length);
+    expect(today.careScheduled, day.care.scheduled);
+  });
+
+  testWidgets('shows the horse, the week\'s mean and the past reports', (
+    tester,
+  ) async {
+    await _pumpReports(tester);
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Marzouk'), findsOneWidget);
+    expect(find.text('95.8%'), findsOneWidget);
+    expect(find.text('7-DAY MEAN'), findsOneWidget);
+    expect(find.text('TODAY'), findsOneWidget);
+    expect(find.text('Vibrant & Calm'), findsWidgets);
+    expect(find.text('Schooling & Settled Appetite'), findsWidgets);
+    // Only what matters: no title, back arrow, range pills or summaries.
+    expect(find.text('REPORTS'), findsNothing);
+    expect(find.byIcon(Icons.arrow_back_ios_new), findsNothing);
+    expect(find.text('THIS WEEK'), findsNothing);
+    expect(find.text('Arena cadence · Full equilibrium'), findsNothing);
+  });
+
+  testWidgets('the past reports run through the whole folio', (tester) async {
+    await _pumpReports(tester);
+
+    expect(find.text('SEPTEMBER 2026'), findsOneWidget);
+    expect(find.text('AUGUST 2026'), findsOneWidget);
+    expect(find.text('JULY 2026'), findsOneWidget);
+  });
+
+  testWidgets('a day opens its daily report, with the dashboard\'s figures', (
+    tester,
+  ) async {
+    await _pumpReports(tester);
+
+    await tester.tap(find.text('Vibrant & Calm').first);
+    await tester.pumpAndSettle();
+    expect(find.byType(DailyReportScreen), findsOneWidget);
+    expect(find.text('TODAY, 27 SEP'), findsOneWidget);
+    expect(find.text('MARZOUK'), findsOneWidget);
+    expect(find.text('STRAIGHT EGYPTIAN ARABIAN'), findsOneWidget);
+    expect(find.text('BAY 05 • STABLED'), findsOneWidget);
+    expect(find.text('96%'), findsOneWidget);
+    expect(
+      find.text('"Marzouk was vibrant, calm, and in peak form today."'),
+      findsOneWidget,
+    );
+    expect(find.text('36 L', findRichText: true), findsOneWidget);
+    expect(find.text('94%'), findsOneWidget);
+    expect(find.text('9.1 kg', findRichText: true), findsOneWidget);
+    expect(find.text('98%'), findsOneWidget);
+    expect(find.text('4.2 h', findRichText: true), findsOneWidget);
+    expect(find.text('Active'), findsOneWidget);
+    expect(find.text('Visits'), findsOneWidget);
+    expect(find.text('2 MOMENTS'), findsOneWidget);
+    expect(find.text('09:00 • Meadow Paddock'), findsOneWidget);
+    expect(find.text('Morning Paddock Turnout'), findsOneWidget);
+  });
+
+  testWidgets('a past day shows only that day\'s report', (tester) async {
+    await _pumpDaily(tester, date: DateTime(2026, 9, 26));
+
+    expect(find.text('SAT, 26 SEP'), findsOneWidget);
+    expect(
+      find.text(
+        '"Marzouk was full of running and eager on the track yesterday."',
+      ),
+      findsOneWidget,
+    );
+    // Where the horse is now says nothing about yesterday.
+    expect(find.text('BAY 05'), findsOneWidget);
+    expect(find.text('BAY 05 • STABLED'), findsNothing);
+    // No strip of other days, and no calendar to switch with.
+    expect(find.text('TODAY, 27 SEP'), findsNothing);
+    expect(find.text('25 SEP'), findsNothing);
+    expect(find.byIcon(Icons.calendar_today), findsNothing);
+  });
+
+  testWidgets('the calendar on the list opens the picked day\'s report', (
+    tester,
+  ) async {
+    await _pumpReports(tester);
+
+    await tester.tap(find.byIcon(Icons.calendar_today));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(DatePickerDialog),
+        matching: find.text('23'),
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(DailyReportScreen), findsOneWidget);
+    expect(find.text('WED, 23 SEP'), findsOneWidget);
+    expect(find.textContaining('out in the sun on Wednesday.'), findsOneWidget);
+  });
+
+  testWidgets('a highlight plays its clip full screen', (tester) async {
+    await _pumpDaily(tester);
+
+    await tester.tap(find.text('Morning Paddock Turnout'));
+    await tester.pumpAndSettle();
+    expect(find.byType(InteractiveViewer), findsOneWidget);
+    expect(find.text('Morning Paddock Turnout'), findsOneWidget);
+  });
+
+  testWidgets('every horse\'s daily report fits a narrow phone', (
+    tester,
+  ) async {
+    for (final stall in kMemberStalls) {
+      await _pumpDaily(tester, stall: stall, width: 320, height: 640);
+      expect(tester.takeException(), isNull, reason: stall.horse!.name);
+    }
+  });
+
+  testWidgets('the hamburger opens the member menu', (tester) async {
+    await _pumpReports(
+      tester,
+      member: const Member(login: 'sara.el-masry@example.com'),
+    );
+
+    await tester.tap(find.byIcon(Icons.menu));
+    await tester.pumpAndSettle();
+    expect(find.text('Sara El Masry'), findsOneWidget);
+    expect(find.text('Log out'), findsOneWidget);
+  });
+
+  testWidgets('every horse lays out on a narrow phone without overflowing', (
+    tester,
+  ) async {
+    for (final stall in kMemberStalls) {
+      await _pumpReports(tester, stall: stall, width: 320, height: 640);
+      expect(tester.takeException(), isNull, reason: stall.horse!.name);
+      expect(find.text(stall.horse!.name), findsOneWidget);
+    }
+  });
+
+  testWidgets('the dashboard\'s reports button opens the folio', (
+    tester,
+  ) async {
+    _sizeView(tester);
+    imageCache.clear();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: _theme(),
+        onGenerateRoute: const AppRouter().onGenerateRoute,
+        home: HorseDashboardScreen(stall: _marzouk, clock: _clock),
+      ),
+    );
+    // The dashboard's camera keeps animating, so it never settles.
+    for (var i = 0; i < 15; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    await tester.tap(find.bySemanticsLabel('Reports tab'));
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byType(HorseReportsScreen), findsOneWidget);
+    expect(find.text('95.8%'), findsOneWidget);
+  });
+
+  group('goldens', () {
+    testWidgets('reports', (tester) async {
+      await _pumpReports(tester);
+      await expectLater(
+        find.byType(HorseReportsScreen),
+        matchesGoldenFile('goldens/horse_reports.png'),
+      );
+    });
+
+    testWidgets('daily report', (tester) async {
+      // Tall enough to show the whole report without scrolling it.
+      await _pumpDaily(tester, height: 1240);
+      await expectLater(
+        find.byType(DailyReportScreen),
+        matchesGoldenFile('goldens/daily_report.png'),
+      );
+    });
+  });
+}

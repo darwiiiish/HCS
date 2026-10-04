@@ -1,0 +1,181 @@
+name: hcs_app
+description: "A new Flutter project."
+# The following line prevents the package from being accidentally published to
+# pub.dev using `flutter pub publish`. This is preferred for private packages.
+publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+
+# The following defines the version and build number for your application.
+# A version number is three numbers separated by dots, like 1.2.43
+# followed by an optional build number separated by a +.
+# Both the version and the builder number may be overridden in flutter
+# build by specifying --build-name and --build-number, respectively.
+# In Android, build-name is used as versionName while build-number used as versionCode.
+# Read more about Android versioning at https://developer.android.com/studio/publish/versioning
+# In iOS, build-name is used as CFBundleShortVersionString while build-number is used as CFBundleVersion.
+# Read more about iOS versioning at
+# https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
+# In Windows, build-name is used as the major, minor, and patch parts
+# of the product and file versions while build-number is used as the build suffix.
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.3
+
+# Dependencies specify other packages that your package needs in order to work.
+# To automatically upgrade your package dependencies to the latest versions
+# consider running `flutter pub upgrade --major-versions`. Alternatively,
+# dependencies can be manually updated by changing the version numbers below to
+# the latest version available on pub.dev. To see which dependencies have newer
+# versions available, run `flutter pub outdated`.
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # The following adds the Cupertino Icons font to your application.
+  # Use with the CupertinoIcons class for iOS style icons.
+  cupertino_icons: ^1.0.8
+
+  # Wraps the app in device-shaped frames (iPhone, Pixel, etc.) so you can
+  # preview iOS/Android layouts without needing a Mac or emulator.
+  device_preview: ^1.2.0
+  # Pinned exactly, not ^2.3.0: lib/widgets/stable_viewer.dart is a copy of this
+  # package's Flutter3DViewer built on its internal src/ files, so a new
+  # release could break it without any API change to warn us.
+  flutter_3d_controller: 2.3.0
+  # Direct because lib/widgets/stable_page_io.dart builds the phone's webview
+  # itself, to turn off the hybrid composition the package's own viewer
+  # hardcodes. The version actually used is the override below.
+  flutter_inappwebview: ^6.1.5
+  # Plays the looping stable ambience under the horse selection screen.
+  audioplayers: ^6.8.1
+
+# flutter_3d_controller renders the stable model through flutter_inappwebview,
+# and the current stable of that plugin (6.1.5) fails to build here: its
+# Android module still calls `getDefaultProguardFile('proguard-android.txt')`,
+# which the AGP 9.1 this project uses rejects outright. The 6.2.0 beta line
+# fixes precisely that ("[Android] Upgrade to AGP 9"), and the override is on
+# the top-level package so the whole plugin family resolves to one coherent
+# generation rather than a mix. Remove it once 6.2.0 ships stable.
+dependency_overrides:
+  flutter_inappwebview: 6.2.0-beta.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  # The "flutter_lints" package below contains a set of recommended lints to
+  # encourage good coding practices. The lint set provided by the package is
+  # activated in the `analysis_options.yaml` file located at the root of your
+  # package. See that file for information about deactivating specific lint
+  # rules and activating additional ones.
+  flutter_lints: ^6.0.0
+
+  # Generates all the platform-specific launcher icon files from one source image.
+  flutter_launcher_icons: ^0.14.3
+  flutter_native_splash: ^2.4.8
+
+# Configuration for flutter_launcher_icons. Run with:
+#   dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icon/app_icon.png"
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/icon/app_icon.png"
+
+# Configuration for flutter_native_splash. Run with:
+#   dart run flutter_native_splash:create
+# `image` is a 1x1 transparent pixel on purpose: Android 12+ always shows
+# *some* icon on its cold-start splash, so the only way to make that splash
+# invisible (rather than flashing the launcher icon) is to give it nothing
+# to draw. Paired with a background matching AppColors.surface, the splash
+# is then indistinguishable from the login screen's own background and
+# vanishes the instant the first Flutter frame draws.
+flutter_native_splash:
+  color: "#161311"
+  image: "assets/splash/transparent.png"
+  android_12:
+    color: "#161311"
+    image: "assets/splash/transparent.png"
+
+# For information on the generic Dart part of this file, see the
+# following page: https://dart.dev/tools/pub/pubspec
+
+# The following section is specific to Flutter packages.
+flutter:
+
+  # The following line ensures that the Material Icons font is
+  # included with your application, so that you can use the icons in
+  # the material Icons class.
+  uses-material-design: true
+
+  # To add assets to your application, add an assets section, like this:
+  assets:
+    - assets/images/logo.png
+    - assets/images/login_horse.png
+    # Stall-camera stills for the horse dashboard, rendered out of the .blend
+    # by tool/render_stall_cameras.py until the real stall cameras are wired in.
+    - assets/images/stalls/
+    - assets/models/horse_stable_ring.glb
+    - assets/audio/stable_ambience.m4a
+    - assets/audio/horse_greeting.mp3
+    - assets/audio/horse_nudge.mp3
+    - assets/audio/horse_rear_up.mp3
+    - assets/audio/horse_idle.mp3
+
+  # An image asset can refer to one or more resolution-specific "variants", see
+  # https://flutter.dev/to/resolution-aware-images
+
+  # For details regarding adding assets from package dependencies, see
+  # https://flutter.dev/to/asset-from-package
+
+  # To add custom fonts to your application, add a fonts section here,
+  # in this "flutter" section. Each entry in this list should have a
+  # "family" key with the font family name, and a "fonts" key with a
+  # list giving the asset and other descriptors for the font. For
+  # example:
+  # fonts:
+  #   - family: Schyler
+  #     fonts:
+  #       - asset: fonts/Schyler-Regular.ttf
+  #       - asset: fonts/Schyler-Italic.ttf
+  #         style: italic
+  #   - family: Trajan Pro
+  #     fonts:
+  #       - asset: fonts/TrajanPro.ttf
+  #       - asset: fonts/TrajanPro_Bold.ttf
+  #         weight: 700
+  #
+  # For details regarding fonts from package dependencies,
+  # see https://flutter.dev/to/font-from-package
+
+  fonts:
+    - family: Manrope
+      fonts:
+        - asset: assets/fonts/Manrope-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Manrope-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Manrope-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Manrope-Bold.ttf
+          weight: 700
+    - family: Playfair Display
+      fonts:
+        - asset: assets/fonts/PlayfairDisplay-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/PlayfairDisplay-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/PlayfairDisplay-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/PlayfairDisplay-ExtraBold.ttf
+          weight: 800
+    # The telemetry labels on the horse dashboard: times, units, sensor names.
+    - family: JetBrains Mono
+      fonts:
+        - asset: assets/fonts/JetBrainsMono-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/JetBrainsMono-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/JetBrainsMono-Bold.ttf
+          weight: 700
