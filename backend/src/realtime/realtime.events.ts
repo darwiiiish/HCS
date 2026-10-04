@@ -1,0 +1,31 @@
+/**
+ * Every event the API pushes over Socket.IO, by name. The Flutter app
+ * (lib/data/api/realtime_client.dart) and the admin website listen for these
+ * exact strings.
+ */
+export const RealtimeEvent = {
+  /** The member's horse list changed: assigned, unassigned, edited, moved. */
+  stableChanged: 'stable.changed',
+  /** New or corrected events for a horse today: refetch its day. */
+  horseDayUpdated: 'horse.day.updated',
+  /** A daily report was built, regenerated or edited. */
+  reportUpdated: 'report.updated',
+  /** The member was deactivated or had their password reset: sign out. */
+  sessionRevoked: 'session.revoked',
+  /** Admins only: an entity changed; refetch lists of that kind. */
+  adminChanged: 'admin.changed',
+  /** Admins only: a detection was ingested. */
+  ingestEvent: 'ingest.event',
+} as const;
+
+export type AdminEntity =
+  | 'users'
+  | 'horses'
+  | 'stalls'
+  | 'cameras'
+  | 'vision-sources'
+  | 'events'
+  | 'reports';
+
+export const userRoom = (userId: string) => `user:${userId}`;
+export const ADMINS_ROOM = 'admins';

@@ -1,0 +1,49 @@
+# Local development stack: Postgres, the API and the admin website.
+#
+#   docker compose up -d db          # just the database (run api/admin with npm)
+#   docker compose up -d --build     # everything
+#
+# The API listens on :3000 (Swagger at /docs), the admin website on :3001.
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: hcs
+      POSTGRES_PASSWORD: hcs
+      POSTGRES_DB: hcs
+    ports:
+      - "5432:5432"
+    volumes:
+      - hcs-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hcs -d hcs"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: ./backend/.env
+    environment:
+      DATABASE_URL: postgresql://hcs:hcs@db:5432/hcs?schema=public
+    ports:
+      - "3000:3000"
+
+  admin:
+    build:
+      context: ./admin
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:3000
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "3001:3001"
+
+volumes:
+  hcs-db:

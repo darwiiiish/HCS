@@ -1,0 +1,230 @@
+// The stable's source of truth. Members own horses, horses stand in stalls,
+// cameras watch stalls, and the YOLO pipeline turns what the cameras see into
+// horse_events, from which each horse's day and daily reports are built.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  admin
+  member
+}
+
+/// The six coats baked into assets/models/horse_stable_ring.glb. The app
+/// paints the chosen one onto whichever bay of the ring is in front.
+enum CoatPreset {
+  black
+  chestnut
+  pinto
+  dapple_grey
+  grey
+  bay
+}
+
+enum HorseStatus {
+  stabled
+  training
+  turned_out
+  veterinary
+}
+
+enum EventKind {
+  drink
+  feed
+  activity
+  posture
+  care
+}
+
+enum EventSource {
+  vision
+  admin
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  fullName     String   @map("full_name")
+  role         Role     @default(member)
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  horses        Horse[]
+  refreshTokens RefreshToken[]
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash")
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+model Stall {
+  id        String   @id @default(uuid()) @db.Uuid
+  code      String   @unique
+  label     String?
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  horse   Horse?
+  cameras Camera[]
+  stays   HorseStallStay[]
+  events  HorseEvent[]
+
+  @@map("stalls")
+}
+
+model Camera {
+  id        String   @id @default(uuid()) @db.Uuid
+  stallId   String   @map("stall_id") @db.Uuid
+  name      String
+  streamUrl String?  @map("stream_url")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  stall         Stall          @relation(fields: [stallId], references: [id], onDelete: Cascade)
+  visionSources VisionSource[]
+
+  @@index([stallId])
+  @@map("cameras")
+}
+
+/// A horse belongs to at most one member (ownerId) and stands in at most one
+/// stall (stallId is unique), so neither can ever be shared.
+model Horse {
+  id                 String      @id @default(uuid()) @db.Uuid
+  ownerId            String?     @map("owner_id") @db.Uuid
+  stallId            String?     @unique @map("stall_id") @db.Uuid
+  name               String
+  breed              String
+  birthYear          Int         @map("birth_year")
+  heightHands        Decimal     @map("height_hands") @db.Decimal(4, 1)
+  discipline         String
+  coatLabel          String      @map("coat_label")
+  coatPreset         CoatPreset  @map("coat_preset")
+  lineage            String      @default("")
+  status             HorseStatus @default(stabled)
+  dailyWaterTargetL  Decimal     @default(38.5) @map("daily_water_target_l") @db.Decimal(5, 1)
+  dailyFeedKg        Decimal     @default(9.5) @map("daily_feed_kg") @db.Decimal(5, 1)
+  dailyActiveGoalH   Decimal     @default(4) @map("daily_active_goal_h") @db.Decimal(4, 1)
+  dailyCareScheduled Int         @default(5) @map("daily_care_scheduled")
+  groomName          String      @default("") @map("groom_name")
+  createdAt          DateTime    @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime    @updatedAt @map("updated_at") @db.Timestamptz
+
+  owner   User?            @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  stall   Stall?           @relation(fields: [stallId], references: [id], onDelete: SetNull)
+  stays   HorseStallStay[]
+  events  HorseEvent[]
+  reports DailyReport[]
+
+  @@index([ownerId])
+  @@map("horses")
+}
+
+/// Which horse stood in which stall when, so a detection from a stall's
+/// camera is credited to the horse that was there at the time even after
+/// horses have moved. The open stay (endedAt null) mirrors Horse.stallId.
+model HorseStallStay {
+  id        String    @id @default(uuid()) @db.Uuid
+  horseId   String    @map("horse_id") @db.Uuid
+  stallId   String    @map("stall_id") @db.Uuid
+  startedAt DateTime  @default(now()) @map("started_at") @db.Timestamptz
+  endedAt   DateTime? @map("ended_at") @db.Timestamptz
+
+  horse Horse @relation(fields: [horseId], references: [id], onDelete: Cascade)
+  stall Stall @relation(fields: [stallId], references: [id], onDelete: Cascade)
+
+  @@index([stallId, startedAt])
+  @@index([horseId])
+  @@map("horse_stall_stays")
+}
+
+/// Machine credentials for a YOLO pipeline. Only the key's hash is stored.
+model VisionSource {
+  id         String    @id @default(uuid()) @db.Uuid
+  name       String
+  keyPrefix  String    @map("key_prefix")
+  keyHash    String    @unique @map("key_hash")
+  cameraId   String?   @map("camera_id") @db.Uuid
+  isActive   Boolean   @default(true) @map("is_active")
+  lastSeenAt DateTime? @map("last_seen_at") @db.Timestamptz
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  camera Camera? @relation(fields: [cameraId], references: [id], onDelete: SetNull)
+
+  @@map("vision_sources")
+}
+
+/// One thing a horse did, as the vision pipeline detected it or an admin
+/// recorded it. [data] carries the kind-specific fields:
+///   drink    { litres }
+///   feed     { name, kilograms }
+///   activity { name, place: "paddock" | "stall", location?, quality? }
+///   posture  { posture: "standing" | "rolling" | "lying_down" }
+///   care     { task, note }
+model HorseEvent {
+  id         String      @id @default(uuid()) @db.Uuid
+  horseId    String      @map("horse_id") @db.Uuid
+  stallId    String?     @map("stall_id") @db.Uuid
+  kind       EventKind
+  startedAt  DateTime    @map("started_at") @db.Timestamptz
+  endedAt    DateTime?   @map("ended_at") @db.Timestamptz
+  data       Json        @default("{}")
+  confidence Decimal?    @db.Decimal(4, 3)
+  source     EventSource @default(vision)
+  externalId String?     @unique @map("external_id")
+  createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz
+
+  horse Horse  @relation(fields: [horseId], references: [id], onDelete: Cascade)
+  stall Stall? @relation(fields: [stallId], references: [id], onDelete: SetNull)
+
+  @@index([horseId, startedAt])
+  @@map("horse_events")
+}
+
+/// A day in a horse's folio, built from its events after the day ends (and
+/// on demand). An admin may rewrite the words; editedById marks that.
+model DailyReport {
+  id              String   @id @default(uuid()) @db.Uuid
+  horseId         String   @map("horse_id") @db.Uuid
+  date            DateTime @db.Date
+  title           String
+  mood            String
+  wellness        Decimal  @db.Decimal(4, 3)
+  litres          Decimal  @db.Decimal(6, 2)
+  litresTarget    Decimal  @map("litres_target") @db.Decimal(6, 2)
+  kilograms       Decimal  @db.Decimal(6, 2)
+  eaten           Decimal  @db.Decimal(4, 3)
+  activeHours     Decimal  @map("active_hours") @db.Decimal(5, 2)
+  activeGoalHours Decimal  @map("active_goal_hours") @db.Decimal(5, 2)
+  careVisits      Int      @map("care_visits")
+  careScheduled   Int      @map("care_scheduled")
+  moments         Json     @default("[]")
+  editedById      String?  @map("edited_by_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  horse Horse @relation(fields: [horseId], references: [id], onDelete: Cascade)
+
+  @@unique([horseId, date])
+  @@map("daily_reports")
+}
