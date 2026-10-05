@@ -2,10 +2,12 @@
 
 import Link from 'next/link';
 import { FormEvent, useState } from 'react';
+import { LivePlayerModal } from '@/components/live-player';
 import {
   Badge,
   Button,
   Card,
+  dateTime,
   Empty,
   ErrorText,
   Field,
@@ -14,18 +16,38 @@ import {
   Modal,
   PageHeader,
 } from '@/components/ui';
+import { API_URL } from '@/lib/api';
 import { useApiMutation, useStalls } from '@/lib/queries';
 import type { Camera, Stall } from '@/lib/types';
+
+/** A YOLO pipeline not heard from in this long is shown as quiet. */
+const QUIET_AFTER_MS = 5 * 60 * 1000;
+
+/** rtsp://user:secret@host → rtsp://user:•••@host, for showing on screen. */
+function maskPassword(url: string): string {
+  return url.replace(/^(rtsps?:\/\/[^:@/]+:)[^@]*@/i, '$1•••@');
+}
 
 export default function StallsPage() {
   const stalls = useStalls();
   const [editing, setEditing] = useState<Stall | 'new' | null>(null);
   const [camera, setCamera] = useState<{ stall: Stall; camera?: Camera } | null>(null);
+  const [watching, setWatching] = useState<Camera | null>(null);
+  const [newKey, setNewKey] = useState<{ camera: string; key: string } | null>(null);
+
   const remove = useApiMutation<string>((id) => ({ path: `/admin/stalls/${id}`, method: 'DELETE' }), [
     ['stalls'],
   ]);
   const removeCamera = useApiMutation<string>(
     (id) => ({ path: `/admin/cameras/${id}`, method: 'DELETE' }),
+    [['stalls'], ['horses']],
+  );
+  const issueKey = useApiMutation<Camera, { apiKey: string }>(
+    (cam) => ({ path: `/admin/cameras/${cam.id}/key`, method: 'POST' }),
+    [['stalls']],
+  );
+  const revokeKey = useApiMutation<string>(
+    (id) => ({ path: `/admin/cameras/${id}/key`, method: 'DELETE' }),
     [['stalls']],
   );
 
@@ -33,18 +55,20 @@ export default function StallsPage() {
     <>
       <PageHeader
         title="Stalls & cameras"
-        subtitle="The club's stalls, the horse in each, and the cameras the vision models watch."
+        subtitle="The club's stalls, the horse in each, and their cameras: the live feed the horse's owner watches in the app, and the key for the YOLO pipeline that watches it."
         actions={
           <Button variant="primary" onClick={() => setEditing('new')}>
             New stall
           </Button>
         }
       />
-      <ErrorText error={stalls.error ?? remove.error ?? removeCamera.error} />
+      <ErrorText
+        error={stalls.error ?? remove.error ?? removeCamera.error ?? issueKey.error ?? revokeKey.error}
+      />
       {stalls.isPending ? (
         <Loading />
       ) : stalls.data?.length ? (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-4 xl:grid-cols-2">
           {stalls.data.map((stall) => (
             <Card key={stall.id}>
               <div className="mb-3 flex items-start justify-between gap-2">
@@ -75,58 +99,141 @@ export default function StallsPage() {
                       {stall.horse.name}
                     </Link>
                     <span className="text-muted">
-                      {' '}
-                      · {stall.horse.owner?.fullName ?? 'no owner'}
+                      {' · '}
+                      {stall.horse.owner
+                        ? `${stall.horse.owner.fullName} watches its cameras`
+                        : 'no owner to watch its cameras'}
                     </span>
                   </>
                 ) : (
                   <Badge>Empty</Badge>
                 )}
               </p>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">
-                Cameras
-              </p>
-              <ul className="mb-3 space-y-1 text-sm">
-                {stall.cameras.map((cam) => (
-                  <li key={cam.id} className="flex items-center justify-between gap-2">
-                    <span className="min-w-0">
-                      {cam.name}
-                      <span className="block truncate text-xs text-outline">
-                        {cam.id}
-                      </span>
-                    </span>
-                    <span className="flex shrink-0">
-                      <Button variant="ghost" onClick={() => setCamera({ stall, camera: cam })}>
-                        Edit
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        onClick={() =>
-                          confirm(`Remove camera ${cam.name}?`) && removeCamera.mutate(cam.id)
-                        }
-                      >
-                        Remove
-                      </Button>
-                    </span>
-                  </li>
-                ))}
-                {!stall.cameras.length && <li className="text-outline">None yet</li>}
-              </ul>
-              <Button onClick={() => setCamera({ stall })}>Add camera</Button>
+
+              <div className="space-y-3">
+                {stall.cameras.map((cam) => {
+                  const quiet =
+                    !cam.lastSeenAt ||
+                    Date.now() - new Date(cam.lastSeenAt).getTime() > QUIET_AFTER_MS;
+                  return (
+                    <div key={cam.id} className="rounded-xl border border-surface-high p-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="font-semibold">{cam.name}</p>
+                        <div className="flex flex-wrap">
+                          <Button
+                            variant="ghost"
+                            disabled={!cam.streamUrl}
+                            onClick={() => setWatching(cam)}
+                          >
+                            Watch live
+                          </Button>
+                          <Button variant="ghost" onClick={() => setCamera({ stall, camera: cam })}>
+                            Edit
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            onClick={() =>
+                              confirm(`Remove camera ${cam.name}?`) && removeCamera.mutate(cam.id)
+                            }
+                          >
+                            Remove
+                          </Button>
+                        </div>
+                      </div>
+                      <p className="mt-1 break-all font-mono text-xs text-muted">
+                        {cam.streamUrl ? maskPassword(cam.streamUrl) : 'No stream address yet'}
+                      </p>
+                      <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-surface-high pt-3 text-xs">
+                        <span className="font-semibold uppercase tracking-wider text-muted">
+                          YOLO key
+                        </span>
+                        {cam.keyPrefix ? (
+                          <>
+                            <span className="font-mono text-muted">{cam.keyPrefix}…</span>
+                            {quiet ? (
+                              <Badge>Quiet</Badge>
+                            ) : (
+                              <Badge tone="ok">Reporting</Badge>
+                            )}
+                            <span className="text-outline">last heard {dateTime(cam.lastSeenAt)}</span>
+                          </>
+                        ) : (
+                          <span className="text-outline">none</span>
+                        )}
+                        <span className="ml-auto flex">
+                          <Button
+                            variant="ghost"
+                            busy={issueKey.isPending && issueKey.variables?.id === cam.id}
+                            onClick={() => {
+                              if (
+                                cam.keyPrefix &&
+                                !confirm('Replace the key? The pipeline using the old one stops working.')
+                              ) {
+                                return;
+                              }
+                              issueKey.mutate(cam, {
+                                onSuccess: (r) => setNewKey({ camera: cam.name, key: r.apiKey }),
+                              });
+                            }}
+                          >
+                            {cam.keyPrefix ? 'New key' : 'Create key'}
+                          </Button>
+                          {cam.keyPrefix && (
+                            <Button
+                              variant="ghost"
+                              onClick={() =>
+                                confirm('Revoke this key?') && revokeKey.mutate(cam.id)
+                              }
+                            >
+                              Revoke
+                            </Button>
+                          )}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+                {!stall.cameras.length && <p className="text-sm text-outline">No cameras yet.</p>}
+              </div>
+              <Button className="mt-4" onClick={() => setCamera({ stall })}>
+                Add camera
+              </Button>
             </Card>
           ))}
         </div>
       ) : (
-        <Empty>No stalls yet. Add the club&apos;s stalls, then put horses in them.</Empty>
+        <Empty>No stalls yet. Add the club&apos;s stalls, then their cameras and horses.</Empty>
       )}
+
       {editing && (
-        <StallModal
-          stall={editing === 'new' ? undefined : editing}
-          onClose={() => setEditing(null)}
-        />
+        <StallModal stall={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} />
       )}
       {camera && (
         <CameraModal stall={camera.stall} camera={camera.camera} onClose={() => setCamera(null)} />
+      )}
+      {watching && (
+        <LivePlayerModal cameraId={watching.id} name={watching.name} onClose={() => setWatching(null)} />
+      )}
+      {newKey && (
+        <Modal title={`YOLO key for ${newKey.camera}`} onClose={() => setNewKey(null)}>
+          <p className="mb-4 text-sm text-muted">
+            Copy it now: this is the only time it is shown. The pipeline watching this camera
+            sends it as <code className="text-gold">x-api-key</code> to{' '}
+            <code className="text-gold">{API_URL}/ingest/events</code>.
+          </p>
+          <Input
+            readOnly
+            value={newKey.key}
+            onFocus={(e) => e.currentTarget.select()}
+            className="font-mono"
+          />
+          <div className="mt-4 flex justify-end gap-2">
+            <Button onClick={() => navigator.clipboard.writeText(newKey.key)}>Copy</Button>
+            <Button variant="primary" onClick={() => setNewKey(null)}>
+              Done
+            </Button>
+          </div>
+        </Modal>
       )}
     </>
   );
@@ -186,12 +293,12 @@ function CameraModal({
         ? {
             path: `/admin/cameras/${camera.id}`,
             method: 'PATCH',
-            body: { name, streamUrl: streamUrl || null },
+            body: { name, streamUrl: streamUrl.trim() || null },
           }
         : {
             path: '/admin/cameras',
             method: 'POST',
-            body: { stallId: stall.id, name, streamUrl: streamUrl || undefined },
+            body: { stallId: stall.id, name, streamUrl: streamUrl.trim() || undefined },
           },
     [['stalls'], ['horses']],
   );
@@ -202,11 +309,19 @@ function CameraModal({
   return (
     <Modal title={camera ? `Camera ${camera.name}` : `New camera in ${stall.code}`} onClose={onClose}>
       <form onSubmit={submit} className="flex flex-col gap-4">
-        <Field label="Name">
+        <Field label="Name" hint="Shown over the live feed in the app.">
           <Input required value={name} onChange={(e) => setName(e.target.value)} />
         </Field>
-        <Field label="Stream URL" hint="Optional: http(s), rtsp or rtmp.">
-          <Input value={streamUrl} onChange={(e) => setStreamUrl(e.target.value)} />
+        <Field
+          label="RTSP stream address"
+          hint="e.g. rtsp://user:password@192.168.1.20:554/stream1 — the relay pulls it; members never see it."
+        >
+          <Input
+            value={streamUrl}
+            onChange={(e) => setStreamUrl(e.target.value)}
+            placeholder="rtsp://"
+            className="font-mono"
+          />
         </Field>
         <ErrorText error={save.error} />
         <div className="flex justify-end gap-2">

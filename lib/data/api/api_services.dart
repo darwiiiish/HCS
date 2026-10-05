@@ -22,7 +22,7 @@ class ApiServices {
     final realtime = RealtimeClient(baseUrl: url, session: session);
     return ApiServices._(
       ApiAuthService(api),
-      ApiStableRepository(api, realtime),
+      ApiStableRepository(api, realtime, mediaBaseUrl: mediaBaseUrl()),
     );
   }
 

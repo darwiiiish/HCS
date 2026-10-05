@@ -110,7 +110,7 @@ class Horse {
     required this.lineage,
     required this.status,
     this.stallCode,
-    this.streamUrl,
+    this.cameraCount = 0,
   });
 
   factory Horse.fromJson(Map<String, dynamic> json) {
@@ -127,7 +127,7 @@ class Horse {
       lineage: json['lineage'] as String? ?? '',
       status: HorseStatus.fromApi(json['status'] as String?),
       stallCode: stall?['code'] as String?,
-      streamUrl: stall?['streamUrl'] as String?,
+      cameraCount: (stall?['cameras'] as num?)?.toInt() ?? 0,
     );
   }
 
@@ -158,8 +158,9 @@ class Horse {
   /// The club stall the horse stands in, e.g. "A-12"; null if it has none.
   final String? stallCode;
 
-  /// The stall camera's live stream, when the club has wired one up.
-  final String? streamUrl;
+  /// How many of its stall's cameras can be watched live; see
+  /// [StableRepository.camerasFor].
+  final int cameraCount;
 
   /// Where the horse is, as it is painted on a stable door.
   String get plate =>
@@ -179,7 +180,7 @@ class Horse {
       other.lineage == lineage &&
       other.status == status &&
       other.stallCode == stallCode &&
-      other.streamUrl == streamUrl;
+      other.cameraCount == cameraCount;
 
   @override
   int get hashCode => Object.hash(
@@ -194,7 +195,7 @@ class Horse {
     lineage,
     status,
     stallCode,
-    streamUrl,
+    cameraCount,
   );
 }
 

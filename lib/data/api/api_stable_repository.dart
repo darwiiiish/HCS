@@ -1,3 +1,4 @@
+import '../../models/camera_stream.dart';
 import '../../models/horse.dart';
 import '../../models/horse_day.dart';
 import '../../models/horse_report.dart';
@@ -9,10 +10,13 @@ import 'realtime_client.dart';
 /// The member's stable, read from the club's API, with updates pushed over
 /// its socket.
 class ApiStableRepository implements StableRepository {
-  ApiStableRepository(this._api, this._realtime);
+  ApiStableRepository(this._api, this._realtime, {required this.mediaBaseUrl});
 
   final ApiClient _api;
   final RealtimeClient _realtime;
+
+  /// Where the media relay is; camera tickets carry paths relative to it.
+  final Uri mediaBaseUrl;
 
   @override
   Future<List<Horse>> horses() async {
@@ -26,6 +30,17 @@ class ApiStableRepository implements StableRepository {
       '/me/horses/${horse.id}/day',
     );
     return HorseDay.fromJson(body);
+  }
+
+  @override
+  Future<List<CameraStream>> camerasFor(Horse horse) async {
+    final body = await _api.get<List<dynamic>>(
+      '/me/horses/${horse.id}/cameras',
+    );
+    return [
+      for (final c in body)
+        CameraStream.fromJson(c as Map<String, dynamic>, mediaBaseUrl),
+    ];
   }
 
   @override

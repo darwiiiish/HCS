@@ -29,7 +29,7 @@ export interface Horse {
   status: HorseStatus;
   groomName: string;
   targets: { waterLitres: number; feedKg: number; activeHours: number; careVisits: number };
-  stall: { id: string; code: string; label: string | null; streamUrl: string | null } | null;
+  stall: { id: string; code: string; label: string | null; cameras: number } | null;
   owner: { id: string; fullName: string; email: string } | null;
 }
 
@@ -37,7 +37,22 @@ export interface Camera {
   id: string;
   stallId: string;
   name: string;
+  /** The RTSP address the relay pulls; may hold the camera's password. */
   streamUrl: string | null;
+  /** The YOLO key's first characters; null when the camera has none. */
+  keyPrefix: string | null;
+  /** When the camera's YOLO pipeline last posted. */
+  lastSeenAt: string | null;
+  createdAt: string;
+}
+
+/** A ticket to watch a camera through the media relay. */
+export interface StreamTicket {
+  cameraId: string;
+  name: string;
+  path: string;
+  token: string;
+  expiresAt: string;
 }
 
 export interface Stall {
@@ -46,16 +61,6 @@ export interface Stall {
   label: string | null;
   horse: { id: string; name: string; owner: { id: string; fullName: string } | null } | null;
   cameras: Camera[];
-}
-
-export interface VisionSource {
-  id: string;
-  name: string;
-  keyPrefix: string;
-  cameraId: string | null;
-  isActive: boolean;
-  lastSeenAt: string | null;
-  createdAt: string;
 }
 
 export interface HorseEvent {

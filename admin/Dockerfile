@@ -6,7 +6,8 @@ RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund --fetch-ret
 COPY . .
 # Baked into the client bundle: where browsers reach the API.
 ARG NEXT_PUBLIC_API_URL=http://localhost:3000
-ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+ARG NEXT_PUBLIC_MEDIA_URL=http://localhost:8888
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL NEXT_PUBLIC_MEDIA_URL=$NEXT_PUBLIC_MEDIA_URL
 RUN npm run build
 
 FROM node:22-alpine

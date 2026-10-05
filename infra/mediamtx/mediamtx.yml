@@ -1,0 +1,51 @@
+# The media relay (MediaMTX) between the stall cameras and the people
+# watching them. Members and admins never reach a camera directly: the relay
+# pulls a camera's RTSP feed while someone is watching it, and serves it as
+# HLS to the app and the admin website.
+#
+# Every camera is the path cam-<camera id>. Nothing about a camera is set
+# here: when the first viewer arrives, the relay asks the API for the
+# camera's RTSP address (GET /media/source/<id>, with MEDIA_SECRET) and
+# republishes it into itself; it stops pulling soon after the last one
+# leaves. So adding, editing or removing a camera in the admin website needs
+# no change here, and survives the relay restarting.
+#
+# Who may watch is the API's call too (POST /media/auth): a viewer sends the
+# ticket the API gave them (Authorization: Bearer <ticket>), which is checked
+# against who owns the horse in that camera's stall right now.
+
+logLevel: info
+
+authMethod: http
+authHTTPAddress: http://api:3000/media/auth
+
+# Serve viewers over HLS only. RTSP stays on for the relay republishing to
+# itself, and for YOLO pipelines that read a camera through the relay with
+# its key (rtsp://yolo:<camera key>@<host>:8554/cam-<id>).
+rtsp: true
+rtspAddress: :8554
+rtmp: false
+webrtc: false
+srt: false
+api: false
+
+hls: true
+hlsAddress: :8888
+hlsAllowOrigins: ["*"]
+# Plain fMP4 segments: played by ExoPlayer (Android), AVPlayer (iOS) and
+# hls.js (the admin website) alike, a few seconds behind live.
+hlsVariant: fmp4
+hlsSegmentCount: 7
+hlsSegmentDuration: 1s
+
+paths:
+  "~^cam-([0-9a-f-]{36})$":
+    runOnDemand: >-
+      sh -c 'exec ffmpeg -hide_banner -loglevel warning
+      -rtsp_transport tcp
+      -i "$(wget -qO- --header="x-media-secret: $MEDIA_SECRET" http://api:3000/media/source/$G1)"
+      -c copy -f rtsp -rtsp_transport tcp
+      "rtsp://relay:$MEDIA_SECRET@localhost:$RTSP_PORT/$MTX_PATH"'
+    runOnDemandRestart: true
+    runOnDemandStartTimeout: 20s
+    runOnDemandCloseAfter: 20s

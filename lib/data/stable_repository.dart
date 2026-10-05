@@ -1,3 +1,4 @@
+import '../models/camera_stream.dart';
 import '../models/horse.dart';
 import '../models/horse_day.dart';
 import '../models/horse_report.dart';
@@ -16,6 +17,10 @@ abstract interface class StableRepository {
 
   /// Everything the stall's cameras recorded about [horse] today.
   Future<HorseDay> dayFor(Horse horse);
+
+  /// The stall cameras [horse]'s owner can watch live, each with a ticket;
+  /// empty when its stall has none. Tickets expire: read again for new ones.
+  Future<List<CameraStream>> camerasFor(Horse horse);
 
   /// [horse]'s daily reports, newest first; today's, built live, leads.
   Future<List<DailyReport>> folioFor(Horse horse);

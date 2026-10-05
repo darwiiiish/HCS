@@ -23,7 +23,6 @@ export type AdminEntity =
   | 'horses'
   | 'stalls'
   | 'cameras'
-  | 'vision-sources'
   | 'events'
   | 'reports';
 

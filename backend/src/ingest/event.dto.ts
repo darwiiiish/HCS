@@ -10,7 +10,6 @@ import {
   IsObject,
   IsOptional,
   IsString,
-  IsUUID,
   Max,
   MaxLength,
   Min,
@@ -19,20 +18,11 @@ import {
 import { num } from '../common/number';
 
 /**
- * One detection from a YOLO pipeline. The stall is named by camera (or the
- * source's own camera) or by stall code; the server works out which horse
- * was standing there at [startedAt].
+ * One detection from the YOLO pipeline watching a camera. The camera is the
+ * one the key belongs to; the server works out which horse was standing in
+ * its stall at [startedAt].
  */
 export class IngestEventDto {
-  @IsOptional()
-  @IsUUID()
-  cameraId?: string;
-
-  @IsOptional()
-  @IsString()
-  @MaxLength(32)
-  stallCode?: string;
-
   @IsEnum(EventKind)
   kind: EventKind;
 

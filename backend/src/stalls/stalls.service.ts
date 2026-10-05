@@ -4,14 +4,10 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import { cameraView } from '../cameras/camera.dto';
 import { PrismaService } from '../prisma/prisma.service';
 import { RealtimeService } from '../realtime/realtime.service';
-import {
-  CreateCameraDto,
-  CreateStallDto,
-  UpdateCameraDto,
-  UpdateStallDto,
-} from './stall.dto';
+import { CreateStallDto, UpdateStallDto } from './stall.dto';
 
 const stallView = {
   horse: {
@@ -21,7 +17,7 @@ const stallView = {
       owner: { select: { id: true, fullName: true } },
     },
   },
-  cameras: { orderBy: { name: 'asc' } },
+  cameras: { select: cameraView, orderBy: { name: 'asc' } },
 } satisfies Prisma.StallInclude;
 
 @Injectable()
@@ -88,46 +84,6 @@ export class StallsService {
     }
     await this.prisma.stall.delete({ where: { id } });
     this.realtime.adminChanged('stalls');
-  }
-
-  async createCamera(body: CreateCameraDto) {
-    await this.get(body.stallId);
-    const camera = await this.prisma.camera.create({
-      data: {
-        stallId: body.stallId,
-        name: body.name.trim(),
-        streamUrl: body.streamUrl || null,
-      },
-    });
-    this.realtime.adminChanged('cameras');
-    return camera;
-  }
-
-  async updateCamera(id: string, body: UpdateCameraDto) {
-    await this.camera(id);
-    if (body.stallId) await this.get(body.stallId);
-    const camera = await this.prisma.camera.update({
-      where: { id },
-      data: {
-        stallId: body.stallId,
-        name: body.name?.trim(),
-        streamUrl: body.streamUrl === null ? null : body.streamUrl,
-      },
-    });
-    this.realtime.adminChanged('cameras');
-    return camera;
-  }
-
-  async removeCamera(id: string): Promise<void> {
-    await this.camera(id);
-    await this.prisma.camera.delete({ where: { id } });
-    this.realtime.adminChanged('cameras');
-  }
-
-  private async camera(id: string) {
-    const camera = await this.prisma.camera.findUnique({ where: { id } });
-    if (!camera) throw new NotFoundException('Camera not found');
-    return camera;
   }
 }
 

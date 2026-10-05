@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
 
+import '../../models/camera_stream.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_fonts.dart';
 import '../../widgets/camera/camera_clock.dart';
 import '../../widgets/camera/live_badge.dart';
+import '../../widgets/camera/no_feed_badge.dart';
+import '../../widgets/camera/stream_video.dart';
 import '../../widgets/tint_dot.dart';
 import 'dashboard_chrome.dart';
 
-/// The stall camera, CAM 01: the horse over its door, with what it is doing
-/// now. A still for the time being — see the note on [HorseDashboardScreen].
+/// The stall camera: the horse over its door, live, with what it is doing
+/// now. [stream] is played over [frame], a still of the stall, which shows
+/// while the feed connects and stands in when the stall has no camera; the
+/// badge in the corner says which the member is looking at.
 class LiveFeed extends StatefulWidget {
   const LiveFeed({
     super.key,
@@ -16,9 +21,18 @@ class LiveFeed extends StatefulWidget {
     required this.status,
     required this.clock,
     required this.onExpand,
+    this.stream,
+    this.onStreamFailed,
   });
 
   final String frame;
+
+  /// The stall camera's live feed; null when the stall has none.
+  final CameraStream? stream;
+
+  /// The feed could not be played (e.g. its ticket ran out).
+  final VoidCallback? onStreamFailed;
+
   final String status;
   final DateTime Function() clock;
   final VoidCallback onExpand;
@@ -35,10 +49,25 @@ class _LiveFeedState extends State<LiveFeed>
     duration: const Duration(seconds: 18),
   )..repeat(reverse: true);
 
+  bool _live = false;
+  bool _offline = false;
+
+  @override
+  void didUpdateWidget(LiveFeed oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.stream?.token != widget.stream?.token) _offline = false;
+  }
+
   @override
   void dispose() {
     _drift.dispose();
     super.dispose();
+  }
+
+  Widget get _badge {
+    if (widget.stream == null) return const NoFeedBadge(label: 'NO CAMERA');
+    if (_live) return const LiveBadge();
+    return NoFeedBadge(label: _offline ? 'OFFLINE' : 'CONNECTING');
   }
 
   @override
@@ -87,6 +116,15 @@ class _LiveFeedState extends State<LiveFeed>
                       gaplessPlayback: true,
                     ),
                   ),
+                  if (widget.stream case final stream?)
+                    StreamVideo(
+                      stream: stream,
+                      onLive: (live) => setState(() => _live = live),
+                      onFailed: () {
+                        setState(() => _offline = true);
+                        widget.onStreamFailed?.call();
+                      },
+                    ),
                   // Just enough shade top and bottom to hold the chips.
                   const DecoratedBox(
                     decoration: BoxDecoration(
@@ -103,11 +141,14 @@ class _LiveFeedState extends State<LiveFeed>
                       ),
                     ),
                   ),
-                  const Positioned(top: 14, left: 14, child: LiveBadge()),
+                  Positioned(top: 14, left: 14, child: _badge),
                   Positioned(
                     top: 16,
                     right: 16,
-                    child: CameraClock(camera: 'CAM 01', clock: widget.clock),
+                    child: CameraClock(
+                      camera: widget.stream?.name.toUpperCase() ?? 'CAM 01',
+                      clock: widget.clock,
+                    ),
                   ),
                   Positioned(
                     left: 14,

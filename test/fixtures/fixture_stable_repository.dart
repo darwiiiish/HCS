@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:hcs_app/data/stable_repository.dart';
 import 'package:hcs_app/data/stable_update.dart';
+import 'package:hcs_app/models/camera_stream.dart';
 import 'package:hcs_app/models/horse.dart';
 import 'package:hcs_app/models/horse_day.dart';
 import 'package:hcs_app/models/horse_report.dart';
@@ -29,6 +30,7 @@ class FixtureStableRepository implements StableRepository {
   int horseReads = 0;
   int dayReads = 0;
   int folioReads = 0;
+  int cameraReads = 0;
 
   /// Acts as the club pushing [update].
   void push(StableUpdate update) => _updates.add(update);
@@ -43,6 +45,15 @@ class FixtureStableRepository implements StableRepository {
   Future<HorseDay> dayFor(Horse horse) async {
     dayReads++;
     return kFixtureHorseDay;
+  }
+
+  /// The stall cameras, none by default: tests have no relay to play from.
+  List<CameraStream> cameras = const [];
+
+  @override
+  Future<List<CameraStream>> camerasFor(Horse horse) async {
+    cameraReads++;
+    return cameras;
   }
 
   @override

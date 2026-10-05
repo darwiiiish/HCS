@@ -3,6 +3,9 @@
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3000';
 
+/** Where the media relay serves live camera video (HLS). */
+export const MEDIA_URL = process.env.NEXT_PUBLIC_MEDIA_URL ?? 'http://localhost:8888';
+
 const REFRESH_KEY = 'hcs.admin.refreshToken';
 
 export class ApiError extends Error {

@@ -58,7 +58,7 @@ describe('vision ingest', () => {
       where: { horseId },
       data: { startedAt: new Date(yesterdayAt(0)) },
     });
-    apiKey = (await as('/admin/vision-sources', { name: 'YOLO stall cams' })).body.apiKey;
+    apiKey = (await as(`/admin/cameras/${cameraId}/key`, {})).body.apiKey;
   });
   afterAll(() => h.close());
 
@@ -70,13 +70,26 @@ describe('vision ingest', () => {
     await h.http().post('/ingest/events').send({ events: [] }).expect(401);
   });
 
+  it('stops taking a key once the admin issues a new one or revokes it', async () => {
+    const old = apiKey;
+    apiKey = (
+      await h.http().post(`/admin/cameras/${cameraId}/key`).set(bearer(admin)).expect(201)
+    ).body.apiKey;
+    await h.http().post('/ingest/heartbeat').set('x-api-key', old).expect(401);
+    await h.http().post('/ingest/heartbeat').set('x-api-key', apiKey).expect(204);
+
+    const camera = await h.prisma.camera.findUniqueOrThrow({ where: { id: cameraId } });
+    expect(camera.lastSeenAt).not.toBeNull();
+    expect(camera.keyHash).not.toContain(apiKey);
+  });
+
   it('credits detections to the horse in the stall and builds its day', async () => {
     const res = await ingest([
-      { cameraId, kind: 'drink', startedAt: todayAt(0, 5), endedAt: todayAt(0, 7), data: { litres: 6 }, confidence: 0.9, externalId: 'd1' },
-      { stallCode: 'B-2', kind: 'drink', startedAt: todayAt(0, 30), endedAt: todayAt(0, 31), data: { litres: 4 }, externalId: 'd2' },
-      { cameraId, kind: 'feed', startedAt: todayAt(0, 40), endedAt: todayAt(0, 55), data: { name: 'Morning Mash', kilograms: 2.5 }, externalId: 'f1' },
-      { cameraId, kind: 'posture', startedAt: todayAt(0, 10), data: { posture: 'standing' }, externalId: 'p1' },
-      { cameraId, kind: 'posture', startedAt: todayAt(0, 50), data: { posture: 'lying_down' }, externalId: 'p2' },
+      { kind: 'drink', startedAt: todayAt(0, 5), endedAt: todayAt(0, 7), data: { litres: 6 }, confidence: 0.9, externalId: 'd1' },
+      { kind: 'drink', startedAt: todayAt(0, 30), endedAt: todayAt(0, 31), data: { litres: 4 }, externalId: 'd2' },
+      { kind: 'feed', startedAt: todayAt(0, 40), endedAt: todayAt(0, 55), data: { name: 'Morning Mash', kilograms: 2.5 }, externalId: 'f1' },
+      { kind: 'posture', startedAt: todayAt(0, 10), data: { posture: 'standing' }, externalId: 'p1' },
+      { kind: 'posture', startedAt: todayAt(0, 50), data: { posture: 'lying_down' }, externalId: 'p2' },
     ]).expect(200);
     expect(res.body).toEqual({ accepted: 5, duplicates: 0, skipped: [] });
 
@@ -94,21 +107,20 @@ describe('vision ingest', () => {
 
   it('ignores repeats and explains what it skipped', async () => {
     const res = await ingest([
-      { cameraId, kind: 'drink', startedAt: todayAt(0, 5), endedAt: todayAt(0, 7), data: { litres: 6 }, externalId: 'd1' },
-      { cameraId, kind: 'drink', startedAt: todayAt(0, 8), endedAt: todayAt(0, 9), data: { litres: 1 }, confidence: 0.2 },
-      { cameraId, kind: 'feed', startedAt: todayAt(0, 8), data: { name: 'Hay', kilograms: 1 } },
-      { stallCode: 'NOPE', kind: 'drink', startedAt: todayAt(0, 8), endedAt: todayAt(0, 9), data: { litres: 1 } },
-      { cameraId, kind: 'drink', startedAt: todayAt(0, 8), endedAt: todayAt(0, 9), data: {} },
+      { kind: 'drink', startedAt: todayAt(0, 5), endedAt: todayAt(0, 7), data: { litres: 6 }, externalId: 'd1' },
+      { kind: 'drink', startedAt: todayAt(0, 8), endedAt: todayAt(0, 9), data: { litres: 1 }, confidence: 0.2 },
+      { kind: 'feed', startedAt: todayAt(0, 8), data: { name: 'Hay', kilograms: 1 } },
+      { kind: 'drink', startedAt: todayAt(0, 8), endedAt: todayAt(0, 9), data: {} },
     ]).expect(200);
     expect(res.body.accepted).toBe(0);
     expect(res.body.duplicates).toBe(1);
-    expect(res.body.skipped.map((s: { index: number }) => s.index)).toEqual([1, 2, 3, 4]);
+    expect(res.body.skipped.map((s: { index: number }) => s.index)).toEqual([1, 2, 3]);
   });
 
   it('files a report for a finished day when late detections arrive', async () => {
     await ingest([
-      { cameraId, kind: 'drink', startedAt: yesterdayAt(9), endedAt: yesterdayAt(9, 2), data: { litres: 30 } },
-      { cameraId, kind: 'activity', startedAt: yesterdayAt(10), endedAt: yesterdayAt(12), data: { name: 'Paddock Free Roam', place: 'paddock', location: 'Meadow Paddock' } },
+      { kind: 'drink', startedAt: yesterdayAt(9), endedAt: yesterdayAt(9, 2), data: { litres: 30 } },
+      { kind: 'activity', startedAt: yesterdayAt(10), endedAt: yesterdayAt(12), data: { name: 'Paddock Free Roam', place: 'paddock', location: 'Meadow Paddock' } },
     ]).expect(200);
 
     const folio = await h.http().get(`/me/horses/${horseId}/reports`).set(bearer(member)).expect(200);

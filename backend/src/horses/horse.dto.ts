@@ -23,12 +23,7 @@ export const horseView = {
       id: true,
       code: true,
       label: true,
-      cameras: {
-        select: { streamUrl: true },
-        where: { streamUrl: { not: null } },
-        orderBy: { name: 'asc' },
-        take: 1,
-      },
+      _count: { select: { cameras: { where: { streamUrl: { not: null } } } } },
     },
   },
 } satisfies Prisma.HorseInclude;
@@ -59,8 +54,8 @@ export interface HorseDto {
     id: string;
     code: string;
     label: string | null;
-    /** The stall camera's live stream, when one is configured. */
-    streamUrl: string | null;
+    /** How many of the stall's cameras can be watched live. */
+    cameras: number;
   } | null;
   owner: { id: string; fullName: string; email: string } | null;
 }
@@ -90,7 +85,7 @@ export function toHorseDto(horse: HorseWithView, today = new Date()): HorseDto {
           id: horse.stall.id,
           code: horse.stall.code,
           label: horse.stall.label,
-          streamUrl: horse.stall.cameras[0]?.streamUrl ?? null,
+          cameras: horse.stall._count.cameras,
         }
       : null,
     owner: horse.owner,

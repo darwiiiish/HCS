@@ -40,6 +40,19 @@ export class AppConfig {
     return process.env.NODE_ENV !== 'production';
   }
 
+  /**
+   * Shared with the media relay: it proves the relay's own requests (the
+   * camera's RTSP address, its republishing of the feed) to the API.
+   */
+  get mediaSecret(): string {
+    return this.required('MEDIA_SECRET');
+  }
+
+  /** How long a ticket to watch a camera lasts, in seconds. */
+  get streamTicketTtlSeconds(): number {
+    return Number(this.config.get('STREAM_TICKET_TTL_SECONDS') ?? 4 * 60 * 60);
+  }
+
   get clubTimezone(): string {
     return this.config.get<string>('CLUB_TIMEZONE') ?? 'UTC';
   }

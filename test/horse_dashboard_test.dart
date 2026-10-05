@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hcs_app/config/stall_camera.dart';
+import 'package:hcs_app/models/camera_stream.dart';
 import 'package:hcs_app/models/horse.dart';
 import 'package:hcs_app/models/horse_day.dart';
 import 'package:hcs_app/models/member.dart';
@@ -40,6 +41,7 @@ Future<void> _pumpDashboard(
   WidgetTester tester, {
   Horse? horse,
   Member member = Member.guest,
+  FixtureStableRepository? repository,
   double width = 390,
   double height = 844,
 }) async {
@@ -70,7 +72,7 @@ Future<void> _pumpDashboard(
       onGenerateRoute: fixtureRouter().onGenerateRoute,
       home: HorseDashboardScreen(
         horse: target,
-        repository: FixtureStableRepository(),
+        repository: repository ?? FixtureStableRepository(),
         clock: () => DateTime(2026, 9, 27, 16, 42, 7),
         member: member,
       ),
@@ -130,7 +132,9 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('MARZOUK'), findsOneWidget);
-    expect(find.text('LIVE'), findsOneWidget);
+    // The fixture stall has no camera: the still must not pass for live.
+    expect(find.text('NO CAMERA'), findsOneWidget);
+    expect(find.text('LIVE'), findsNothing);
     expect(find.text('Resting'), findsOneWidget);
     expect(find.text('SCORE'), findsOneWidget);
     expect(find.text('Vitality'), findsOneWidget);
@@ -138,6 +142,30 @@ void main() {
     expect(find.text('5/5 Done'), findsOneWidget);
     expect(find.text('Behaviour Timeline'), findsOneWidget);
     expect(find.text('16:00 · Now'), findsOneWidget);
+  });
+
+  testWidgets('a stall camera that will not play says so, and is asked for '
+      'again', (tester) async {
+    final stable = FixtureStableRepository()
+      ..cameras = [
+        CameraStream(
+          cameraId: 'cam-1',
+          name: 'Stall cam',
+          url: Uri.parse('http://relay.test/cam-1/index.m3u8'),
+          token: 'ticket',
+          expiresAt: DateTime(2026, 9, 27, 20),
+        ),
+      ];
+    await _pumpDashboard(tester, repository: stable);
+    await _settle(tester);
+
+    // No video engine under flutter_test, so the feed drops at once.
+    expect(find.text('OFFLINE'), findsOneWidget);
+    expect(find.text('STALL CAM · 16:42:07'), findsOneWidget);
+    final reads = stable.cameraReads;
+
+    await tester.pump(const Duration(seconds: 11));
+    expect(stable.cameraReads, reads + 1);
   });
 
   testWidgets('every horse in the ring lays out without overflowing', (

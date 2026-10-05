@@ -1,6 +1,7 @@
 // The stable's source of truth. Members own horses, horses stand in stalls,
-// cameras watch stalls, and the YOLO pipeline turns what the cameras see into
-// horse_events, from which each horse's day and daily reports are built.
+// cameras watch stalls: the media relay streams them to the horse's owner,
+// and the YOLO pipeline turns what they see into horse_events, from which
+// each horse's day and daily reports are built.
 
 generator client {
   provider = "prisma-client-js"
@@ -92,16 +93,23 @@ model Stall {
   @@map("stalls")
 }
 
+/// A stall camera. [streamUrl] is where the media relay pulls its RTSP feed
+/// from; it may carry the camera's password, so it is only ever shown to
+/// admins, and members watch through the relay instead. The key is what the
+/// YOLO pipeline watching this camera posts its detections with: only its
+/// hash is kept.
 model Camera {
-  id        String   @id @default(uuid()) @db.Uuid
-  stallId   String   @map("stall_id") @db.Uuid
-  name      String
-  streamUrl String?  @map("stream_url")
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  id         String    @id @default(uuid()) @db.Uuid
+  stallId    String    @map("stall_id") @db.Uuid
+  name       String
+  streamUrl  String?   @map("stream_url")
+  keyPrefix  String?   @map("key_prefix")
+  keyHash    String?   @unique @map("key_hash")
+  lastSeenAt DateTime? @map("last_seen_at") @db.Timestamptz
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz
 
-  stall         Stall          @relation(fields: [stallId], references: [id], onDelete: Cascade)
-  visionSources VisionSource[]
+  stall Stall @relation(fields: [stallId], references: [id], onDelete: Cascade)
 
   @@index([stallId])
   @@map("cameras")
@@ -156,22 +164,6 @@ model HorseStallStay {
   @@index([stallId, startedAt])
   @@index([horseId])
   @@map("horse_stall_stays")
-}
-
-/// Machine credentials for a YOLO pipeline. Only the key's hash is stored.
-model VisionSource {
-  id         String    @id @default(uuid()) @db.Uuid
-  name       String
-  keyPrefix  String    @map("key_prefix")
-  keyHash    String    @unique @map("key_hash")
-  cameraId   String?   @map("camera_id") @db.Uuid
-  isActive   Boolean   @default(true) @map("is_active")
-  lastSeenAt DateTime? @map("last_seen_at") @db.Timestamptz
-  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz
-
-  camera Camera? @relation(fields: [cameraId], references: [id], onDelete: SetNull)
-
-  @@map("vision_sources")
 }
 
 /// One thing a horse did, as the vision pipeline detected it or an admin

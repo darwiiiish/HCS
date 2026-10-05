@@ -11,12 +11,7 @@ import {
 } from '@nestjs/common';
 import { Role } from '@prisma/client';
 import { Roles } from '../common/decorators';
-import {
-  CreateCameraDto,
-  CreateStallDto,
-  UpdateCameraDto,
-  UpdateStallDto,
-} from './stall.dto';
+import { CreateStallDto, UpdateStallDto } from './stall.dto';
 import { StallsService } from './stalls.service';
 
 @Roles(Role.admin)
@@ -48,24 +43,5 @@ export class AdminStallsController {
   @HttpCode(204)
   async remove(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
     await this.stalls.remove(id);
-  }
-
-  @Post('cameras')
-  createCamera(@Body() body: CreateCameraDto) {
-    return this.stalls.createCamera(body);
-  }
-
-  @Patch('cameras/:id')
-  updateCamera(
-    @Param('id', ParseUUIDPipe) id: string,
-    @Body() body: UpdateCameraDto,
-  ) {
-    return this.stalls.updateCamera(id, body);
-  }
-
-  @Delete('cameras/:id')
-  @HttpCode(204)
-  async removeCamera(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
-    await this.stalls.removeCamera(id);
   }
 }

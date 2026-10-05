@@ -13,3 +13,12 @@ String apiBaseUrl() {
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
   return onEmulator ? 'http://10.0.2.2:3000' : 'http://localhost:3000';
 }
+
+/// Where the club's media relay serves live camera video, from
+/// `--dart-define=MEDIA_BASE_URL=...`; by default the API's host on port
+/// 8888, which is where docker-compose puts it.
+Uri mediaBaseUrl() {
+  const configured = String.fromEnvironment('MEDIA_BASE_URL');
+  if (configured.isNotEmpty) return Uri.parse(configured);
+  return Uri.parse(apiBaseUrl()).replace(port: 8888, path: '/');
+}

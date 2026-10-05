@@ -4,7 +4,7 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
-import { EventKind, EventSource, Prisma, VisionSource } from '@prisma/client';
+import { Camera, EventKind, EventSource, Prisma } from '@prisma/client';
 import { ClubClock } from '../common/club-clock';
 import { AppConfig } from '../config/app-config';
 import { EventData, parseEventData } from '../days/event-data';
@@ -46,20 +46,16 @@ export class EventsService {
     private readonly realtime: RealtimeService,
   ) {}
 
-  async ingest(source: VisionSource, batch: IngestBatchDto): Promise<IngestResult> {
+  /** A batch of detections from the pipeline watching [camera]. */
+  async ingest(camera: Camera, batch: IngestBatchDto): Promise<IngestResult> {
     const skipped: IngestResult['skipped'] = [];
     const rows: Row[] = [];
-    const stallOf = this.stallResolver(source);
+    const stallId = camera.stallId;
 
     for (const [index, event] of batch.events.entries()) {
       const checked = this.check(event);
       if (!checked.ok) {
         skipped.push({ index, reason: checked.reason });
-        continue;
-      }
-      const stallId = await stallOf(event);
-      if (!stallId) {
-        skipped.push({ index, reason: 'unknown camera or stall' });
         continue;
       }
       const horseId = await this.horseInStallAt(stallId, checked.startedAt);
@@ -156,34 +152,6 @@ export class EventsService {
     const parsed = parseEventData(event.kind, event.data);
     if ('error' in parsed) return fail(parsed.error);
     return { ok: true, startedAt, endedAt, data: parsed.data };
-  }
-
-  /** Finds a detection's stall, caching lookups for the batch. */
-  private stallResolver(source: VisionSource) {
-    const byCamera = new Map<string, string | null>();
-    const byCode = new Map<string, string | null>();
-    return async (event: IngestEventDto): Promise<string | null> => {
-      const cameraId = event.cameraId ?? source.cameraId;
-      if (cameraId) {
-        if (!byCamera.has(cameraId)) {
-          const camera = await this.prisma.camera.findUnique({
-            where: { id: cameraId },
-          });
-          byCamera.set(cameraId, camera?.stallId ?? null);
-        }
-        return byCamera.get(cameraId)!;
-      }
-      if (event.stallCode) {
-        if (!byCode.has(event.stallCode)) {
-          const stall = await this.prisma.stall.findUnique({
-            where: { code: event.stallCode },
-          });
-          byCode.set(event.stallCode, stall?.id ?? null);
-        }
-        return byCode.get(event.stallCode)!;
-      }
-      return null;
-    };
   }
 
   /** The horse that was standing in [stallId] at [at]. */

@@ -51,6 +51,7 @@ dependencies:
   dio: ^5.11.1
   flutter_secure_storage: ^11.2.0
   socket_io_client: ^3.1.6
+  video_player: ^2.14.1
 
 # flutter_3d_controller renders the stable model through flutter_inappwebview,
 # and the current stable of that plugin (6.1.5) fails to build here: its

@@ -7,8 +7,10 @@ everything from an admin website. The figures come from YOLO vision models
 watching the stall cameras.
 
 ```
- YOLO pipelines ──x-api-key──► POST /ingest/events ─┐
-                                                    ▼
+ Stall cameras ──RTSP──► Media relay (MediaMTX) ──HLS + ticket──► app / admin
+                              │ asks the API: camera address? may they watch?
+ YOLO pipelines ──camera key──► POST /ingest/events ─┐
+                                                     ▼
  Admin website (admin/) ──REST──►  API (backend/) ──Prisma──► PostgreSQL
  Flutter app   (lib/)   ──REST──►        │
         ▲  ▲                             │ Socket.IO: tells clients what changed
@@ -19,7 +21,8 @@ watching the stall cameras.
 |---|---|---|
 | `lib/`, `test/` | The mobile app | Flutter, dio, socket_io_client |
 | `backend/` | The API, the database schema, ingest and reports | NestJS 11, Prisma 6, PostgreSQL 17, Socket.IO |
-| `admin/` | The admin website | Next.js 15, React Query, Tailwind 4 |
+| `admin/` | The admin website | Next.js 15, React Query, Tailwind 4, hls.js |
+| `infra/mediamtx/` | The media relay's configuration (and a fake camera) | MediaMTX |
 
 ## Data model
 
@@ -30,8 +33,8 @@ watching the stall cameras.
 - A horse stands in at most **one stall**, and a stall holds at most one
   horse. Each move is recorded, so a detection is credited to whichever horse
   was in the stall at that moment.
-- **Cameras** belong to stalls. **Vision sources** are the API keys the YOLO
-  pipelines post with.
+- **Cameras** belong to stalls. Each has the RTSP address of its feed, and
+  optionally a key for the YOLO pipeline that watches it.
 - **Horse events** are what the pipelines detect: drinks, feeds, activity,
   postures and care visits. A horse's day is computed from them as it
   happens. A **daily report** is filed for each finished day.
@@ -50,9 +53,53 @@ changed. They refetch it.
 | `report.updated` | the owner and admins | refreshes the reports |
 | `session.revoked` | the member | signs out (after deactivation or a password reset) |
 
+## Live stall cameras
+
+An admin gives each camera its RTSP address (Stalls & cameras). The owner of
+the horse in that stall watches it live on the horse's dashboard. Moving the
+horse, or handing it to another member, moves who can watch.
+
+Nobody connects to a camera directly. The media relay (`media` in
+docker-compose, MediaMTX) pulls a camera's feed only while someone is
+watching, and serves it as HLS on port 8888. To decide who may watch, the
+relay asks the API:
+
+1. The app asks the API for a ticket (`GET /me/horses/:id/cameras`). The
+   ticket is a short-lived token naming one camera. The response never
+   contains the RTSP address, which may hold the camera's password.
+2. The app plays `http://<relay>:8888/cam-<id>/index.m3u8` and sends the
+   ticket as `Authorization: Bearer …`.
+3. For each new viewer, the relay calls `POST /media/auth`. The API admits
+   them only if the ticket's member owns the horse in that camera's stall at
+   that moment.
+4. On the first viewer, the relay calls `GET /media/source/:id`, protected by
+   `MEDIA_SECRET`, to learn the RTSP address, and starts pulling it.
+
+The camera must be reachable from the machine running the relay. Members'
+phones only need to reach the relay. To try it without a camera, start the
+fake one (`docker compose --profile demo up -d`). Then give a camera the
+address `rtsp://demo-camera:8554/stall`.
+
 ## Running it locally
 
 Prerequisites: Docker, Node 22+, Flutter.
+
+The quickest way is to run everything in containers:
+
+```bash
+cp .env.example .env              # set MEDIA_SECRET to a long random string
+cp backend/.env.example backend/.env   # set JWT_ACCESS_SECRET and SEED_ADMIN_*
+docker compose --profile demo up -d --build
+cd backend && npm install && npm run seed   # the first admin (once)
+```
+
+| Service | Address |
+|---|---|
+| Admin website | http://localhost:3001 |
+| API (contract at `/docs`) | http://localhost:3000 |
+| Live camera relay (HLS) | http://localhost:8888 |
+
+To work on the API or the admin website, run them with npm instead:
 
 ```bash
 # 1. Database
@@ -79,21 +126,26 @@ flutter run --dart-define=API_BASE_URL=https://api.example.com   # any API
 ```
 
 On the Android emulator the app's default API address is `http://10.0.2.2:3000`
-(the host machine); everywhere else it is `http://localhost:3000`. A release
-build must be given `API_BASE_URL`.
+(the host machine); everywhere else it is `http://localhost:3000`. The relay is
+assumed to be on the same host, port 8888, unless you pass `MEDIA_BASE_URL`. A
+release build must be given `API_BASE_URL` (and `MEDIA_BASE_URL` if the relay
+is somewhere else).
 
-Or run the whole stack in containers: `docker compose up -d --build`. This
-needs `backend/.env`, and runs the migrations on start.
+Live video plays on Android and iOS. The desktop browser preview
+(`emulator.ps1`) shows the camera's still picture instead, because browsers
+other than Safari cannot play HLS without a helper.
+
 
 ## Setting up a stable
 
 1. Sign in to the admin website as the seeded admin.
-2. **Stalls & cameras**: add the club's stalls, and a camera for each stall a
-   pipeline watches.
+2. **Stalls & cameras**: add the club's stalls and their cameras, each with
+   its RTSP address. Use **Watch live** to check that the relay can reach it.
+   Create a YOLO key for each camera that a pipeline watches.
 3. **Members**: create each member with a first password.
 4. **Horses**: add each horse. Pick its owner, its stall, and one of the six
    coats the 3D stable can draw.
-5. **Vision sources**: create a key for each YOLO pipeline (see
+5. Give each YOLO pipeline its camera's key (see
    [backend/docs/vision-ingest.md](backend/docs/vision-ingest.md)).
 
 ## The 3D stable

@@ -1,9 +1,15 @@
-# Local development stack: Postgres, the API and the admin website.
+# Local development stack: Postgres, the API, the media relay and the admin
+# website.
 #
-#   docker compose up -d db          # just the database (run api/admin with npm)
-#   docker compose up -d --build     # everything
+#   docker compose up -d db                     # just the database
+#   docker compose up -d --build                # everything
+#   docker compose --profile demo up -d --build # ...plus a fake camera
 #
-# The API listens on :3000 (Swagger at /docs), the admin website on :3001.
+# The API listens on :3000 (Swagger at /docs), the admin website on :3001,
+# and the relay serves live camera video (HLS) on :8888.
+#
+# MEDIA_SECRET (in the .env next to this file, see .env.example) is shared by
+# the API and the relay.
 services:
   db:
     image: postgres:17-alpine
@@ -34,14 +40,40 @@ services:
       # This stack runs on a developer's machine: let the Flutter web preview
       # (any localhost port) call the API. Leave unset on a real server.
       CORS_ALLOW_LOCALHOST: "true"
+      MEDIA_SECRET: ${MEDIA_SECRET:?set MEDIA_SECRET in .env}
     ports:
       - "3000:3000"
+
+  # Pulls stall cameras' RTSP feeds on demand and serves them to members and
+  # admins as HLS; see infra/mediamtx/mediamtx.yml.
+  media:
+    image: bluenviron/mediamtx:1-ffmpeg
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      MEDIA_SECRET: ${MEDIA_SECRET:?set MEDIA_SECRET in .env}
+    volumes:
+      - ./infra/mediamtx/mediamtx.yml:/mediamtx.yml:ro
+    ports:
+      - "8888:8888"   # HLS: the app and the admin website watch here
+      - "8554:8554"   # RTSP: for YOLO pipelines reading through the relay
+
+  # A pretend IP camera at rtsp://demo-camera:8554/stall, for trying the
+  # stack without real cameras.
+  demo-camera:
+    image: bluenviron/mediamtx:1-ffmpeg
+    profiles: ["demo"]
+    restart: unless-stopped
+    volumes:
+      - ./infra/mediamtx/demo-camera.yml:/mediamtx.yml:ro
 
   admin:
     build:
       context: ./admin
       args:
         NEXT_PUBLIC_API_URL: http://localhost:3000
+        NEXT_PUBLIC_MEDIA_URL: http://localhost:8888
     restart: unless-stopped
     depends_on:
       - api

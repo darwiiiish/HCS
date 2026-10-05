@@ -1,12 +1,4 @@
-import {
-  IsOptional,
-  IsString,
-  IsUrl,
-  IsUUID,
-  Matches,
-  MaxLength,
-  MinLength,
-} from 'class-validator';
+import { IsOptional, IsString, Matches, MaxLength } from 'class-validator';
 
 export class CreateStallDto {
   /** What is painted on the door, e.g. "A-12". */
@@ -32,34 +24,4 @@ export class UpdateStallDto {
   @IsString()
   @MaxLength(120)
   label?: string | null;
-}
-
-export class CreateCameraDto {
-  @IsUUID()
-  stallId: string;
-
-  @IsString()
-  @MinLength(1)
-  @MaxLength(120)
-  name: string;
-
-  @IsOptional()
-  @IsUrl({ require_tld: false, protocols: ['http', 'https', 'rtsp', 'rtmp'] })
-  streamUrl?: string;
-}
-
-export class UpdateCameraDto {
-  @IsOptional()
-  @IsUUID()
-  stallId?: string;
-
-  @IsOptional()
-  @IsString()
-  @MinLength(1)
-  @MaxLength(120)
-  name?: string;
-
-  @IsOptional()
-  @IsUrl({ require_tld: false, protocols: ['http', 'https', 'rtsp', 'rtmp'] })
-  streamUrl?: string | null;
 }

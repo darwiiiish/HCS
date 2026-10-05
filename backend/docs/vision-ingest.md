@@ -1,25 +1,38 @@
 # Vision ingest: the contract for the YOLO pipelines
 
-A pipeline watches one or more stall cameras. It turns what the model sees
-into **detections** and posts them to the API in batches. The server works
-out which horse each detection belongs to: whichever horse stood in that
-stall at that moment. The server also builds the horse's dashboard and daily
-reports from the detections.
+A pipeline watches a stall camera. It turns what the model sees into
+**detections** and posts them to the API in batches. The server works out
+which horse each detection belongs to: whichever horse stood in that
+camera's stall at that moment. The server also builds the horse's
+dashboard and daily reports from the detections.
 
 The machine-readable version lives at `GET /docs` (Swagger) on the running API.
 
 ## Authentication
 
-Create a key in the admin website under **Vision sources**. It is shown only
-once. Send it on every request:
+Each camera has its own key. Create it in the admin website under
+**Stalls & cameras → Create key**. The key is shown only once. Send it on
+every request:
 
 ```
 x-api-key: hcs_…
 ```
 
-A key may be bound to one camera, in which case detections can leave out
-`cameraId` and `stallCode`. Revoking a key in the admin website takes effect
-immediately.
+The key identifies the camera, and so the stall, so detections never name
+them. A pipeline that watches several cameras uses each camera's key for
+that camera's detections. Issuing a new key, or revoking the current one,
+takes effect immediately.
+
+## Reading the video
+
+The pipeline can read the camera directly (it knows the RTSP address), or
+through the media relay. Reading through the relay keeps the camera's
+password off the pipeline's machine and shares one connection to the camera
+with everyone watching:
+
+```
+rtsp://yolo:<camera key>@<relay host>:8554/cam-<camera id>
+```
 
 ## `POST /ingest/events`
 
@@ -29,7 +42,6 @@ Send up to 500 detections per request. Batches every 10–30 seconds work well.
 {
   "events": [
     {
-      "cameraId": "6b0e…",
       "kind": "drink",
       "startedAt": "2026-10-05T08:30:12Z",
       "endedAt": "2026-10-05T08:31:32Z",
@@ -43,7 +55,6 @@ Send up to 500 detections per request. Batches every 10–30 seconds work well.
 
 | Field | Required | Notes |
 |---|---|---|
-| `cameraId` or `stallCode` | one of them, unless the key is bound to a camera | Identifies the stall. |
 | `kind` | yes | `drink`, `feed`, `activity`, `posture` or `care`. |
 | `startedAt` | yes | ISO-8601 with timezone. At most 5 minutes in the future. |
 | `endedAt` | yes, except for `posture` | A posture lasts until the horse's next posture. |
@@ -72,7 +83,7 @@ rather than retrying.
 ## `POST /ingest/heartbeat`
 
 Send this every minute or so, even when nothing is detected. The admin
-website marks a source **Quiet** when it has not been heard from for 5
+website marks a camera's key **Quiet** when it has not been heard from for 5
 minutes.
 
 ## What happens next

@@ -9,7 +9,6 @@ import type {
   HorseEvent,
   Stall,
   User,
-  VisionSource,
 } from './types';
 
 // Reads. Keys start with the entity the API names in `admin.changed`, so
@@ -55,12 +54,6 @@ export const useHorseReports = (id: string) =>
 
 export const useStalls = () =>
   useQuery({ queryKey: ['stalls'], queryFn: () => api<Stall[]>('/admin/stalls') });
-
-export const useVisionSources = () =>
-  useQuery({
-    queryKey: ['vision-sources'],
-    queryFn: () => api<VisionSource[]>('/admin/vision-sources'),
-  });
 
 /**
  * A write to the API that refetches [invalidates] when it succeeds. The

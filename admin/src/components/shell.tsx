@@ -12,7 +12,6 @@ const NAV = [
   { href: '/users', label: 'Members' },
   { href: '/horses', label: 'Horses' },
   { href: '/stalls', label: 'Stalls & cameras' },
-  { href: '/vision', label: 'Vision sources' },
 ];
 
 /** Every signed-in page: the navigation, and live updates while open. */

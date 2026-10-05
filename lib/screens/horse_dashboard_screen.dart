@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../config/stall_camera.dart';
 import '../data/stable_repository.dart';
 import '../data/stable_update.dart';
+import '../models/camera_stream.dart';
 import '../models/horse.dart';
 import '../models/horse_day.dart';
 import '../models/member.dart';
@@ -44,12 +47,15 @@ import 'horse_dashboard/wellness_card.dart';
 ///
 /// ### The camera
 ///
-/// The stall cameras' streams are not wired to the app yet, so the live feed
-/// and the clips are stills of a horse in this horse's coat, rendered from
-/// the stable's .blend by tool/render_stall_cameras.py. The feed drifts
-/// slowly and keeps the phone's time so it reads as a camera rather than a
-/// photo; when the stream exists ([Horse.streamUrl]), [LiveFeed] is the one
-/// widget to swap.
+/// The live feed is the stall camera, played through the club's media relay
+/// with a ticket the API issues for this member and this camera
+/// ([StableRepository.camerasFor]). It is read when the screen opens, again
+/// when the club changes the stall's cameras, and again after the feed drops
+/// (a ticket runs out after some hours). Under it, and in its place when the
+/// stall has no camera, is a still of a horse in this horse's coat, rendered
+/// from the stable's .blend by tool/render_stall_cameras.py; the badge in the
+/// feed's corner says which one the member is looking at. Recorded clips are
+/// not kept yet, so the vitality sheets show the still too.
 class HorseDashboardScreen extends StatefulWidget {
   const HorseDashboardScreen({
     super.key,
@@ -97,6 +103,39 @@ class _HorseDashboardScreenState extends State<HorseDashboardScreen>
   @override
   void onFirstValue() => _entrance.forward();
 
+  /// The stall camera to show live; null when the stall has none.
+  CameraStream? _camera;
+  StreamSubscription<StableUpdate>? _cameraUpdates;
+  Timer? _cameraRetry;
+
+  /// How long to wait before asking for a fresh ticket after the feed drops.
+  static const _cameraRetryDelay = Duration(seconds: 10);
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCamera();
+    // A camera added to or taken from the stall comes as a horses change.
+    _cameraUpdates = widget.repository.updates
+        .where((update) => update.touchesHorses)
+        .listen((_) => _loadCamera());
+  }
+
+  Future<void> _loadCamera() async {
+    _cameraRetry?.cancel();
+    try {
+      final cameras = await widget.repository.camerasFor(widget.horse);
+      if (mounted) setState(() => _camera = cameras.firstOrNull);
+    } catch (_) {
+      // Keep what is showing; the still stands in if nothing ever loads.
+    }
+  }
+
+  void _onCameraFailed() {
+    _cameraRetry?.cancel();
+    _cameraRetry = Timer(_cameraRetryDelay, _loadCamera);
+  }
+
   /// What the camera says the horse is doing, before anything is seen today.
   String _liveStatus(HorseDay day) =>
       day.currentPosture?.kind.liveLabel ?? 'Watching';
@@ -105,6 +144,8 @@ class _HorseDashboardScreenState extends State<HorseDashboardScreen>
 
   @override
   void dispose() {
+    _cameraRetry?.cancel();
+    _cameraUpdates?.cancel();
     _entrance.dispose();
     super.dispose();
   }
@@ -126,8 +167,11 @@ class _HorseDashboardScreenState extends State<HorseDashboardScreen>
       FootageViewer.route(
         frame: _horse.liveFrame,
         title: '${_horse.name} · ${sentenceCase(_horse.plate)}',
-        detail: 'CAM 01 · ${_liveStatus(day).toUpperCase()}',
+        detail:
+            '${_camera?.name.toUpperCase() ?? 'CAM 01'} · '
+            '${_liveStatus(day).toUpperCase()}',
         live: true,
+        stream: _camera,
         clock: _clock,
       ),
     );
@@ -216,6 +260,8 @@ class _HorseDashboardScreenState extends State<HorseDashboardScreen>
                 1,
                 LiveFeed(
                   frame: _horse.liveFrame,
+                  stream: _camera,
+                  onStreamFailed: _onCameraFailed,
                   status: _liveStatus(day),
                   clock: _clock,
                   onExpand: () => _openLiveFeed(day),

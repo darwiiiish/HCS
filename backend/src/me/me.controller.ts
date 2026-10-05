@@ -4,6 +4,7 @@ import { CurrentUser } from '../common/decorators';
 import { ParseDatePipe } from '../common/parse-date.pipe';
 import { DaysService } from '../days/days.service';
 import { HorsesService } from '../horses/horses.service';
+import { MediaService } from '../media/media.service';
 import { ReportsService } from '../reports/reports.service';
 import { UsersService } from '../users/users.service';
 
@@ -18,6 +19,7 @@ export class MeController {
     private readonly horses: HorsesService,
     private readonly days: DaysService,
     private readonly reports: ReportsService,
+    private readonly media: MediaService,
   ) {}
 
   @Get()
@@ -38,6 +40,19 @@ export class MeController {
   ) {
     const horse = await this.horses.readableBy(id, user);
     return (await this.days.summary(horse, date)).day;
+  }
+
+  /**
+   * Tickets to watch the horse's stall cameras live through the relay;
+   * empty when its stall has none (or it has no stall).
+   */
+  @Get('horses/:id/cameras')
+  async cameras(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    const horse = await this.horses.readableBy(id, user);
+    return this.media.ticketsForHorse(horse, user);
   }
 
   @Get('horses/:id/reports')
