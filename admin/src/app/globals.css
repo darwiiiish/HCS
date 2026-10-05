@@ -1,0 +1,28 @@
+@import 'tailwindcss';
+
+/* The app's palette (lib/theme/app_colors.dart): warm dark surfaces, gold. */
+@theme {
+  --color-surface: #161311;
+  --color-surface-low: #1e1b19;
+  --color-surface-high: #2d2927;
+  --color-outline: #9b8f81;
+  --color-on-surface: #e9e1dd;
+  --color-muted: #d2c4b5;
+  --color-gold: #ecbf84;
+  --color-gold-dark: #b88b50;
+  --color-danger: #e5786d;
+  --color-ok: #8fbf8a;
+  --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'Playfair Display', ui-serif, Georgia, serif;
+}
+
+html,
+body {
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-gold) 35%, transparent);
+}
