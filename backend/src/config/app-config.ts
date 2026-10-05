@@ -29,6 +29,17 @@ export class AppConfig {
       .filter(Boolean);
   }
 
+  /**
+   * Whether any http://localhost:<port> origin may call the API from a
+   * browser, for dev servers on whatever port they pick. Defaults to on
+   * outside production.
+   */
+  get corsAllowLocalhost(): boolean {
+    const value = this.config.get<string>('CORS_ALLOW_LOCALHOST');
+    if (value !== undefined) return value === 'true';
+    return process.env.NODE_ENV !== 'production';
+  }
+
   get clubTimezone(): string {
     return this.config.get<string>('CLUB_TIMEZONE') ?? 'UTC';
   }

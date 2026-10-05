@@ -31,6 +31,9 @@ services:
     env_file: ./backend/.env
     environment:
       DATABASE_URL: postgresql://hcs:hcs@db:5432/hcs?schema=public
+      # This stack runs on a developer's machine: let the Flutter web preview
+      # (any localhost port) call the API. Leave unset on a real server.
+      CORS_ALLOW_LOCALHOST: "true"
     ports:
       - "3000:3000"
 

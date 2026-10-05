@@ -13,7 +13,7 @@ export function setupApp(app: INestApplication): void {
   const allowed = new Set(config.corsOrigins);
   // In development the Flutter web build and the admin site run on
   // whichever localhost port their dev servers pick.
-  const localDev = process.env.NODE_ENV !== 'production';
+  const localDev = config.corsAllowLocalhost;
   app.enableCors({
     origin: (
       origin: string | undefined,
