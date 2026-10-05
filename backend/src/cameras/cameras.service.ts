@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { Camera } from '@prisma/client';
 import { randomSecret, sha256 } from '../common/crypto';
+import { MediaRelayService } from '../media/media-relay.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { RealtimeService } from '../realtime/realtime.service';
 import {
@@ -24,6 +25,7 @@ export class CamerasService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly realtime: RealtimeService,
+    private readonly relay: MediaRelayService,
   ) {}
 
   async get(id: string): Promise<CameraDto> {
@@ -40,6 +42,7 @@ export class CamerasService {
       },
       select: cameraView,
     });
+    await this.relay.sync(camera.id);
     await this.announce([camera.stallId]);
     return toCameraDto(camera);
   }
@@ -56,6 +59,7 @@ export class CamerasService {
       },
       select: cameraView,
     });
+    if (before.streamUrl !== camera.streamUrl) await this.relay.sync(id);
     await this.announce([before.stallId, camera.stallId]);
     return toCameraDto(camera);
   }
@@ -63,6 +67,7 @@ export class CamerasService {
   async remove(id: string): Promise<void> {
     const camera = await this.find(id);
     await this.prisma.camera.delete({ where: { id } });
+    await this.relay.sync(id);
     await this.announce([camera.stallId]);
   }
 

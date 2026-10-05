@@ -41,18 +41,16 @@ services:
       # (any localhost port) call the API. Leave unset on a real server.
       CORS_ALLOW_LOCALHOST: "true"
       MEDIA_SECRET: ${MEDIA_SECRET:?set MEDIA_SECRET in .env}
+      # Where the API registers each camera with the relay (not published).
+      MEDIA_API_URL: http://media:9997
     ports:
       - "3000:3000"
 
   # Pulls stall cameras' RTSP feeds on demand and serves them to members and
-  # admins as HLS; see infra/mediamtx/mediamtx.yml.
+  # admins as Low-Latency HLS; see infra/mediamtx/mediamtx.yml.
   media:
-    image: bluenviron/mediamtx:1-ffmpeg
+    image: bluenviron/mediamtx:1
     restart: unless-stopped
-    depends_on:
-      - api
-    environment:
-      MEDIA_SECRET: ${MEDIA_SECRET:?set MEDIA_SECRET in .env}
     volumes:
       - ./infra/mediamtx/mediamtx.yml:/mediamtx.yml:ro
     ports:

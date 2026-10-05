@@ -34,7 +34,7 @@ interface TicketPayload {
   cam: string;
 }
 
-/** The user the relay itself publishes and reads as, with MEDIA_SECRET. */
+/** Who the API signs in to the relay's control API as, with MEDIA_SECRET. */
 export const RELAY_USER = 'relay';
 
 const CAMERA_PATH = /^cam-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
@@ -47,12 +47,12 @@ export const cameraPath = (cameraId: string) => `cam-${cameraId}`;
  * see infra/mediamtx), never from the camera directly: the RTSP address may
  * carry the camera's password, and the camera sits on the club's network.
  *
- * The relay pulls a feed only while someone watches it, asking the API for
- * the camera's address ([sourceOf]), and asks the API whether each viewer
- * may watch ([authorize]). A viewer proves it with a short-lived ticket
- * ([ticket]) that names the camera, and is checked against who owns the
- * horse in that camera's stall at the time, so moving a horse or taking it
- * off a member ends their access straight away.
+ * The API registers each camera with the relay ([MediaRelayService]), which
+ * pulls it only while someone watches, and the relay asks the API whether
+ * each viewer may watch ([authorize]). A viewer proves it with a
+ * short-lived ticket ([ticket]) that names the camera, and is checked
+ * against who owns the horse in that camera's stall at the time, so moving
+ * a horse or taking it off a member ends their access straight away.
  */
 @Injectable()
 export class MediaService {
@@ -96,23 +96,17 @@ export class MediaService {
     };
   }
 
-  /** The camera's RTSP address, for the relay alone. */
-  async sourceOf(cameraId: string, secret: string | undefined): Promise<string | null> {
-    if (!this.isRelaySecret(secret)) return null;
-    const camera = await this.prisma.camera.findUnique({ where: { id: cameraId } });
-    return camera?.streamUrl ?? null;
-  }
-
   /**
    * Whether the relay should let [request] through:
-   * - the relay itself (publishing a feed it pulled), with MEDIA_SECRET;
+   * - the API using the relay's control API, with MEDIA_SECRET;
    * - a viewer reading a camera, with a ticket for it that is still good
    *   for who they are and what they own;
    * - the YOLO pipeline reading its own camera, with that camera's key.
+   * Nobody publishes: the relay pulls every camera itself.
    */
   async authorize(request: MediaAuthRequest): Promise<boolean> {
-    if (request.user === RELAY_USER && this.isRelaySecret(request.password)) {
-      return true;
+    if (request.action === 'api') {
+      return request.user === RELAY_USER && this.isRelaySecret(request.password);
     }
     if (request.action !== 'read') return false;
 

@@ -61,8 +61,11 @@ horse, or handing it to another member, moves who can watch.
 
 Nobody connects to a camera directly. The media relay (`media` in
 docker-compose, MediaMTX) pulls a camera's feed only while someone is
-watching, and serves it as HLS on port 8888. To decide who may watch, the
-relay asks the API:
+watching, and keeps it for 5 minutes after the last viewer leaves. It serves
+the feed as Low-Latency HLS on port 8888, about a second behind live. The
+API registers every camera's RTSP address with the relay through the relay's
+control API, which is only reachable inside docker-compose. It re-checks the
+list every 30 seconds, so a relay restart repairs itself.
 
 1. The app asks the API for a ticket (`GET /me/horses/:id/cameras`). The
    ticket is a short-lived token naming one camera. The response never
@@ -72,8 +75,11 @@ relay asks the API:
 3. For each new viewer, the relay calls `POST /media/auth`. The API admits
    them only if the ticket's member owns the horse in that camera's stall at
    that moment.
-4. On the first viewer, the relay calls `GET /media/source/:id`, protected by
-   `MEDIA_SECRET`, to learn the RTSP address, and starts pulling it.
+
+The app plays each camera once. The dashboard and its full-screen view share
+one player. It stops while the dashboard is covered or the app is in the
+background, and when the member comes back it rejoins the feed at live
+instead of resuming behind.
 
 The camera must be reachable from the machine running the relay. Members'
 phones only need to reach the relay. To try it without a camera, start the
@@ -131,7 +137,8 @@ assumed to be on the same host, port 8888, unless you pass `MEDIA_BASE_URL`. A
 release build must be given `API_BASE_URL` (and `MEDIA_BASE_URL` if the relay
 is somewhere else).
 
-Live video plays on Android and iOS. The desktop browser preview
+Live video plays on Android, and on iOS once the relay is served over
+HTTPS, which Apple requires for low-latency HLS. The desktop browser preview
 (`emulator.ps1`) shows the camera's still picture instead, because browsers
 other than Safari cannot play HLS without a helper.
 

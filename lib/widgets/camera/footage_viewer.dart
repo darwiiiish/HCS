@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../models/camera_stream.dart';
+import '../../controllers/camera_player.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/telemetry_text.dart';
 import '../round_icon_button.dart';
 import 'camera_clock.dart';
-import 'live_badge.dart';
-import 'no_feed_badge.dart';
 import 'stream_video.dart';
 
 /// A recorded clip full screen, opened the way the dashboard's clip cards
@@ -23,18 +21,19 @@ Route<void> recordedFootageRoute({
 );
 
 /// A camera full screen, pinch to look closer: the live feed, or a recorded
-/// clip. The live one plays [stream] over [frame], the stall's still, which
-/// shows while it connects and stands in when the stall has no camera.
-/// Recorded clips are not kept yet, so a clip opens on its frame rather than
-/// pretending to play.
-class FootageViewer extends StatefulWidget {
+/// clip. The live one draws [player] — the same player as the dashboard's
+/// feed, so the camera is not opened twice — over [frame], the stall's
+/// still, which shows while it connects and stands in when the stall has no
+/// camera. Recorded clips are not kept yet, so a clip opens on its frame
+/// rather than pretending to play.
+class FootageViewer extends StatelessWidget {
   const FootageViewer({
     super.key,
     required this.frame,
     required this.title,
     required this.detail,
     required this.live,
-    this.stream,
+    this.player,
     this.clock = DateTime.now,
   });
 
@@ -44,7 +43,7 @@ class FootageViewer extends StatefulWidget {
   final bool live;
 
   /// The camera's live feed, for a [live] viewer; null when there is none.
-  final CameraStream? stream;
+  final CameraPlayer? player;
   final DateTime Function() clock;
 
   static Route<void> route({
@@ -52,7 +51,7 @@ class FootageViewer extends StatefulWidget {
     required String title,
     required String detail,
     required bool live,
-    CameraStream? stream,
+    CameraPlayer? player,
     DateTime Function() clock = DateTime.now,
   }) {
     return PageRouteBuilder<void>(
@@ -63,7 +62,7 @@ class FootageViewer extends StatefulWidget {
         title: title,
         detail: detail,
         live: live,
-        stream: stream,
+        player: player,
         clock: clock,
       ),
       transitionsBuilder: (context, animation, _, child) =>
@@ -72,23 +71,8 @@ class FootageViewer extends StatefulWidget {
   }
 
   @override
-  State<FootageViewer> createState() => _FootageViewerState();
-}
-
-class _FootageViewerState extends State<FootageViewer> {
-  bool _playing = false;
-  bool _offline = false;
-
-  Widget get _badge {
-    if (!widget.live) return const _RecordedBadge();
-    if (widget.stream == null) return const NoFeedBadge(label: 'NO CAMERA');
-    if (_playing) return const LiveBadge();
-    return NoFeedBadge(label: _offline ? 'OFFLINE' : 'CONNECTING');
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final stream = widget.live ? widget.stream : null;
+    final player = live ? this.player : null;
     return Scaffold(
       backgroundColor: Colors.black,
       body: Stack(
@@ -99,14 +83,9 @@ class _FootageViewerState extends State<FootageViewer> {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Center(child: Image.asset(widget.frame, fit: BoxFit.contain)),
-                  if (stream != null)
-                    StreamVideo(
-                      stream: stream,
-                      fit: BoxFit.contain,
-                      onLive: (live) => setState(() => _playing = live),
-                      onFailed: () => setState(() => _offline = true),
-                    ),
+                  Center(child: Image.asset(frame, fit: BoxFit.contain)),
+                  if (player != null)
+                    StreamVideo(player: player, fit: BoxFit.contain),
                 ],
               ),
             ),
@@ -127,7 +106,7 @@ class _FootageViewerState extends State<FootageViewer> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          widget.title,
+                          title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TelemetryText.serif(
@@ -137,7 +116,7 @@ class _FootageViewerState extends State<FootageViewer> {
                         ),
                         const SizedBox(height: 3),
                         Text(
-                          widget.detail,
+                          detail,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TelemetryText.mono(10, spacing: 1),
@@ -146,19 +125,19 @@ class _FootageViewerState extends State<FootageViewer> {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  _badge,
+                  if (live) CameraBadge(player: player) else const _RecordedBadge(),
                 ],
               ),
             ),
           ),
-          if (widget.live)
+          if (live)
             Positioned(
               right: 20,
               bottom: 24,
               child: SafeArea(
                 child: CameraClock(
-                  camera: stream?.name.toUpperCase() ?? 'CAM 01',
-                  clock: widget.clock,
+                  camera: player?.stream.name.toUpperCase() ?? 'CAM 01',
+                  clock: clock,
                 ),
               ),
             ),

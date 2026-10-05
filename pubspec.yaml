@@ -77,6 +77,7 @@ dev_dependencies:
   # Generates all the platform-specific launcher icon files from one source image.
   flutter_launcher_icons: ^0.14.3
   flutter_native_splash: ^2.4.8
+  video_player_platform_interface: ^6.9.0
 
 # Configuration for flutter_launcher_icons. Run with:
 #   dart run flutter_launcher_icons

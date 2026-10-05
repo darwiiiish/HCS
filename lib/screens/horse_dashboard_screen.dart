@@ -4,13 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../config/stall_camera.dart';
+import '../controllers/camera_player.dart';
 import '../data/stable_repository.dart';
 import '../data/stable_update.dart';
-import '../models/camera_stream.dart';
 import '../models/horse.dart';
 import '../models/horse_day.dart';
 import '../models/member.dart';
 import '../navigation/app_routes.dart';
+import '../navigation/route_visibility.dart';
 import '../theme/app_colors.dart';
 import '../utils/formatters.dart';
 import '../widgets/app_nav_bar.dart';
@@ -49,13 +50,21 @@ import 'horse_dashboard/wellness_card.dart';
 ///
 /// The live feed is the stall camera, played through the club's media relay
 /// with a ticket the API issues for this member and this camera
-/// ([StableRepository.camerasFor]). It is read when the screen opens, again
-/// when the club changes the stall's cameras, and again after the feed drops
-/// (a ticket runs out after some hours). Under it, and in its place when the
-/// stall has no camera, is a still of a horse in this horse's coat, rendered
-/// from the stable's .blend by tool/render_stall_cameras.py; the badge in the
-/// feed's corner says which one the member is looking at. Recorded clips are
-/// not kept yet, so the vitality sheets show the still too.
+/// ([StableRepository.camerasFor]). One [CameraPlayer] plays it for both the
+/// feed and its full-screen view. It plays only while someone can see it:
+/// it is let go when the reports cover the dashboard or the app goes to the
+/// background, and joined again at the live edge on return, rather than
+/// resumed from where it stopped and left running behind.
+///
+/// Tickets are read when the screen opens, when the club changes the
+/// stall's cameras, and after the feed drops. A fresh ticket for the camera
+/// already playing does not interrupt it.
+///
+/// Under the feed, and in its place when the stall has no camera, is a still
+/// of a horse in this horse's coat, rendered from the stable's .blend by
+/// tool/render_stall_cameras.py; the badge in the feed's corner says which
+/// one the member is looking at. Recorded clips are not kept yet, so the
+/// vitality sheets show the still too.
 class HorseDashboardScreen extends StatefulWidget {
   const HorseDashboardScreen({
     super.key,
@@ -83,7 +92,11 @@ class HorseDashboardScreen extends StatefulWidget {
 }
 
 class _HorseDashboardScreenState extends State<HorseDashboardScreen>
-    with SingleTickerProviderStateMixin, LiveRead<HorseDashboardScreen, HorseDay> {
+    with
+        SingleTickerProviderStateMixin,
+        WidgetsBindingObserver,
+        RouteAware,
+        LiveRead<HorseDashboardScreen, HorseDay> {
   late final AnimationController _entrance = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 900),
@@ -103,10 +116,16 @@ class _HorseDashboardScreenState extends State<HorseDashboardScreen>
   @override
   void onFirstValue() => _entrance.forward();
 
-  /// The stall camera to show live; null when the stall has none.
-  CameraStream? _camera;
+  /// The stall camera's live feed; null when the stall has none.
+  CameraPlayer? _player;
   StreamSubscription<StableUpdate>? _cameraUpdates;
   Timer? _cameraRetry;
+
+  /// Whether the feed can be seen: the dashboard (or its full-screen view)
+  /// is in front and the app is in the foreground.
+  bool _covered = false;
+  bool _inBackground = false;
+  bool _fullScreen = false;
 
   /// How long to wait before asking for a fresh ticket after the feed drops.
   static const _cameraRetryDelay = Duration(seconds: 10);
@@ -114,6 +133,7 @@ class _HorseDashboardScreenState extends State<HorseDashboardScreen>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _loadCamera();
     // A camera added to or taken from the stall comes as a horses change.
     _cameraUpdates = widget.repository.updates
@@ -121,11 +141,35 @@ class _HorseDashboardScreenState extends State<HorseDashboardScreen>
         .listen((_) => _loadCamera());
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route == null) return;
+    routeVisibility.subscribe(this, route);
+    // The stable can open the reports straight over the dashboard, before
+    // it has been around to hear about it.
+    if (!route.isCurrent && !_covered) {
+      _covered = true;
+      _syncPlayer();
+    }
+  }
+
   Future<void> _loadCamera() async {
     _cameraRetry?.cancel();
     try {
-      final cameras = await widget.repository.camerasFor(widget.horse);
-      if (mounted) setState(() => _camera = cameras.firstOrNull);
+      final camera = (await widget.repository.camerasFor(widget.horse)).firstOrNull;
+      if (!mounted) return;
+      final player = _player;
+      if (camera == null) {
+        setState(() => _player = null);
+        player?.dispose();
+      } else if (player == null) {
+        setState(() => _player = CameraPlayer(camera, onFailed: _onCameraFailed));
+        _syncPlayer();
+      } else {
+        player.replace(camera);
+      }
     } catch (_) {
       // Keep what is showing; the still stands in if nothing ever loads.
     }
@@ -136,6 +180,46 @@ class _HorseDashboardScreenState extends State<HorseDashboardScreen>
     _cameraRetry = Timer(_cameraRetryDelay, _loadCamera);
   }
 
+  /// Plays the feed while it can be seen, and lets it go while it cannot.
+  void _syncPlayer() {
+    final visible = _fullScreen || (!_covered && !_inBackground);
+    if (visible) {
+      _player?.start();
+    } else {
+      _player?.stop();
+    }
+  }
+
+  @override
+  void didPushNext() {
+    // The full-screen view draws the same player; anything else covers it.
+    if (!_fullScreen) {
+      _covered = true;
+      _syncPlayer();
+    }
+  }
+
+  @override
+  void didPopNext() {
+    _covered = false;
+    _fullScreen = false;
+    _syncPlayer();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Not on "inactive": a notification shade or a system dialog passing
+    // over the app should not cost the member the feed.
+    final background = switch (state) {
+      AppLifecycleState.resumed => false,
+      AppLifecycleState.inactive => _inBackground,
+      _ => true,
+    };
+    if (background == _inBackground) return;
+    _inBackground = background;
+    _syncPlayer();
+  }
+
   /// What the camera says the horse is doing, before anything is seen today.
   String _liveStatus(HorseDay day) =>
       day.currentPosture?.kind.liveLabel ?? 'Watching';
@@ -144,8 +228,11 @@ class _HorseDashboardScreenState extends State<HorseDashboardScreen>
 
   @override
   void dispose() {
+    routeVisibility.unsubscribe(this);
+    WidgetsBinding.instance.removeObserver(this);
     _cameraRetry?.cancel();
     _cameraUpdates?.cancel();
+    _player?.dispose();
     _entrance.dispose();
     super.dispose();
   }
@@ -163,15 +250,16 @@ class _HorseDashboardScreenState extends State<HorseDashboardScreen>
 
   void _openLiveFeed(HorseDay day) {
     HapticFeedback.selectionClick();
+    _fullScreen = true;
     Navigator.of(context).push(
       FootageViewer.route(
         frame: _horse.liveFrame,
         title: '${_horse.name} · ${sentenceCase(_horse.plate)}',
         detail:
-            '${_camera?.name.toUpperCase() ?? 'CAM 01'} · '
+            '${_player?.stream.name.toUpperCase() ?? 'CAM 01'} · '
             '${_liveStatus(day).toUpperCase()}',
         live: true,
-        stream: _camera,
+        player: _player,
         clock: _clock,
       ),
     );
@@ -260,8 +348,7 @@ class _HorseDashboardScreenState extends State<HorseDashboardScreen>
                 1,
                 LiveFeed(
                   frame: _horse.liveFrame,
-                  stream: _camera,
-                  onStreamFailed: _onCameraFailed,
+                  player: _player,
                   status: _liveStatus(day),
                   clock: _clock,
                   onExpand: () => _openLiveFeed(day),

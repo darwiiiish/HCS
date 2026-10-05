@@ -41,11 +41,19 @@ export class AppConfig {
   }
 
   /**
-   * Shared with the media relay: it proves the relay's own requests (the
-   * camera's RTSP address, its republishing of the feed) to the API.
+   * Shared with the media relay: the API signs in to the relay's control
+   * API with it, to tell the relay which cameras to pull.
    */
   get mediaSecret(): string {
     return this.required('MEDIA_SECRET');
+  }
+
+  /**
+   * The media relay's control API (MediaMTX, e.g. http://media:9997);
+   * unset, the relay is not told about cameras (tests, or no relay).
+   */
+  get mediaApiUrl(): string | undefined {
+    return this.config.get<string>('MEDIA_API_URL') || undefined;
   }
 
   /** How long a ticket to watch a camera lasts, in seconds. */

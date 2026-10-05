@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'data/api/api_services.dart';
 import 'navigation/app_router.dart';
 import 'navigation/app_routes.dart';
+import 'navigation/route_visibility.dart';
 import 'services/auth_scope.dart';
 import 'theme/app_colors.dart';
 import 'theme/app_fonts.dart';
@@ -102,6 +103,7 @@ class _MyAppState extends State<MyApp> {
         ),
         locale: DevicePreview.locale(context),
         builder: DevicePreview.appBuilder,
+        navigatorObservers: [routeVisibility],
         home: widget.router.home(),
         onGenerateRoute: widget.router.onGenerateRoute,
       ),

@@ -100,17 +100,10 @@ describe('live camera access', () => {
     await read(theirs.token).expect(200);
   });
 
-  it('gives the relay, and only the relay, the camera address', async () => {
-    await ask({ user: 'relay', password: SECRET, action: 'publish', path }).expect(200);
-    await ask({ user: 'relay', password: 'guess', action: 'publish', path }).expect(401);
-
-    const source = await h
-      .http()
-      .get(`/media/source/${cameraId}`)
-      .set('x-media-secret', SECRET)
-      .expect(200);
-    expect(source.text).toBe('rtsp://cam:secret@192.168.1.20:554/stream1');
-    await h.http().get(`/media/source/${cameraId}`).expect(404);
+  it("lets only the API use the relay's control API, and nobody publish", async () => {
+    await ask({ user: 'relay', password: SECRET, action: 'api', path: '' }).expect(200);
+    await ask({ user: 'relay', password: 'guess', action: 'api', path: '' }).expect(401);
+    await ask({ user: 'relay', password: SECRET, action: 'publish', path }).expect(401);
   });
 
   it("lets the camera's YOLO pipeline read it with its key", async () => {
