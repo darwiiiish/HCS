@@ -59,3 +59,6 @@ dist/
 !.env.example
 /android/build/
 /android/.gradle/
+
+# TypeScript incremental build info
+*.tsbuildinfo
