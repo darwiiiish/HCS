@@ -99,6 +99,9 @@ describe('narrative', () => {
     expect(narrate({ ...base, rolls: 3 }, targets).title).toBe('Restless & Rolling');
     expect(narrate({ ...base, litres: 10 }, targets).title).toBe('Light on Water');
     expect(narrate(base, targets).title).toBe('Vibrant & Calm');
+    // The app shows a stock narrative in the member's language by its key.
+    expect(narrate({ ...base, rolls: 3 }, targets).narrative).toBe('restless');
+    expect(narrate(base, targets).narrative).toBe('vibrant');
   });
 
   it('keeps the three biggest moments, in time order', () => {

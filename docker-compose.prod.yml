@@ -1,0 +1,47 @@
+# A server: docker-compose.yml plus HTTPS on real domain names.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+#
+# Before the first start:
+#   1. Point three DNS names at the server, e.g. api.club.com,
+#      live.club.com and admin.club.com, and open ports 80 and 443.
+#   2. In .env set API_SITE, LIVE_SITE, ADMIN_SITE to those names, and
+#      POSTGRES_PASSWORD, JWT_ACCESS_SECRET, MEDIA_SECRET to long random
+#      strings (see .env.example).
+# Caddy then gets and renews the HTTPS certificates by itself.
+#
+# Nothing else is published: the database, Redis, the API and the relay are
+# only reachable through the gateway. The relay reaches the club's cameras
+# through the server's tunnel to the club (DEPLOYMENT.md, step 1b).
+services:
+  gateway:
+    ports:
+      - "80:80"       # HTTP: certificate checks, then redirects to HTTPS
+      - "443:443"     # HTTPS
+      - "443:443/udp" # HTTP/3
+    environment:
+      API_SITE: ${API_SITE:?set API_SITE in .env, e.g. api.club.com}
+      LIVE_SITE: ${LIVE_SITE:?set LIVE_SITE in .env, e.g. live.club.com}
+      ADMIN_SITE: ${ADMIN_SITE:?set ADMIN_SITE in .env, e.g. admin.club.com}
+
+  api:
+    environment:
+      CORS_ORIGINS: https://${ADMIN_SITE}
+
+  admin:
+    build:
+      args:
+        NEXT_PUBLIC_API_URL: https://${API_SITE}
+        NEXT_PUBLIC_MEDIA_URL: https://${LIVE_SITE}
+
+  db:
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+
+  # The relay's RTSP port stays closed: YOLO pipelines run at the club and
+  # read the cameras there. Only if a pipeline outside the club must read
+  # a camera through the relay (with its camera key), uncomment this, and
+  # allow only that pipeline's address in the firewall:
+  # media:
+  #   ports:
+  #     - "8554:8554"

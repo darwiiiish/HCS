@@ -1,0 +1,1012 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'HCS';
+
+  @override
+  String get signedOutByClub =>
+      'You have been signed out by the club. Sign in again to continue.';
+
+  @override
+  String get tryAgain => 'TRY AGAIN';
+
+  @override
+  String get retry => 'RETRY';
+
+  @override
+  String notUpToDate(String reason) {
+    return 'Not up to date. $reason';
+  }
+
+  @override
+  String get menu => 'Menu';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get errorWrongCredentials =>
+      'That email and password do not match a member.';
+
+  @override
+  String get errorBadEmail => 'Enter the email address the club has on file.';
+
+  @override
+  String get errorTooManyAttempts =>
+      'Too many attempts. Wait a minute and try again.';
+
+  @override
+  String get errorUnreachable =>
+      'Cannot reach the stable. Check your connection.';
+
+  @override
+  String get errorHorseGone => 'This horse is no longer in your stable.';
+
+  @override
+  String get errorUnknown => 'Something went wrong at the stable. Try again.';
+
+  @override
+  String errorNoApp(String target) {
+    return 'No app on this phone could open $target.';
+  }
+
+  @override
+  String get loginEmailLabel => 'EMAIL';
+
+  @override
+  String get loginEmailHint => 'Enter your email';
+
+  @override
+  String get loginEmailMissing => 'Enter your email address.';
+
+  @override
+  String get loginPasswordLabel => 'PASSWORD';
+
+  @override
+  String get loginPasswordHint => 'Enter your password';
+
+  @override
+  String get loginPasswordMissing => 'Enter your password.';
+
+  @override
+  String get rememberMe => 'Remember me';
+
+  @override
+  String get forgotPassword => 'Forgot password?';
+
+  @override
+  String get signIn => 'SIGN IN';
+
+  @override
+  String get signingIn => 'SIGNING IN…';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
+  String get forgotTitle => 'Forgot your password?';
+
+  @override
+  String get forgotMessage =>
+      'Passwords are reset by the club office. Ask them for a new one, then sign in with it here.';
+
+  @override
+  String get forgotEmailSubject => 'Password reset';
+
+  @override
+  String get requestAccess => 'REQUEST ACCESS';
+
+  @override
+  String get membershipTitle => 'Become a member';
+
+  @override
+  String get membershipMessage =>
+      'Membership is arranged by the club secretary. Get in touch and they will set up your account and give you your sign-in details.';
+
+  @override
+  String get membershipEmailSubject => 'Membership enquiry';
+
+  @override
+  String get callOffice => 'Call the club office';
+
+  @override
+  String get emailOffice => 'Email the club office';
+
+  @override
+  String get drawerProfile => 'Profile';
+
+  @override
+  String get drawerLanguage => 'Language';
+
+  @override
+  String get drawerContact => 'Contact the club';
+
+  @override
+  String get drawerPrivacy => 'Privacy policy';
+
+  @override
+  String get drawerLogOut => 'Log out';
+
+  @override
+  String get contactTitle => 'Contact the club';
+
+  @override
+  String get contactMessage =>
+      'For anything about your horses, your membership or this app, the club office is there to help.';
+
+  @override
+  String get logOutTitle => 'Leave the stable?';
+
+  @override
+  String get logOutMessage =>
+      'You will need to sign in again to see your horses.';
+
+  @override
+  String get stay => 'Stay';
+
+  @override
+  String appVersion(String version, String build) {
+    return 'VERSION $version ($build)';
+  }
+
+  @override
+  String get profileName => 'Name';
+
+  @override
+  String get profileSignedInAs => 'Signed in as';
+
+  @override
+  String get profileMembership => 'Membership';
+
+  @override
+  String get rolePrivateMember => 'Private member';
+
+  @override
+  String get roleClubAdmin => 'Club admin';
+
+  @override
+  String get memberFallbackName => 'Member';
+
+  @override
+  String get languageSheetTitle => 'Language';
+
+  @override
+  String languageChangeFailed(String reason) {
+    return 'Could not switch the language. $reason';
+  }
+
+  @override
+  String get drawerAppearance => 'Appearance';
+
+  @override
+  String get appearanceSheetTitle => 'Appearance';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeSystem => 'Match phone';
+
+  @override
+  String get horsesStillLoading => 'Your horses are still loading.';
+
+  @override
+  String get noHorsesInStable => 'There are no horses in your stable yet.';
+
+  @override
+  String get cantReachClub => 'Can\'t reach the club';
+
+  @override
+  String get loadingHorses => 'Loading your horses';
+
+  @override
+  String get fetchingHorses => 'Fetching your horses from the club.';
+
+  @override
+  String get emptyChip => 'EMPTY';
+
+  @override
+  String get noHorsesTitle => 'No horses yet';
+
+  @override
+  String get noHorsesMessage =>
+      'The yard is bedded down and waiting. Your horses appear here as soon as the club assigns them to you.';
+
+  @override
+  String get soundOff => 'Turn sound off';
+
+  @override
+  String get soundOn => 'Turn sound on';
+
+  @override
+  String get previousHorse => 'Previous horse';
+
+  @override
+  String get nextHorse => 'Next horse';
+
+  @override
+  String get openDashboard => 'OPEN DASHBOARD';
+
+  @override
+  String yourHorses(int count) {
+    return 'Your horses ($count)';
+  }
+
+  @override
+  String horseOfCount(int index, int count) {
+    return 'Horse $index of $count. Show all horses';
+  }
+
+  @override
+  String get tipDrag => 'Drag to look around the stall';
+
+  @override
+  String get tipPinch => 'Pinch to move closer';
+
+  @override
+  String get tipTapHorse => 'Tap your horse to say hello';
+
+  @override
+  String get tipChangeHorse => 'Swipe the card or tap the dots to change horse';
+
+  @override
+  String get gotIt => 'GOT IT';
+
+  @override
+  String get translatorLabel => 'Horse translator, just for fun';
+
+  @override
+  String get translatorQuiet =>
+      'Tap your horse to hear what it might be saying.';
+
+  @override
+  String translatorHistoryTitle(String name) {
+    return 'What $name might be saying';
+  }
+
+  @override
+  String get translatorHistoryEmpty =>
+      'Nothing yet — let the greeting play out, give the horse a nudge, or push your luck and see what it has to say.';
+
+  @override
+  String get translatorDisclaimer =>
+      'Just for fun: playful guesses, not health information.';
+
+  @override
+  String get loadingStable => 'LOADING THE STABLE';
+
+  @override
+  String get stableLoadFailed =>
+      'The 3D stable could not be shown on this phone. Your horses are still below.';
+
+  @override
+  String get tabReports => 'Reports';
+
+  @override
+  String get tabHome => 'Home';
+
+  @override
+  String get tabDashboard => 'Dashboard';
+
+  @override
+  String get tabReportsSemantic => 'Reports tab';
+
+  @override
+  String get tabHomeSemantic => 'Home tab';
+
+  @override
+  String get tabDashboardSemantic => 'Dashboard tab';
+
+  @override
+  String bayPlate(String code) {
+    return 'BAY $code';
+  }
+
+  @override
+  String get noStall => 'NO STALL';
+
+  @override
+  String get statusStabled => 'Stabled';
+
+  @override
+  String get statusTraining => 'In Training';
+
+  @override
+  String get statusTurnedOut => 'Turned Out';
+
+  @override
+  String get statusVeterinary => 'Veterinary';
+
+  @override
+  String get postureStanding => 'Standing';
+
+  @override
+  String get postureRolling => 'Rolling';
+
+  @override
+  String get postureLyingDown => 'Lying down';
+
+  @override
+  String get liveStanding => 'Resting upright';
+
+  @override
+  String get liveRolling => 'Rolling';
+
+  @override
+  String get liveLyingDown => 'Resting';
+
+  @override
+  String get liveWatching => 'Watching';
+
+  @override
+  String durationHoursMinutes(int hours, int minutes) {
+    return '${hours}h ${minutes}m';
+  }
+
+  @override
+  String durationHours(int hours) {
+    return '${hours}h';
+  }
+
+  @override
+  String durationMinutes(int minutes) {
+    return '${minutes}m';
+  }
+
+  @override
+  String durationMinutesSeconds(int minutes, int seconds) {
+    return '${minutes}m ${seconds}s';
+  }
+
+  @override
+  String hoursValue(String hours) {
+    return '${hours}h';
+  }
+
+  @override
+  String litresValue(String litres) {
+    return '${litres}L';
+  }
+
+  @override
+  String litresSpaced(String litres) {
+    return '$litres L';
+  }
+
+  @override
+  String kilogramsValue(String kilograms) {
+    return '$kilograms kg';
+  }
+
+  @override
+  String get unitLitres => 'L';
+
+  @override
+  String get unitKilograms => 'kg';
+
+  @override
+  String get unitHours => 'h';
+
+  @override
+  String get sectionVitality => 'Vitality';
+
+  @override
+  String get sectionBehaviour => 'Behaviour Timeline';
+
+  @override
+  String get score => 'SCORE';
+
+  @override
+  String get vitalHydration => 'Hydration';
+
+  @override
+  String get vitalNutrition => 'Nutrition';
+
+  @override
+  String get vitalActivity => 'Activity';
+
+  @override
+  String get vitalCare => 'Daily Care';
+
+  @override
+  String get vitalWater => 'Water';
+
+  @override
+  String vitalOpenDetails(String vital, String value) {
+    return '$vital: $value. Open details';
+  }
+
+  @override
+  String careDone(int done, int scheduled) {
+    return '$done/$scheduled Done';
+  }
+
+  @override
+  String get behaviourEmpty =>
+      'The stall camera has not seen this horse settle yet today.';
+
+  @override
+  String behaviourNow(String time) {
+    return '$time · Now';
+  }
+
+  @override
+  String get liveCamera => 'Live stall camera';
+
+  @override
+  String get fullScreen => 'Full screen';
+
+  @override
+  String get cameraDefault => 'CAM 01';
+
+  @override
+  String get badgeLive => 'LIVE';
+
+  @override
+  String get badgeNoCamera => 'NO CAMERA';
+
+  @override
+  String get badgeOffline => 'OFFLINE';
+
+  @override
+  String get badgeConnecting => 'CONNECTING';
+
+  @override
+  String get badgeSample => 'SAMPLE IMAGE';
+
+  @override
+  String sampleImageOf(String title) {
+    return 'Sample image, not footage of $title';
+  }
+
+  @override
+  String get hydrationTitle => 'Hydration Telemetry';
+
+  @override
+  String hydrationSource(String plate) {
+    return '$plate • Automatic waterer sensor';
+  }
+
+  @override
+  String get totalIntake => 'Total intake';
+
+  @override
+  String litresTotal(int litres) {
+    return '$litres Litres';
+  }
+
+  @override
+  String get frequency => 'Frequency';
+
+  @override
+  String drinkingEvents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Drinking Events',
+      one: '1 Drinking Event',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tagWaterer => 'WATERER';
+
+  @override
+  String drinkNote(int seconds, String rate) {
+    return '${seconds}s at the waterer · ~$rate L/min';
+  }
+
+  @override
+  String get nutritionTitle => 'Nutrition Intake & Feeding';
+
+  @override
+  String nutritionSource(String plate) {
+    return '$plate • Feed manger & precision scale';
+  }
+
+  @override
+  String get dailyIntake => 'Daily intake';
+
+  @override
+  String consumedPercent(String percent) {
+    return '$percent Consumed';
+  }
+
+  @override
+  String get rations => 'Rations';
+
+  @override
+  String feedsComplete(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Feeds Complete',
+      one: '1 Feed Complete',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get tagManger => 'MANGER';
+
+  @override
+  String get activityTitle => 'Daily Movement & Activity';
+
+  @override
+  String activitySource(String plate) {
+    return '$plate & paddock • Vision AI';
+  }
+
+  @override
+  String get activeTime => 'Active time';
+
+  @override
+  String hoursTotal(String hours) {
+    return '$hours Hours';
+  }
+
+  @override
+  String goalHours(String hours) {
+    return 'Goal ${hours}h';
+  }
+
+  @override
+  String get goalMet => 'Met';
+
+  @override
+  String get goalNotYet => 'Not yet';
+
+  @override
+  String get paddock => 'Paddock';
+
+  @override
+  String get stallMovement => 'Stall movement';
+
+  @override
+  String get tagPaddock => 'PADDOCK';
+
+  @override
+  String get careTitle => 'Daily Care & Groom Log';
+
+  @override
+  String careSource(String plate, String groom) {
+    return '$plate • Groom $groom';
+  }
+
+  @override
+  String get boxEntries => 'Box entries';
+
+  @override
+  String careOf(int done, int scheduled) {
+    return '$done of $scheduled Done';
+  }
+
+  @override
+  String get timeInBox => 'Time in box';
+
+  @override
+  String tagEntry(String number) {
+    return 'ENTRY $number';
+  }
+
+  @override
+  String get verified => 'Verified';
+
+  @override
+  String get openReportByDate => 'Open a report by date';
+
+  @override
+  String get noReports => 'No reports yet';
+
+  @override
+  String dayMean(int days) {
+    return '$days-DAY MEAN';
+  }
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String reportRowSemantics(String date, String title, String percent) {
+    return '$date: $title, $percent. Open report';
+  }
+
+  @override
+  String get pickReportHelp => 'Open a report';
+
+  @override
+  String get pickReportConfirm => 'Open';
+
+  @override
+  String get backToReports => 'Back to the reports';
+
+  @override
+  String get vitality => 'VITALITY';
+
+  @override
+  String reportSentence(String name, String mood, String when) {
+    return '\"$name was $mood $when.\"';
+  }
+
+  @override
+  String get whenToday => 'today';
+
+  @override
+  String get whenYesterday => 'yesterday';
+
+  @override
+  String whenOn(String day) {
+    return 'on $day';
+  }
+
+  @override
+  String get pillarHydration => 'Hydration';
+
+  @override
+  String get pillarNutrition => 'Nutrition';
+
+  @override
+  String get pillarMovement => 'Movement';
+
+  @override
+  String get pillarCare => 'Care';
+
+  @override
+  String get movementActive => 'Active';
+
+  @override
+  String get movementSteady => 'Steady';
+
+  @override
+  String get movementRested => 'Rested';
+
+  @override
+  String careVisits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Visits',
+      one: 'Visit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dayHighlights => 'DAY HIGHLIGHTS';
+
+  @override
+  String momentsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count MOMENTS',
+      one: '1 MOMENT',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String momentSemantics(String title, String time, String place) {
+    return '$title, $time at $place. Sample image, not footage';
+  }
+
+  @override
+  String get narrativeRestlessTitle => 'Restless & Rolling';
+
+  @override
+  String get narrativeRestlessMood => 'restless, with more rolling than usual';
+
+  @override
+  String get narrativeLightOnWaterTitle => 'Light on Water';
+
+  @override
+  String get narrativeLightOnWaterMood => 'a little light on water';
+
+  @override
+  String get narrativeOffFeedTitle => 'Off the Feed';
+
+  @override
+  String get narrativeOffFeedMood => 'picky at the manger';
+
+  @override
+  String get narrativeHighEnergyTitle => 'Canter & High Energy';
+
+  @override
+  String get narrativeHighEnergyMood => 'full of running and eager on the move';
+
+  @override
+  String get narrativeDeepRestTitle => 'Deep Rest & Cadence';
+
+  @override
+  String get narrativeDeepRestMood => 'deeply rested and quiet in the box';
+
+  @override
+  String get narrativeVibrantTitle => 'Vibrant & Calm';
+
+  @override
+  String get narrativeVibrantMood => 'vibrant, calm, and in peak form';
+
+  @override
+  String get narrativeSettledTitle => 'Settled & Steady';
+
+  @override
+  String get narrativeSettledMood => 'settled, steady and content';
+
+  @override
+  String get narrativeQuietTitle => 'A Quieter Day';
+
+  @override
+  String get narrativeQuietMood => 'quieter than usual';
+
+  @override
+  String get drawerAcademy => 'Academy';
+
+  @override
+  String get academyTitle => 'HCS Academy';
+
+  @override
+  String tourStepOf(int index, int count) {
+    return 'STEP $index OF $count';
+  }
+
+  @override
+  String get tourStart => 'LET\'S GO';
+
+  @override
+  String get tourNext => 'NEXT';
+
+  @override
+  String get tourBack => 'Back';
+
+  @override
+  String get tourFinish => 'FINISH';
+
+  @override
+  String get tourShowMe => 'SHOW ME';
+
+  @override
+  String get tourEnd => 'End the tour';
+
+  @override
+  String get tourDoIt => 'Tap the highlighted button to carry on';
+
+  @override
+  String tourWelcomeTitle(String name) {
+    return 'Welcome, $name';
+  }
+
+  @override
+  String get tourWelcomeBody =>
+      'Let\'s walk through your stable together, one part at a time. It takes about a minute, and you can end the tour whenever you like.';
+
+  @override
+  String get tourStageTitle => 'Your stable yard';
+
+  @override
+  String get tourStageBody =>
+      'Your horse, live in 3D in its own bay. Drag to look around, pinch to move closer, and tap your horse to say hello. Go on, try it now.';
+
+  @override
+  String get tourCardTitle => 'Your horse\'s card';
+
+  @override
+  String get tourCardBody =>
+      'Who is in front, and which bay they are in. With more than one horse, swipe the card or tap the dots to change horse.';
+
+  @override
+  String get tourTranslatorTitle => 'The horse translator';
+
+  @override
+  String get tourTranslatorBody =>
+      'When your horse neighs, this box guesses what it might be saying. It is just for fun, never health advice. Tap it to read everything it has said.';
+
+  @override
+  String get tourSoundTitle => 'Stable sounds';
+
+  @override
+  String get tourSoundBody =>
+      'Turn the yard\'s sound on or off here. Your choice is remembered.';
+
+  @override
+  String get tourEnterTitle => 'Step into the stall';
+
+  @override
+  String get tourEnterBody =>
+      'Tap OPEN DASHBOARD to see how your horse is doing today.';
+
+  @override
+  String get tourCameraTitle => 'Live stall camera';
+
+  @override
+  String get tourCameraBody =>
+      'Watch your horse right now. Tap full screen for a closer look. The badge tells you whether the feed is live, connecting or offline.';
+
+  @override
+  String get tourWellnessTitle => 'Today\'s vitality';
+
+  @override
+  String get tourWellnessBody =>
+      'One score for the whole day, built from hydration, nutrition, activity and care. A glance here each day tells you how your horse is.';
+
+  @override
+  String get tourVitalsTitle => 'The four vitals';
+
+  @override
+  String get tourVitalsBody =>
+      'Each ring is one part of the day. Tap any of them for its full log: every drink, every feed and every visit, with the time it happened.';
+
+  @override
+  String get tourBehaviourTitle => 'Behaviour timeline';
+
+  @override
+  String get tourBehaviourBody =>
+      'When your horse stood, rested or rolled today; the lit circle is what it is doing now. More rolling than usual is worth a word with the club.';
+
+  @override
+  String get tourReportsTabTitle => 'Daily reports';
+
+  @override
+  String get tourReportsTabBody =>
+      'Tap the reports tab to look back over the past days.';
+
+  @override
+  String get tourMeanTitle => 'The days at a glance';
+
+  @override
+  String get tourMeanBody =>
+      'Vitality over the last few days, with their mean. A day well below the mean is the one to read in full.';
+
+  @override
+  String get tourCalendarTitle => 'Any day you want';
+
+  @override
+  String get tourCalendarBody =>
+      'Open the report for any date from the calendar.';
+
+  @override
+  String get tourFeedTitle => 'Open a report';
+
+  @override
+  String get tourFeedBody =>
+      'Every day is written up as a report. Tap the newest one to see how a report is laid out.';
+
+  @override
+  String get tourHomeTabTitle => 'Back to the stable';
+
+  @override
+  String get tourHomeTabBody =>
+      'Tap home to return to your yard. This bar takes you between the reports, the stable and the dashboard from anywhere.';
+
+  @override
+  String get tourMenuTitle => 'Open the menu';
+
+  @override
+  String get tourMenuBody =>
+      'Everything about you and the app lives in the menu. Tap it to look inside.';
+
+  @override
+  String get tourFinishTitle => 'You\'re all set';
+
+  @override
+  String get tourFinishBody =>
+      'That\'s everything. Close the menu whenever you\'re ready, and enjoy your time with your horses.';
+
+  @override
+  String get tourLanguageTitle => 'Choose your language';
+
+  @override
+  String get tourLanguageBody =>
+      'The tour, and the app after it, will be in the language you pick. You can change it at any time from the menu.';
+
+  @override
+  String get tourReportDayTitle => 'A report for every day';
+
+  @override
+  String get tourReportDayBody =>
+      'Each report covers one whole day, named here at the top. It is written up at the end of the day, at 12:00 midnight, and you get a notification as soon as it is ready.';
+
+  @override
+  String get tourReportVitalityTitle => 'The day\'s vitality';
+
+  @override
+  String get tourReportVitalityBody =>
+      'The day\'s score in one ring, with a sentence on how your horse was.';
+
+  @override
+  String get tourReportPillarsTitle => 'The four pillars';
+
+  @override
+  String get tourReportPillarsBody =>
+      'How much your horse drank and ate, how long it moved and how many care visits it had, each with how the day went against its goal.';
+
+  @override
+  String get tourReportMomentsTitle => 'Day highlights';
+
+  @override
+  String get tourReportMomentsBody =>
+      'The moments the stall camera picked out from the day, each with the time and the place. Scroll down to see them all.';
+
+  @override
+  String get tourReportBackTitle => 'Back to the reports';
+
+  @override
+  String get tourReportBackBody => 'Tap back to return to the list of reports.';
+
+  @override
+  String get tourDrawerProfileBody =>
+      'Your name, the email you sign in with, and your membership.';
+
+  @override
+  String get tourDrawerAcademyBody =>
+      'This tour. Open it again whenever you want a refresher.';
+
+  @override
+  String get tourDrawerLanguageBody =>
+      'Switch the app between the languages your club offers you, at any time.';
+
+  @override
+  String get tourDrawerAppearanceBody => 'Dark, light, or match your phone.';
+
+  @override
+  String get tourDrawerContactBody =>
+      'Call or email the club office in one tap, for anything about your horses, your membership or the app.';
+
+  @override
+  String get tourDrawerPrivacyBody =>
+      'How the club looks after your information.';
+
+  @override
+  String get tourDrawerLogOutBody =>
+      'Signs you out on this phone. You will need your email and password to come back in.';
+
+  @override
+  String get reportShare => 'Share or download';
+
+  @override
+  String get reportSharePdf => 'Share as PDF';
+
+  @override
+  String get reportSharePdfDetail =>
+      'Send it by WhatsApp, email or any other app';
+
+  @override
+  String get reportSavePdf => 'Download or print';
+
+  @override
+  String get reportSavePdfDetail => 'Save the PDF to your phone, or print it';
+
+  @override
+  String get reportPdfFailed =>
+      'Could not prepare the report\'s PDF. Try again.';
+
+  @override
+  String get reportPdfTitle => 'Daily report';
+
+  @override
+  String reportPdfPrepared(String when) {
+    return 'Prepared by HCS on $when';
+  }
+
+  @override
+  String get tourReportShareTitle => 'Share or download';
+
+  @override
+  String get tourReportShareBody =>
+      'Send this report as a PDF to your vet or trainer, save it to your phone, or print it.';
+}

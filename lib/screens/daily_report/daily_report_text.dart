@@ -5,11 +5,12 @@ import '../../theme/app_fonts.dart';
 import '../../theme/type_face.dart';
 
 /// Figures that met their mark.
-const Color kGoodTint = Color(0xCC34D399);
+Color get goodTint =>
+    AppColors.isDark ? const Color(0xCC34D399) : const Color(0xFF1F7A55);
 
 /// The typefaces the daily report is set in.
 abstract final class DailyReportText {
-  static const serif = TypeFace(
+  static TypeFace get serif => TypeFace(
     family: AppFonts.serif,
     color: AppColors.onSurface,
     height: 1.2,
@@ -17,14 +18,14 @@ abstract final class DailyReportText {
   );
 
   /// The small spaced-out capitals the report labels things with.
-  static final label = TypeFace(
+  static TypeFace get label => TypeFace(
     family: AppFonts.sans,
     color: AppColors.onSurfaceVariant.withValues(alpha: 0.75),
     weight: FontWeight.w600,
     spacing: 1.6,
   );
 
-  static const mono = TypeFace(
+  static TypeFace get mono => TypeFace(
     family: AppFonts.mono,
     color: AppColors.onSurfaceVariant,
     spacing: 1,

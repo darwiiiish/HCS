@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../theme/app_colors.dart';
+import '../../l10n/labels.dart';
 import 'dashboard_chrome.dart';
 import '../../theme/telemetry_text.dart';
 import 'progress_ring.dart';
@@ -58,13 +59,16 @@ class _VitalCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: '${vital.label}: ${reading.value}. Open details',
+      label: context.l10n.vitalOpenDetails(
+        vital.label(context.l10n),
+        reading.value,
+      ),
       button: true,
       excludeSemantics: true,
       child: DashboardPanel(
         onTap: onTap,
         radius: 18,
-        padding: const EdgeInsets.fromLTRB(12, 14, 10, 14),
+        padding: const EdgeInsetsDirectional.fromSTEB(12, 14, 10, 14),
         child: Row(
           children: [
             SizedBox.square(
@@ -98,7 +102,7 @@ class _VitalCard extends StatelessWidget {
                   FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
-                      vital.label.toUpperCase(),
+                      vital.label(context.l10n).toUpperCase(),
                       maxLines: 1,
                       style: TelemetryText.mono(9, spacing: 0.9),
                     ),
@@ -106,7 +110,7 @@ class _VitalCard extends StatelessWidget {
                   const SizedBox(height: 4),
                   FittedBox(
                     fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
+                    alignment: AlignmentDirectional.centerStart,
                     child: Text(
                       reading.value,
                       maxLines: 1,
@@ -117,7 +121,9 @@ class _VitalCard extends StatelessWidget {
               ),
             ),
             Icon(
-              Icons.chevron_right,
+              Directionality.of(context) == TextDirection.ltr
+                  ? Icons.chevron_right
+                  : Icons.chevron_left,
               size: 18,
               color: AppColors.outline.withValues(alpha: 0.8),
             ),

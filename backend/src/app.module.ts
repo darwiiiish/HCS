@@ -1,43 +1,56 @@
 import { Module } from '@nestjs/common';
-import { APP_GUARD } from '@nestjs/core';
 import { ScheduleModule } from '@nestjs/schedule';
-import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerModule } from '@nestjs/throttler';
 import { AuthModule } from './auth/auth.module';
 import { CamerasModule } from './cameras/cameras.module';
-import { CommonModule } from './common/common.module';
-import { AppConfigModule } from './config/config.module';
+import { AppConfig } from './core/app-config';
+import { CoreModule } from './core/core.module';
 import { DaysModule } from './days/days.module';
+import { EventsModule } from './events/events.module';
 import { HealthController } from './health.controller';
 import { HorsesModule } from './horses/horses.module';
-import { IngestModule } from './ingest/ingest.module';
 import { MediaModule } from './media/media.module';
 import { MeModule } from './me/me.module';
-import { PrismaModule } from './prisma/prisma.module';
 import { RealtimeModule } from './realtime/realtime.module';
 import { ReportsModule } from './reports/reports.module';
 import { StallsModule } from './stalls/stalls.module';
 import { UsersModule } from './users/users.module';
 
+/**
+ * The whole API, from the bottom up; each layer only uses the ones above
+ * it. See backend/ARCHITECTURE.md for how a request travels through them.
+ */
 @Module({
   imports: [
-    AppConfigModule,
-    PrismaModule,
-    CommonModule,
+    // Plumbing: environment, database, club calendar, timers, rate limits.
+    CoreModule,
     ScheduleModule.forRoot(),
-    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 300 }]),
-    RealtimeModule,
+    ThrottlerModule.forRootAsync({
+      inject: [AppConfig],
+      useFactory: (config: AppConfig) => [
+        { ttl: 60_000, limit: config.rateLimitPerMinute },
+      ],
+    }),
+
+    // Who is calling (every route), and telling open clients what changed.
     AuthModule,
+    RealtimeModule,
+
+    // The stable, as admins manage it.
     UsersModule,
     StallsModule,
     HorsesModule,
-    DaysModule,
-    ReportsModule,
     CamerasModule,
-    MediaModule,
-    IngestModule,
+    MediaModule, // live video through the relay
+
+    // What horses did, and what is made of it.
+    EventsModule, // YOLO ingest + admin corrections
+    DaysModule, // a day, live
+    ReportsModule, // finished days, filed
+
+    // The mobile app's reads.
     MeModule,
   ],
   controllers: [HealthController],
-  providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
 export class AppModule {}

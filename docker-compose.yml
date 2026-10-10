@@ -1,61 +1,141 @@
-# Local development stack: Postgres, the API, the media relay and the admin
-# website.
+# The H_C_S stack: which containers run and how they reach each other.
+# backend/ARCHITECTURE.md explains it in full.
 #
-#   docker compose up -d db                     # just the database
-#   docker compose up -d --build                # everything
-#   docker compose --profile demo up -d --build # ...plus a fake camera
+# This file is the topology only, the same everywhere. What is opened to the
+# outside lives in the file added on top of it:
+#   docker-compose.override.yml  development (loaded by `docker compose up`)
+#   docker-compose.prod.yml      a server, with HTTPS (see that file)
 #
-# The API listens on :3000 (Swagger at /docs), the admin website on :3001,
-# and the relay serves live camera video (HLS) on :8888.
+#   docker compose up -d --build                  # development stack
+#   docker compose --profile demo up -d --build   # ...plus a fake camera
+#   docker compose up -d db                       # just the database
 #
-# MEDIA_SECRET (in the .env next to this file, see .env.example) is shared by
-# the API and the relay.
-services:
-  db:
-    image: postgres:17-alpine
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: hcs
-      POSTGRES_PASSWORD: hcs
-      POSTGRES_DB: hcs
-    ports:
-      - "5432:5432"
-    volumes:
-      - hcs-db:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U hcs -d hcs"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
+#                 ┌──────────────────────── edge network ─────────────────────────┐
+#   phones,       │                ┌──► api ×N ──────┐  (REST, Socket.IO)         │
+#   browsers ───► gateway ─────────┼──► media ───────┼──► cameras (RTSP pull)     │
+#   (only door)   │                └──► admin        │                            │
+#                 └──────────────────────────────────┼────────────────────────────┘
+#                 ┌──────────────── data network (internal) ──────────────────────┐
+#                 │   migrate ──► db ◄── api ──► redis                            │
+#                 │               ▲                                               │
+#                 │            backup ──► ./backups on the host (nightly)         │
+#                 └───────────────────────────────────────────────────────────────┘
+#
+# Settings come from the .env next to this file (see .env.example).
 
+x-logging: &logging
+  # Each container keeps at most 3 × 10 MB of logs, so disks never fill up.
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  # ── The door ──────────────────────────────────────────────────────────────
+  # Routes each public address to its container: API_SITE → api,
+  # LIVE_SITE → media, ADMIN_SITE → admin (infra/gateway/Caddyfile).
+  gateway:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [api, media, admin]
+    environment:
+      API_SITE: ${API_SITE:-:3000}
+      LIVE_SITE: ${LIVE_SITE:-:8888}
+      ADMIN_SITE: ${ADMIN_SITE:-:3001}
+    volumes:
+      - ./infra/gateway/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data       # HTTPS certificates
+      - caddy-config:/config
+    networks: [edge]
+    logging: *logging
+
+  # ── Application ───────────────────────────────────────────────────────────
+  # The API: every read and write. Stateless, so it can run as several
+  # copies (`--scale api=3`): Redis shares their Socket.IO events, and a
+  # Postgres lock keeps scheduled jobs to one copy.
   api:
     build: ./backend
+    image: hcs-api
     restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
-    env_file: ./backend/.env
+      redis:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     environment:
-      DATABASE_URL: postgresql://hcs:hcs@db:5432/hcs?schema=public
-      # This stack runs on a developer's machine: let the Flutter web preview
-      # (any localhost port) call the API. Leave unset on a real server.
-      CORS_ALLOW_LOCALHOST: "true"
-      MEDIA_SECRET: ${MEDIA_SECRET:?set MEDIA_SECRET in .env}
-      # Where the API registers each camera with the relay (not published).
+      DATABASE_URL: postgresql://hcs:${POSTGRES_PASSWORD:-hcs}@db:5432/hcs?schema=public
+      REDIS_URL: redis://redis:6379
+      # The relay's control API, where the API registers each camera.
       MEDIA_API_URL: http://media:9997
-    ports:
-      - "3000:3000"
+      MEDIA_SECRET: ${MEDIA_SECRET:?set MEDIA_SECRET in .env}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?set JWT_ACCESS_SECRET in .env}
+      CLUB_TIMEZONE: ${CLUB_TIMEZONE:-UTC}
+      INGEST_MIN_CONFIDENCE: ${INGEST_MIN_CONFIDENCE:-0.5}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3001}
+      CORS_ALLOW_LOCALHOST: "false"
+      # Requests per member per minute.
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-300}
+      # The /docs page; off unless set to true.
+      API_DOCS: ${API_DOCS:-false}
+      # Requests come through one proxy, the gateway.
+      TRUST_PROXY: "1"
+    networks: [edge, data]
+    healthcheck:
+      # Up and able to reach the database.
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 20s
+    logging: *logging
 
-  # Pulls stall cameras' RTSP feeds on demand and serves them to members and
-  # admins as Low-Latency HLS; see infra/mediamtx/mediamtx.yml.
+  # Applies pending database migrations, then exits. The API starts only
+  # after it succeeds, so copies of the API never race to migrate.
+  migrate:
+    image: hcs-api
+    build: ./backend
+    command: ["npx", "prisma", "migrate", "deploy"]
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://hcs:${POSTGRES_PASSWORD:-hcs}@db:5432/hcs?schema=public
+    networks: [data]
+    logging: *logging
+
+  # Pulls stall cameras' RTSP feeds while someone watches and serves them as
+  # HLS (infra/mediamtx/mediamtx.yml). It asks the API about
+  # every viewer, so it waits for the API.
   media:
     image: bluenviron/mediamtx:1
     restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
     volumes:
       - ./infra/mediamtx/mediamtx.yml:/mediamtx.yml:ro
-    ports:
-      - "8888:8888"   # HLS: the app and the admin website watch here
-      - "8554:8554"   # RTSP: for YOLO pipelines reading through the relay
+    networks: [edge]
+    logging: *logging
+
+  # The admin website. This container only serves its pages: they run in
+  # the browser and call the API and the relay through the gateway.
+  admin:
+    build:
+      context: ./admin
+      args:
+        NEXT_PUBLIC_API_URL: ${PUBLIC_API_URL:-http://localhost:3000}
+        NEXT_PUBLIC_MEDIA_URL: ${PUBLIC_LIVE_URL:-http://localhost:8888}
+    restart: unless-stopped
+    networks: [edge]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:3001/login || exit 1"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+    logging: *logging
 
   # A pretend IP camera at rtsp://demo-camera:8554/stall, for trying the
   # stack without real cameras.
@@ -65,18 +145,97 @@ services:
     restart: unless-stopped
     volumes:
       - ./infra/mediamtx/demo-camera.yml:/mediamtx.yml:ro
+    networks: [edge]
+    logging: *logging
 
-  admin:
-    build:
-      context: ./admin
-      args:
-        NEXT_PUBLIC_API_URL: http://localhost:3000
-        NEXT_PUBLIC_MEDIA_URL: http://localhost:8888
+  # ── Data (never reachable from outside) ───────────────────────────────────
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: hcs
+      # Only takes effect when the volume is first created.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hcs}
+      POSTGRES_DB: hcs
+    volumes:
+      - hcs-db:/var/lib/postgresql/data
+    networks: [data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hcs -d hcs"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    logging: *logging
+
+  # Backs the database up into ./backups on the host: once when it starts,
+  # then every night at 03:00 club time. Dumps older than BACKUP_KEEP_DAYS
+  # are deleted. Copy that folder off the machine (see DEPLOYMENT.md).
+  backup:
+    image: postgres:17-alpine
     restart: unless-stopped
     depends_on:
-      - api
-    ports:
-      - "3001:3001"
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGUSER: hcs
+      PGPASSWORD: ${POSTGRES_PASSWORD:-hcs}
+      PGDATABASE: hcs
+      TZ: ${CLUB_TIMEZONE:-UTC}
+      KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+    volumes:
+      - ./backups:/backups
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        dump() {
+          file=/backups/hcs-$$(date +%Y-%m-%d_%H%M).dump
+          if pg_dump -Fc -f "$$file.partial"; then
+            mv "$$file.partial" "$$file"
+            echo "backup written: $$file ($$(du -h "$$file" | cut -f1))"
+          else
+            rm -f "$$file.partial"
+            echo "BACKUP FAILED"
+          fi
+          find /backups -name 'hcs-*.dump' -mtime +$$KEEP_DAYS -delete
+        }
+        dump
+        while true; do
+          now=$$(date +%s)
+          next=$$(date -d "$$(date +%Y-%m-%d) 03:00" +%s)
+          [ "$$next" -le "$$now" ] && next=$$((next + 86400))
+          sleep $$((next - now))
+          dump
+        done
+    networks: [data]
+    logging: *logging
+
+  # A message bus between copies of the API (Socket.IO events). Holds
+  # nothing worth keeping, so it saves nothing to disk.
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    # In memory: otherwise the image's /data volume leaves an empty
+    # anonymous volume behind every time the container is recreated.
+    tmpfs: [/data]
+    networks: [data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    logging: *logging
+
+networks:
+  # Gateway and application containers.
+  edge: {}
+  # Database and Redis: no internet access, and nothing outside it can
+  # reach in. Only the API (and migrate) are on both networks.
+  data:
+    internal: true
 
 volumes:
   hcs-db:
+  caddy-data:
+  caddy-config:

@@ -2,7 +2,7 @@
 
 import { FormEvent, useState } from 'react';
 import { useApiMutation } from '@/lib/queries';
-import type { Role, User } from '@/lib/types';
+import { LANGUAGES, type Language, type Role, type User } from '@/lib/types';
 import { Button, ErrorText, Field, Input, Modal, Select } from './ui';
 
 /** Creates a member (or admin) with a first password, or edits one. */
@@ -10,12 +10,21 @@ export function UserFormModal({ user, onClose }: { user?: User; onClose: () => v
   const [email, setEmail] = useState(user?.email ?? '');
   const [fullName, setFullName] = useState(user?.fullName ?? '');
   const [role, setRole] = useState<Role>(user?.role ?? 'member');
+  const [languages, setLanguages] = useState<Language[]>(user?.languages ?? ['en']);
   const [password, setPassword] = useState('');
   const save = useApiMutation<void>(
     () =>
       user
-        ? { path: `/admin/users/${user.id}`, method: 'PATCH', body: { email, fullName, role } }
-        : { path: '/admin/users', method: 'POST', body: { email, fullName, role, password } },
+        ? {
+            path: `/admin/users/${user.id}`,
+            method: 'PATCH',
+            body: { email, fullName, role, languages },
+          }
+        : {
+            path: '/admin/users',
+            method: 'POST',
+            body: { email, fullName, role, languages, password },
+          },
     [['users']],
   );
 
@@ -39,6 +48,7 @@ export function UserFormModal({ user, onClose }: { user?: User; onClose: () => v
             <option value="admin">Admin</option>
           </Select>
         </Field>
+        <LanguageChoice value={languages} onChange={setLanguages} />
         {!user && (
           <Field label="First password" hint="At least 8 characters. Give it to the member.">
             <Input
@@ -61,6 +71,65 @@ export function UserFormModal({ user, onClose }: { user?: User; onClose: () => v
         </div>
       </form>
     </Modal>
+  );
+}
+
+/**
+ * Which languages the member may switch the app between, from the menu in
+ * the app. At least one stays ticked: the last one cannot be unticked.
+ */
+function LanguageChoice({
+  value,
+  onChange,
+}: {
+  value: Language[];
+  onChange: (languages: Language[]) => void;
+}) {
+  function toggle(language: Language, on: boolean) {
+    const next = on ? [...value, language] : value.filter((l) => l !== language);
+    // Kept in the app's order, whatever order they were ticked in.
+    onChange(LANGUAGES.map((l) => l.value).filter((l) => next.includes(l)));
+  }
+
+  return (
+    <fieldset className="flex flex-col gap-1.5">
+      <legend className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-muted">
+        App languages
+      </legend>
+      <div className="flex flex-wrap gap-2">
+        {LANGUAGES.map((language) => {
+          const checked = value.includes(language.value);
+          const last = checked && value.length === 1;
+          return (
+            <label
+              key={language.value}
+              className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-sm ${
+                checked ? 'border-gold/60 text-on-surface' : 'border-surface-high text-muted'
+              } ${last ? 'cursor-not-allowed' : 'cursor-pointer'}`}
+              title={last ? 'A member needs at least one language' : undefined}
+            >
+              <input
+                type="checkbox"
+                className="accent-[var(--color-gold)]"
+                checked={checked}
+                disabled={last}
+                onChange={(e) => toggle(language.value, e.target.checked)}
+              />
+              {language.label}
+              {language.native !== language.label && (
+                <span className="text-outline" lang={language.value}>
+                  {language.native}
+                </span>
+              )}
+            </label>
+          );
+        })}
+      </div>
+      <span className="text-xs text-outline">
+        What the member can switch the app between, from its menu. With one, the
+        app is simply in that language.
+      </span>
+    </fieldset>
   );
 }
 

@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../data/api/api_errors.dart';
+import '../l10n/labels.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_fonts.dart';
+import '../theme/type_face.dart';
+import 'tappable.dart';
 
 /// What a screen shows while its first read is out.
 class LoadingView extends StatelessWidget {
@@ -10,7 +12,7 @@ class LoadingView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
+    return Center(
       child: Padding(
         padding: EdgeInsets.all(32),
         child: SizedBox(
@@ -38,9 +40,6 @@ class LoadFailureView extends StatelessWidget {
   final Object error;
   final VoidCallback onRetry;
 
-  /// [error] in the member's words.
-  static String describe(Object error) => loadFailure(error);
-
   @override
   Widget build(BuildContext context) {
     return Center(
@@ -56,9 +55,9 @@ class LoadFailureView extends StatelessWidget {
             ),
             const SizedBox(height: 14),
             Text(
-              describe(error),
+              describeFailure(context.l10n, error),
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: AppFonts.sans,
                 fontSize: 14,
                 height: 20 / 14,
@@ -77,13 +76,101 @@ class LoadFailureView extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                 ),
               ),
-              child: const Text(
-                'TRY AGAIN',
+              child: Text(
+                context.l10n.tryAgain,
                 style: TextStyle(
                   fontFamily: AppFonts.sans,
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  letterSpacing: 2,
+                  letterSpacing: tracking(2),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Pull-down-to-refresh for a screen's scrolling content, in the app's
+/// colours. [child] must be scrollable even when its content is short, which
+/// [LiveRefresh.physics] gives it.
+class LiveRefresh extends StatelessWidget {
+  const LiveRefresh({super.key, required this.onRefresh, required this.child});
+
+  /// For [child]'s scroll view: it can always be pulled, however short.
+  static const ScrollPhysics physics = AlwaysScrollableScrollPhysics();
+
+  final Future<void> Function() onRefresh;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return RefreshIndicator(
+      onRefresh: onRefresh,
+      color: AppColors.primary,
+      backgroundColor: AppColors.surfaceContainerHigh,
+      child: child,
+    );
+  }
+}
+
+/// A slim strip over content that could not be brought up to date: why, and
+/// a way to try again. What is under it is the last good read.
+class RefreshFailedBanner extends StatelessWidget {
+  const RefreshFailedBanner({
+    super.key,
+    required this.error,
+    required this.onRetry,
+  });
+
+  final Object error;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+        padding: const EdgeInsetsDirectional.only(start: 14),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceContainerHigh,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              Icons.cloud_off_outlined,
+              size: 16,
+              color: AppColors.onSurfaceVariant,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                context.l10n.notUpToDate(describeFailure(context.l10n, error)),
+                style: TextStyle(
+                  fontFamily: AppFonts.sans,
+                  fontSize: 12,
+                  height: 16 / 12,
+                  color: AppColors.onSurfaceVariant,
+                ),
+              ),
+            ),
+            TextButton(
+              onPressed: onRetry,
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.primary,
+                minimumSize: const Size(kMinTapTarget, kMinTapTarget),
+              ),
+              child: Text(
+                context.l10n.retry,
+                style: TextStyle(
+                  fontFamily: AppFonts.sans,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: tracking(1.5),
                 ),
               ),
             ),

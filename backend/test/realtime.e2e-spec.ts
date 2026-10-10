@@ -72,6 +72,19 @@ describe('real-time', () => {
     await expect(changed).resolves.toEqual({});
   });
 
+  it("tells the member's app when an admin changes their languages", async () => {
+    const socket = await connect(h.url, memberToken);
+    sockets.push(socket);
+    const changed = next(socket, 'profile.changed');
+    await h
+      .http()
+      .patch(`/admin/users/${memberId}`)
+      .set(bearer(admin))
+      .send({ languages: ['en', 'ar'] })
+      .expect(200);
+    await expect(changed).resolves.toEqual({});
+  });
+
   it('signs the member out when they are deactivated', async () => {
     const socket = await connect(h.url, memberToken);
     sockets.push(socket);

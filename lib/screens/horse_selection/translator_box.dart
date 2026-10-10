@@ -3,11 +3,17 @@ import '../../theme/app_fonts.dart';
 import 'package:flutter/material.dart';
 
 import '../../theme/app_colors.dart';
+import '../../theme/type_face.dart';
+import '../../l10n/labels.dart';
 
 /// The little box "translating" whatever the horse's current sound means —
 /// filled in from [HorseDialogue] each time the horse greets, is nudged, or
 /// rears up, and quiet the rest of the time. A tap opens this visit's log of
 /// everything it has shown so far; see [onTap].
+///
+/// The lines are playful guesses picked at random, not anything measured,
+/// and the box sits beside the horse's real status, so it says so: in what a
+/// screen reader reads out, and at the foot of the log.
 class TranslatorBox extends StatelessWidget {
   const TranslatorBox({super.key, required this.line, required this.onTap});
 
@@ -17,68 +23,72 @@ class TranslatorBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final currentLine = line;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          decoration: BoxDecoration(
-            color: AppColors.surfaceContainerLowest.withValues(alpha: 0.9),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.surfaceContainerHigh),
-          ),
-          child: Row(
-            children: [
-              Icon(
-                Icons.record_voice_over_outlined,
-                size: 15,
-                color: AppColors.primary.withValues(alpha: 0.9),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 220),
-                  child: currentLine == null
-                      ? const Text(
-                          'All quiet for now — nothing to translate.',
-                          key: ValueKey('translator-quiet'),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontFamily: AppFonts.sans,
-                            fontSize: 12,
-                            height: 16 / 12,
-                            color: AppColors.outline,
-                          ),
-                        )
-                      : Text(
-                          currentLine,
-                          key: ValueKey(currentLine),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontFamily: AppFonts.sans,
-                            fontSize: 12,
-                            height: 16 / 12,
-                            fontStyle: FontStyle.italic,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.onSurface,
-                          ),
-                        ),
+    // Read out ahead of the line itself, which the box still exposes.
+    return Semantics(
+      label: context.l10n.translatorLabel,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(14),
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              color: AppColors.surfaceContainerLowest.withValues(alpha: 0.9),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: AppColors.surfaceContainerHigh),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.record_voice_over_outlined,
+                  size: 15,
+                  color: AppColors.primary.withValues(alpha: 0.9),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Icon(
-                Icons.history,
-                size: 14,
-                color: AppColors.outline.withValues(alpha: 0.7),
-              ),
-            ],
+                const SizedBox(width: 10),
+                Expanded(
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 220),
+                    child: currentLine == null
+                        ? Text(
+                            context.l10n.translatorQuiet,
+                            key: const ValueKey('translator-quiet'),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontFamily: AppFonts.sans,
+                              fontSize: 12,
+                              height: 16 / 12,
+                              color: AppColors.outline,
+                            ),
+                          )
+                        : Text(
+                            currentLine,
+                            key: ValueKey(currentLine),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontFamily: AppFonts.sans,
+                              fontSize: 12,
+                              height: 16 / 12,
+                              fontStyle: FontStyle.italic,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.onSurface,
+                            ),
+                          ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Icon(
+                  Icons.history,
+                  size: 14,
+                  color: AppColors.outline.withValues(alpha: 0.7),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -132,15 +142,15 @@ class TranslationHistorySheet extends StatelessWidget {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      '$horseName told you:',
+                      context.l10n.translatorHistoryTitle(horseName),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: AppFonts.sans,
                         fontSize: 11,
                         height: 14 / 11,
                         fontWeight: FontWeight.w700,
-                        letterSpacing: 1.2,
+                        letterSpacing: tracking(1.2),
                         color: AppColors.outline,
                       ),
                     ),
@@ -150,12 +160,10 @@ class TranslationHistorySheet extends StatelessWidget {
             ),
             Flexible(
               child: lines.isEmpty
-                  ? const Padding(
-                      padding: EdgeInsets.fromLTRB(20, 0, 20, 24),
+                  ? Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
                       child: Text(
-                        'Nothing yet — let the greeting play out, give the '
-                        'horse a nudge, or push your luck and see what it '
-                        'has to say.',
+                        context.l10n.translatorHistoryEmpty,
                         style: TextStyle(
                           fontFamily: AppFonts.sans,
                           fontSize: 13,
@@ -176,7 +184,7 @@ class TranslationHistorySheet extends StatelessWidget {
                       ),
                       itemBuilder: (context, index) => Text(
                         lines[index],
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: AppFonts.sans,
                           fontSize: 13,
                           height: 19 / 13,
@@ -185,6 +193,18 @@ class TranslationHistorySheet extends StatelessWidget {
                         ),
                       ),
                     ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 18),
+              child: Text(
+                context.l10n.translatorDisclaimer,
+                style: TextStyle(
+                  fontFamily: AppFonts.sans,
+                  fontSize: 11,
+                  height: 15 / 11,
+                  color: AppColors.outline,
+                ),
+              ),
             ),
           ],
         ),

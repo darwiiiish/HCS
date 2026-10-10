@@ -12,8 +12,7 @@ import {
   MinLength,
   ValidateIf,
 } from 'class-validator';
-import { num } from '../common/number';
-import { DayTargets } from '../days/day-summary';
+import { num } from '../core/number';
 
 /** What a horse query has to include for [toHorseDto]. */
 export const horseView = {
@@ -89,23 +88,6 @@ export function toHorseDto(horse: HorseWithView, today = new Date()): HorseDto {
         }
       : null,
     owner: horse.owner,
-  };
-}
-
-/** The targets a horse's day and reports are measured against. */
-export function targetsOf(horse: {
-  dailyWaterTargetL: Prisma.Decimal;
-  dailyFeedKg: Prisma.Decimal;
-  dailyActiveGoalH: Prisma.Decimal;
-  dailyCareScheduled: number;
-  groomName: string;
-}): DayTargets {
-  return {
-    waterLitres: num(horse.dailyWaterTargetL),
-    feedKg: num(horse.dailyFeedKg),
-    activeHours: num(horse.dailyActiveGoalH),
-    careVisits: horse.dailyCareScheduled,
-    groomName: horse.groomName,
   };
 }
 

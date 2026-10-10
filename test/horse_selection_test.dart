@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_3d_controller/flutter_3d_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hcs_app/l10n/app_localizations.dart';
 
 import 'package:hcs_app/data/stable_update.dart';
 import 'package:hcs_app/models/horse.dart';
@@ -11,44 +11,10 @@ import 'package:hcs_app/screens/horse_dashboard_screen.dart';
 import 'package:hcs_app/screens/horse_reports_screen.dart';
 import 'package:hcs_app/screens/horse_selection_screen.dart';
 
+import 'fixtures/fake_stable_viewer.dart';
 import 'fixtures/fixture_app.dart';
 import 'fixtures/fixture_horses.dart';
 import 'fixtures/fixture_stable_repository.dart';
-
-/// Stands in for [Flutter3DViewer], which cannot build under `flutter_test`
-/// because no `InAppWebViewPlatform` implementation is registered there.
-///
-/// It reproduces the one behaviour the screen depends on: the real viewer
-/// flips `controller.onModelLoaded` before invoking `onLoad`, and without
-/// that flag every controller call throws instead of quietly no-opping.
-class _FakeStableViewer extends StatefulWidget {
-  const _FakeStableViewer({required this.controller, required this.onLoad});
-
-  final Flutter3DController controller;
-  final void Function(String modelAddress) onLoad;
-
-  @override
-  State<_FakeStableViewer> createState() => _FakeStableViewerState();
-}
-
-class _FakeStableViewerState extends State<_FakeStableViewer> {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      widget.controller.onModelLoaded.value = true;
-      widget.onLoad('fake://horse_stable_ring.glb');
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    // The real viewer swallows drags on the stage and orbits the camera with
-    // them; nothing here needs to stand in for that, so this only has to fill
-    // the stage.
-    return const SizedBox.expand();
-  }
-}
 
 /// The real fonts, for the screens past the stable, which are laid out for
 /// them rather than for the test font's wide boxes.
@@ -69,6 +35,7 @@ Future<void> _loadFonts() async {
 Future<FixtureStableRepository> pumpStable(
   WidgetTester tester, {
   FixtureStableRepository? repository,
+  StableViewerBuilder? viewerBuilder,
 }) async {
   tester.view.physicalSize = const Size(390 * 3, 844 * 3);
   tester.view.devicePixelRatio = 3;
@@ -77,15 +44,12 @@ Future<FixtureStableRepository> pumpStable(
   final stable = repository ?? FixtureStableRepository();
   await tester.pumpWidget(
     MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       onGenerateRoute: fixtureRouter(repository: stable).onGenerateRoute,
       home: HorseSelectionScreen(
         repository: stable,
-        viewerBuilder: (
-          context, {
-          required controller,
-          required onLoad,
-          required onProgress,
-        }) => _FakeStableViewer(controller: controller, onLoad: onLoad),
+        viewerBuilder: viewerBuilder ?? fakeStableViewer,
       ),
     ),
   );
@@ -121,7 +85,7 @@ void main() {
 
     expect(find.text('BAY 01'), findsOneWidget);
     expect(find.text('Obsidian Crown'), findsOneWidget);
-    expect(find.text('ENTER STALL'), findsOneWidget);
+    expect(find.text('OPEN DASHBOARD'), findsOneWidget);
   });
 
   testWidgets('the right chevron turns the ring to the next bay', (
@@ -137,19 +101,9 @@ void main() {
     expect(find.text('Obsidian Crown'), findsNothing);
   });
 
-  testWidgets('re-centring leaves the selected bay alone', (
-    WidgetTester tester,
-  ) async {
-    await pumpStable(tester);
-
-    await tester.tap(find.byIcon(Icons.chevron_right));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.filter_center_focus));
-    await tester.pumpAndSettle();
-
-    expect(find.text('BAY 02'), findsOneWidget);
-  });
-
+  // No re-centring: the camera stands on one mark and never moves (see
+  // HorseSelectionScreen), so there is no re-centre button to tap. Stepping
+  // on leaves the viewpoint where a drag put it by design.
   testWidgets('stepping back from the first bay wraps to the last one', (
     WidgetTester tester,
   ) async {
@@ -176,12 +130,12 @@ void main() {
     expect(find.text('Obsidian Crown'), findsOneWidget);
   });
 
-  testWidgets('ENTER STALL opens the horse dashboard, and home returns', (
+  testWidgets('OPEN DASHBOARD opens the horse dashboard, and home returns', (
     WidgetTester tester,
   ) async {
     await pumpStable(tester);
 
-    await tester.tap(find.text('ENTER STALL'));
+    await tester.tap(find.text('OPEN DASHBOARD'));
     // The dashboard's camera never stops moving, so it cannot settle.
     for (var i = 0; i < 10; i++) {
       await tester.pump(const Duration(milliseconds: 100));
@@ -205,7 +159,7 @@ void main() {
       );
 
       expect(find.text('No horses yet'), findsOneWidget);
-      expect(find.text('ENTER STALL'), findsNothing);
+      expect(find.text('OPEN DASHBOARD'), findsNothing);
       expect(find.byIcon(Icons.chevron_right), findsNothing);
     });
 
@@ -218,7 +172,7 @@ void main() {
       );
 
       expect(find.text('Marzouk'), findsOneWidget);
-      expect(find.text('ENTER STALL'), findsOneWidget);
+      expect(find.text('OPEN DASHBOARD'), findsOneWidget);
       expect(find.byIcon(Icons.chevron_left), findsNothing);
       expect(find.byIcon(Icons.chevron_right), findsNothing);
     });
@@ -260,7 +214,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Saffron'), findsOneWidget);
-      expect(find.text('ENTER STALL'), findsOneWidget);
+      expect(find.text('OPEN DASHBOARD'), findsOneWidget);
     });
 
     testWidgets('the horse in front stays in front when the list changes', (
@@ -284,7 +238,7 @@ void main() {
       tester,
     ) async {
       final stable = await pumpStable(tester);
-      await tester.tap(find.text('ENTER STALL'));
+      await tester.tap(find.text('OPEN DASHBOARD'));
       await _pumpABit(tester);
       expect(find.byType(HorseDashboardScreen), findsOneWidget);
 
@@ -294,7 +248,10 @@ void main() {
       await _pumpABit(tester);
 
       expect(find.byType(HorseDashboardScreen), findsNothing);
-      expect(find.text('That horse is no longer in your stable.'), findsOneWidget);
+      expect(
+        find.text('This horse is no longer in your stable.'),
+        findsOneWidget,
+      );
       expect(find.text('Saffron'), findsOneWidget);
     });
   });
@@ -358,5 +315,78 @@ void main() {
       await expectHeldThrough('Reports tab');
       await expectHeldThrough('Home tab');
     });
+  });
+
+  group('getting about without the chevrons', () {
+    testWidgets('the dots list every horse, and one tap brings any forward', (
+      tester,
+    ) async {
+      await pumpStable(tester);
+
+      await tester.tap(find.bySemanticsLabel(RegExp('Show all horses')));
+      await tester.pumpAndSettle();
+      expect(find.text('Your horses (6)'), findsOneWidget);
+
+      await tester.tap(find.text('Qasim'));
+      await tester.pumpAndSettle();
+      expect(find.text('BAY 06'), findsOneWidget);
+      expect(find.text('Qasim'), findsOneWidget);
+    });
+
+    testWidgets('a swipe across the card steps to the next horse', (
+      tester,
+    ) async {
+      await pumpStable(tester);
+
+      await tester.fling(
+        find.text('Obsidian Crown'),
+        const Offset(-300, 0),
+        1000,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Saffron'), findsOneWidget);
+
+      await tester.fling(find.text('Saffron'), const Offset(300, 0), 1000);
+      await tester.pumpAndSettle();
+      expect(find.text('Obsidian Crown'), findsOneWidget);
+    });
+
+    testWidgets('the dashboard tab on an empty yard says why nothing opened', (
+      tester,
+    ) async {
+      await pumpStable(
+        tester,
+        repository: FixtureStableRepository(roster: const []),
+      );
+
+      await tester.tap(find.bySemanticsLabel('Dashboard tab'));
+      await tester.pump();
+      expect(
+        find.text('There are no horses in your stable yet.'),
+        findsOneWidget,
+      );
+      expect(find.byType(HorseDashboardScreen), findsNothing);
+    });
+  });
+
+  testWidgets('a yard that will not load leaves the horses usable', (
+    tester,
+  ) async {
+    await pumpStable(tester, viewerBuilder: failingStableViewer);
+
+    // The loader gives up once the yard stops coming in.
+    await tester.pump(const Duration(seconds: 21));
+    await tester.pumpAndSettle();
+    expect(find.text('TRY AGAIN'), findsOneWidget);
+
+    // The card, the chevrons and the way into the stall all still work.
+    expect(find.text('Obsidian Crown'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.chevron_right));
+    await tester.pumpAndSettle();
+    expect(find.text('Saffron'), findsOneWidget);
+
+    await tester.tap(find.text('OPEN DASHBOARD'));
+    await _pumpABit(tester);
+    expect(find.byType(HorseDashboardScreen), findsOneWidget);
   });
 }

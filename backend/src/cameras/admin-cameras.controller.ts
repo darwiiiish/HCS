@@ -10,8 +10,8 @@ import {
   Post,
 } from '@nestjs/common';
 import { Role } from '@prisma/client';
-import { AuthUser } from '../common/auth-user';
-import { CurrentUser, Roles } from '../common/decorators';
+import { AuthUser } from '../core/auth-user';
+import { CurrentUser, Roles } from '../core/decorators';
 import { MediaService } from '../media/media.service';
 import { CreateCameraDto, UpdateCameraDto } from './camera.dto';
 import { CamerasService } from './cameras.service';

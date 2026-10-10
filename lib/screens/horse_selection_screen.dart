@@ -6,6 +6,7 @@ import 'package:flutter_3d_controller/flutter_3d_controller.dart';
 
 import '../config/stable_scene.dart';
 import '../controllers/horse_translator.dart';
+import '../l10n/labels.dart';
 import '../data/stable_repository.dart';
 import '../data/stable_update.dart';
 import '../models/horse.dart';
@@ -13,15 +14,20 @@ import '../models/horse_dialogue.dart';
 import '../models/horse_tap_streak.dart';
 import '../models/member.dart';
 import '../navigation/app_routes.dart';
+import '../services/app_preferences.dart';
+import '../services/app_tour.dart';
+import '../services/language_controller.dart';
 import '../services/stable_soundscape.dart';
 import '../theme/app_colors.dart';
 import '../theme/stable_look.dart';
 import '../widgets/app_nav_bar.dart';
-import '../widgets/load_states.dart';
 import '../widgets/member_drawer.dart';
+import '../widgets/motion.dart';
 import '../widgets/stable_viewer/stable_viewer.dart';
 import 'horse_selection/circle_icon_button.dart';
 import 'horse_selection/enter_stall_button.dart';
+import 'horse_selection/horse_picker_sheet.dart';
+import 'horse_selection/stable_tips.dart';
 import 'horse_selection/stable_wordmark.dart';
 import 'horse_selection/stall_card.dart';
 import 'horse_selection/stall_indicator.dart';
@@ -90,8 +96,18 @@ import 'horse_selection/yard_backdrop.dart';
 /// [StableCameraRig.minRadius] far enough out to always show the whole horse,
 /// and [StableCameraRig.maxRadius] short of the wide view.
 ///
-/// Because the viewer takes those drags, bays are stepped with the chevrons
-/// rather than by swiping the stage. Stepping to another bay never moves the
+/// Because the viewer takes those drags, bays are stepped with the chevrons,
+/// or by swiping the card under the stage, rather than by swiping the stage.
+/// The dots on the stage's floor open a list of every horse, for bringing any
+/// one of them forward in a single step.
+///
+/// ### When the yard cannot be drawn
+///
+/// The yard is a WebView render, and a phone may fail to draw it or stall
+/// part way through loading it. Neither leaves the member stuck: after
+/// [_kModelStallTimeout] without progress, or on an error, the stage says so
+/// and offers to load it again, and the card, the way into each horse's
+/// dashboard and the list of horses all go on working without it. Stepping to another bay never moves the
 /// camera, not even to put a drag back where it started, because a viewpoint
 /// that shifts when you change bay is the whole of what turning the ring is
 /// here to avoid.
@@ -196,6 +212,13 @@ const Duration _kClockCheckEvery = Duration(minutes: 1);
 /// read as the light changing, not as a switch being thrown.
 const Duration _kLightFade = Duration(milliseconds: 1600);
 
+/// How long the yard may go without loading any further before it is given
+/// up on and the member offered a retry.
+const Duration _kModelStallTimeout = Duration(seconds: 20);
+
+/// How fast a swipe across the card has to be to step to the next horse.
+const double _kCardSwipeVelocity = 300;
+
 class _HorseSelectionScreenState extends State<HorseSelectionScreen>
     with TickerProviderStateMixin, WidgetsBindingObserver {
   final Flutter3DController _controller = Flutter3DController();
@@ -231,6 +254,19 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
   StreamSubscription<StableUpdate>? _updates;
 
   bool _modelReady = false;
+
+  /// Whether the yard failed to load, or stopped loading; see
+  /// [_kModelStallTimeout]. Cleared by [_retryModel].
+  bool _modelFailed = false;
+
+  /// Bumped to build the viewer afresh on a retry.
+  int _viewerAttempt = 0;
+
+  /// Fires if the yard goes [_kModelStallTimeout] without loading further.
+  Timer? _modelWatchdog;
+
+  /// Whether the first-run tips are over the stage.
+  bool _showTips = false;
 
   /// Whether the member is on a horse's dashboard, above this screen; the
   /// yard makes no sound while they are. See [_onEnterStall].
@@ -297,7 +333,11 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
     _stage.onHorseTap = _onHorseTap;
     _stage.onIdleLoop = _onIdleLoop;
     _translator.addListener(_onTranslatorChanged);
-    _sounds.load();
+    // The speaker button shows the saved choice once it has been read.
+    _sounds.load().then((_) {
+      if (mounted) setState(() {});
+    });
+    _armModelWatchdog();
     _updates = widget.repository.updates
         .where((update) => update.touchesHorses)
         .listen((_) => _loadHorses());
@@ -315,6 +355,7 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
     _stage.onIdleLoop = null;
     _sounds.dispose();
     _framingTimer?.cancel();
+    _modelWatchdog?.cancel();
     _clockTimer?.cancel();
     _daylight.dispose();
     _entranceController.dispose();
@@ -342,7 +383,10 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
     } catch (error) {
       if (!mounted) return;
       // Keep showing what was read before; only an empty yard says why.
-      if (_horses == null) setState(() => _horsesError = error);
+      if (_horses == null) {
+        setState(() => _horsesError = error);
+        _revealCards();
+      }
       return;
     }
     if (!mounted) return;
@@ -390,10 +434,10 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
     if (route == null) return;
     Navigator.of(context).popUntil((r) => r == route);
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
+      SnackBar(
         backgroundColor: AppColors.surfaceContainerHigh,
         content: Text(
-          'That horse is no longer in your stable.',
+          context.l10n.errorHorseGone,
           style: TextStyle(color: AppColors.onSurfaceVariant),
         ),
       ),
@@ -448,8 +492,13 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
 
   void _onModelLoaded(String _) {
     if (!mounted) return;
-    setState(() => _modelReady = true);
-    _entranceController.forward();
+    _modelWatchdog?.cancel();
+    setState(() {
+      _modelReady = true;
+      _modelFailed = false;
+    });
+    _revealCards();
+    _offerGuidance();
 
     // The viewer is built with `autoPlay: false` so the yard is not already
     // moving underneath the loading overlay.
@@ -466,6 +515,101 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
     // is applied — see [kFirstFramingDelay].
     _aimAtMark();
     _framingTimer = Timer(kFirstFramingDelay, _applyOrbit);
+  }
+
+  /// Gives up on the yard when it errors or stalls, and brings the card up
+  /// without it.
+  void _onModelFailed() {
+    if (!mounted || _modelReady) return;
+    _modelWatchdog?.cancel();
+    setState(() => _modelFailed = true);
+    _revealCards();
+  }
+
+  /// (Re)starts the wait for the yard to load further.
+  void _armModelWatchdog() {
+    _modelWatchdog?.cancel();
+    _modelWatchdog = Timer(_kModelStallTimeout, _onModelFailed);
+  }
+
+  void _onModelProgress(double value) {
+    if (!mounted) return;
+    setState(() => _loadProgress = value);
+    if (!_modelReady && !_modelFailed) _armModelWatchdog();
+  }
+
+  /// Builds the viewer again from scratch, to load the yard once more.
+  void _retryModel() {
+    setState(() {
+      _modelFailed = false;
+      _loadProgress = 0;
+      _viewerAttempt++;
+    });
+    _armModelWatchdog();
+  }
+
+  /// Raises the card under the stage, once: when the yard is up, or when it
+  /// is not coming, or when there is only an error to show.
+  void _revealCards() {
+    if (_entranceController.isDismissed) _entranceController.enter(context);
+  }
+
+  /// The first time this member reaches the yard on this phone, starts the
+  /// Academy's tour, which walks them through it and on through the rest of
+  /// the app. After that, the tips on the stage's gestures, until dismissed.
+  Future<void> _offerGuidance() async {
+    final tour = TourScope.find(context);
+    final id = widget.member.id;
+    if (tour != null &&
+        id.isNotEmpty &&
+        !await AppPreferences.academySeen(id)) {
+      if (!mounted || tour.running) return;
+      // The tour shows the stage's gestures itself.
+      AppPreferences.markStableTipsSeen();
+      final languages = context
+          .getInheritedWidgetOfExactType<LanguageScope>()
+          ?.notifier;
+      tour.start(
+        memberId: id,
+        name: widget.member.nameIn(context.l10n),
+        // So the tour is in a language they read well, and the app
+        // after it.
+        chooseLanguage: languages?.canSwitch ?? false,
+      );
+      return;
+    }
+    if (await AppPreferences.stableTipsSeen() || !mounted) return;
+    setState(() => _showTips = true);
+  }
+
+  void _dismissTips() {
+    AppPreferences.markStableTipsSeen();
+    setState(() => _showTips = false);
+  }
+
+  /// Lists every horse, and brings the one picked to the front.
+  Future<void> _showHorsePicker() async {
+    final horses = _horses;
+    if (horses == null || horses.length < 2) return;
+    final picked = await showHorsePicker(
+      context,
+      horses: horses,
+      selected: _horseIndex,
+    );
+    if (picked == null || !mounted || picked == _horseIndex) return;
+    _step(picked - _horseIndex);
+  }
+
+  /// A swipe across the card steps to the next horse or the one before:
+  /// a swipe towards the start of the line (left in English, right in
+  /// Arabic and Hebrew) brings the next one on, as turning a page does.
+  void _onCardSwipe(DragEndDetails details) {
+    final velocity = details.primaryVelocity ?? 0;
+    if (velocity.abs() < _kCardSwipeVelocity) return;
+    final towardsStart = Directionality.of(context) == TextDirection.ltr
+        ? velocity < 0
+        : velocity > 0;
+    _step(towardsStart ? 1 : -1);
   }
 
   /// Points the camera at the mark the ring turns bays onto: one stall's
@@ -504,7 +648,7 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
     _sounds.play(HorseSound.greeting);
     // The greeting neighs twice, so the translator box gets a fresh line for
     // each one rather than repeating itself.
-    final lines = _dialogue.twoGreetings();
+    final lines = _dialogue.twoGreetings(context.appLanguage);
     _translator
       ..say(lines[0])
       ..say(lines[1], after: _kSecondNeighDelay)
@@ -531,12 +675,12 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
         HapticFeedback.mediumImpact();
         _stage.perform(front.rearUpClip, thenIdle: front.idleClip);
         _sounds.play(HorseSound.rearUp);
-        _captionReaction(_dialogue.randomAngry());
+        _captionReaction(_dialogue.randomAngry(context.appLanguage));
       case HorseTapReaction.nudge:
         HapticFeedback.lightImpact();
         _stage.perform(front.nudgeClip, thenIdle: front.idleClip);
         _sounds.play(HorseSound.nudge);
-        _captionReaction(_dialogue.randomNudge());
+        _captionReaction(_dialogue.randomNudge(context.appLanguage));
     }
   }
 
@@ -571,17 +715,28 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
   ///
   /// The bay turned to is dressed for the member's next horse before it
   /// comes round, so it arrives in that horse's coat.
+  ///
+  /// Without the yard (it failed to load) the card still moves to the next
+  /// horse; the ring is put right if the yard loads on a retry.
   void _step(int delta) {
     final count = _horses?.length ?? 0;
-    if (!_modelReady || count < 2) return;
+    if (count < 2 || !(_modelReady || _modelFailed)) return;
     HapticFeedback.selectionClick();
     setState(() {
       _turns += delta;
       _horseIndex = (_horseIndex + delta) % count;
     });
-    _dressFront();
-    _stage.turnTo(_ringTurn, _shownBay, kRingTurn);
-    _syncHorseAnimation();
+    if (_modelReady) {
+      _dressFront();
+      _stage.turnTo(_ringTurn, _shownBay, kRingTurn);
+      _syncHorseAnimation();
+    } else {
+      _taps.reset();
+      _translator
+        ..cancelPending()
+        ..forgetHistory()
+        ..hush();
+    }
   }
 
   /// ENTER STALL: opens the dashboard of the horse in front. The yard
@@ -595,7 +750,10 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
   /// they are opened from the dashboard itself.
   Future<void> _onEnterStall({bool toReports = false}) async {
     final horse = _horse;
-    if (horse == null) return;
+    if (horse == null) {
+      _sayNoHorse();
+      return;
+    }
     HapticFeedback.selectionClick();
     setState(() {
       _inStall = true;
@@ -616,7 +774,30 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
       _inStallHorseId = null;
     });
     if (_sounds.enabled) _sounds.playAmbience();
-    _syncHorseAnimation();
+    if (_modelReady) _syncHorseAnimation();
+  }
+
+  /// The bar's dashboard and reports tabs belong to the horse in front; with
+  /// none, say why nothing opened.
+  void _sayNoHorse() {
+    final l = context.l10n;
+    final error = _horsesError;
+    final message = error != null
+        ? describeFailure(l, error)
+        : _horses == null
+        ? l.horsesStillLoading
+        : l.noHorsesInStable;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          backgroundColor: AppColors.surfaceContainerHigh,
+          content: Text(
+            message,
+            style: TextStyle(color: AppColors.onSurfaceVariant),
+          ),
+        ),
+      );
   }
 
   @override
@@ -664,7 +845,9 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
     return Column(
       children: [
         _buildTopBar(compact),
-        Expanded(child: _buildStage(compact)),
+        Expanded(
+          child: TourTarget(stop: TourStop.stage, child: _buildStage(compact)),
+        ),
         Padding(
           padding: EdgeInsets.fromLTRB(16, 4, 16, compact ? 12 : 22),
           child: _buildCardSection(compact, horizontalEntrance: false),
@@ -685,11 +868,22 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(flex: 6, child: _buildStage(compact)),
+              Expanded(
+                flex: 6,
+                child: TourTarget(
+                  stop: TourStop.stage,
+                  child: _buildStage(compact),
+                ),
+              ),
               Expanded(
                 flex: 5,
                 child: Padding(
-                  padding: EdgeInsets.fromLTRB(8, 8, 16, compact ? 10 : 16),
+                  padding: EdgeInsetsDirectional.fromSTEB(
+                    8,
+                    8,
+                    16,
+                    compact ? 10 : 16,
+                  ),
                   child: Center(
                     child: SingleChildScrollView(
                       child: _buildCardSection(
@@ -708,19 +902,25 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
   }
 
   Widget _buildCardSection(bool compact, {required bool horizontalEntrance}) {
+    // A sideways entrance comes in from the end of the line, the side the
+    // stage is not on.
+    final fromEnd = Directionality.of(context) == TextDirection.ltr ? 1 : -1;
     return FadeTransition(
       opacity: _entrance,
       child: AnimatedBuilder(
         animation: _entrance,
         builder: (context, child) => Transform.translate(
           offset: horizontalEntrance
-              ? Offset((1 - _entrance.value) * 24, 0)
+              ? Offset((1 - _entrance.value) * 24 * fromEnd, 0)
               : Offset(0, (1 - _entrance.value) * 24),
           child: child,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: _buildCards(compact),
+        child: GestureDetector(
+          onHorizontalDragEnd: (_horses?.length ?? 0) > 1 ? _onCardSwipe : null,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: _buildCards(compact),
+          ),
         ),
       ),
     );
@@ -728,18 +928,26 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
 
   /// The horse in front and the way into its stall, or why there is none.
   List<Widget> _buildCards(bool compact) {
+    final l = context.l10n;
     final horse = _horse;
     final gap = SizedBox(height: compact ? 10 : 12);
     if (horse != null) {
       return [
-        StallCard(
-          horse: horse,
-          compact: compact,
-          translation: _translator.line,
-          onShowTranslationHistory: _showTranslationHistory,
+        TourTarget(
+          stop: TourStop.card,
+          child: StallCard(
+            horse: horse,
+            compact: compact,
+            translation: _translator.line,
+            onShowTranslationHistory: _showTranslationHistory,
+          ),
         ),
         gap,
-        EnterStallButton(onPressed: _onEnterStall),
+        TourTarget(
+          stop: TourStop.enter,
+          onActivate: _onEnterStall,
+          child: EnterStallButton(onPressed: _onEnterStall),
+        ),
       ];
     }
     final error = _horsesError;
@@ -747,30 +955,28 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
       return [
         StableNoticeCard(
           compact: compact,
-          title: 'Stable unreachable',
-          message: LoadFailureView.describe(error),
+          title: l.cantReachClub,
+          message: describeFailure(l, error),
         ),
         gap,
-        EnterStallButton.quiet(label: 'TRY AGAIN', onPressed: _loadHorses),
+        EnterStallButton.quiet(label: l.tryAgain, onPressed: _loadHorses),
       ];
     }
     if (_horses == null) {
       return [
         StableNoticeCard(
           compact: compact,
-          title: 'Opening the yard',
-          message: 'Fetching your horses from the club.',
+          title: l.loadingHorses,
+          message: l.fetchingHorses,
         ),
       ];
     }
     return [
       StableNoticeCard(
         compact: compact,
-        chip: 'EMPTY',
-        title: 'No horses yet',
-        message:
-            'The yard is bedded down and waiting. Your horses appear here '
-            'as soon as the club assigns them to you.',
+        chip: l.emptyChip,
+        title: l.noHorsesTitle,
+        message: l.noHorsesMessage,
       ),
     ];
   }
@@ -780,8 +986,11 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
   /// buttons rather than between them, so the oversized "HCS" can run the full
   /// width of the bar.
   Widget _buildTopBar(bool compact) {
+    // Trimmed by the buttons' inset, so their circles sit 20px in from the
+    // edges while their tap targets reach past that.
+    const inset = CircleIconButton.inset;
     return Padding(
-      padding: EdgeInsets.fromLTRB(20, compact ? 4 : 10, 20, 0),
+      padding: EdgeInsets.fromLTRB(20 - inset, compact ? 4 : 10, 20 - inset, 0),
       child: SizedBox(
         height: compact ? 58 : 66,
         child: Stack(
@@ -789,26 +998,29 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
           children: [
             StableWordmark(compact: compact),
             Align(
-              alignment: Alignment.centerLeft,
+              alignment: AlignmentDirectional.centerStart,
               // A Builder, for a context under this screen's Scaffold.
               child: Builder(
-                builder: (context) => Semantics(
-                  label: 'Menu',
-                  button: true,
+                builder: (context) => TourTarget(
+                  stop: TourStop.menu,
+                  onActivate: Scaffold.of(context).openDrawer,
                   child: CircleIconButton(
                     icon: Icons.menu,
+                    label: context.l10n.menu,
                     onTap: () => Scaffold.of(context).openDrawer(),
                   ),
                 ),
               ),
             ),
             Align(
-              alignment: Alignment.centerRight,
-              child: Semantics(
-                label: _sounds.enabled ? 'Turn sound off' : 'Turn sound on',
-                button: true,
+              alignment: AlignmentDirectional.centerEnd,
+              child: TourTarget(
+                stop: TourStop.sound,
                 child: CircleIconButton(
                   icon: _sounds.enabled ? Icons.volume_up : Icons.volume_off,
+                  label: _sounds.enabled
+                      ? context.l10n.soundOff
+                      : context.l10n.soundOn,
                   onTap: _toggleSound,
                 ),
               ),
@@ -846,9 +1058,7 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
       look: StableLook.of(_time),
       onProgress: onProgress,
       onLoad: onLoad,
-      onError: (_) {
-        if (mounted) setState(() => _modelReady = false);
-      },
+      onError: (_) => _onModelFailed(),
     );
   }
 
@@ -858,40 +1068,53 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
     // which orbits the camera with them. Bays are stepped with the chevrons.
     return Stack(
       children: [
+        const Positioned.fill(child: NightSky()),
         Positioned.fill(child: DaySky(daylight: _daylight)),
         Positioned.fill(
-          child: (widget.viewerBuilder ?? _buildDefaultViewer)(
-            context,
-            controller: _controller,
-            onLoad: _onModelLoaded,
-            onProgress: (value) {
-              if (mounted) setState(() => _loadProgress = value);
-            },
+          child: KeyedSubtree(
+            key: ValueKey(_viewerAttempt),
+            child: (widget.viewerBuilder ?? _buildDefaultViewer)(
+              context,
+              controller: _controller,
+              onLoad: _onModelLoaded,
+              onProgress: _onModelProgress,
+            ),
           ),
         ),
         // Presses the corners of the render into the page colour so the yard
         // reads as seen through a lens rather than pasted into a rectangle.
         const Positioned.fill(child: IgnorePointer(child: StageVignette())),
+        // Under the chevrons and the dots, which still work without the yard.
+        if (_modelFailed)
+          Positioned.fill(child: StableLoadFailed(onRetry: _retryModel)),
         // One horse has nothing to step to.
         if (count > 1) ...[
           Align(
-            alignment: Alignment.centerLeft,
+            alignment: AlignmentDirectional.centerStart,
             child: Padding(
-              padding: const EdgeInsets.only(left: 12),
+              padding: const EdgeInsetsDirectional.only(
+                start: 12 - CircleIconButton.glassInset,
+              ),
               child: CircleIconButton.glass(
+                // Mirrors itself in Arabic and Hebrew, pointing out to the
+                // start of the line there too.
                 icon: Icons.chevron_left,
-                enabled: _modelReady,
+                label: context.l10n.previousHorse,
+                enabled: _modelReady || _modelFailed,
                 onTap: () => _step(-1),
               ),
             ),
           ),
           Align(
-            alignment: Alignment.centerRight,
+            alignment: AlignmentDirectional.centerEnd,
             child: Padding(
-              padding: const EdgeInsets.only(right: 12),
+              padding: const EdgeInsetsDirectional.only(
+                end: 12 - CircleIconButton.glassInset,
+              ),
               child: CircleIconButton.glass(
                 icon: Icons.chevron_right,
-                enabled: _modelReady,
+                label: context.l10n.nextHorse,
+                enabled: _modelReady || _modelFailed,
                 onTap: () => _step(1),
               ),
             ),
@@ -901,12 +1124,31 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
           Align(
             alignment: Alignment.bottomCenter,
             child: Padding(
-              padding: EdgeInsets.only(bottom: compact ? 10 : 16),
-              child: StallIndicator(count: count, selectedIndex: _horseIndex),
+              // A tappable indicator is a tap target tall, which already lifts
+              // its dots off the floor.
+              padding: EdgeInsets.only(
+                bottom: count > 1 ? (compact ? 0 : 4) : (compact ? 10 : 16),
+              ),
+              child: StallIndicator(
+                count: count,
+                selectedIndex: _horseIndex,
+                onTap: count > 1 ? _showHorsePicker : null,
+              ),
             ),
           ),
-        if (!_modelReady)
+        if (!_modelReady && !_modelFailed)
           Positioned.fill(child: StableLoading(progress: _loadProgress)),
+        if (_showTips && !(TourScope.maybeOf(context)?.running ?? false))
+          Align(
+            alignment: Alignment.topCenter,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: StableTips(
+                canChangeHorse: count > 1,
+                onDismiss: _dismissTips,
+              ),
+            ),
+          ),
       ],
     );
   }

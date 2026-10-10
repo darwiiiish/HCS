@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../theme/app_colors.dart';
+import '../../l10n/labels.dart';
 import '../../utils/formatters.dart';
 import 'daily_report_text.dart';
 
@@ -35,7 +36,7 @@ class VitalityRing extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'VITALITY',
+              context.l10n.vitality,
               style: DailyReportText.label(
                 9,
                 color: AppColors.onSurfaceVariant.withValues(alpha: 0.8),
@@ -54,6 +55,9 @@ class _RingPainter extends CustomPainter {
 
   final double progress;
 
+  /// The palette it was made in, so that a change of theme repaints it.
+  final AppPalette _palette = AppColors.palette;
+
   @override
   void paint(Canvas canvas, Size size) {
     // The design's ring: radius 15.8 in a 36-unit box, a 1.2 track under a
@@ -71,7 +75,7 @@ class _RingPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.2 * unit
-        ..color = AppColors.outlineVariant.withValues(alpha: 0.5),
+        ..color = _palette.outlineVariant.withValues(alpha: 0.5),
     );
     canvas.drawArc(
       rect,
@@ -82,11 +86,11 @@ class _RingPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5 * unit
         ..strokeCap = StrokeCap.round
-        ..color = AppColors.primary,
+        ..color = _palette.primary,
     );
   }
 
   @override
   bool shouldRepaint(_RingPainter oldDelegate) =>
-      oldDelegate.progress != progress;
+      oldDelegate.progress != progress || oldDelegate._palette != _palette;
 }

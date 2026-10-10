@@ -1,22 +1,16 @@
-import {
-  BadRequestException,
-  ConflictException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { Language, Prisma } from '@prisma/client';
 import { hashPassword } from '../auth/passwords';
 import { TokenService } from '../auth/token.service';
-import { PrismaService } from '../prisma/prisma.service';
+import { normaliseEmail } from '../core/email';
+import { conflictOnUnique } from '../core/prisma-errors';
+import { PrismaService } from '../core/prisma.service';
 import { RealtimeService } from '../realtime/realtime.service';
-import {
-  CreateUserDto,
-  toUserDto,
-  UpdateUserDto,
-  UserDto,
-} from './user.dto';
+import { defaultLanguage, normaliseLanguages, sameLanguages } from './languages';
+import { CreateUserDto, toUserDto, UpdateUserDto, UserDto } from './user.dto';
 
 const withHorseCount = { _count: { select: { horses: true } } } as const;
+const EMAIL_TAKEN = 'A user with that email already exists';
 
 @Injectable()
 export class UsersService {
@@ -53,6 +47,7 @@ export class UsersService {
   }
 
   async create(body: CreateUserDto): Promise<UserDto> {
+    const languages = normaliseLanguages(body.languages ?? [Language.en]);
     try {
       const user = await this.prisma.user.create({
         data: {
@@ -60,13 +55,15 @@ export class UsersService {
           fullName: body.fullName.trim(),
           role: body.role,
           passwordHash: await hashPassword(body.password),
+          languages,
+          language: defaultLanguage(languages),
         },
         include: withHorseCount,
       });
       this.realtime.adminChanged('users');
       return toUserDto(user);
     } catch (error) {
-      throw translateUniqueEmail(error);
+      conflictOnUnique(error, EMAIL_TAKEN);
     }
   }
 
@@ -77,6 +74,14 @@ export class UsersService {
     const before = await this.prisma.user.findUnique({ where: { id } });
     if (!before) throw new NotFoundException('User not found');
 
+    // The member keeps the language they picked if it is still allowed, and
+    // is moved onto an allowed one if not.
+    const languages = body.languages && normaliseLanguages(body.languages);
+    const language =
+      languages && !languages.includes(before.language)
+        ? defaultLanguage(languages)
+        : undefined;
+
     let user;
     try {
       user = await this.prisma.user.update({
@@ -86,16 +91,40 @@ export class UsersService {
           fullName: body.fullName?.trim(),
           role: body.role,
           isActive: body.isActive,
+          languages,
+          language,
         },
         include: withHorseCount,
       });
     } catch (error) {
-      throw translateUniqueEmail(error);
+      conflictOnUnique(error, EMAIL_TAKEN);
     }
 
     if (before.isActive && !user.isActive) await this.endSessions(id);
+    if (languages && !sameLanguages(before.languages, languages)) {
+      this.realtime.profileChanged(id);
+    }
     this.realtime.adminChanged('users');
     return toUserDto(user);
+  }
+
+  /**
+   * The member switches the app to [language], which must be one an admin
+   * allows them.
+   */
+  async setLanguage(id: string, language: Language): Promise<UserDto> {
+    const user = await this.prisma.user.findUnique({ where: { id } });
+    if (!user) throw new NotFoundException('User not found');
+    if (!user.languages.includes(language)) {
+      throw new BadRequestException('That language is not available to you');
+    }
+    const updated = await this.prisma.user.update({
+      where: { id },
+      data: { language },
+      include: withHorseCount,
+    });
+    this.realtime.adminChanged('users');
+    return toUserDto(updated);
   }
 
   /** Sets a new password and signs the user out everywhere. */
@@ -124,18 +153,4 @@ export class UsersService {
     await this.tokens.revokeAll(userId);
     this.realtime.sessionRevoked(userId);
   }
-}
-
-function normaliseEmail(email: string): string {
-  return email.trim().toLowerCase();
-}
-
-function translateUniqueEmail(error: unknown): unknown {
-  if (
-    error instanceof Prisma.PrismaClientKnownRequestError &&
-    error.code === 'P2002'
-  ) {
-    return new ConflictException('A user with that email already exists');
-  }
-  return error;
 }

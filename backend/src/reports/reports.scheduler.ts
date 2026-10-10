@@ -1,20 +1,55 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { Cron } from '@nestjs/schedule';
+import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
+import { SchedulerRegistry } from '@nestjs/schedule';
+import { CronJob } from 'cron';
+import { AppConfig } from '../core/app-config';
+import { JobLock } from '../core/job-lock';
 import { ReportsService } from './reports.service';
 
-/** Files yesterday's reports shortly after the club's midnight. */
+/** At 00:15 club time. */
+const NIGHTLY_AT = '15 0 * * *';
+
+/**
+ * Files yesterday's reports shortly after the club's midnight.
+ *
+ * Registered at startup rather than with @Cron, so the timezone comes from
+ * AppConfig (CLUB_TIMEZONE) once .env is loaded, not from whatever
+ * process.env held when this file was first imported. With several copies
+ * of the API, only one files the reports (JobLock).
+ */
 @Injectable()
-export class ReportsScheduler {
+export class ReportsScheduler implements OnApplicationBootstrap {
   private readonly logger = new Logger(ReportsScheduler.name);
 
-  constructor(private readonly reports: ReportsService) {}
+  constructor(
+    private readonly reports: ReportsService,
+    private readonly scheduler: SchedulerRegistry,
+    private readonly config: AppConfig,
+    private readonly lock: JobLock,
+  ) {}
 
-  @Cron('15 0 * * *', {
-    name: 'nightly-reports',
-    timeZone: process.env.CLUB_TIMEZONE || 'UTC',
-  })
+  onApplicationBootstrap(): void {
+    const job = CronJob.from({
+      cronTime: NIGHTLY_AT,
+      timeZone: this.config.clubTimezone,
+      onTick: () => this.nightly(),
+    });
+    this.scheduler.addCronJob('nightly-reports', job);
+    job.start();
+  }
+
   async nightly(): Promise<void> {
-    const built = await this.reports.buildYesterday();
-    this.logger.log(`Built ${built} daily reports`);
+    try {
+      await this.lock.run(
+        'nightly-reports',
+        async () => {
+          const built = await this.reports.buildYesterday();
+          this.logger.log(`Built ${built} daily reports`);
+        },
+        // Held a minute, so other copies firing at 00:15 too skip it.
+        { holdMs: 60_000, timeoutMs: 30 * 60_000 },
+      );
+    } catch (error) {
+      this.logger.error('Nightly reports failed', error as Error);
+    }
   }
 }

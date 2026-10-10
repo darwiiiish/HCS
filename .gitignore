@@ -62,3 +62,6 @@ dist/
 
 # TypeScript incremental build info
 *.tsbuildinfo
+
+# Database dumps written by the compose `backup` service
+backups/

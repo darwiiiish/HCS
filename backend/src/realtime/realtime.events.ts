@@ -10,6 +10,8 @@ export const RealtimeEvent = {
   horseDayUpdated: 'horse.day.updated',
   /** A daily report was built, regenerated or edited. */
   reportUpdated: 'report.updated',
+  /** An admin changed the member's profile (e.g. their languages): refetch it. */
+  profileChanged: 'profile.changed',
   /** The member was deactivated or had their password reset: sign out. */
   sessionRevoked: 'session.revoked',
   /** Admins only: an entity changed; refetch lists of that kind. */

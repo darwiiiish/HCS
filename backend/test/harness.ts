@@ -5,7 +5,7 @@ import { Role } from '@prisma/client';
 import { AddressInfo } from 'node:net';
 import request from 'supertest';
 import { AppModule } from '../src/app.module';
-import { PrismaService } from '../src/prisma/prisma.service';
+import { PrismaService } from '../src/core/prisma.service';
 import { setupApp } from '../src/setup-app';
 
 export interface Harness {
@@ -23,7 +23,7 @@ export async function startApp(): Promise<Harness> {
     imports: [AppModule],
   }).compile();
   const app = moduleRef.createNestApplication();
-  setupApp(app);
+  await setupApp(app);
   await app.listen(0, '127.0.0.1');
   const prisma = app.get(PrismaService);
   await wipe(prisma);

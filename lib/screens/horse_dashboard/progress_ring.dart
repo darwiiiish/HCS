@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../theme/app_colors.dart';
+import '../../widgets/motion.dart';
 
 /// A progress ring that fills from the top when it first appears, with
 /// [child] in its middle.
@@ -24,7 +25,9 @@ class ProgressRing extends StatelessWidget {
   Widget build(BuildContext context) {
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: progress.clamp(0, 1)),
-      duration: const Duration(milliseconds: 1100),
+      duration: reduceMotion(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 1100),
       curve: Curves.easeOutCubic,
       builder: (context, value, child) => CustomPaint(
         painter: _RingPainter(progress: value, tint: tint, stroke: stroke),
@@ -36,7 +39,7 @@ class ProgressRing extends StatelessWidget {
 }
 
 class _RingPainter extends CustomPainter {
-  const _RingPainter({
+  _RingPainter({
     required this.progress,
     required this.tint,
     required this.stroke,
@@ -45,6 +48,9 @@ class _RingPainter extends CustomPainter {
   final double progress;
   final Color tint;
   final double stroke;
+
+  /// The palette it was made in, so that a change of theme repaints it.
+  final AppPalette _palette = AppColors.palette;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -57,7 +63,7 @@ class _RingPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = stroke
-        ..color = AppColors.surfaceContainerHigh,
+        ..color = _palette.surfaceContainerHigh,
     );
     if (progress <= 0) return;
     canvas.drawArc(
@@ -75,5 +81,8 @@ class _RingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_RingPainter old) =>
-      old.progress != progress || old.tint != tint || old.stroke != stroke;
+      old.progress != progress ||
+      old.tint != tint ||
+      old.stroke != stroke ||
+      old._palette != _palette;
 }

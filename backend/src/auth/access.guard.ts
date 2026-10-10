@@ -8,7 +8,8 @@ import {
 import { Reflector } from '@nestjs/core';
 import { Role } from '@prisma/client';
 import { Request } from 'express';
-import { IS_PUBLIC, ROLES } from '../common/decorators';
+import { AuthenticatedRequest } from '../core/auth-user';
+import { IS_PUBLIC, ROLES } from '../core/decorators';
 import { TokenService } from './token.service';
 
 /**
@@ -36,7 +37,7 @@ export class AccessGuard implements CanActivate {
 
     const user = await this.tokens.authenticate(token);
     if (!user) throw new UnauthorizedException();
-    (request as Request & { user: unknown }).user = user;
+    (request as AuthenticatedRequest).user = user;
 
     const roles = this.reflector.getAllAndOverride<Role[]>(ROLES, targets);
     if (roles?.length && !roles.includes(user.role)) {

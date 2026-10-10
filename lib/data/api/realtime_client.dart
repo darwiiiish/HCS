@@ -57,6 +57,7 @@ class RealtimeClient {
         final id = _horseId(data);
         if (id != null) _updates.add(ReportsChanged(id));
       })
+      ..on('profile.changed', (_) => _updates.add(const ProfileChanged()))
       ..on('session.revoked', (_) => session.end())
       ..onConnect((_) {
         // Anything pushed while the connection was down is lost: have the
@@ -80,7 +81,8 @@ class RealtimeClient {
       if (await session.refresh()) _socket?.connect();
     } on Exception {
       // Offline: the next request that refreshes the session will bring a
-      // token, and the member can pull the screen again meanwhile.
+      // token, and the member can pull the screen down to read it again
+      // meanwhile.
     }
   }
 

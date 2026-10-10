@@ -162,10 +162,6 @@ class Horse {
   /// [StableRepository.camerasFor].
   final int cameraCount;
 
-  /// Where the horse is, as it is painted on a stable door.
-  String get plate =>
-      stallCode == null ? 'NO STALL' : 'BAY ${stallCode!.toUpperCase()}';
-
   @override
   bool operator ==(Object other) =>
       other is Horse &&
@@ -202,14 +198,12 @@ class Horse {
 /// What the horse is currently doing, which drives the colour of the status
 /// chip on the selection card.
 enum HorseStatus {
-  stabled('Stabled', 'stabled'),
-  training('In Training', 'training'),
-  turnedOut('Turned Out', 'turned_out'),
-  veterinary('Veterinary', 'veterinary');
+  stabled('stabled'),
+  training('training'),
+  turnedOut('turned_out'),
+  veterinary('veterinary');
 
-  const HorseStatus(this.label, this.apiName);
-
-  final String label;
+  const HorseStatus(this.apiName);
 
   /// How the API spells it.
   final String apiName;

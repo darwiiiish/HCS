@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../models/horse_report.dart';
+import '../../services/app_tour.dart';
 import '../../theme/app_colors.dart';
+import '../../l10n/labels.dart';
 import '../../utils/formatters.dart';
 import 'reports_text.dart';
 
@@ -25,7 +27,7 @@ class ReportFeed extends StatelessWidget {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 48),
         child: Text(
-          'No reports yet',
+          context.l10n.noReports,
           textAlign: TextAlign.center,
           style: ReportsText.serif(16, color: AppColors.onSurfaceVariant),
         ),
@@ -48,23 +50,32 @@ class ReportFeed extends StatelessWidget {
             Padding(
               padding: EdgeInsets.fromLTRB(2, i == 0 ? 20 : 24, 2, 4),
               child: Text(
-                '${kMonthNames[report.date.month - 1]} ${report.date.year}'
-                    .toUpperCase(),
+                monthYear(report.date, context.localeTag).toUpperCase(),
                 style: ReportsText.label(10.5, color: AppColors.primary),
               ),
             )
           else
             divider,
-          _ReportRow(
-            report: report,
-            isToday: DateUtils.isSameDay(report.date, today),
-            onTap: () => onOpen(report),
+          _tourTarget(
+            i,
+            () => onOpen(report),
+            _ReportRow(
+              report: report,
+              isToday: DateUtils.isSameDay(report.date, today),
+              onTap: () => onOpen(report),
+            ),
           ),
         ],
       ],
     );
   }
 }
+
+/// The newest report, [row] at index 0, marked out for the tour to open
+/// with [open] and show how one is laid out.
+Widget _tourTarget(int index, VoidCallback open, Widget row) => index == 0
+    ? TourTarget(stop: TourStop.feed, onActivate: open, child: row)
+    : row;
 
 class _ReportRow extends StatelessWidget {
   const _ReportRow({
@@ -79,14 +90,18 @@ class _ReportRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
+    final locale = context.localeTag;
     final date = report.date;
-    final weekday = kWeekdayNames[date.weekday - 1];
+    final day = isToday ? l.today : weekdayName(date, locale);
     return Semantics(
       button: true,
       excludeSemantics: true,
-      label:
-          '${isToday ? 'Today' : weekday} ${date.day} ${kMonthNames[date.month - 1]}: '
-          '${report.title}, ${percentLabel(report.wellness)}. Open report',
+      label: l.reportRowSemantics(
+        '$day ${dayMonth(date, locale)}',
+        report.titleIn(l),
+        percentLabel(report.wellness),
+      ),
       child: InkWell(
         onTap: onTap,
         splashColor: AppColors.primary.withValues(alpha: 0.06),
@@ -104,7 +119,8 @@ class _ReportRow extends StatelessWidget {
                       style: ReportsText.serif(22, height: 1.2),
                     ),
                     Text(
-                      isToday ? 'TODAY' : shortWeekday(date).toUpperCase(),
+                      (isToday ? l.today : shortWeekday(date, locale))
+                          .toUpperCase(),
                       style: ReportsText.label(
                         10,
                         color: isToday
@@ -119,7 +135,7 @@ class _ReportRow extends StatelessWidget {
               const SizedBox(width: 16),
               Expanded(
                 child: Text(
-                  report.title,
+                  report.titleIn(l),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: ReportsText.serif(16, spacing: 0.4),
@@ -131,8 +147,10 @@ class _ReportRow extends StatelessWidget {
                 style: ReportsText.serif(18, color: AppColors.primary),
               ),
               const SizedBox(width: 10),
-              const Icon(
-                Icons.chevron_right,
+              Icon(
+                Directionality.of(context) == TextDirection.ltr
+                    ? Icons.chevron_right
+                    : Icons.chevron_left,
                 size: 18,
                 color: AppColors.outline,
               ),

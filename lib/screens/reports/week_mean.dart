@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../theme/app_colors.dart';
+import '../../l10n/labels.dart';
 import 'reports_text.dart';
 
 /// The mean wellness over the last [days] days, and a line through
@@ -52,7 +53,7 @@ class WeekMean extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 6),
-                Text('$days-DAY MEAN', style: ReportsText.label(11)),
+                Text(context.l10n.dayMean(days), style: ReportsText.label(11)),
               ],
             ),
           ),
@@ -73,6 +74,9 @@ class _SparklinePainter extends CustomPainter {
   _SparklinePainter(this.values);
 
   final List<double> values;
+
+  /// The palette it was made in, so that a change of theme repaints it.
+  final AppPalette _palette = AppColors.palette;
 
   /// The least spread of wellness the box's height stands for.
   static const _minSpan = 0.08;
@@ -105,7 +109,7 @@ class _SparklinePainter extends CustomPainter {
         ),
     ];
 
-    final ink = AppColors.primary.withValues(alpha: 0.95);
+    final ink = _palette.primary.withValues(alpha: 0.95);
     if (points.length > 1) {
       // Catmull-Rom through every day, as cubic Béziers.
       final path = Path()..moveTo(points.first.dx, points.first.dy);
@@ -128,10 +132,11 @@ class _SparklinePainter extends CustomPainter {
           ..strokeJoin = StrokeJoin.round,
       );
     }
-    canvas.drawCircle(points.last, dot, Paint()..color = AppColors.primary);
+    canvas.drawCircle(points.last, dot, Paint()..color = _palette.primary);
   }
 
   @override
   bool shouldRepaint(_SparklinePainter oldDelegate) =>
-      !listEquals(oldDelegate.values, values);
+      !listEquals(oldDelegate.values, values) ||
+      oldDelegate._palette != _palette;
 }

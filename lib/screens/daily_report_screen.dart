@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../models/horse.dart';
+import '../l10n/labels.dart';
 import '../models/horse_report.dart';
 import '../theme/app_colors.dart';
 import '../utils/formatters.dart';
-import '../widgets/camera/footage_viewer.dart';
 import 'daily_report/report_body.dart';
 import 'daily_report/report_header.dart';
+import 'daily_report/report_share.dart';
 
 /// One day's report for a horse, opened from that day on the reports
 /// screen: its vitality, a line on how the horse was, the four figures behind
-/// the score and the moments the stall camera kept.
+/// the score and the moments the stall camera noted.
 class DailyReportScreen extends StatelessWidget {
   const DailyReportScreen({
     super.key,
@@ -30,24 +30,14 @@ class DailyReportScreen extends StatelessWidget {
   /// one.
   final DateTime Function()? clock;
 
-  void _play(BuildContext context, ReportMoment moment, String frame) {
-    HapticFeedback.selectionClick();
-    Navigator.of(context).push(
-      recordedFootageRoute(
-        frame: frame,
-        title: moment.title,
-        detail: '${moment.time} · ${moment.place}'.toUpperCase(),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final today = DateUtils.dateOnly((clock ?? DateTime.now)());
     final date = report.date;
+    final locale = context.localeTag;
     final day = DateUtils.isSameDay(date, today)
-        ? 'TODAY'
-        : shortWeekday(date).toUpperCase();
+        ? context.l10n.today
+        : shortWeekday(date, locale);
     return Scaffold(
       backgroundColor: AppColors.surfaceContainerLowest,
       body: SafeArea(
@@ -55,8 +45,9 @@ class DailyReportScreen extends StatelessWidget {
         child: Column(
           children: [
             ReportHeader(
-              title: '$day, ${date.day} ${shortMonth(date).toUpperCase()}',
+              title: '$day, ${dayShortMonth(date, locale)}'.toUpperCase(),
               onBack: () => Navigator.of(context).maybePop(),
+              action: ReportShareButton(horse: horse, report: report),
             ),
             Expanded(
               child: SingleChildScrollView(
@@ -73,7 +64,6 @@ class DailyReportScreen extends StatelessWidget {
                       horse: horse,
                       report: report,
                       today: today,
-                      onPlay: (moment, frame) => _play(context, moment, frame),
                     ),
                   ),
                 ),

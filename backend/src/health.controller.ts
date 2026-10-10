@@ -1,7 +1,7 @@
 import { Controller, Get } from '@nestjs/common';
 import { SkipThrottle } from '@nestjs/throttler';
-import { Public } from './common/decorators';
-import { PrismaService } from './prisma/prisma.service';
+import { Public } from './core/decorators';
+import { PrismaService } from './core/prisma.service';
 
 @Public()
 @SkipThrottle()

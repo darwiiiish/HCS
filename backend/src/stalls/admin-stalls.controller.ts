@@ -10,7 +10,7 @@ import {
   Post,
 } from '@nestjs/common';
 import { Role } from '@prisma/client';
-import { Roles } from '../common/decorators';
+import { Roles } from '../core/decorators';
 import { CreateStallDto, UpdateStallDto } from './stall.dto';
 import { StallsService } from './stalls.service';
 

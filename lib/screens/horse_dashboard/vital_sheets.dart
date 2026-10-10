@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../config/stall_camera.dart';
+import '../../l10n/labels.dart';
 import '../../models/horse.dart';
 import '../../models/horse_day.dart';
 import '../../theme/app_colors.dart';
@@ -34,33 +35,34 @@ class _HydrationSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final water = day.hydration;
     final tint = Vital.hydration.tint;
     return SheetFrame(
-      title: 'Hydration Telemetry',
-      source: '${horse.plate} • Automatic waterer sensor',
+      title: l.hydrationTitle,
+      source: l.hydrationSource(horse.plate(l)),
       tint: tint,
       children: [
         SummaryCard(
-          label: 'Total intake',
-          value: '${water.litres.round()} Litres',
-          sideLabel: 'Frequency',
-          sideValue: '${water.events.length} Drinking Events',
+          label: l.totalIntake,
+          value: l.litresTotal(water.litres.round()),
+          sideLabel: l.frequency,
+          sideValue: l.drinkingEvents(water.events.length),
           tint: tint,
         ),
         for (final (i, drink) in water.events.indexed)
           ClipCard(
             title: drink.time,
-            duration: drink.durationLabel,
-            figure: '${drink.litres.toStringAsFixed(1)} L',
+            duration: secondsLabel(l, drink.seconds),
+            figure: l.litresSpaced(drink.litres.toStringAsFixed(1)),
             tint: tint,
             frame: horse.clipFrame,
             frameAlignment: clipCropFor(i),
-            tags: ['WATERER', drink.time],
-            viewerTitle: 'Drink at the waterer',
-            note:
-                '${drink.seconds}s at the waterer · '
-                '~${(drink.litres / drink.seconds * 60).toStringAsFixed(1)} L/min',
+            tags: [l.tagWaterer, drink.time],
+            note: l.drinkNote(
+              drink.seconds,
+              (drink.litres / drink.seconds * 60).toStringAsFixed(1),
+            ),
           ),
       ],
     );
@@ -75,30 +77,30 @@ class _NutritionSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final food = day.nutrition;
     final tint = Vital.nutrition.tint;
     return SheetFrame(
-      title: 'Nutrition Intake & Feeding',
-      source: '${horse.plate} • Feed manger & precision scale',
+      title: l.nutritionTitle,
+      source: l.nutritionSource(horse.plate(l)),
       tint: tint,
       children: [
         SummaryCard(
-          label: 'Daily intake',
-          value: '${percentLabel(food.consumed)} Consumed',
-          sideLabel: 'Rations',
-          sideValue: '${food.feeds.length} Feeds Complete',
+          label: l.dailyIntake,
+          value: l.consumedPercent(percentLabel(food.consumed)),
+          sideLabel: l.rations,
+          sideValue: l.feedsComplete(food.feeds.length),
           tint: tint,
         ),
         for (final (i, feed) in food.feeds.indexed)
           ClipCard(
             title: feed.name,
-            duration: '${feed.minutes}m',
-            figure: '${feed.kilograms.toStringAsFixed(1)} kg',
+            duration: l.durationMinutes(feed.minutes),
+            figure: l.kilogramsValue(feed.kilograms.toStringAsFixed(1)),
             tint: tint,
             frame: horse.clipFrame,
             frameAlignment: clipCropFor(i + 1),
-            tags: ['MANGER', feed.time],
-            viewerTitle: feed.name,
+            tags: [l.tagManger, feed.time],
           ),
       ],
     );
@@ -113,18 +115,19 @@ class _ActivitySheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final move = day.activity;
     final tint = Vital.activity.tint;
     return SheetFrame(
-      title: 'Daily Movement & Activity',
-      source: '${horse.plate} & paddock • Vision AI',
+      title: l.activityTitle,
+      source: l.activitySource(horse.plate(l)),
       tint: tint,
       children: [
         SummaryCard(
-          label: 'Active time',
-          value: '${move.hours.toStringAsFixed(1)} Hours',
-          sideLabel: 'Goal ${move.goalHours.toStringAsFixed(1)}h',
-          sideValue: move.goalMet ? 'Met' : 'Not yet',
+          label: l.activeTime,
+          value: l.hoursTotal(move.hours.toStringAsFixed(1)),
+          sideLabel: l.goalHours(move.goalHours.toStringAsFixed(1)),
+          sideValue: move.goalMet ? l.goalMet : l.goalNotYet,
           tint: tint,
           sideTint: move.goalMet ? Vital.care.tint : Vital.nutrition.tint,
         ),
@@ -133,7 +136,7 @@ class _ActivitySheet extends StatelessWidget {
             Expanded(
               child: _PlaceStat(
                 icon: Icons.grid_view_rounded,
-                label: 'Paddock',
+                label: l.paddock,
                 hours: move.hoursIn(ActivityPlace.paddock),
                 tint: tint,
               ),
@@ -142,7 +145,7 @@ class _ActivitySheet extends StatelessWidget {
             Expanded(
               child: _PlaceStat(
                 icon: Icons.directions_walk,
-                label: 'Stall movement',
+                label: l.stallMovement,
                 hours: move.hoursIn(ActivityPlace.stall),
                 tint: tint,
               ),
@@ -152,17 +155,18 @@ class _ActivitySheet extends StatelessWidget {
         for (final (i, session) in move.sessions.indexed)
           ClipCard(
             title: session.name,
-            figure: minutesLabel(session.minutes),
+            figure: minutesLabel(l, session.minutes),
             tint: tint,
             frame: session.place == ActivityPlace.stall
                 ? horse.clipFrame
                 : horse.liveFrame,
             frameAlignment: clipCropFor(i + 2),
             tags: [
-              session.place == ActivityPlace.paddock ? 'PADDOCK' : horse.plate,
+              session.place == ActivityPlace.paddock
+                  ? l.tagPaddock
+                  : horse.plate(l),
               session.time,
             ],
-            viewerTitle: session.name,
           ),
       ],
     );
@@ -203,7 +207,7 @@ class _PlaceStat extends StatelessWidget {
               Expanded(
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
+                  alignment: AlignmentDirectional.centerStart,
                   child: Text(
                     label.toUpperCase(),
                     maxLines: 1,
@@ -217,7 +221,10 @@ class _PlaceStat extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 10),
-          Text('${hours.toStringAsFixed(1)}h', style: TelemetryText.serif(20)),
+          Text(
+            context.l10n.hoursValue(hours.toStringAsFixed(1)),
+            style: TelemetryText.serif(20),
+          ),
         ],
       ),
     );
@@ -232,33 +239,33 @@ class _CareSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final care = day.care;
     final tint = Vital.care.tint;
     final total = care.entries.length;
     return SheetFrame(
-      title: 'Daily Care & Groom Log',
-      source: '${horse.plate} • Groom ${care.groom}',
+      title: l.careTitle,
+      source: l.careSource(horse.plate(l), care.groom),
       tint: tint,
       children: [
         SummaryCard(
-          label: 'Box entries',
-          value: '$total of ${care.scheduled} Done',
-          sideLabel: 'Time in box',
-          sideValue: minutesLabel(care.minutes),
+          label: l.boxEntries,
+          value: l.careOf(total, care.scheduled),
+          sideLabel: l.timeInBox,
+          sideValue: minutesLabel(l, care.minutes),
           tint: tint,
         ),
         for (final (i, entry) in care.entries.indexed)
           ClipCard(
             title: entry.task,
-            duration: '${entry.minutes}m',
+            duration: l.durationMinutes(entry.minutes),
             tint: tint,
             frame: i.isEven ? horse.clipFrame : horse.liveFrame,
             frameAlignment: clipCropFor(i),
             tags: [
-              'ENTRY ${(total - i).toString().padLeft(2, '0')}',
+              l.tagEntry((total - i).toString().padLeft(2, '0')),
               entry.time,
             ],
-            viewerTitle: entry.task,
             note: entry.note,
             noteTrailing: Row(
               mainAxisSize: MainAxisSize.min,
@@ -266,7 +273,7 @@ class _CareSheet extends StatelessWidget {
                 Icon(Icons.verified_outlined, size: 13, color: tint),
                 const SizedBox(width: 4),
                 Text(
-                  'Verified',
+                  l.verified,
                   style: TelemetryText.mono(
                     10,
                     color: tint,

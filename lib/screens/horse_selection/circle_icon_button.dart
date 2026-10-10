@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../theme/app_colors.dart';
+import '../../widgets/tappable.dart';
 
 /// The round chrome of the screen. The plain form sits on the page, in the top
 /// bar; the [CircleIconButton.glass] form sits over the render, where it has
@@ -11,26 +12,44 @@ import '../../theme/app_colors.dart';
 /// drawn afresh on every frame the yard renders, and the yard renders every
 /// frame a horse moves: the blur was paying for a frosted rim a few pixels
 /// wide.
+///
+/// Either form is laid out in a [kMinTapTarget] box with the circle in its
+/// middle, [inset] or [glassInset] in from each side.
 class CircleIconButton extends StatelessWidget {
-  const CircleIconButton({super.key, required this.icon, required this.onTap})
-    : enabled = true,
-      _glass = false;
+  const CircleIconButton({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  }) : enabled = true,
+       _glass = false;
 
   const CircleIconButton.glass({
     super.key,
     required this.icon,
+    required this.label,
     required this.onTap,
     this.enabled = true,
   }) : _glass = true;
 
+  static const double _size = 40;
+  static const double _glassSize = 36;
+
+  /// How far the drawn circle sits inside the button's box on each side.
+  static const double inset = (kMinTapTarget - _size) / 2;
+  static const double glassInset = (kMinTapTarget - _glassSize) / 2;
+
   final IconData icon;
+
+  /// What a screen reader calls it.
+  final String label;
   final VoidCallback onTap;
   final bool enabled;
   final bool _glass;
 
   @override
   Widget build(BuildContext context) {
-    final size = _glass ? 36.0 : 40.0;
+    final size = _glass ? _glassSize : _size;
     final button = Container(
       width: size,
       height: size,
@@ -52,9 +71,9 @@ class CircleIconButton extends StatelessWidget {
     return AnimatedOpacity(
       duration: const Duration(milliseconds: 220),
       opacity: enabled ? 1 : 0.35,
-      child: GestureDetector(
+      child: Tappable(
+        label: label,
         onTap: enabled ? onTap : null,
-        behavior: HitTestBehavior.opaque,
         child: button,
       ),
     );

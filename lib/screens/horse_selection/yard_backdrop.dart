@@ -3,6 +3,8 @@ import '../../theme/app_fonts.dart';
 import 'package:flutter/material.dart';
 
 import '../../theme/app_colors.dart';
+import '../../theme/type_face.dart';
+import '../../l10n/labels.dart';
 import '../../theme/stable_look.dart';
 
 /// The lighting of the yard: everything behind and around the transparent 3D
@@ -11,11 +13,15 @@ import '../../theme/stable_look.dart';
 /// is the same at every hour: only the yard inside the stage changes with the
 /// time of day, see [DaySky].
 class YardAtmosphere extends StatelessWidget {
-  const YardAtmosphere({super.key});
+  const YardAtmosphere({super.key, this.palette});
+
+  /// The palette to light it in; the app's own when null.
+  final AppPalette? palette;
 
   @override
   Widget build(BuildContext context) {
-    return const IgnorePointer(
+    final colors = palette ?? AppColors.palette;
+    return IgnorePointer(
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -25,16 +31,16 @@ class YardAtmosphere extends StatelessWidget {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  AppColors.surfaceContainerLowest,
-                  AppColors.surface,
-                  AppColors.surfaceContainerLowest,
+                  colors.surfaceContainerLowest,
+                  colors.surface,
+                  colors.surfaceContainerLowest,
                 ],
-                stops: [0, 0.55, 1],
+                stops: const [0, 0.55, 1],
               ),
             ),
           ),
           // Lantern light falling into the middle of the yard.
-          DecoratedBox(
+          const DecoratedBox(
             decoration: BoxDecoration(
               gradient: RadialGradient(
                 center: Alignment(0, -0.35),
@@ -47,10 +53,13 @@ class YardAtmosphere extends StatelessWidget {
           DecoratedBox(
             decoration: BoxDecoration(
               gradient: RadialGradient(
-                center: Alignment(0, -0.1),
+                center: const Alignment(0, -0.1),
                 radius: 1.1,
-                colors: [Color(0x00110E0C), Color(0xB3110E0C)],
-                stops: [0.55, 1],
+                colors: [
+                  colors.surfaceContainerLowest.withAlpha(0x00),
+                  colors.surfaceContainerLowest.withAlpha(0xB3),
+                ],
+                stops: const [0.55, 1],
               ),
             ),
           ),
@@ -58,6 +67,19 @@ class YardAtmosphere extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The night behind the yard's walls, inside the stage only. In the dark
+/// theme the page around the stage already is that night, so this paints
+/// nothing; on a light page it keeps the yard's sky dark after sundown
+/// rather than letting the parchment show through above the walls.
+class NightSky extends StatelessWidget {
+  const NightSky({super.key});
+
+  @override
+  Widget build(BuildContext context) => AppColors.isDark
+      ? const SizedBox.shrink()
+      : const YardAtmosphere(palette: AppPalette.dark);
 }
 
 /// The daytime sky, behind the transparent viewer and inside the stage only,
@@ -105,16 +127,18 @@ class StageVignette extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Stack(
+    final surface = AppColors.surface;
+    final lowest = AppColors.surfaceContainerLowest;
+    return Stack(
       fit: StackFit.expand,
       children: [
         DecoratedBox(
           decoration: BoxDecoration(
             gradient: RadialGradient(
-              center: Alignment(0, -0.1),
+              center: const Alignment(0, -0.1),
               radius: 1.25,
-              colors: [Color(0x00110E0C), Color(0x4D110E0C)],
-              stops: [0.65, 1],
+              colors: [lowest.withAlpha(0x00), lowest.withAlpha(0x4D)],
+              stops: const [0.65, 1],
             ),
           ),
         ),
@@ -128,7 +152,7 @@ class StageVignette extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0xB3161311), Color(0x00161311)],
+                colors: [surface.withAlpha(0xB3), surface.withAlpha(0x00)],
               ),
             ),
           ),
@@ -144,11 +168,11 @@ class StageVignette extends StatelessWidget {
                 begin: Alignment.bottomCenter,
                 end: Alignment.topCenter,
                 colors: [
-                  AppColors.surface,
-                  Color(0xCC161311),
-                  Color(0x00161311),
+                  surface,
+                  surface.withAlpha(0xCC),
+                  surface.withAlpha(0x00),
                 ],
-                stops: [0, 0.55, 1],
+                stops: const [0, 0.55, 1],
               ),
             ),
           ),
@@ -178,13 +202,13 @@ class StableLoading extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            'PREPARING THE STABLE',
+            context.l10n.loadingStable,
             style: TextStyle(
               fontFamily: AppFonts.sans,
               fontSize: 11,
               height: 14 / 11,
               fontWeight: FontWeight.w600,
-              letterSpacing: 2.6,
+              letterSpacing: tracking(2.6),
               color: AppColors.onSurfaceVariant.withValues(alpha: 0.8),
             ),
           ),
@@ -197,11 +221,76 @@ class StableLoading extends StatelessWidget {
                 value: progress <= 0 ? null : progress,
                 minHeight: 2,
                 backgroundColor: AppColors.surfaceContainerHigh,
-                valueColor: const AlwaysStoppedAnimation(AppColors.primary),
+                valueColor: AlwaysStoppedAnimation(AppColors.primary),
               ),
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Shown over the stage in place of [StableLoading] when the GLB could not be
+/// loaded, or stopped coming in: says so, and offers to load it again. The
+/// card under the stage still works without it.
+class StableLoadFailed extends StatelessWidget {
+  const StableLoadFailed({super.key, required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: AppColors.surface.withValues(alpha: 0.85),
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 32),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.view_in_ar_outlined,
+                size: 30,
+                color: AppColors.outline.withValues(alpha: 0.9),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                context.l10n.stableLoadFailed,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: AppFonts.sans,
+                  fontSize: 13,
+                  height: 19 / 13,
+                  color: AppColors.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 14),
+              OutlinedButton(
+                onPressed: onRetry,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.primary,
+                  minimumSize: const Size(0, 44),
+                  side: BorderSide(
+                    color: AppColors.primary.withValues(alpha: 0.5),
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                ),
+                child: Text(
+                  context.l10n.tryAgain,
+                  style: TextStyle(
+                    fontFamily: AppFonts.sans,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: tracking(2),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

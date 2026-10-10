@@ -1,13 +1,13 @@
-import '../theme/app_fonts.dart';
-
-import 'dart:async';
-
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../models/member.dart';
 import '../navigation/app_routes.dart';
 import '../services/auth_service.dart';
 import '../theme/app_colors.dart';
+import '../l10n/labels.dart';
+import '../widgets/club_contact_sheet.dart';
+import '../widgets/motion.dart';
 import 'login/login_visuals.dart';
 import 'login/portal_form.dart';
 
@@ -25,10 +25,15 @@ const double _kWordmarkGap = 8;
 const double _kCardPaddingV = 20;
 const double _kLabelInputGap = 6;
 const double _kInterFieldGap = 20;
-const double _kPasswordRememberGap = 18;
-const double _kRememberButtonGap = 20;
-const double _kCardPillGap = 44;
-const double _kBottomGap = 32;
+
+/// The remember-me row and the pill are a whole tap target tall, taller than
+/// either is drawn, so the gaps either side of them are that much less than
+/// the design's: the row's 28px more come out of the gaps above and below it,
+/// and the pill's 12px more out of the gaps around it.
+const double _kPasswordRememberGap = 4;
+const double _kRememberButtonGap = 6;
+const double _kCardPillGap = 38;
+const double _kBottomGap = 26;
 
 /// Fixed (non-scaling) sizing used for the landscape layout, where the hero
 /// photo sits beside the form instead of above it, so the tall-screen
@@ -37,15 +42,15 @@ const double _kLandscapeWordmarkSize = 52;
 const double _kLandscapeCardPaddingV = 14;
 const double _kLandscapeLabelInputGap = 4;
 const double _kLandscapeInterFieldGap = 12;
-const double _kLandscapePasswordRememberGap = 10;
-const double _kLandscapeRememberButtonGap = 12;
+const double _kLandscapePasswordRememberGap = 0;
+const double _kLandscapeRememberButtonGap = 2;
 
 /// Height taken by content that must not shrink (text lines, the button and
 /// pill, which need to stay legible and keep a real tap target), and the sum
 /// of every *scalable* gap above — both measured at scale 1. A screen this
 /// tall or taller renders pixel-identical to the original design; anything
 /// shorter scales the gaps down so the layout still fits without scrolling.
-const double _kFixedContentHeight = 380;
+const double _kFixedContentHeight = 420;
 const double _kScalableGapsTotal =
     _kTopGap +
     _kWordmarkGap +
@@ -67,13 +72,12 @@ class LoginPage extends StatefulWidget {
   State<LoginPage> createState() => _LoginPageState();
 }
 
-class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
+class _LoginPageState extends State<LoginPage>
+    with SingleTickerProviderStateMixin {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _emailFocus = FocusNode();
   final _passwordFocus = FocusNode();
-
-  late final AnimationController _pulseController;
 
   /// Drives the form content rising into place on first appearance. The
   /// hero photo above it arrives via its own Hero flight from the intro
@@ -86,37 +90,40 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
     curve: Curves.easeOutCubic,
   );
 
-  /// The pause after unlocking, before the stable opens. It is held so
-  /// [dispose] can cancel it: without that, leaving the portal mid-unlock
-  /// would fire `setState`/`Navigator` against a dead element.
-  Timer? _openStableTimer;
-
   bool _obscurePassword = true;
   bool _rememberMe = true;
   PortalState _portalState = PortalState.idle;
 
+  /// What is wrong with each field, and with the sign-in as a whole (the
+  /// club refused it, or could not be reached); null when nothing is.
+  String? _emailError;
+  String? _passwordError;
+  String? _formError;
+
   @override
   void initState() {
     super.initState();
-    _pulseController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 300),
-    );
     _entranceController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 450),
-    )..forward();
+    );
     // Both fields tint their container while focused, so rebuild on any change.
     _emailFocus.addListener(_onFocusChanged);
     _passwordFocus.addListener(_onFocusChanged);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_entranceController.isDismissed) {
+      _entranceController.enter(context);
+    }
   }
 
   void _onFocusChanged() => setState(() {});
 
   @override
   void dispose() {
-    _openStableTimer?.cancel();
-    _pulseController.dispose();
     _entranceController.dispose();
     _emailFocus.removeListener(_onFocusChanged);
     _passwordFocus.removeListener(_onFocusChanged);
@@ -127,13 +134,31 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
     super.dispose();
   }
 
-  Future<void> _onEnterStable() async {
-    if (_portalState != PortalState.idle) return;
-
-    if (_emailController.text.isEmpty || _passwordController.text.isEmpty) {
-      _pulseController.forward(from: 0).then((_) => _pulseController.reverse());
-      return;
+  /// Checks what can be checked before asking the club, and says what is
+  /// wrong under the field it is wrong in. True when both fields will do.
+  bool _validate() {
+    final l = context.l10n;
+    final email = _emailController.text.trim();
+    final password = _passwordController.text;
+    setState(() {
+      _emailError = email.isEmpty
+          ? l.loginEmailMissing
+          : !email.contains('@')
+          ? l.errorBadEmail
+          : null;
+      _passwordError = password.isEmpty ? l.loginPasswordMissing : null;
+      _formError = null;
+    });
+    if (_emailError != null) {
+      _emailFocus.requestFocus();
+    } else if (_passwordError != null) {
+      _passwordFocus.requestFocus();
     }
+    return _emailError == null && _passwordError == null;
+  }
+
+  Future<void> _onSignIn() async {
+    if (_portalState != PortalState.idle || !_validate()) return;
 
     FocusScope.of(context).unfocus();
     setState(() => _portalState = PortalState.authenticating);
@@ -146,42 +171,29 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
       );
     } on AuthException catch (error) {
       if (!mounted) return;
-      setState(() => _portalState = PortalState.idle);
-      _pulseController.forward(from: 0).then((_) => _pulseController.reverse());
-      _tell(error.message);
+      HapticFeedback.heavyImpact();
+      setState(() {
+        _portalState = PortalState.idle;
+        _formError = error.reason.message(context.l10n);
+      });
       return;
     }
     if (!mounted) return;
-    setState(() => _portalState = PortalState.unlocked);
-    // Let "SANCTUM UNLOCKED" be read before the stable opens.
-    _openStableTimer = Timer(const Duration(milliseconds: 650), () {
-      Navigator.of(context).openStable(member);
-      // Reset, so coming back from the stable shows a usable portal again
-      // rather than a button still claiming it is unlocked.
-      setState(() => _portalState = PortalState.idle);
-    });
+    // Lets the phone's password manager offer to save what was typed.
+    TextInput.finishAutofillContext();
+    Navigator.of(context).enterStable(member);
   }
 
-  /// Members are given their keys by the club, so a lost one is reset there.
-  void _onForgotKey() {
-    _tell(
-      'Ask the club office to reset your password; they will give you a '
-      'new one to sign in with.',
+  /// Members are given their passwords by the club, so a lost one is reset
+  /// there.
+  void _onForgotPassword() {
+    final l = context.l10n;
+    showClubContactSheet(
+      context,
+      title: l.forgotTitle,
+      message: l.forgotMessage,
+      emailSubject: l.forgotEmailSubject,
     );
-  }
-
-  void _tell(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          backgroundColor: AppColors.surfaceContainerHigh,
-          content: Text(
-            message,
-            style: const TextStyle(color: AppColors.onSurfaceVariant),
-          ),
-        ),
-      );
   }
 
   @override
@@ -270,8 +282,8 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
 
                     // `scale` is sized so this content fits `constraints.maxHeight`
                     // exactly; the scroll view is only a safety net for extreme
-                    // cases (e.g. very large system text scale), never needed
-                    // in normal use.
+                    // cases (e.g. very large system text scale, or an error
+                    // under each field), never needed in normal use.
                     return SingleChildScrollView(
                       physics: const ClampingScrollPhysics(),
                       child: ConstrainedBox(
@@ -306,8 +318,16 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
               opacity: _entranceCurve,
               child: AnimatedBuilder(
                 animation: _entranceCurve,
+                // Rises in from the end of the line, away from the photo.
                 builder: (context, child) => Transform.translate(
-                  offset: Offset((1 - _entranceCurve.value) * 28, 0),
+                  offset: Offset(
+                    (1 - _entranceCurve.value) *
+                        28 *
+                        (Directionality.of(context) == TextDirection.ltr
+                            ? 1
+                            : -1),
+                    0,
+                  ),
                   child: child,
                 ),
                 child: Center(
@@ -326,7 +346,7 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
                         ),
                         const SizedBox(height: 10),
                         _buildAuthCard(compact: true),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 10),
                         const Center(child: RequestAccessPill()),
                       ],
                     ),
@@ -343,7 +363,9 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
   /// The sign-in card. Portrait gaps are its reference gaps times [scale];
   /// [compact] is the landscape form, on fixed gaps.
   Widget _buildAuthCard({double scale = 1, bool compact = false}) {
+    final l = context.l10n;
     double gap(double reference) => reference * scale;
+    final formError = _formError;
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
@@ -351,7 +373,7 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
         borderRadius: BorderRadius.circular(14),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.45),
+            color: AppColors.shadow(0.45),
             blurRadius: 30,
             spreadRadius: -12,
             offset: const Offset(0, 14),
@@ -383,96 +405,109 @@ class _LoginPageState extends State<LoginPage> with TickerProviderStateMixin {
               horizontal: 20,
               vertical: compact ? _kLandscapeCardPaddingV : gap(_kCardPaddingV),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const FieldLabel(label: 'EMAIL OR ID', letterSpacing: 1.3),
-                SizedBox(
-                  height: compact
-                      ? _kLandscapeLabelInputGap
-                      : gap(_kLabelInputGap),
-                ),
-                PortalField(
-                  controller: _emailController,
-                  focusNode: _emailFocus,
-                  icon: Icons.badge_outlined,
-                  hint: 'Enter your email or membership ID',
-                  keyboardType: TextInputType.emailAddress,
-                  textInputAction: TextInputAction.next,
-                  onSubmitted: (_) => _passwordFocus.requestFocus(),
-                ),
-                SizedBox(
-                  height: compact
-                      ? _kLandscapeInterFieldGap
-                      : gap(_kInterFieldGap),
-                ),
-                FieldLabel(
-                  label: 'Password',
-                  letterSpacing: 1.04,
-                  trailing: GestureDetector(
-                    onTap: _onForgotKey,
-                    behavior: HitTestBehavior.opaque,
-                    child: const Text(
-                      'Forgot Key?',
-                      style: TextStyle(
-                        fontFamily: AppFonts.sans,
-                        fontSize: 11,
-                        height: 14 / 11,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 1.32,
-                        color: AppColors.primary,
+            child: AutofillGroup(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  FieldLabel(label: l.loginEmailLabel),
+                  SizedBox(
+                    height: compact
+                        ? _kLandscapeLabelInputGap
+                        : gap(_kLabelInputGap),
+                  ),
+                  PortalField(
+                    controller: _emailController,
+                    focusNode: _emailFocus,
+                    icon: Icons.mail_outline,
+                    hint: l.loginEmailHint,
+                    keyboardType: TextInputType.emailAddress,
+                    textInputAction: TextInputAction.next,
+                    autofillHints: const [
+                      AutofillHints.email,
+                      AutofillHints.username,
+                    ],
+                    errorText: _emailError,
+                    onChanged: (_) {
+                      if (_emailError != null || _formError != null) {
+                        setState(() => _emailError = _formError = null);
+                      }
+                    },
+                    onSubmitted: (_) => _passwordFocus.requestFocus(),
+                  ),
+                  SizedBox(
+                    height: compact
+                        ? _kLandscapeInterFieldGap
+                        : gap(_kInterFieldGap),
+                  ),
+                  FieldLabel(label: l.loginPasswordLabel),
+                  SizedBox(
+                    height: compact
+                        ? _kLandscapeLabelInputGap
+                        : gap(_kLabelInputGap),
+                  ),
+                  PortalField(
+                    controller: _passwordController,
+                    focusNode: _passwordFocus,
+                    icon: Icons.lock_outline,
+                    hint: l.loginPasswordHint,
+                    obscureText: _obscurePassword,
+                    letterSpacing: 2,
+                    textInputAction: TextInputAction.done,
+                    autofillHints: const [AutofillHints.password],
+                    errorText: _passwordError,
+                    onChanged: (_) {
+                      if (_passwordError != null || _formError != null) {
+                        setState(() => _passwordError = _formError = null);
+                      }
+                    },
+                    onSubmitted: (_) => _onSignIn(),
+                    suffix: PasswordVisibilityToggle(
+                      obscured: _obscurePassword,
+                      onToggle: () =>
+                          setState(() => _obscurePassword = !_obscurePassword),
+                    ),
+                  ),
+                  SizedBox(
+                    height: compact
+                        ? _kLandscapePasswordRememberGap
+                        : gap(_kPasswordRememberGap),
+                  ),
+                  // One row, the link at the far end; under large text the
+                  // link drops to its own line rather than overflowing.
+                  Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      RememberMeToggle(
+                        value: _rememberMe,
+                        onChanged: (value) =>
+                            setState(() => _rememberMe = value),
                       ),
-                    ),
+                      PortalLink(
+                        label: l.forgotPassword,
+                        onTap: _onForgotPassword,
+                      ),
+                    ],
                   ),
-                ),
-                SizedBox(
-                  height: compact
-                      ? _kLandscapeLabelInputGap
-                      : gap(_kLabelInputGap),
-                ),
-                PortalField(
-                  controller: _passwordController,
-                  focusNode: _passwordFocus,
-                  icon: Icons.lock_outline,
-                  hint: '••••••••••••',
-                  obscureText: _obscurePassword,
-                  letterSpacing: 2,
-                  textInputAction: TextInputAction.done,
-                  onSubmitted: (_) => _onEnterStable(),
-                  suffix: GestureDetector(
-                    onTap: () =>
-                        setState(() => _obscurePassword = !_obscurePassword),
-                    behavior: HitTestBehavior.opaque,
-                    child: Icon(
-                      _obscurePassword
-                          ? Icons.visibility_outlined
-                          : Icons.visibility_off_outlined,
-                      size: 20,
-                      color: AppColors.onSurfaceVariant.withValues(alpha: 0.7),
+                  if (formError != null) ...[
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: FormMessage(formError),
                     ),
+                    const SizedBox(height: 10),
+                  ],
+                  SizedBox(
+                    height: compact
+                        ? _kLandscapeRememberButtonGap
+                        : gap(_kRememberButtonGap),
                   ),
-                ),
-                SizedBox(
-                  height: compact
-                      ? _kLandscapePasswordRememberGap
-                      : gap(_kPasswordRememberGap),
-                ),
-                RememberMeToggle(
-                  value: _rememberMe,
-                  onChanged: (value) => setState(() => _rememberMe = value),
-                ),
-                SizedBox(
-                  height: compact
-                      ? _kLandscapeRememberButtonGap
-                      : gap(_kRememberButtonGap),
-                ),
-                EnterStableButton(
-                  state: _portalState,
-                  pulse: _pulseController,
-                  compact: compact,
-                  onTap: _onEnterStable,
-                ),
-              ],
+                  SignInButton(
+                    state: _portalState,
+                    compact: compact,
+                    onTap: _onSignIn,
+                  ),
+                ],
+              ),
             ),
           ),
         ],

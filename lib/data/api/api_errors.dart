@@ -1,33 +1,47 @@
 import 'package:dio/dio.dart';
 
-/// What to tell the member when signing in failed.
-String signInFailure(DioException error) {
+import '../../services/auth_service.dart';
+
+/// Why signing in failed, for the portal to say in the member's language.
+AuthFailure signInFailure(DioException error) {
   switch (error.response?.statusCode) {
     case 401:
-      return 'That email and password do not match a member.';
+      return AuthFailure.wrongCredentials;
     case 400:
-      return 'Enter the email address the club has on file.';
+      return AuthFailure.badEmail;
     case 429:
-      return 'Too many attempts. Wait a minute and try again.';
+      return AuthFailure.tooManyAttempts;
   }
-  return loadFailure(error);
+  return switch (loadProblem(error)) {
+    LoadProblem.unreachable => AuthFailure.unreachable,
+    _ => AuthFailure.unknown,
+  };
 }
 
-/// What to tell the member when something could not be loaded.
-String loadFailure(Object error) {
+/// Why something could not be loaded, as far as the member needs to know.
+enum LoadProblem {
+  /// The phone could not reach the club.
+  unreachable,
+
+  /// The horse asked about is no longer the member's.
+  horseGone,
+
+  /// Anything else.
+  unknown,
+}
+
+LoadProblem loadProblem(Object error) {
   if (error is DioException) {
     switch (error.type) {
       case DioExceptionType.connectionError:
       case DioExceptionType.connectionTimeout:
       case DioExceptionType.receiveTimeout:
       case DioExceptionType.sendTimeout:
-        return 'Cannot reach the stable. Check your connection.';
+        return LoadProblem.unreachable;
       default:
         break;
     }
-    if (error.response?.statusCode == 404) {
-      return 'This horse is no longer in your stable.';
-    }
+    if (error.response?.statusCode == 404) return LoadProblem.horseGone;
   }
-  return 'Something went wrong at the stable. Try again.';
+  return LoadProblem.unknown;
 }

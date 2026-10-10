@@ -4,22 +4,32 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../l10n/labels.dart';
+import '../services/app_tour.dart';
+import '../theme/type_face.dart';
 import '../theme/app_colors.dart';
 
 /// The three places the bar at the foot of the stable, a dashboard and its
-/// reports moves between, left to right as they stand on the bar.
+/// reports moves between, from the start of the bar to its end: left to
+/// right in English, right to left in Arabic and Hebrew.
 enum AppTab {
-  reports('Reports', 'Reports tab'),
-  home('Home', 'Home tab'),
-  dashboard('Dashboard', 'Dashboard tab');
-
-  const AppTab(this.label, this.semanticLabel);
+  reports,
+  home,
+  dashboard;
 
   /// The short word shown under the icon.
-  final String label;
+  String label(AppLocalizations l) => switch (this) {
+    reports => l.tabReports,
+    home => l.tabHome,
+    dashboard => l.tabDashboard,
+  };
 
   /// Read out by screen readers.
-  final String semanticLabel;
+  String semanticLabel(AppLocalizations l) => switch (this) {
+    reports => l.tabReportsSemantic,
+    home => l.tabHomeSemantic,
+    dashboard => l.tabDashboardSemantic,
+  };
 }
 
 /// Icons only, the tab being looked at lifted out in the saddle-leather gold.
@@ -55,6 +65,12 @@ class AppNavBar extends StatelessWidget {
       flightShuttleBuilder: _flight,
       child: _NavBarBody(
         position: current.index.toDouble(),
+        // The tabs the Academy's tour has the member tap to move on.
+        tourStops: switch (current) {
+          AppTab.dashboard => const {AppTab.reports: TourStop.reportsTab},
+          AppTab.reports => const {AppTab.home: TourStop.homeTab},
+          AppTab.home => const {},
+        },
         onSelect: (tab) {
           if (tab == current) return;
           HapticFeedback.selectionClick();
@@ -97,9 +113,16 @@ class AppNavBar extends StatelessWidget {
 /// The bar itself, with the highlight at [position]: a tab's index when it
 /// is resting on that tab, somewhere between two while it slides.
 class _NavBarBody extends StatelessWidget {
-  const _NavBarBody({required this.position, this.onSelect});
+  const _NavBarBody({
+    required this.position,
+    this.onSelect,
+    this.tourStops = const {},
+  });
 
   final double position;
+
+  /// The tabs the tour lights up, by the stop it lights them at.
+  final Map<AppTab, TourStop> tourStops;
 
   /// Null while the bar is in flight between two pages.
   final ValueChanged<AppTab>? onSelect;
@@ -130,8 +153,10 @@ class _NavBarBody extends StatelessWidget {
               final slot = constraints.maxWidth / AppTab.values.length;
               return Stack(
                 children: [
-                  Positioned(
-                    left: (position + 0.5) * slot - _pillWidth / 2,
+                  // From the start, as the row below lays the tabs out, so
+                  // the highlight sits under its tab in either direction.
+                  PositionedDirectional(
+                    start: (position + 0.5) * slot - _pillWidth / 2,
                     top: (AppNavBar.height - _contentHeight) / 2,
                     width: _pillWidth,
                     height: _pillHeight,
@@ -146,13 +171,20 @@ class _NavBarBody extends StatelessWidget {
                     children: [
                       for (final tab in AppTab.values)
                         Expanded(
-                          child: _NavItem(
-                            tab: tab,
-                            // 0 on the highlight, 1 a whole tab or more away.
-                            distance: (position - tab.index).abs().clamp(0, 1),
-                            onTap: onSelect == null
-                                ? null
-                                : () => onSelect!(tab),
+                          child: _tourTarget(
+                            tab,
+                            _NavItem(
+                              tab: tab,
+                              // 0 on the highlight, 1 a whole tab or more
+                              // away.
+                              distance: (position - tab.index).abs().clamp(
+                                0,
+                                1,
+                              ),
+                              onTap: onSelect == null
+                                  ? null
+                                  : () => onSelect!(tab),
+                            ),
                           ),
                         ),
                     ],
@@ -163,6 +195,20 @@ class _NavBarBody extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+extension on _NavBarBody {
+  /// [item], marked out for the tour if it is one of [tourStops].
+  Widget _tourTarget(AppTab tab, Widget item) {
+    final stop = tourStops[tab];
+    final select = onSelect;
+    if (stop == null) return item;
+    return TourTarget(
+      stop: stop,
+      onActivate: select == null ? null : () => select(tab),
+      child: item,
     );
   }
 }
@@ -181,7 +227,7 @@ class _NavItem extends StatelessWidget {
     final selected = distance < 0.5;
     final color = Color.lerp(AppColors.primary, AppColors.outline, distance)!;
     return Semantics(
-      label: tab.semanticLabel,
+      label: tab.semanticLabel(context.l10n),
       button: true,
       selected: selected,
       excludeSemantics: true,
@@ -200,7 +246,7 @@ class _NavItem extends StatelessWidget {
             ),
             const SizedBox(height: labelGap),
             Text(
-              tab.label,
+              tab.label(context.l10n),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               // Fixed size so a large system font can't break the bar's height.
@@ -208,7 +254,7 @@ class _NavItem extends StatelessWidget {
               style: TextStyle(
                 fontSize: 11,
                 height: 14 / 11,
-                letterSpacing: 0.2,
+                letterSpacing: tracking(0.2),
                 // The bar flies in an overlay with no Material, which would
                 // otherwise underline the text.
                 decoration: TextDecoration.none,

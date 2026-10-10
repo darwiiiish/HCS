@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../theme/app_colors.dart';
+import '../../l10n/labels.dart';
 import '../../widgets/round_icon_button.dart';
+import '../../widgets/tappable.dart';
 import '../../theme/telemetry_text.dart';
 
 /// The page behind the dashboard: the stable's obsidian with a little lantern
@@ -12,7 +14,7 @@ class DashboardBackdrop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const IgnorePointer(
+    return IgnorePointer(
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -48,13 +50,21 @@ class DashboardHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Trimmed by the button's inset, so its circle sits 16px in from the
+    // edge and 8px down while its tap target reaches past that.
+    const inset = RoundIconButton.inset;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      padding: const EdgeInsets.fromLTRB(
+        16 - inset,
+        8 - inset,
+        16 - inset,
+        8 - inset,
+      ),
       child: Row(
         children: [
           RoundIconButton(
             icon: Icons.menu,
-            label: 'Menu',
+            label: context.l10n.menu,
             onTap: () => Scaffold.of(context).openDrawer(),
           ),
           const SizedBox(width: 10),
@@ -74,9 +84,9 @@ class DashboardHeader extends StatelessWidget {
               ),
             ),
           ),
-          // As wide as the menu button, so the name stays centred on the
-          // screen.
-          const SizedBox(width: 50),
+          // As wide as the menu button and its gap, so the name stays
+          // centred on the screen.
+          const SizedBox(width: kMinTapTarget + 10),
         ],
       ),
     );
@@ -109,7 +119,7 @@ class DashboardPanel extends StatelessWidget {
   });
 
   final Widget child;
-  final EdgeInsets padding;
+  final EdgeInsetsGeometry padding;
   final VoidCallback? onTap;
   final double radius;
 
@@ -173,18 +183,30 @@ class MonoChip extends StatelessWidget {
   }
 }
 
-/// A square button laid over the camera frame.
+/// A square button laid over the camera frame, drawn 36px and laid out in a
+/// [kMinTapTarget] box, [inset] wider on each side.
 class GlassSquareButton extends StatelessWidget {
-  const GlassSquareButton({super.key, required this.icon, required this.onTap});
+  const GlassSquareButton({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  /// How far the drawn square sits inside the button's box on each side.
+  static const double inset = (kMinTapTarget - 36) / 2;
 
   final IconData icon;
+
+  /// What a screen reader calls it.
+  final String label;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Tappable(
+      label: label,
       onTap: onTap,
-      behavior: HitTestBehavior.opaque,
       child: Container(
         width: 36,
         height: 36,

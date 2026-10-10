@@ -2,10 +2,11 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Role } from '@prisma/client';
 import { timingSafeEqual } from 'node:crypto';
-import { AuthUser } from '../common/auth-user';
-import { sha256 } from '../common/crypto';
-import { AppConfig } from '../config/app-config';
-import { PrismaService } from '../prisma/prisma.service';
+import { AuthUser } from '../core/auth-user';
+import { sha256 } from '../core/crypto';
+import { AppConfig } from '../core/app-config';
+import { PrismaService } from '../core/prisma.service';
+import { CAMERA_PATH, cameraPath, RELAY_USER } from './relay';
 
 /** A ticket to watch one camera through the relay. */
 export interface StreamTicket {
@@ -33,14 +34,6 @@ interface TicketPayload {
   sub: string;
   cam: string;
 }
-
-/** Who the API signs in to the relay's control API as, with MEDIA_SECRET. */
-export const RELAY_USER = 'relay';
-
-const CAMERA_PATH = /^cam-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
-
-/** The relay path a camera's feed is served on. */
-export const cameraPath = (cameraId: string) => `cam-${cameraId}`;
 
 /**
  * Members watch their stall cameras through the media relay (MediaMTX,

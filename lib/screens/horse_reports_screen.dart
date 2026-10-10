@@ -3,10 +3,12 @@ import 'package:flutter/services.dart';
 
 import '../data/stable_repository.dart';
 import '../data/stable_update.dart';
+import '../l10n/labels.dart';
 import '../models/horse.dart';
 import '../models/horse_report.dart';
 import '../models/member.dart';
 import '../navigation/app_routes.dart';
+import '../services/app_tour.dart';
 import '../theme/app_colors.dart';
 import '../widgets/app_nav_bar.dart';
 import '../widgets/live_read.dart';
@@ -64,8 +66,7 @@ class _HorseReportsScreenState extends State<HorseReportsScreen>
   Stream<StableUpdate> get updates => widget.repository.updates;
 
   @override
-  bool isStale(StableUpdate update) =>
-      update.touchesReportsOf(widget.horse.id);
+  bool isStale(StableUpdate update) => update.touchesReportsOf(widget.horse.id);
 
   /// The reports always stand over their horse's dashboard, which stands
   /// over the stable: the dashboard is one step back and home is all the way.
@@ -105,8 +106,8 @@ class _HorseReportsScreenState extends State<HorseReportsScreen>
       currentDate: _today,
       // Only days with a report can be picked.
       selectableDayPredicate: days.contains,
-      helpText: 'Open a report',
-      confirmText: 'Open',
+      helpText: context.l10n.pickReportHelp,
+      confirmText: context.l10n.pickReportConfirm,
     );
     if (picked == null || !mounted) return;
     final report = _reports.firstWhere(
@@ -119,6 +120,7 @@ class _HorseReportsScreenState extends State<HorseReportsScreen>
   Widget build(BuildContext context) {
     final reports = liveValue;
     final error = liveError;
+    final refreshError = liveRefreshError;
     return Scaffold(
       backgroundColor: AppColors.surface,
       drawer: MemberDrawer(member: widget.member),
@@ -135,6 +137,8 @@ class _HorseReportsScreenState extends State<HorseReportsScreen>
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 ReportsHeader(horse: widget.horse, onPickDate: _pickDate),
+                if (refreshError != null)
+                  RefreshFailedBanner(error: refreshError, onRetry: reread),
                 Expanded(
                   child: reports != null
                       ? _buildFolio(context, reports)
@@ -154,23 +158,30 @@ class _HorseReportsScreenState extends State<HorseReportsScreen>
     final today = _today;
     // The reports from the last [_meanDays] days, newest first.
     final week = reportsInLastDays(reports, today: today, days: _meanDays);
-    return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(
-        16,
-        4,
-        16,
-        24 + MediaQuery.of(context).padding.bottom,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          WeekMean(
-            days: _meanDays,
-            mean: meanWellness(week),
-            values: [for (final r in week.reversed) r.wellness],
-          ),
-          ReportFeed(reports: reports, today: today, onOpen: _openReport),
-        ],
+    return LiveRefresh(
+      onRefresh: reread,
+      child: SingleChildScrollView(
+        physics: LiveRefresh.physics,
+        padding: EdgeInsets.fromLTRB(
+          16,
+          4,
+          16,
+          24 + MediaQuery.of(context).padding.bottom,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TourTarget(
+              stop: TourStop.mean,
+              child: WeekMean(
+                days: _meanDays,
+                mean: meanWellness(week),
+                values: [for (final r in week.reversed) r.wellness],
+              ),
+            ),
+            ReportFeed(reports: reports, today: today, onOpen: _openReport),
+          ],
+        ),
       ),
     );
   }

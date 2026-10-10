@@ -5,8 +5,9 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Prisma, Role } from '@prisma/client';
-import { AuthUser } from '../common/auth-user';
-import { PrismaService } from '../prisma/prisma.service';
+import { AuthUser } from '../core/auth-user';
+import { conflictOnUnique } from '../core/prisma-errors';
+import { PrismaService } from '../core/prisma.service';
 import { RealtimeService } from '../realtime/realtime.service';
 import {
   CreateHorseDto,
@@ -29,11 +30,7 @@ export class HorsesService {
   /** Every horse, for the admin list; optionally one member's. */
   async list(filter: { ownerId?: string; unassigned?: boolean } = {}): Promise<HorseDto[]> {
     const horses = await this.prisma.horse.findMany({
-      where: filter.unassigned
-        ? { ownerId: null }
-        : filter.ownerId
-          ? { ownerId: filter.ownerId }
-          : {},
+      where: ownerFilter(filter),
       include: horseView,
       orderBy: { name: 'asc' },
     });
@@ -60,11 +57,8 @@ export class HorsesService {
    * probed.
    */
   async readableBy(id: string, user: AuthUser): Promise<HorseWithView> {
-    const horse = await this.prisma.horse.findUnique({
-      where: { id },
-      include: horseView,
-    });
-    if (!horse || (user.role !== Role.admin && horse.ownerId !== user.id)) {
+    const horse = await this.find(id);
+    if (user.role !== Role.admin && horse.ownerId !== user.id) {
       throw new NotFoundException('Horse not found');
     }
     return horse;
@@ -99,9 +93,7 @@ export class HorsesService {
       });
     }).catch(stallTaken);
 
-    this.realtime.stableChanged(horse.ownerId);
-    this.realtime.adminChanged('horses');
-    if (horse.stallId) this.realtime.adminChanged('stalls');
+    this.announce([horse.ownerId], !!horse.stallId);
     return toHorseDto(horse);
   }
 
@@ -140,9 +132,7 @@ export class HorsesService {
       return tx.horse.findUniqueOrThrow({ where: { id }, include: horseView });
     }).catch(stallTaken);
 
-    this.realtime.stableChanged(before.ownerId, horse.ownerId);
-    this.realtime.adminChanged('horses');
-    if (before.stallId !== horse.stallId) this.realtime.adminChanged('stalls');
+    this.announce([before.ownerId, horse.ownerId], before.stallId !== horse.stallId);
     return toHorseDto(horse);
   }
 
@@ -150,9 +140,17 @@ export class HorsesService {
   async remove(id: string): Promise<void> {
     const horse = await this.find(id);
     await this.prisma.horse.delete({ where: { id } });
-    this.realtime.stableChanged(horse.ownerId);
+    this.announce([horse.ownerId], !!horse.stallId);
+  }
+
+  /**
+   * After a write: the horse lists of [owners] (old and new) changed, the
+   * admins' horse list did, and their stall list too if [stallsChanged].
+   */
+  private announce(owners: (string | null)[], stallsChanged: boolean): void {
+    this.realtime.stableChanged(...owners);
     this.realtime.adminChanged('horses');
-    if (horse.stallId) this.realtime.adminChanged('stalls');
+    if (stallsChanged) this.realtime.adminChanged('stalls');
   }
 
   private async find(id: string): Promise<HorseWithView> {
@@ -202,13 +200,14 @@ export class HorsesService {
   }
 }
 
+/** The admin list's filter: unassigned horses, one member's, or all. */
+function ownerFilter(filter: { ownerId?: string; unassigned?: boolean }): Prisma.HorseWhereInput {
+  if (filter.unassigned) return { ownerId: null };
+  if (filter.ownerId) return { ownerId: filter.ownerId };
+  return {};
+}
+
 /** Two moves into one stall racing: the unique index decides, this reports it. */
 function stallTaken(error: unknown): never {
-  if (
-    error instanceof Prisma.PrismaClientKnownRequestError &&
-    error.code === 'P2002'
-  ) {
-    throw new ConflictException('That stall already holds a horse');
-  }
-  throw error;
+  conflictOnUnique(error, 'That stall already holds a horse');
 }

@@ -4,9 +4,11 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hcs_app/l10n/app_localizations.dart';
 import 'package:hcs_app/screens/login_screen.dart';
 
 import 'fixtures/fixture_auth_service.dart';
+
 import 'package:hcs_app/theme/app_colors.dart';
 
 /// Renders the login screen to `test/goldens/login.png` so the layout can be
@@ -36,6 +38,8 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
           brightness: Brightness.dark,

@@ -3,50 +3,42 @@ import '../../theme/app_fonts.dart';
 import 'package:flutter/material.dart';
 
 import '../../theme/app_colors.dart';
+import '../../l10n/labels.dart';
+import '../../theme/type_face.dart';
+import '../../widgets/tappable.dart';
 
 /// Where the portal is in signing a member in, which the CTA reads out.
-enum PortalState { idle, authenticating, unlocked }
+enum PortalState { idle, authenticating }
 
-/// A field's caption, with an optional link set at the far end of the row.
+/// A field's caption.
 class FieldLabel extends StatelessWidget {
-  const FieldLabel({
-    super.key,
-    required this.label,
-    required this.letterSpacing,
-    this.trailing,
-  });
+  const FieldLabel({super.key, required this.label});
 
   final String label;
-  final double letterSpacing;
-  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            label,
-            style: TextStyle(
-              fontFamily: AppFonts.sans,
-              fontSize: 13,
-              height: 18 / 13,
-              fontWeight: FontWeight.w600,
-              letterSpacing: letterSpacing,
-              color: AppColors.onSurfaceVariant,
-            ),
-          ),
-          ?trailing,
-        ],
+      child: Text(
+        label,
+        style: TextStyle(
+          fontFamily: AppFonts.sans,
+          fontSize: 13,
+          height: 18 / 13,
+          fontWeight: FontWeight.w600,
+          letterSpacing: tracking(1.3),
+          color: AppColors.onSurfaceVariant,
+        ),
       ),
     );
   }
 }
 
 /// One of the portal's text fields: an icon on the left, an optional
-/// [suffix] on the right, and a container that lightens while focused.
+/// [suffix] on the right, and a container that lightens while focused. With
+/// [errorText] it is outlined in the error colour and says what is wrong
+/// underneath.
 ///
 /// It reads [FocusNode.hasFocus] when built, so whoever owns [focusNode]
 /// rebuilds it when focus moves.
@@ -62,6 +54,9 @@ class PortalField extends StatelessWidget {
     this.suffix,
     this.keyboardType,
     this.textInputAction,
+    this.autofillHints,
+    this.errorText,
+    this.onChanged,
     this.onSubmitted,
   });
 
@@ -70,24 +65,35 @@ class PortalField extends StatelessWidget {
   final IconData icon;
   final String hint;
   final bool obscureText;
+
+  /// Spacing between typed characters; the hint is always set plainly.
   final double letterSpacing;
   final Widget? suffix;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
+  final Iterable<String>? autofillHints;
+  final String? errorText;
+  final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedContainer(
+    final error = errorText;
+    final field = AnimatedContainer(
       duration: const Duration(milliseconds: 300),
       decoration: BoxDecoration(
         color: focusNode.hasFocus
             ? AppColors.surfaceContainerHigh
             : AppColors.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(10),
+        border: Border.all(
+          color: error == null
+              ? Colors.transparent
+              : AppColors.error.withValues(alpha: 0.8),
+        ),
       ),
       child: Stack(
-        alignment: Alignment.centerLeft,
+        alignment: AlignmentDirectional.centerStart,
         children: [
           TextField(
             controller: controller,
@@ -96,6 +102,8 @@ class PortalField extends StatelessWidget {
             obscuringCharacter: '•',
             keyboardType: keyboardType,
             textInputAction: textInputAction,
+            autofillHints: autofillHints,
+            onChanged: onChanged,
             onSubmitted: onSubmitted,
             cursorColor: AppColors.primary,
             cursorWidth: 1.5,
@@ -103,7 +111,7 @@ class PortalField extends StatelessWidget {
               fontFamily: AppFonts.sans,
               fontSize: 14,
               height: 22 / 14,
-              letterSpacing: letterSpacing,
+              letterSpacing: tracking(letterSpacing),
               color: focusNode.hasFocus
                   ? AppColors.primaryFixed
                   : AppColors.onSurface,
@@ -111,38 +119,110 @@ class PortalField extends StatelessWidget {
             decoration: InputDecoration(
               isCollapsed: true,
               border: InputBorder.none,
-              contentPadding: EdgeInsets.only(
-                left: 44,
-                right: suffix == null ? 16 : 44,
+              contentPadding: EdgeInsetsDirectional.only(
+                start: 44,
+                end: suffix == null ? 16 : 44,
                 top: 14,
                 bottom: 14,
               ),
               hintText: hint,
+              // Set plainly: the hint takes the typed text's spacing
+              // otherwise.
               hintStyle: TextStyle(
                 fontFamily: AppFonts.sans,
                 fontSize: 14,
                 height: 22 / 14,
-                letterSpacing: letterSpacing,
-                color: AppColors.outline.withValues(alpha: 0.5),
+                letterSpacing: 0,
+                color: AppColors.outline,
               ),
             ),
           ),
-          Positioned(
-            left: 14,
+          PositionedDirectional(
+            start: 14,
             child: Icon(
               icon,
               size: 19,
               color: AppColors.onSurfaceVariant.withValues(alpha: 0.6),
             ),
           ),
-          if (suffix != null) Positioned(right: 14, child: suffix!),
+          // A tap-target-wide slot at the field's end, so a 20px icon in it
+          // sits 14px in from the edge.
+          if (suffix != null)
+            PositionedDirectional(
+              end: 0,
+              width: kMinTapTarget,
+              child: Center(child: suffix),
+            ),
         ],
+      ),
+    );
+    if (error == null) return field;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        field,
+        Padding(
+          padding: const EdgeInsets.fromLTRB(4, 6, 4, 0),
+          child: FormMessage(error),
+        ),
+      ],
+    );
+  }
+}
+
+/// What is wrong with a field, or with the sign-in as a whole, in the error
+/// colour.
+class FormMessage extends StatelessWidget {
+  const FormMessage(this.message, {super.key});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      liveRegion: true,
+      child: Text(
+        message,
+        style: TextStyle(
+          fontFamily: AppFonts.sans,
+          fontSize: 12,
+          height: 16 / 12,
+          fontWeight: FontWeight.w600,
+          color: AppColors.error,
+        ),
       ),
     );
   }
 }
 
-/// The "Remember me" checkbox.
+/// The eye at the end of the password field, which shows or hides what has
+/// been typed.
+class PasswordVisibilityToggle extends StatelessWidget {
+  const PasswordVisibilityToggle({
+    super.key,
+    required this.obscured,
+    required this.onToggle,
+  });
+
+  final bool obscured;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tappable(
+      label: obscured ? context.l10n.showPassword : context.l10n.hidePassword,
+      onTap: onToggle,
+      child: Icon(
+        obscured ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+        size: 20,
+        color: AppColors.onSurfaceVariant.withValues(alpha: 0.7),
+      ),
+    );
+  }
+}
+
+/// The "Remember me" checkbox. Its row is a whole [kMinTapTarget] tall.
 class RememberMeToggle extends StatelessWidget {
   const RememberMeToggle({
     super.key,
@@ -155,11 +235,10 @@ class RememberMeToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: GestureDetector(
+    return Semantics(
+      checked: value,
+      child: Tappable(
         onTap: () => onChanged(!value),
-        behavior: HitTestBehavior.opaque,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4),
           child: Row(
@@ -177,7 +256,7 @@ class RememberMeToggle extends StatelessWidget {
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: value
-                    ? const Icon(
+                    ? Icon(
                         Icons.check,
                         size: 14,
                         weight: 700,
@@ -186,14 +265,14 @@ class RememberMeToggle extends StatelessWidget {
                     : null,
               ),
               const SizedBox(width: 12),
-              const Text(
-                'Remember me',
+              Text(
+                context.l10n.rememberMe,
                 style: TextStyle(
                   fontFamily: AppFonts.sans,
                   fontSize: 13,
                   height: 18 / 13,
                   fontWeight: FontWeight.w600,
-                  letterSpacing: 1.04,
+                  letterSpacing: tracking(1.04),
                   color: AppColors.onSurfaceVariant,
                 ),
               ),
@@ -205,22 +284,46 @@ class RememberMeToggle extends StatelessWidget {
   }
 }
 
-/// ENTER STABLE: the gold CTA that reads out where the portal is in signing
-/// the member in, presses in slightly under a finger, and fades with [pulse]
-/// when it is tapped with a field still empty.
-class EnterStableButton extends StatefulWidget {
-  const EnterStableButton({
+/// A gold text link, such as "Forgot password?", with a full-size tap target.
+class PortalLink extends StatelessWidget {
+  const PortalLink({super.key, required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tappable(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontFamily: AppFonts.sans,
+            fontSize: 12,
+            height: 16 / 12,
+            fontWeight: FontWeight.w600,
+            letterSpacing: tracking(0.6),
+            color: AppColors.primary,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// SIGN IN: the gold CTA, which reads out where the portal is in signing the
+/// member in.
+class SignInButton extends StatelessWidget {
+  const SignInButton({
     super.key,
     required this.state,
-    required this.pulse,
     required this.onTap,
     this.compact = false,
   });
 
   final PortalState state;
-
-  /// 0 at rest, 1 at the bottom of the "fill both fields" pulse.
-  final Animation<double> pulse;
   final VoidCallback onTap;
 
   /// The shorter landscape form.
@@ -230,66 +333,48 @@ class EnterStableButton extends StatefulWidget {
   static const double compactHeight = 46;
 
   @override
-  State<EnterStableButton> createState() => _EnterStableButtonState();
-}
-
-class _EnterStableButtonState extends State<EnterStableButton> {
-  bool _pressed = false;
-
-  @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTapDown: (_) => setState(() => _pressed = true),
-      onTapUp: (_) => setState(() => _pressed = false),
-      onTapCancel: () => setState(() => _pressed = false),
-      onTap: widget.onTap,
-      child: AnimatedScale(
-        scale: _pressed ? 0.99 : 1,
-        duration: const Duration(milliseconds: 200),
-        child: FadeTransition(
-          // Empty fields make the CTA pulse rather than throw up an error.
-          opacity: Tween<double>(begin: 1, end: 0.45).animate(widget.pulse),
-          child: Container(
-            height: widget.compact ? EnterStableButton.compactHeight : 54,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
-              gradient: const LinearGradient(
-                colors: [
-                  AppColors.primaryContainer,
-                  AppColors.primary,
-                  AppColors.primaryContainer,
-                ],
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.35),
-                  blurRadius: 18,
-                  spreadRadius: -8,
-                  offset: const Offset(0, 8),
-                ),
-              ],
-            ),
-            child: _content(),
+    return Tappable(
+      onTap: state == PortalState.idle ? onTap : null,
+      child: Container(
+        height: compact ? compactHeight : 54,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(10),
+          gradient: LinearGradient(
+            colors: [
+              AppColors.primaryContainer,
+              AppColors.primary,
+              AppColors.primaryContainer,
+            ],
           ),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.shadow(0.35),
+              blurRadius: 18,
+              spreadRadius: -8,
+              offset: const Offset(0, 8),
+            ),
+          ],
         ),
+        child: _content(context.l10n),
       ),
     );
   }
 
-  Widget _content() {
-    const labelStyle = TextStyle(
+  Widget _content(AppLocalizations l) {
+    final labelStyle = TextStyle(
       fontFamily: AppFonts.sans,
       fontSize: 13,
       height: 18 / 13,
       fontWeight: FontWeight.w600,
-      letterSpacing: 1.82,
+      letterSpacing: tracking(1.82),
       color: AppColors.onPrimary,
     );
 
-    switch (widget.state) {
+    switch (state) {
       case PortalState.authenticating:
-        return const Row(
+        return Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             SizedBox(
@@ -300,25 +385,18 @@ class _EnterStableButtonState extends State<EnterStableButton> {
                 color: AppColors.onPrimary,
               ),
             ),
-            SizedBox(width: 10),
-            Text('AUTHENTICATING…', style: labelStyle),
-          ],
-        );
-      case PortalState.unlocked:
-        return const Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.verified, size: 20, color: AppColors.onPrimary),
-            SizedBox(width: 10),
-            Text('SANCTUM UNLOCKED', style: labelStyle),
+            const SizedBox(width: 10),
+            Text(l.signingIn, style: labelStyle),
           ],
         );
       case PortalState.idle:
-        return const Row(
+        return Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('ENTER STABLE', style: labelStyle),
-            SizedBox(width: 10),
+            Text(l.signIn, style: labelStyle),
+            const SizedBox(width: 10),
+            // Points the way the text reads: right in English, left in
+            // Arabic and Hebrew.
             Icon(Icons.arrow_forward, size: 18, color: AppColors.onPrimary),
           ],
         );

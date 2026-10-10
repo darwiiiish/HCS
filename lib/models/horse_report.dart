@@ -18,6 +18,7 @@ class DailyReport {
     required this.careVisits,
     required this.careScheduled,
     required this.moments,
+    this.narrative,
   });
 
   factory DailyReport.fromJson(Map<String, dynamic> json) {
@@ -27,6 +28,7 @@ class DailyReport {
       date: DateTime(date.year, date.month, date.day),
       title: json['title'] as String,
       mood: json['mood'] as String,
+      narrative: ReportNarrative.fromApi(json['narrative'] as String?),
       wellness: _double(json['wellness']),
       litres: _double(json['litres']),
       litresTarget: _double(json['litresTarget']),
@@ -52,6 +54,11 @@ class DailyReport {
   /// `vibrant, calm, and in peak form`.
   final String mood;
 
+  /// Which of the club's stock narratives [title] and [mood] are, so the app
+  /// can show them in the member's language; null for words an admin wrote,
+  /// which are shown as written.
+  final ReportNarrative? narrative;
+
   /// The overall score, 0–1, as the dashboard's wellness ring showed it.
   final double wellness;
 
@@ -75,9 +82,8 @@ class DailyReport {
   /// The day's highlights from the stall camera, earliest first.
   final List<ReportMoment> moments;
 
-  double get hydration => litresTarget > 0
-      ? (litres / litresTarget).clamp(0, 1).toDouble()
-      : 0;
+  double get hydration =>
+      litresTarget > 0 ? (litres / litresTarget).clamp(0, 1).toDouble() : 0;
 }
 
 /// A clip the stall camera kept from the day.
@@ -123,3 +129,28 @@ double? meanWellness(Iterable<DailyReport> reports) {
 }
 
 double _double(Object? value) => (value as num?)?.toDouble() ?? 0;
+
+/// The stock narratives the club's API names a day with
+/// (backend/src/reports/narrative.ts).
+enum ReportNarrative {
+  restless('restless'),
+  lightOnWater('light_on_water'),
+  offFeed('off_feed'),
+  highEnergy('high_energy'),
+  deepRest('deep_rest'),
+  vibrant('vibrant'),
+  settled('settled'),
+  quiet('quiet');
+
+  const ReportNarrative(this.apiName);
+
+  /// How the API spells it.
+  final String apiName;
+
+  static ReportNarrative? fromApi(String? name) {
+    for (final narrative in values) {
+      if (narrative.apiName == name) return narrative;
+    }
+    return null;
+  }
+}

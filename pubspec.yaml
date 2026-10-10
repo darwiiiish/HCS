@@ -30,6 +30,11 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  # The app's own words in English, Arabic and Hebrew (lib/l10n), and
+  # Flutter's widgets laid out right to left for the last two.
+  flutter_localizations:
+    sdk: flutter
+  intl: any
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
@@ -52,6 +57,16 @@ dependencies:
   flutter_secure_storage: ^11.2.0
   socket_io_client: ^3.1.6
   video_player: ^2.14.1
+  # The member's settings that outlive the app: sound on or off, tips seen.
+  shared_preferences: ^2.5.6
+  # Calls and emails the club office, and opens its privacy policy.
+  url_launcher: ^6.3.3
+  # The version shown at the foot of the member menu.
+  package_info_plus: ^10.2.2
+  # A day's report as a PDF (pdf), shared, saved or printed through the
+  # phone's own sheets (printing).
+  pdf: ^3.13.1
+  printing: ^5.15.1
 
 # flutter_3d_controller renders the stable model through flutter_inappwebview,
 # and the current stable of that plugin (6.1.5) fails to build here: its
@@ -109,6 +124,10 @@ flutter_native_splash:
 # The following section is specific to Flutter packages.
 flutter:
 
+  # Generates lib/l10n/app_localizations*.dart from the .arb files beside
+  # them; see l10n.yaml.
+  generate: true
+
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
   # the material Icons class.
@@ -127,6 +146,14 @@ flutter:
     - assets/audio/horse_nudge.mp3
     - assets/audio/horse_rear_up.mp3
     - assets/audio/horse_idle.mp3
+    # Arabic (IBM Plex Sans Arabic) and Hebrew (Alef) for a report's PDF, which cannot fall
+    # back on the phone's own fonts the way the screens do. Each also has
+    # Latin letters and digits, so a line mixing them is set in one face.
+    # SIL OFL 1.1: see the -OFL.txt files beside them.
+    - assets/fonts/pdf/IBMPlexSansArabic-Regular.ttf
+    - assets/fonts/pdf/IBMPlexSansArabic-Bold.ttf
+    - assets/fonts/pdf/Alef-Regular.ttf
+    - assets/fonts/pdf/Alef-Bold.ttf
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

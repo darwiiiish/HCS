@@ -6,14 +6,14 @@ import '../../theme/type_face.dart';
 
 /// The typefaces the reports are set in.
 abstract final class ReportsText {
-  static const serif = TypeFace(
+  static TypeFace get serif => TypeFace(
     family: AppFonts.serif,
     color: AppColors.onSurface,
     height: 1.25,
   );
 
   /// The small spaced-out capitals the screen labels things with.
-  static const label = TypeFace(
+  static TypeFace get label => TypeFace(
     family: AppFonts.sans,
     color: AppColors.onSurfaceVariant,
     weight: FontWeight.w600,

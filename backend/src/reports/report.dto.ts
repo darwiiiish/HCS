@@ -9,7 +9,7 @@ import {
   MinLength,
   ValidateNested,
 } from 'class-validator';
-import { num } from '../common/number';
+import { num } from '../core/number';
 import { ReportMoment } from './narrative';
 
 /** A day of a horse's folio, in the shape the app reads (DailyReport). */
@@ -19,6 +19,12 @@ export interface DailyReportDto {
   date: string;
   title: string;
   mood: string;
+  /**
+   * Which stock narrative [title] and [mood] are, for the app to show in the
+   * member's language; null when an admin wrote them (or the report was
+   * stored before narratives had keys).
+   */
+  narrative: string | null;
   wellness: number;
   litres: number;
   litresTarget: number;
@@ -41,6 +47,7 @@ export function toReportDto(report: DailyReport): DailyReportDto {
     date: dateKey(report.date),
     title: report.title,
     mood: report.mood,
+    narrative: report.narrative,
     wellness: num(report.wellness),
     litres: num(report.litres),
     litresTarget: num(report.litresTarget),

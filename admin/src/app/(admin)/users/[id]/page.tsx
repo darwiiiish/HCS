@@ -17,6 +17,7 @@ import {
 } from '@/components/ui';
 import { ResetPasswordModal, UserFormModal } from '@/components/user-forms';
 import { useApiMutation, useHorses, useUser } from '@/lib/queries';
+import { languageLabel } from '@/lib/types';
 
 export default function UserPage() {
   const { id } = useParams<{ id: string }>();
@@ -80,6 +81,12 @@ export default function UserPage() {
         <Badge tone={member.isActive ? 'ok' : 'danger'}>
           {member.isActive ? 'Active' : 'Deactivated — signed out of the app'}
         </Badge>
+        {member.languages.map((language) => (
+          <Badge key={language} tone={language === member.language ? 'gold' : 'neutral'}>
+            {languageLabel(language)}
+            {language === member.language && member.languages.length > 1 ? ' — in use' : ''}
+          </Badge>
+        ))}
       </div>
       <ErrorText error={setActive.error ?? remove.error ?? assign.error} />
 

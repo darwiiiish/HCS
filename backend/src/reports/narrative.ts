@@ -14,7 +14,22 @@ export interface ReportMoment {
   title: string;
 }
 
+/**
+ * Which stock narrative a day was given. The app shows a report carrying one
+ * in the member's language, from its own translations of these.
+ */
+export type NarrativeKey =
+  | 'restless'
+  | 'light_on_water'
+  | 'off_feed'
+  | 'high_energy'
+  | 'deep_rest'
+  | 'vibrant'
+  | 'settled'
+  | 'quiet';
+
 export interface Narrative {
+  narrative: NarrativeKey;
   /** The name the folio gives the day, e.g. "Vibrant & Calm". */
   title: string;
   /** Finishes "<horse> was … today". */
@@ -32,35 +47,58 @@ export function narrate(totals: DayTotals, targets: DayTargets): Narrative {
 
   if (totals.rolls >= 3) {
     return {
+      narrative: 'restless',
       title: 'Restless & Rolling',
       mood: 'restless, with more rolling than usual',
     };
   }
   if (water < 0.6) {
-    return { title: 'Light on Water', mood: 'a little light on water' };
+    return {
+      narrative: 'light_on_water',
+      title: 'Light on Water',
+      mood: 'a little light on water',
+    };
   }
   if (totals.eaten < 0.6) {
-    return { title: 'Off the Feed', mood: 'picky at the manger' };
+    return {
+      narrative: 'off_feed',
+      title: 'Off the Feed',
+      mood: 'picky at the manger',
+    };
   }
   if (active >= 1.25) {
     return {
+      narrative: 'high_energy',
       title: 'Canter & High Energy',
       mood: 'full of running and eager on the move',
     };
   }
   if (active < 0.5 && totals.lyingMinutes >= 120) {
     return {
+      narrative: 'deep_rest',
       title: 'Deep Rest & Cadence',
       mood: 'deeply rested and quiet in the box',
     };
   }
   if (totals.wellness >= 0.9) {
-    return { title: 'Vibrant & Calm', mood: 'vibrant, calm, and in peak form' };
+    return {
+      narrative: 'vibrant',
+      title: 'Vibrant & Calm',
+      mood: 'vibrant, calm, and in peak form',
+    };
   }
   if (totals.wellness >= 0.75) {
-    return { title: 'Settled & Steady', mood: 'settled, steady and content' };
+    return {
+      narrative: 'settled',
+      title: 'Settled & Steady',
+      mood: 'settled, steady and content',
+    };
   }
-  return { title: 'A Quieter Day', mood: 'quieter than usual' };
+  return {
+      narrative: 'quiet',
+      title: 'A Quieter Day',
+      mood: 'quieter than usual',
+    };
 }
 
 const MAX_MOMENTS = 3;

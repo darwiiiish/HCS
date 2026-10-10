@@ -3,6 +3,10 @@ import '../../theme/app_fonts.dart';
 import 'package:flutter/material.dart';
 
 import '../../theme/app_colors.dart';
+import '../../l10n/labels.dart';
+import '../../theme/type_face.dart';
+import '../../widgets/club_contact_sheet.dart';
+import '../../widgets/tappable.dart';
 
 /// Size of the "HCS" lettering on a tall portrait screen.
 const double kLoginWordmarkSize = 94;
@@ -36,32 +40,41 @@ class LoginHeroStage extends StatelessWidget {
           DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
+                // In landscape the photo fades towards the form beside it,
+                // which is on its right in English and its left in Arabic
+                // and Hebrew.
                 begin: landscape
-                    ? Alignment.centerRight
+                    ? AlignmentDirectional.centerEnd
                     : Alignment.bottomCenter,
-                end: landscape ? Alignment.centerLeft : Alignment.topCenter,
-                colors: const [
+                end: landscape
+                    ? AlignmentDirectional.centerStart
+                    : Alignment.topCenter,
+                colors: [
                   AppColors.surface,
-                  Color(0xCC161311),
-                  Color(0x33161311),
-                  Color(0x00161311),
+                  AppColors.surface.withAlpha(0xCC),
+                  AppColors.surface.withAlpha(0x33),
+                  AppColors.surface.withAlpha(0x00),
                 ],
                 stops: const [0, 0.18, 0.40, 0.65],
               ),
             ),
           ),
           // Vignette pressing down from the top of the stage.
-          const DecoratedBox(
+          DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0x80110E0C), Color(0x00110E0C)],
-                stops: [0, 0.55],
+                colors: [
+                  AppColors.surfaceContainerLowest.withAlpha(0x80),
+                  AppColors.surfaceContainerLowest.withAlpha(0x00),
+                ],
+                stops: const [0, 0.55],
               ),
             ),
           ),
-          // Golden filament of light spilling in from above.
+          // Golden filament of light spilling in from above: lamplight, the
+          // same gold in either theme.
           Align(
             alignment: Alignment.topCenter,
             child: Container(
@@ -70,8 +83,8 @@ class LoginHeroStage extends StatelessWidget {
               decoration: BoxDecoration(
                 gradient: RadialGradient(
                   colors: [
-                    AppColors.primary.withValues(alpha: 0.18),
-                    AppColors.primary.withValues(alpha: 0.0),
+                    AppPalette.dark.primary.withValues(alpha: 0.18),
+                    AppPalette.dark.primary.withValues(alpha: 0.0),
                   ],
                 ),
               ),
@@ -112,7 +125,7 @@ class LoginWordmark extends StatelessWidget {
               color: Colors.transparent,
               shadows: [
                 Shadow(
-                  color: Colors.black.withValues(alpha: 0.9),
+                  color: AppColors.shadow(0.9),
                   offset: const Offset(0, 10),
                   blurRadius: 25,
                 ),
@@ -120,7 +133,7 @@ class LoginWordmark extends StatelessWidget {
             ),
           ),
           ShaderMask(
-            shaderCallback: (bounds) => const LinearGradient(
+            shaderCallback: (bounds) => LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: AppColors.wordmarkGradient,
@@ -133,24 +146,21 @@ class LoginWordmark extends StatelessWidget {
   }
 }
 
-/// Bottom syndicate badge: "Request Access ↗".
+/// Bottom syndicate badge: "Request Access", which says how membership is
+/// arranged and how to reach the club about it.
 class RequestAccessPill extends StatelessWidget {
   const RequestAccessPill({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            backgroundColor: AppColors.surfaceContainerHigh,
-            content: Text(
-              'Membership enquiries are reviewed by the club secretary.',
-              style: TextStyle(color: AppColors.onSurfaceVariant),
-            ),
-          ),
-        );
-      },
+    final l = context.l10n;
+    return Tappable(
+      onTap: () => showClubContactSheet(
+        context,
+        title: l.membershipTitle,
+        message: l.membershipMessage,
+        emailSubject: l.membershipEmailSubject,
+      ),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
         decoration: BoxDecoration(
@@ -162,20 +172,22 @@ class RequestAccessPill extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'REQUEST ACCESS',
+              l.requestAccess,
               style: TextStyle(
                 fontFamily: AppFonts.sans,
                 fontSize: 11,
                 height: 14 / 11,
                 fontWeight: FontWeight.w600,
-                letterSpacing: 2.2,
+                letterSpacing: tracking(2.2),
                 color: AppColors.primary.withValues(alpha: 0.9),
               ),
             ),
             const SizedBox(width: 6),
             Icon(
-              Icons.north_east,
-              size: 13,
+              Directionality.of(context) == TextDirection.ltr
+                  ? Icons.chevron_right
+                  : Icons.chevron_left,
+              size: 14,
               color: AppColors.primary.withValues(alpha: 0.7),
             ),
           ],

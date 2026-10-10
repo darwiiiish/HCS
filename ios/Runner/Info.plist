@@ -10,6 +10,12 @@
 		<true/>
 		<key>CFBundleDevelopmentRegion</key>
 		<string>$(DEVELOPMENT_LANGUAGE)</string>
+		<key>CFBundleLocalizations</key>
+		<array>
+			<string>en</string>
+			<string>ar</string>
+			<string>he</string>
+		</array>
 		<key>CFBundleDisplayName</key>
 		<string>HCS</string>
 		<key>CFBundleExecutable</key>

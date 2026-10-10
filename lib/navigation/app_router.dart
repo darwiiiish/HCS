@@ -13,17 +13,28 @@ import 'app_routes.dart';
 /// The composition root: the one place that knows which screen each of
 /// [AppRoutes] is, and which services they are built with.
 class AppRouter {
-  const AppRouter({required this.repository, required this.authService});
+  const AppRouter({
+    required this.repository,
+    required this.authService,
+    this.stableViewer,
+  });
 
   final StableRepository repository;
   final AuthService authService;
+
+  /// Builds the stable's 3D stage; null for the real one. Widget tests pass
+  /// a stand-in, since the real one needs a WebView they do not have.
+  final StableViewerBuilder? stableViewer;
 
   /// The page the app opens on: the stable, if a remembered session is still
   /// good, and the portal otherwise.
   Widget home() => SessionGate(
     authService: authService,
-    signedIn: (member) =>
-        HorseSelectionScreen(member: member, repository: repository),
+    signedIn: (member) => HorseSelectionScreen(
+      member: member,
+      repository: repository,
+      viewerBuilder: stableViewer,
+    ),
     signedOut: login,
   );
 
@@ -38,6 +49,7 @@ class AppRouter {
         return HorseSelectionScreen(
           member: args.member,
           repository: repository,
+          viewerBuilder: stableViewer,
         );
       },
       AppRoutes.dashboard => (_) {

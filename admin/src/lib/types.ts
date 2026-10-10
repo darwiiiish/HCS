@@ -1,6 +1,8 @@
 // The API's shapes, as backend/src returns them.
 
 export type Role = 'admin' | 'member';
+/** A language the mobile app is offered in. */
+export type Language = 'en' | 'ar' | 'he';
 export type CoatPreset = 'black' | 'chestnut' | 'pinto' | 'dapple_grey' | 'grey' | 'bay';
 export type HorseStatus = 'stabled' | 'training' | 'turned_out' | 'veterinary';
 export type EventKind = 'drink' | 'feed' | 'activity' | 'posture' | 'care';
@@ -11,6 +13,10 @@ export interface User {
   fullName: string;
   role: Role;
   isActive: boolean;
+  /** The languages the member may switch the app between; never empty. */
+  languages: Language[];
+  /** The one of [languages] the member picked in the app. */
+  language: Language;
   createdAt: string;
   horseCount?: number;
 }
@@ -108,6 +114,16 @@ export interface DailyReport {
   provisional: boolean;
   edited: boolean;
 }
+
+/** In the order the app lists them, each named in its own language too. */
+export const LANGUAGES: { value: Language; label: string; native: string }[] = [
+  { value: 'en', label: 'English', native: 'English' },
+  { value: 'ar', label: 'Arabic', native: 'العربية' },
+  { value: 'he', label: 'Hebrew', native: 'עברית' },
+];
+
+export const languageLabel = (language: Language) =>
+  LANGUAGES.find((l) => l.value === language)?.label ?? language;
 
 export const COAT_PRESETS: { value: CoatPreset; label: string }[] = [
   { value: 'black', label: 'Black' },

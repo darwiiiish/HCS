@@ -8,13 +8,10 @@ import 'type_face.dart';
 /// camera footage: the mono for labels and readings, and the serif for
 /// headlines and big numbers.
 abstract final class TelemetryText {
-  static const mono = TypeFace(
-    family: AppFonts.mono,
-    color: AppColors.outline,
-    spacing: 0.6,
-  );
+  static TypeFace get mono =>
+      TypeFace(family: AppFonts.mono, color: AppColors.outline, spacing: 0.6);
 
-  static const serif = TypeFace(
+  static TypeFace get serif => TypeFace(
     family: AppFonts.serif,
     color: AppColors.onSurface,
     weight: FontWeight.w600,

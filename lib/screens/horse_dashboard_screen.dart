@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../config/stall_camera.dart';
 import '../controllers/camera_player.dart';
+import '../l10n/labels.dart';
 import '../data/stable_repository.dart';
 import '../data/stable_update.dart';
 import '../models/horse.dart';
@@ -12,6 +13,7 @@ import '../models/horse_day.dart';
 import '../models/member.dart';
 import '../navigation/app_routes.dart';
 import '../navigation/route_visibility.dart';
+import '../services/app_tour.dart';
 import '../theme/app_colors.dart';
 import '../utils/formatters.dart';
 import '../widgets/app_nav_bar.dart';
@@ -19,6 +21,7 @@ import '../widgets/camera/footage_viewer.dart';
 import '../widgets/live_read.dart';
 import '../widgets/load_states.dart';
 import '../widgets/member_drawer.dart';
+import '../widgets/motion.dart';
 import 'horse_dashboard/behaviour_timeline.dart';
 import 'horse_dashboard/dashboard_chrome.dart';
 import 'horse_dashboard/live_feed.dart';
@@ -114,7 +117,7 @@ class _HorseDashboardScreenState extends State<HorseDashboardScreen>
   bool isStale(StableUpdate update) => update.touchesDayOf(widget.horse.id);
 
   @override
-  void onFirstValue() => _entrance.forward();
+  void onFirstValue() => _entrance.enter(context);
 
   /// The stall camera's live feed; null when the stall has none.
   CameraPlayer? _player;
@@ -158,14 +161,17 @@ class _HorseDashboardScreenState extends State<HorseDashboardScreen>
   Future<void> _loadCamera() async {
     _cameraRetry?.cancel();
     try {
-      final camera = (await widget.repository.camerasFor(widget.horse)).firstOrNull;
+      final camera = (await widget.repository.camerasFor(widget.horse))
+          .firstOrNull;
       if (!mounted) return;
       final player = _player;
       if (camera == null) {
         setState(() => _player = null);
         player?.dispose();
       } else if (player == null) {
-        setState(() => _player = CameraPlayer(camera, onFailed: _onCameraFailed));
+        setState(
+          () => _player = CameraPlayer(camera, onFailed: _onCameraFailed),
+        );
         _syncPlayer();
       } else {
         player.replace(camera);
@@ -222,7 +228,8 @@ class _HorseDashboardScreenState extends State<HorseDashboardScreen>
 
   /// What the camera says the horse is doing, before anything is seen today.
   String _liveStatus(HorseDay day) =>
-      day.currentPosture?.kind.liveLabel ?? 'Watching';
+      day.currentPosture?.kind.liveLabel(context.l10n) ??
+      context.l10n.liveWatching;
 
   DateTime Function() get _clock => widget.clock ?? DateTime.now;
 
@@ -254,11 +261,10 @@ class _HorseDashboardScreenState extends State<HorseDashboardScreen>
     Navigator.of(context).push(
       FootageViewer.route(
         frame: _horse.liveFrame,
-        title: '${_horse.name} · ${sentenceCase(_horse.plate)}',
+        title: '${_horse.name} · ${sentenceCase(_horse.plate(context.l10n))}',
         detail:
-            '${_player?.stream.name.toUpperCase() ?? 'CAM 01'} · '
+            '${_player?.stream.name.toUpperCase() ?? context.l10n.cameraDefault} · '
             '${_liveStatus(day).toUpperCase()}',
-        live: true,
         player: _player,
         clock: _clock,
       ),
@@ -285,10 +291,14 @@ class _HorseDashboardScreenState extends State<HorseDashboardScreen>
     );
   }
 
+  /// A pull on the page: the day, and the camera's ticket with it.
+  Future<void> _refresh() => Future.wait([reread(), _loadCamera()]);
+
   @override
   Widget build(BuildContext context) {
     final day = liveValue;
     final error = liveError;
+    final refreshError = liveRefreshError;
     return Scaffold(
       backgroundColor: AppColors.surface,
       drawer: MemberDrawer(member: widget.member),
@@ -313,6 +323,8 @@ class _HorseDashboardScreenState extends State<HorseDashboardScreen>
             child: Column(
               children: [
                 DashboardHeader(name: _horse.name),
+                if (refreshError != null)
+                  RefreshFailedBanner(error: refreshError, onRetry: reread),
                 Expanded(
                   child: day != null
                       ? _buildDay(context, day)
@@ -329,45 +341,71 @@ class _HorseDashboardScreenState extends State<HorseDashboardScreen>
   }
 
   Widget _buildDay(BuildContext context, HorseDay day) {
-    final vitals = vitalReadings(day);
+    final vitals = vitalReadings(day, context.l10n);
     void open(Vital vital) => _openVital(day, vital);
-    return SingleChildScrollView(
-      padding: EdgeInsets.fromLTRB(
-        16,
-        6,
-        16,
-        24 + MediaQuery.of(context).padding.bottom,
-      ),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 520),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _rise(
-                1,
-                LiveFeed(
-                  frame: _horse.liveFrame,
-                  player: _player,
-                  status: _liveStatus(day),
-                  clock: _clock,
-                  onExpand: () => _openLiveFeed(day),
+    return LiveRefresh(
+      onRefresh: _refresh,
+      child: SingleChildScrollView(
+        physics: LiveRefresh.physics,
+        padding: EdgeInsets.fromLTRB(
+          16,
+          6,
+          16,
+          24 + MediaQuery.of(context).padding.bottom,
+        ),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 520),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _rise(
+                  1,
+                  TourTarget(
+                    stop: TourStop.camera,
+                    child: LiveFeed(
+                      frame: _horse.liveFrame,
+                      player: _player,
+                      status: _liveStatus(day),
+                      clock: _clock,
+                      onExpand: () => _openLiveFeed(day),
+                    ),
+                  ),
                 ),
-              ),
-              const SizedBox(height: 16),
-              _rise(
-                2,
-                WellnessCard(score: day.wellness, vitals: vitals, onOpen: open),
-              ),
-              const SizedBox(height: 26),
-              _rise(3, const SectionTitle('Vitality')),
-              const SizedBox(height: 14),
-              _rise(3, VitalGrid(vitals: vitals, onOpen: open)),
-              const SizedBox(height: 26),
-              _rise(4, const SectionTitle('Behaviour Timeline')),
-              const SizedBox(height: 14),
-              _rise(4, BehaviourTimeline(postures: day.behaviour)),
-            ],
+                const SizedBox(height: 16),
+                _rise(
+                  2,
+                  TourTarget(
+                    stop: TourStop.wellness,
+                    child: WellnessCard(
+                      score: day.wellness,
+                      vitals: vitals,
+                      onOpen: open,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 26),
+                _rise(3, SectionTitle(context.l10n.sectionVitality)),
+                const SizedBox(height: 14),
+                _rise(
+                  3,
+                  TourTarget(
+                    stop: TourStop.vitals,
+                    child: VitalGrid(vitals: vitals, onOpen: open),
+                  ),
+                ),
+                const SizedBox(height: 26),
+                _rise(4, SectionTitle(context.l10n.sectionBehaviour)),
+                const SizedBox(height: 14),
+                _rise(
+                  4,
+                  TourTarget(
+                    stop: TourStop.behaviour,
+                    child: BehaviourTimeline(postures: day.behaviour),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

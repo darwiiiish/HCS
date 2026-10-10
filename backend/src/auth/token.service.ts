@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { User } from '@prisma/client';
-import { AccessTokenPayload, AuthUser } from '../common/auth-user';
-import { randomSecret, sha256 } from '../common/crypto';
-import { AppConfig } from '../config/app-config';
-import { PrismaService } from '../prisma/prisma.service';
+import { Prisma, User } from '@prisma/client';
+import { AccessTokenPayload, AuthUser } from '../core/auth-user';
+import { AppConfig } from '../core/app-config';
+import { randomSecret, sha256 } from '../core/crypto';
+import { PrismaService } from '../core/prisma.service';
 
 export interface IssuedTokens {
   accessToken: string;
@@ -89,25 +89,25 @@ export class TokenService {
 
     // Claimed with a conditional update, so two refreshes racing with the
     // same token cannot both succeed.
-    const claimed = await this.prisma.refreshToken.updateMany({
-      where: { id: stored.id, revokedAt: null },
-      data: { revokedAt: new Date() },
-    });
-    if (claimed.count === 0) return null;
+    const claimed = await this.revokeWhere({ id: stored.id });
+    if (claimed === 0) return null;
     return { user: stored.user, tokens: await this.issue(stored.user) };
   }
 
   async revoke(refreshToken: string): Promise<void> {
-    await this.prisma.refreshToken.updateMany({
-      where: { tokenHash: sha256(refreshToken), revokedAt: null },
-      data: { revokedAt: new Date() },
-    });
+    await this.revokeWhere({ tokenHash: sha256(refreshToken) });
   }
 
   async revokeAll(userId: string): Promise<void> {
-    await this.prisma.refreshToken.updateMany({
-      where: { userId, revokedAt: null },
+    await this.revokeWhere({ userId });
+  }
+
+  /** Revokes the still-live refresh tokens matching [where]; how many. */
+  private async revokeWhere(where: Prisma.RefreshTokenWhereInput): Promise<number> {
+    const { count } = await this.prisma.refreshToken.updateMany({
+      where: { ...where, revokedAt: null },
       data: { revokedAt: new Date() },
     });
+    return count;
   }
 }

@@ -9,10 +9,9 @@ import {
   Query,
 } from '@nestjs/common';
 import { Role } from '@prisma/client';
-import { AuthUser } from '../common/auth-user';
-import { CurrentUser, Roles } from '../common/decorators';
-import { ParseDatePipe } from '../common/parse-date.pipe';
-import { DaysService } from '../days/days.service';
+import { AuthUser } from '../core/auth-user';
+import { CurrentUser, Roles } from '../core/decorators';
+import { ParseDatePipe } from '../core/parse-date.pipe';
 import { HorsesService } from '../horses/horses.service';
 import { UpdateReportDto } from './report.dto';
 import { ReportsService } from './reports.service';
@@ -23,18 +22,7 @@ export class AdminReportsController {
   constructor(
     private readonly reports: ReportsService,
     private readonly horses: HorsesService,
-    private readonly days: DaysService,
   ) {}
-
-  @Get('horses/:id/day')
-  async day(
-    @Param('id', ParseUUIDPipe) id: string,
-    @CurrentUser() admin: AuthUser,
-    @Query('date', ParseDatePipe) date?: string,
-  ) {
-    const horse = await this.horses.readableBy(id, admin);
-    return (await this.days.summary(horse, date)).day;
-  }
 
   @Get('horses/:id/reports')
   async list(

@@ -1,12 +1,12 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../../theme/app_colors.dart';
+import '../../l10n/labels.dart';
 import '../../theme/app_fonts.dart';
 import '../../theme/telemetry_text.dart';
-import '../../widgets/camera/footage_viewer.dart';
+import '../../widgets/camera/no_feed_badge.dart';
 import '../../widgets/round_icon_button.dart';
 import '../../widgets/tint_dot.dart';
 import 'dashboard_chrome.dart';
@@ -22,7 +22,7 @@ void showDashboardSheet(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    barrierColor: Colors.black.withValues(alpha: 0.72),
+    barrierColor: AppColors.scrim,
     builder: (context) => DraggableScrollableSheet(
       expand: false,
       initialChildSize: height,
@@ -75,7 +75,14 @@ class SheetFrame extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(22, 18, 16, 16),
+            // The close button's tap target reaches past its circle; trimmed
+            // by that, the circle sits where the padding says.
+            padding: const EdgeInsetsDirectional.fromSTEB(
+              22,
+              18 - RoundIconButton.inset,
+              16 - RoundIconButton.inset,
+              16 - RoundIconButton.inset,
+            ),
             child: Row(
               children: [
                 Expanded(
@@ -117,7 +124,7 @@ class SheetFrame extends StatelessWidget {
                 const SizedBox(width: 12),
                 RoundIconButton(
                   icon: Icons.close,
-                  label: 'Close',
+                  label: context.l10n.close,
                   onTap: () => Navigator.of(context).maybePop(),
                 ),
               ],
@@ -200,7 +207,7 @@ class SummaryCard extends StatelessWidget {
                 const SizedBox(height: 8),
                 FittedBox(
                   fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
+                  alignment: AlignmentDirectional.centerStart,
                   child: Text(
                     value,
                     maxLines: 1,
@@ -239,8 +246,12 @@ class SummaryCard extends StatelessWidget {
   }
 }
 
-/// One recorded event in a sheet: a title line with its figure, and the clip
-/// the stall camera caught of it underneath.
+/// One recorded event in a sheet: a title line with its figure, and a
+/// picture of the stall under it.
+///
+/// Recorded clips are not kept yet, so the picture is the stall's sample
+/// still, and is badged as one: it must not pass for footage of the event.
+/// It is not a button, since there is nothing behind it to play.
 class ClipCard extends StatelessWidget {
   const ClipCard({
     super.key,
@@ -251,7 +262,6 @@ class ClipCard extends StatelessWidget {
     required this.frame,
     required this.frameAlignment,
     required this.tags,
-    required this.viewerTitle,
     this.note,
     this.noteTrailing,
   });
@@ -272,21 +282,8 @@ class ClipCard extends StatelessWidget {
 
   /// The small chips in the thumbnail's corner: where, then when.
   final List<String> tags;
-  final String viewerTitle;
   final String? note;
   final Widget? noteTrailing;
-
-  void _play(BuildContext context) {
-    HapticFeedback.selectionClick();
-    Navigator.of(context).push(
-      FootageViewer.route(
-        frame: frame,
-        title: viewerTitle,
-        detail: tags.join(' · '),
-        live: false,
-      ),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -316,7 +313,7 @@ class ClipCard extends StatelessWidget {
                         title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: AppFonts.sans,
                           fontSize: 14,
                           height: 18 / 14,
@@ -347,65 +344,50 @@ class ClipCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Semantics(
-            label: 'Play clip: $title',
-            button: true,
-            child: GestureDetector(
-              onTap: () => _play(context),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(14),
-                child: AspectRatio(
-                  aspectRatio: 16 / 8,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      // The still is already the thumbnail's shape, so a
-                      // crop only moves if it is zoomed in first.
-                      Transform.scale(
-                        scale: 1.35,
-                        alignment: frameAlignment,
-                        child: Image.asset(frame, fit: BoxFit.cover),
-                      ),
-                      const DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [Color(0x1A000000), Color(0x73000000)],
-                          ),
+            label: context.l10n.sampleImageOf(title),
+            image: true,
+            excludeSemantics: true,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: AspectRatio(
+                aspectRatio: 16 / 8,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    // The still is already the thumbnail's shape, so a
+                    // crop only moves if it is zoomed in first.
+                    Transform.scale(
+                      scale: 1.35,
+                      alignment: frameAlignment,
+                      child: Image.asset(frame, fit: BoxFit.cover),
+                    ),
+                    const DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [Color(0x1A000000), Color(0x73000000)],
                         ),
                       ),
-                      Center(
-                        child: Container(
-                          width: 44,
-                          height: 44,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Colors.black.withValues(alpha: 0.55),
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.18),
-                            ),
-                          ),
-                          child: const Icon(
-                            Icons.play_arrow_rounded,
-                            size: 24,
-                            color: AppColors.primaryFixed,
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: 10,
-                        bottom: 10,
-                        child: Row(
-                          children: [
-                            for (var i = 0; i < tags.length; i++) ...[
-                              if (i > 0) const SizedBox(width: 6),
-                              MonoChip(label: tags[i], dark: true),
-                            ],
+                    ),
+                    PositionedDirectional(
+                      top: 10,
+                      end: 10,
+                      child: NoFeedBadge(label: context.l10n.badgeSample),
+                    ),
+                    PositionedDirectional(
+                      start: 10,
+                      bottom: 10,
+                      child: Row(
+                        children: [
+                          for (var i = 0; i < tags.length; i++) ...[
+                            if (i > 0) const SizedBox(width: 6),
+                            MonoChip(label: tags[i], dark: true),
                           ],
-                        ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
               ),
             ),

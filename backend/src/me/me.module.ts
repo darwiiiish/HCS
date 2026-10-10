@@ -6,6 +6,7 @@ import { ReportsModule } from '../reports/reports.module';
 import { UsersModule } from '../users/users.module';
 import { MeController } from './me.controller';
 
+/** The mobile app's read API (/me/...): only ever the caller's own horses. */
 @Module({
   imports: [UsersModule, HorsesModule, DaysModule, ReportsModule, MediaModule],
   controllers: [MeController],

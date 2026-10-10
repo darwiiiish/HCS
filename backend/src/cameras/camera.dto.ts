@@ -14,6 +14,7 @@ import {
  * with credentials (rtsp://user:pass@192.168.1.20:554/stream1).
  */
 const RTSP_URL = /^rtsps?:\/\/[^\s]+$/i;
+const RTSP_URL_MESSAGE = 'streamUrl must be an rtsp:// or rtsps:// address';
 
 export class CreateCameraDto {
   @IsUUID()
@@ -26,7 +27,7 @@ export class CreateCameraDto {
 
   /** Where the relay pulls the feed from. */
   @IsOptional()
-  @Matches(RTSP_URL, { message: 'streamUrl must be an rtsp:// or rtsps:// address' })
+  @Matches(RTSP_URL, { message: RTSP_URL_MESSAGE })
   @MaxLength(500)
   streamUrl?: string;
 }
@@ -44,7 +45,7 @@ export class UpdateCameraDto {
 
   @IsOptional()
   @ValidateIf((_, value) => value !== null)
-  @Matches(RTSP_URL, { message: 'streamUrl must be an rtsp:// or rtsps:// address' })
+  @Matches(RTSP_URL, { message: RTSP_URL_MESSAGE })
   @MaxLength(500)
   streamUrl?: string | null;
 }

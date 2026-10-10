@@ -16,6 +16,10 @@ COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/prisma ./prisma
 COPY package.json ./
+# Not root: the image only reads its files.
+USER node
 EXPOSE 3000
-# Apply pending migrations, then serve.
-CMD ["sh", "-c", "npx prisma migrate deploy && node dist/main.js"]
+# Serves the API. Migrations are a separate step that runs first: the
+# compose `migrate` service runs this image with `npx prisma migrate deploy`,
+# so several copies of the API can start without racing each other.
+CMD ["node", "dist/main.js"]

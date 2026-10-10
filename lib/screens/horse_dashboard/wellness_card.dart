@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../theme/app_colors.dart';
+import '../../l10n/labels.dart';
 import 'dashboard_chrome.dart';
 import '../../theme/telemetry_text.dart';
 import 'progress_ring.dart';
@@ -23,7 +24,7 @@ class WellnessCard extends StatelessWidget {
   Widget build(BuildContext context) {
     Widget tile(Vital vital) => Expanded(
       child: _MiniStat(
-        label: vital.shortLabel,
+        label: vital.shortLabel(context.l10n),
         value: vitals[vital]!.tile,
         tint: vital.tint,
         onTap: () => onOpen(vital),
@@ -59,7 +60,10 @@ class WellnessCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  Text('SCORE', style: TelemetryText.mono(8.5, spacing: 1.6)),
+                  Text(
+                    context.l10n.score,
+                    style: TelemetryText.mono(8.5, spacing: 1.6),
+                  ),
                 ],
               ),
             ),
@@ -111,13 +115,13 @@ class _MiniStat extends StatelessWidget {
       color: AppColors.surfaceContainerLowest.withValues(alpha: 0.7),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: AppColors.surfaceContainerHigh),
+        side: BorderSide(color: AppColors.surfaceContainerHigh),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(10, 9, 8, 10),
+          padding: const EdgeInsetsDirectional.fromSTEB(10, 9, 8, 10),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

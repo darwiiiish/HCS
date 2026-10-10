@@ -1,13 +1,12 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { Horse } from '@prisma/client';
 import { DateTime } from 'luxon';
-import { ClubClock } from '../common/club-clock';
+import { ClubClock } from '../core/club-clock';
+import { PrismaService } from '../core/prisma.service';
+import { targetsOf } from '../days/day-summary';
 import { DaysService } from '../days/days.service';
-import { DayTargets, summariseDay } from '../days/day-summary';
-import { targetsOf } from '../horses/horse.dto';
-import { PrismaService } from '../prisma/prisma.service';
 import { RealtimeService } from '../realtime/realtime.service';
-import { narrate, pickMoments } from './narrative';
+import { draftReport } from './report-draft';
 import {
   dateColumn,
   DailyReportDto,
@@ -73,6 +72,7 @@ export class ReportsService {
     const data = {
       title: draft.title,
       mood: draft.mood,
+      narrative: draft.narrative,
       wellness: draft.wellness,
       litres: draft.litres,
       litresTarget: draft.litresTarget,
@@ -136,6 +136,9 @@ export class ReportsService {
       data: {
         title: body.title?.trim(),
         mood: body.mood?.trim(),
+        // The admin's own words are not a stock narrative any more.
+        narrative:
+          body.title !== undefined || body.mood !== undefined ? null : undefined,
         moments: body.moments ? (body.moments as object[]) : undefined,
         editedById: adminId,
       },
@@ -150,28 +153,8 @@ export class ReportsService {
   }
 
   private async draft(horse: Horse, date: string): Promise<DailyReportDto> {
-    const targets: DayTargets = targetsOf(horse);
     const day = this.clock.day(date);
     const events = await this.days.eventsOn(horse.id, day);
-    const { totals } = summariseDay(events, targets, day);
-    const { title, mood } = narrate(totals, targets);
-    return {
-      id: null,
-      date,
-      title,
-      mood,
-      wellness: totals.wellness,
-      litres: totals.litres,
-      litresTarget: targets.waterLitres,
-      kilograms: totals.kilograms,
-      eaten: totals.eaten,
-      activeHours: totals.activeHours,
-      activeGoalHours: targets.activeHours,
-      careVisits: totals.careVisits,
-      careScheduled: targets.careVisits,
-      moments: pickMoments(events.filter((e) => e.startedAt >= day.start)),
-      provisional: false,
-      edited: false,
-    };
+    return draftReport(day, events, targetsOf(horse));
   }
 }

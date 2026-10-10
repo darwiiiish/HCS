@@ -56,8 +56,13 @@ class DailyReportRouteArgs {
 /// The moves between the app's pages, typed, so no screen spells out a route
 /// name or builds another screen.
 extension AppNavigation on NavigatorState {
-  Future<void> openStable(Member member) => pushNamed<void>(
+  /// The stable, for a member who has just signed in, with nothing left
+  /// behind it: back from the stable leaves the app, as it does when the
+  /// app opens on a remembered session, rather than returning to a portal
+  /// the member is already signed in past.
+  Future<void> enterStable(Member member) => pushNamedAndRemoveUntil<void>(
     AppRoutes.stable,
+    (_) => false,
     arguments: StableRouteArgs(member: member),
   );
 

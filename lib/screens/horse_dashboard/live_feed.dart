@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../../controllers/camera_player.dart';
 import '../../theme/app_colors.dart';
+import '../../l10n/labels.dart';
 import '../../theme/app_fonts.dart';
 import '../../widgets/camera/camera_clock.dart';
 import '../../widgets/camera/stream_video.dart';
+import '../../widgets/motion.dart';
 import '../../widgets/tint_dot.dart';
 import 'dashboard_chrome.dart';
 
@@ -49,6 +51,11 @@ class _LiveFeedState extends State<LiveFeed>
   void initState() {
     super.initState();
     widget.player?.addListener(_syncDrift);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
     _syncDrift();
   }
 
@@ -73,15 +80,15 @@ class _LiveFeedState extends State<LiveFeed>
     final live = widget.player?.state == CameraPlayerState.live;
     if (live) {
       _drift.stop();
-    } else if (!_drift.isAnimating) {
-      _drift.repeat(reverse: true);
+    } else {
+      _drift.loop(context);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'Live stall camera',
+      label: context.l10n.liveCamera,
       button: true,
       child: GestureDetector(
         onTap: widget.onExpand,
@@ -93,7 +100,7 @@ class _LiveFeedState extends State<LiveFeed>
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.45),
+                color: AppColors.shadow(0.45),
                 blurRadius: 28,
                 spreadRadius: -8,
                 offset: const Offset(0, 14),
@@ -142,35 +149,35 @@ class _LiveFeedState extends State<LiveFeed>
                       ),
                     ),
                   ),
-                  Positioned(
+                  // The feed's own chrome mirrors with the page; the picture
+                  // under it does not.
+                  PositionedDirectional(
                     top: 14,
-                    left: 14,
+                    start: 14,
                     child: CameraBadge(player: widget.player),
                   ),
-                  Positioned(
+                  PositionedDirectional(
                     top: 16,
-                    right: 16,
+                    end: 16,
                     child: CameraClock(
                       camera:
-                          widget.player?.stream.name.toUpperCase() ?? 'CAM 01',
+                          widget.player?.stream.name.toUpperCase() ??
+                          context.l10n.cameraDefault,
                       clock: widget.clock,
                     ),
                   ),
-                  Positioned(
-                    left: 14,
+                  PositionedDirectional(
+                    start: 14,
                     bottom: 14,
                     child: StatusPill(label: widget.status),
                   ),
-                  Positioned(
-                    right: 14,
-                    bottom: 14,
-                    child: Semantics(
-                      label: 'Full screen',
-                      button: true,
-                      child: GlassSquareButton(
-                        icon: Icons.fullscreen,
-                        onTap: widget.onExpand,
-                      ),
+                  PositionedDirectional(
+                    end: 14 - GlassSquareButton.inset,
+                    bottom: 14 - GlassSquareButton.inset,
+                    child: GlassSquareButton(
+                      icon: Icons.fullscreen,
+                      label: context.l10n.fullScreen,
+                      onTap: widget.onExpand,
                     ),
                   ),
                 ],
@@ -191,28 +198,30 @@ class StatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Over the footage, which is dark in either theme.
+    const colors = AppPalette.dark;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
         color: Colors.black.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(999),
         border: Border.all(
-          color: AppColors.primaryContainer.withValues(alpha: 0.7),
+          color: colors.primaryContainer.withValues(alpha: 0.7),
         ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const TintDot(color: AppColors.primary, size: 6),
+          TintDot(color: colors.primary, size: 6),
           const SizedBox(width: 7),
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: AppFonts.sans,
               fontSize: 12,
               height: 16 / 12,
               fontWeight: FontWeight.w600,
-              color: AppColors.primaryFixed,
+              color: colors.primaryFixed,
             ),
           ),
         ],

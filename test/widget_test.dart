@@ -1,16 +1,16 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:hcs_app/main.dart';
+import 'package:hcs_app/models/member.dart';
+import 'package:hcs_app/screens/horse_selection_screen.dart';
 import 'package:hcs_app/screens/login_screen.dart';
 
 import 'fixtures/fixture_app.dart';
 import 'fixtures/fixture_auth_service.dart';
 
-Future<void> pumpLogin(
-  WidgetTester tester, {
-  FixtureAuthService? auth,
-}) async {
+Future<void> pumpLogin(WidgetTester tester, {FixtureAuthService? auth}) async {
   // The login screen is a tall phone layout; the default 800x600 test surface
   // leaves the CTA off-screen and out of reach of tap().
   tester.view.physicalSize = const Size(390 * 3, 900 * 3);
@@ -20,6 +20,13 @@ Future<void> pumpLogin(
   await tester.pumpWidget(MyApp(router: fixtureRouter(authService: auth)));
   // Let the login screen's entrance animation run out.
   await tester.pumpAndSettle();
+}
+
+Future<void> signIn(WidgetTester tester, {String password = 'hunter2'}) async {
+  await tester.enterText(find.byType(TextField).first, 'me@example.com');
+  await tester.enterText(find.byType(TextField).last, password);
+  await tester.tap(find.text('SIGN IN'));
+  await tester.pump();
 }
 
 void main() {
@@ -36,32 +43,54 @@ void main() {
   ) async {
     await pumpLogin(tester);
 
-    expect(find.text('EMAIL OR ID'), findsOneWidget);
-    expect(find.text('Password'), findsOneWidget);
-    expect(find.text('Forgot Key?'), findsOneWidget);
-    expect(find.text('ENTER STABLE'), findsOneWidget);
+    expect(find.text('EMAIL'), findsOneWidget);
+    expect(find.text('PASSWORD'), findsOneWidget);
+    expect(find.text('Forgot password?'), findsOneWidget);
+    expect(find.text('SIGN IN'), findsOneWidget);
     expect(find.text('REQUEST ACCESS'), findsOneWidget);
   });
 
-  testWidgets('Enter Stable authenticates once both fields are filled', (
+  testWidgets('empty fields say what is missing under each one', (
     WidgetTester tester,
   ) async {
     await pumpLogin(tester);
 
-    await tester.enterText(find.byType(TextField).first, 'me@example.com');
-    await tester.enterText(find.byType(TextField).last, 'hunter2');
-    await tester.tap(find.text('ENTER STABLE'));
+    await tester.tap(find.text('SIGN IN'));
     await tester.pump();
 
-    expect(find.text('AUTHENTICATING…'), findsOneWidget);
+    expect(find.text('Enter your email address.'), findsOneWidget);
+    expect(find.text('Enter your password.'), findsOneWidget);
+
+    // Typing into a field clears its message.
+    await tester.enterText(find.byType(TextField).first, 'me');
+    await tester.pump();
+    expect(find.text('Enter your email address.'), findsNothing);
+
+    await tester.tap(find.text('SIGN IN'));
+    await tester.pump();
+    expect(
+      find.text('Enter the email address the club has on file.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('signing in opens the stable, with no way back to the portal', (
+    WidgetTester tester,
+  ) async {
+    await pumpLogin(tester);
+
+    await signIn(tester);
+    expect(find.text('SIGNING IN…'), findsOneWidget);
 
     await tester.pump(const Duration(seconds: 1));
-    expect(find.text('SANCTUM UNLOCKED'), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.byType(HorseSelectionScreen), findsOneWidget);
+    expect(find.byType(LoginPage), findsNothing);
 
-    // The stable opens 650ms later. That navigation is not exercised here
-    // because the stable's 3D viewer needs a WebView platform that
-    // flutter_test does not register; LoginPage cancels the pending timer
-    // on dispose, so the teardown below leaves nothing outstanding.
+    // Back from the stable leaves the app rather than returning to a
+    // portal the member is already signed in past.
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+    expect(navigator.canPop(), isFalse);
   });
 
   testWidgets('a refused sign-in says why and leaves the portal usable', (
@@ -69,9 +98,7 @@ void main() {
   ) async {
     await pumpLogin(tester, auth: FixtureAuthService(rejectPassword: 'nope'));
 
-    await tester.enterText(find.byType(TextField).first, 'me@example.com');
-    await tester.enterText(find.byType(TextField).last, 'nope');
-    await tester.tap(find.text('ENTER STABLE'));
+    await signIn(tester, password: 'nope');
     await tester.pump(const Duration(seconds: 1));
     await tester.pump();
 
@@ -79,7 +106,7 @@ void main() {
       find.text('That email and password do not match a member.'),
       findsOneWidget,
     );
-    expect(find.text('ENTER STABLE'), findsOneWidget);
+    expect(find.text('SIGN IN'), findsOneWidget);
   });
 
   testWidgets('Password visibility toggle flips the obscure state', (
@@ -93,5 +120,54 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byIcon(Icons.visibility_off_outlined), findsOneWidget);
+  });
+
+  testWidgets('Forgot password? says how to get a new one', (
+    WidgetTester tester,
+  ) async {
+    await pumpLogin(tester);
+
+    await tester.tap(find.text('Forgot password?'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Forgot your password?'), findsOneWidget);
+  });
+
+  group('opening the app on a remembered session', () {
+    testWidgets('goes straight to the stable', (tester) async {
+      await pumpLogin(
+        tester,
+        auth: FixtureAuthService(
+          remembered: const Member(id: 'member-1', email: 'me@example.com'),
+        ),
+      );
+
+      expect(find.byType(HorseSelectionScreen), findsOneWidget);
+      expect(find.byType(LoginPage), findsNothing);
+    });
+
+    testWidgets('offline, offers a retry instead of the portal', (
+      tester,
+    ) async {
+      final auth = FixtureAuthService(
+        remembered: const Member(id: 'member-1', email: 'me@example.com'),
+        unreachable: DioException(
+          requestOptions: RequestOptions(),
+          type: DioExceptionType.connectionError,
+        ),
+      );
+      await pumpLogin(tester, auth: auth);
+
+      expect(find.byType(LoginPage), findsNothing);
+      expect(
+        find.text('Cannot reach the stable. Check your connection.'),
+        findsOneWidget,
+      );
+
+      auth.unreachable = null;
+      await tester.tap(find.text('TRY AGAIN'));
+      await tester.pumpAndSettle();
+      expect(find.byType(HorseSelectionScreen), findsOneWidget);
+    });
   });
 }

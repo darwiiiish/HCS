@@ -25,7 +25,12 @@ final HorseDay kFixtureHorseDay = HorseDay(
         minutes: 15,
         kilograms: 2.1,
       ),
-      FeedEvent(name: 'Midday Hay', at: _at(12, 30), minutes: 28, kilograms: 4.2),
+      FeedEvent(
+        name: 'Midday Hay',
+        at: _at(12, 30),
+        minutes: 28,
+        kilograms: 4.2,
+      ),
       FeedEvent(
         name: 'Morning Mash',
         at: _at(7, 15),

@@ -5,6 +5,10 @@ import { AdminReportsController } from './admin-reports.controller';
 import { ReportsScheduler } from './reports.scheduler';
 import { ReportsService } from './reports.service';
 
+/**
+ * Daily reports (the folio): built from a horse's finished day, nightly
+ * and on late detections; today's is built live. Admins may reword them.
+ */
 @Module({
   imports: [DaysModule, HorsesModule],
   controllers: [AdminReportsController],

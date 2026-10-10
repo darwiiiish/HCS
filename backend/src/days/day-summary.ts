@@ -1,5 +1,5 @@
-import { EventKind, HorseEvent } from '@prisma/client';
-import { clamp01, round } from '../common/number';
+import { EventKind, HorseEvent, Prisma } from '@prisma/client';
+import { clamp01, num, round } from '../core/number';
 import {
   ActivityData,
   CareData,
@@ -16,6 +16,23 @@ export interface DayTargets {
   activeHours: number;
   careVisits: number;
   groomName: string;
+}
+
+/** The targets a horse's day and reports are measured against. */
+export function targetsOf(horse: {
+  dailyWaterTargetL: Prisma.Decimal;
+  dailyFeedKg: Prisma.Decimal;
+  dailyActiveGoalH: Prisma.Decimal;
+  dailyCareScheduled: number;
+  groomName: string;
+}): DayTargets {
+  return {
+    waterLitres: num(horse.dailyWaterTargetL),
+    feedKg: num(horse.dailyFeedKg),
+    activeHours: num(horse.dailyActiveGoalH),
+    careVisits: horse.dailyCareScheduled,
+    groomName: horse.groomName,
+  };
 }
 
 /** One horse's day, in the shape the app's dashboard reads (HorseDay). */

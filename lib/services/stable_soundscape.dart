@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 
+import 'app_preferences.dart';
+
 /// The stable ambience, a seamless loop.
 const String _kAmbienceAsset = 'audio/stable_ambience.m4a';
 
@@ -73,18 +75,27 @@ class StableSoundscape {
   Timer? _duckTimer;
   bool _disposed = false;
 
-  /// Whether sound is wanted. Static so that turning it off holds for the
-  /// rest of the session, not just until the screen is next opened.
+  /// Whether sound is wanted. Static so that every screen sees the same
+  /// answer, and kept in [AppPreferences] so that turning it off holds the
+  /// next time the app is opened too.
   static bool _enabled = true;
+
+  /// The saved choice being read, once per launch.
+  static Future<void>? _savedChoice;
 
   bool get enabled => _enabled;
 
   /// Every player that carries the horse, the idle's steps included.
   Iterable<AudioPlayer> get _horsePlayers => [..._horse.values, _idle];
 
-  /// Loads the ambience and starts it if sound is wanted, and loads the
-  /// horse's sounds ready to be started without a wait.
-  void load() {
+  /// Reads whether sound is wanted, then loads the ambience and starts it if
+  /// it is, and loads the horse's sounds ready to be started without a wait.
+  /// Completes once [enabled] holds the member's saved choice.
+  Future<void> load() async {
+    await (_savedChoice ??= AppPreferences.soundEnabled().then(
+      (enabled) => _enabled = enabled,
+    ));
+    if (_disposed) return;
     _startAmbience();
     _loadHorseSound(_horse[HorseSound.greeting]!, _kGreetingAsset);
     _loadHorseSound(_horse[HorseSound.nudge]!, _kNudgeAsset);
@@ -96,6 +107,7 @@ class StableSoundscape {
   /// horse fall silent.
   void toggle() {
     _enabled = !_enabled;
+    AppPreferences.setSoundEnabled(_enabled);
     if (_enabled) {
       playAmbience();
     } else {

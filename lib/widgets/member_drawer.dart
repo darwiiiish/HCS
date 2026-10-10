@@ -2,15 +2,27 @@ import '../theme/app_fonts.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
+import '../config/club_contact.dart';
+import '../l10n/labels.dart';
 import '../models/member.dart';
 import '../navigation/app_routes.dart';
+import '../services/app_tour.dart';
 import '../services/auth_scope.dart';
+import '../services/language_controller.dart';
+import '../services/theme_controller.dart';
 import '../theme/app_colors.dart';
+import '../theme/type_face.dart';
+import 'appearance_sheet.dart';
+import 'club_contact_sheet.dart';
+import 'language_sheet.dart';
 
-/// The menu behind the hamburger at the top left of the stable and the
-/// dashboard, and the avatar at the top right of the reports: who is signed
-/// in, their profile, and the way out.
+/// The menu behind the hamburger at the top left of the stable, the
+/// dashboard and the reports: who is signed in, their profile, the Academy's
+/// guided tour of the app, how to reach the club, its privacy policy, the way out,
+/// and which version of the app this is. It switches the app between dark and light and, with more than
+/// one language allowed them by the club, between those.
 class MemberDrawer extends StatelessWidget {
   const MemberDrawer({super.key, required this.member, this.end = false});
 
@@ -29,9 +41,52 @@ class MemberDrawer extends StatelessWidget {
       context: navigator.context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.72),
+      barrierColor: AppColors.scrim,
       builder: (_) => _MemberProfileSheet(member: member),
     );
+  }
+
+  /// Starts the Academy's tour, which begins in the stable yard: from a
+  /// dashboard or the reports, the member is taken back there first.
+  void _startTour(BuildContext context) {
+    HapticFeedback.selectionClick();
+    final tour = TourScope.find(context);
+    final name = member.nameIn(context.l10n);
+    final navigator = Navigator.of(context);
+    navigator
+      ..pop()
+      ..popUntil((route) => route.isFirst);
+    tour?.start(memberId: member.id, name: name);
+  }
+
+  void _contactClub(BuildContext context) {
+    final l = context.l10n;
+    final navigator = Navigator.of(context);
+    navigator.pop();
+    showClubContactSheet(
+      navigator.context,
+      title: l.contactTitle,
+      message: l.contactMessage,
+    );
+  }
+
+  void _chooseLanguage(BuildContext context, LanguageController languages) {
+    final navigator = Navigator.of(context);
+    navigator.pop();
+    showLanguageSheet(navigator.context, languages);
+  }
+
+  void _chooseAppearance(BuildContext context, ThemeController themes) {
+    final navigator = Navigator.of(context);
+    navigator.pop();
+    showAppearanceSheet(navigator.context, themes);
+  }
+
+  void _openPrivacyPolicy(BuildContext context, Uri policy) {
+    HapticFeedback.selectionClick();
+    final navigator = Navigator.of(context);
+    navigator.pop();
+    openExternal(navigator.context, policy);
   }
 
   Future<void> _logOut(BuildContext context) async {
@@ -41,7 +96,7 @@ class MemberDrawer extends StatelessWidget {
     navigator.pop();
     final confirmed = await showDialog<bool>(
       context: navigator.context,
-      barrierColor: Colors.black.withValues(alpha: 0.72),
+      barrierColor: AppColors.scrim,
       builder: (context) => AlertDialog(
         backgroundColor: AppColors.surfaceContainerLow,
         shape: RoundedRectangleBorder(
@@ -50,23 +105,20 @@ class MemberDrawer extends StatelessWidget {
             color: AppColors.surfaceContainerHigh.withValues(alpha: 0.9),
           ),
         ),
-        title: const Text('Leave the stable?', style: _dialogTitle),
-        content: const Text(
-          'You will need to sign in again to see your horses.',
-          style: _body,
-        ),
+        title: Text(context.l10n.logOutTitle, style: _dialogTitle),
+        content: Text(context.l10n.logOutMessage, style: _body),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text(
-              'Stay',
+            child: Text(
+              context.l10n.stay,
               style: TextStyle(color: AppColors.onSurfaceVariant),
             ),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text(
-              'Log out',
+            child: Text(
+              context.l10n.drawerLogOut,
               style: TextStyle(
                 color: AppColors.primary,
                 fontWeight: FontWeight.w700,
@@ -83,13 +135,22 @@ class MemberDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
+    final languages = LanguageScope.maybeOf(context);
+    final themes = ThemeScope.maybeOf(context);
     return Drawer(
       backgroundColor: AppColors.surfaceContainerLowest,
       width: 292,
+      // Rounded on the side away from the edge it slides in from, which in
+      // Arabic and Hebrew is the right-hand one.
       shape: RoundedRectangleBorder(
         borderRadius: end
-            ? const BorderRadius.horizontal(left: Radius.circular(24))
-            : const BorderRadius.horizontal(right: Radius.circular(24)),
+            ? const BorderRadiusDirectional.horizontal(
+                start: Radius.circular(24),
+              )
+            : const BorderRadiusDirectional.horizontal(
+                end: Radius.circular(24),
+              ),
       ),
       child: SafeArea(
         child: Column(
@@ -110,22 +171,73 @@ class MemberDrawer extends StatelessWidget {
               color: AppColors.surfaceContainerHigh.withValues(alpha: 0.8),
             ),
             const SizedBox(height: 8),
-            _DrawerItem(
-              icon: Icons.person_outline,
-              label: 'Profile',
-              onTap: () => _openProfile(context),
+            TourTarget(
+              stop: TourStop.drawerProfile,
+              child: _DrawerItem(
+                icon: Icons.person_outline,
+                label: l.drawerProfile,
+                onTap: () => _openProfile(context),
+              ),
             ),
+            TourTarget(
+              stop: TourStop.drawerAcademy,
+              child: _DrawerItem(
+                icon: Icons.school_outlined,
+                label: l.drawerAcademy,
+                onTap: () => _startTour(context),
+              ),
+            ),
+            if (languages != null && languages.canSwitch)
+              TourTarget(
+                stop: TourStop.drawerLanguage,
+                child: _DrawerItem(
+                  icon: Icons.translate,
+                  label: l.drawerLanguage,
+                  detail: languages.current.nativeName,
+                  onTap: () => _chooseLanguage(context, languages),
+                ),
+              ),
+            if (themes != null)
+              TourTarget(
+                stop: TourStop.drawerAppearance,
+                child: _DrawerItem(
+                  icon: Icons.contrast,
+                  label: l.drawerAppearance,
+                  detail: themes.mode.label(l),
+                  onTap: () => _chooseAppearance(context, themes),
+                ),
+              ),
+            TourTarget(
+              stop: TourStop.drawerContact,
+              child: _DrawerItem(
+                icon: Icons.support_agent_outlined,
+                label: l.drawerContact,
+                onTap: () => _contactClub(context),
+              ),
+            ),
+            if (ClubContact.privacyPolicyUri case final policy?)
+              TourTarget(
+                stop: TourStop.drawerPrivacy,
+                child: _DrawerItem(
+                  icon: Icons.privacy_tip_outlined,
+                  label: l.drawerPrivacy,
+                  onTap: () => _openPrivacyPolicy(context, policy),
+                ),
+              ),
             const Spacer(),
             Divider(
               height: 1,
               color: AppColors.surfaceContainerHigh.withValues(alpha: 0.8),
             ),
-            _DrawerItem(
-              icon: Icons.logout,
-              label: 'Log out',
-              onTap: () => _logOut(context),
+            TourTarget(
+              stop: TourStop.drawerLogOut,
+              child: _DrawerItem(
+                icon: Icons.logout,
+                label: l.drawerLogOut,
+                onTap: () => _logOut(context),
+              ),
             ),
-            const SizedBox(height: 8),
+            const _AppVersion(),
           ],
         ),
       ),
@@ -133,7 +245,7 @@ class MemberDrawer extends StatelessWidget {
   }
 }
 
-const _dialogTitle = TextStyle(
+TextStyle get _dialogTitle => TextStyle(
   fontFamily: AppFonts.serif,
   fontSize: 20,
   height: 1.2,
@@ -141,21 +253,49 @@ const _dialogTitle = TextStyle(
   color: AppColors.onSurface,
 );
 
-const _body = TextStyle(
+TextStyle get _body => TextStyle(
   fontFamily: AppFonts.sans,
   fontSize: 14,
   height: 20 / 14,
   color: AppColors.onSurfaceVariant,
 );
 
-const _label = TextStyle(
+/// Small caps for the version and the profile's row labels.
+TextStyle _label() => TextStyle(
   fontFamily: AppFonts.mono,
-  fontSize: 10,
+  fontSize: kMinFontSize,
   height: 1.3,
   fontWeight: FontWeight.w500,
-  letterSpacing: 1.2,
+  letterSpacing: tracking(1.2),
   color: AppColors.outline,
 );
+
+/// Which build of the app this is, at the foot of the menu, for telling the
+/// club when something is wrong.
+class _AppVersion extends StatelessWidget {
+  const _AppVersion();
+
+  static Future<PackageInfo>? _info;
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<PackageInfo>(
+      future: _info ??= PackageInfo.fromPlatform(),
+      builder: (context, snapshot) {
+        final info = snapshot.data;
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+          child: Text(
+            info == null
+                ? ''
+                : context.l10n.appVersion(info.version, info.buildNumber),
+            style: _label(),
+          ),
+        );
+      },
+    );
+  }
+}
 
 class _Avatar extends StatelessWidget {
   const _Avatar({required this.member, required this.size});
@@ -171,7 +311,7 @@ class _Avatar extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: AppColors.wordmarkGradient,
@@ -179,7 +319,9 @@ class _Avatar extends StatelessWidget {
         border: Border.all(color: AppColors.primary.withValues(alpha: 0.4)),
       ),
       child: Text(
-        member.initials,
+        member.initials.isEmpty
+            ? context.l10n.memberFallbackName.characters.first
+            : member.initials,
         style: TextStyle(
           fontFamily: AppFonts.serif,
           fontSize: size * 0.38,
@@ -206,15 +348,15 @@ class _MemberName extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          member.displayName,
+          member.nameIn(context.l10n),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: _dialogTitle,
         ),
         const SizedBox(height: 4),
         Text(
-          member.role.label.toUpperCase(),
-          style: _label.copyWith(color: AppColors.primary),
+          member.role.label(context.l10n).toUpperCase(),
+          style: _label().copyWith(color: AppColors.primary),
         ),
       ],
     );
@@ -226,11 +368,15 @@ class _DrawerItem extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onTap,
+    this.detail,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback onTap;
+
+  /// A current setting, at the far end of the row.
+  final String? detail;
 
   @override
   Widget build(BuildContext context) {
@@ -239,13 +385,23 @@ class _DrawerItem extends StatelessWidget {
       leading: Icon(icon, size: 22, color: AppColors.onSurfaceVariant),
       title: Text(
         label,
-        style: const TextStyle(
+        style: TextStyle(
           fontFamily: AppFonts.sans,
           fontSize: 15,
           fontWeight: FontWeight.w600,
           color: AppColors.onSurface,
         ),
       ),
+      trailing: detail == null
+          ? null
+          : Text(
+              detail!,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: AppColors.primary,
+              ),
+            ),
       onTap: onTap,
     );
   }
@@ -259,10 +415,11 @@ class _MemberProfileSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final rows = <(String, String)>[
-      ('Name', member.displayName),
-      ('Signed in as', member.email.isEmpty ? '—' : member.email),
-      ('Membership', member.role.label),
+      (l.profileName, member.nameIn(l)),
+      (l.profileSignedInAs, member.email.isEmpty ? '—' : member.email),
+      (l.profileMembership, member.role.label(l)),
     ];
     return SafeArea(
       child: Container(
@@ -301,15 +458,15 @@ class _MemberProfileSheet extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 13),
                 child: Row(
                   children: [
-                    Text(label.toUpperCase(), style: _label),
+                    Text(label.toUpperCase(), style: _label()),
                     const SizedBox(width: 16),
                     Expanded(
                       child: Text(
                         value,
-                        textAlign: TextAlign.right,
+                        textAlign: TextAlign.end,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: AppFonts.sans,
                           fontSize: 14,
                           height: 18 / 14,

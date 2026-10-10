@@ -9,8 +9,7 @@ import 'package:flutter/foundation.dart';
 String apiBaseUrl() {
   const configured = String.fromEnvironment('API_BASE_URL');
   if (configured.isNotEmpty) return configured;
-  final onEmulator =
-      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+  final onEmulator = !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
   return onEmulator ? 'http://10.0.2.2:3000' : 'http://localhost:3000';
 }
 

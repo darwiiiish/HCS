@@ -11,7 +11,7 @@ import {
   Query,
 } from '@nestjs/common';
 import { Role } from '@prisma/client';
-import { Roles } from '../common/decorators';
+import { Roles } from '../core/decorators';
 import { CreateHorseDto, UpdateHorseDto } from './horse.dto';
 import { HorsesService } from './horses.service';
 

@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
-import { Public } from '../common/decorators';
+import { Public } from '../core/decorators';
 import { MediaAuthRequest, MediaService } from './media.service';
 
 /** What the media relay calls; nothing else should. */

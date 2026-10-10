@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../../theme/telemetry_text.dart';
+import '../../l10n/labels.dart';
+import '../motion.dart';
 import '../tint_dot.dart';
 
 /// The red of the LIVE dot.
@@ -19,7 +21,13 @@ class _LiveBadgeState extends State<LiveBadge>
   late final AnimationController _pulse = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1400),
-  )..repeat(reverse: true);
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _pulse.loop(context);
+  }
 
   @override
   void dispose() {
@@ -45,7 +53,7 @@ class _LiveBadgeState extends State<LiveBadge>
           ),
           const SizedBox(width: 7),
           Text(
-            'LIVE',
+            context.l10n.badgeLive,
             style: TelemetryText.mono(
               10,
               color: Colors.white,

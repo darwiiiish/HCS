@@ -82,8 +82,6 @@ class DrinkEvent {
 
   /// When, on the phone's clock: `14:22`.
   String get time => clockLabel(at);
-
-  String get durationLabel => '${seconds ~/ 60}m ${seconds % 60}s';
 }
 
 /// Feeds at the manger, weighed by its scale, newest first.
@@ -214,7 +212,8 @@ class DailyCare {
   final int scheduled;
   final List<CareEntry> entries;
 
-  double get progress => _share(entries.length.toDouble(), scheduled.toDouble());
+  double get progress =>
+      _share(entries.length.toDouble(), scheduled.toDouble());
 
   int get minutes => entries.fold(0, (sum, e) => sum + e.minutes);
 }
@@ -243,16 +242,11 @@ class CareEntry {
 }
 
 enum PostureKind {
-  standing('Standing', 'Resting upright', 'standing'),
-  rolling('Rolling', 'Rolling', 'rolling'),
-  lyingDown('Lying down', 'Resting', 'lying_down');
+  standing('standing'),
+  rolling('rolling'),
+  lyingDown('lying_down');
 
-  const PostureKind(this.label, this.liveLabel, this.apiName);
-
-  final String label;
-
-  /// How the live feed describes a horse in this posture right now.
-  final String liveLabel;
+  const PostureKind(this.apiName);
 
   /// How the API spells it.
   final String apiName;

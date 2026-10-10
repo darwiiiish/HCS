@@ -7,15 +7,16 @@ everything from an admin website. The figures come from YOLO vision models
 watching the stall cameras.
 
 ```
- Stall cameras ──RTSP──► Media relay (MediaMTX) ──HLS + ticket──► app / admin
-                              │ asks the API: camera address? may they watch?
- YOLO pipelines ──camera key──► POST /ingest/events ─┐
-                                                     ▼
- Admin website (admin/) ──REST──►  API (backend/) ──Prisma──► PostgreSQL
- Flutter app   (lib/)   ──REST──►        │
-        ▲  ▲                             │ Socket.IO: tells clients what changed
-        └──┴─────────────────────────────┘
+                                  ┌──────────── Docker ─────────────────────────────┐
+ Flutter app (lib/) ──┐           │          ┌─► API (backend/) ──► PostgreSQL       │
+ Admin website ───────┼─► Gateway ┼─ routes ─┼─► Media relay ──RTSP──► stall cameras│
+ YOLO pipelines ──────┘   (Caddy) │          └─► Admin website (admin/)            │
+                                  │  API ◄──► Redis (realtime between API copies)   │
+                                  └─────────────────────────────────────────────────┘
 ```
+
+Everything from outside goes through one gateway: REST and Socket.IO to the
+API, live video to the relay, and pages to the admin website.
 
 | Folder | What | Stack |
 |---|---|---|
@@ -23,6 +24,10 @@ watching the stall cameras.
 | `backend/` | The API, the database schema, ingest and reports | NestJS 11, Prisma 6, PostgreSQL 17, Socket.IO |
 | `admin/` | The admin website | Next.js 15, React Query, Tailwind 4, hls.js |
 | `infra/mediamtx/` | The media relay's configuration (and a fake camera) | MediaMTX |
+
+How the containers connect, how the API's code is laid out and what happens
+on each flow: [backend/ARCHITECTURE.md](backend/ARCHITECTURE.md). Putting it
+on a server, step by step: [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Data model
 
@@ -62,7 +67,7 @@ horse, or handing it to another member, moves who can watch.
 Nobody connects to a camera directly. The media relay (`media` in
 docker-compose, MediaMTX) pulls a camera's feed only while someone is
 watching, and keeps it for 5 minutes after the last viewer leaves. It serves
-the feed as Low-Latency HLS on port 8888, about a second behind live. The
+the feed as standard HLS (port 8888, through the gateway), a few seconds behind live. The
 API registers every camera's RTSP address with the relay through the relay's
 control API, which is only reachable inside docker-compose. It re-checks the
 list every 30 seconds, so a relay restart repairs itself.
@@ -93,17 +98,24 @@ Prerequisites: Docker, Node 22+, Flutter.
 The quickest way is to run everything in containers:
 
 ```bash
-cp .env.example .env              # set MEDIA_SECRET to a long random string
-cp backend/.env.example backend/.env   # set JWT_ACCESS_SECRET and SEED_ADMIN_*
+cp .env.example .env              # set JWT_ACCESS_SECRET and MEDIA_SECRET
+cp backend/.env.example backend/.env   # set SEED_ADMIN_* (used by the seed below)
 docker compose --profile demo up -d --build
 cd backend && npm install && npm run seed   # the first admin (once)
 ```
+
+All three addresses are the gateway; nothing else is published except
+Postgres on `127.0.0.1:5432` and the relay's RTSP on `8554`:
 
 | Service | Address |
 |---|---|
 | Admin website | http://localhost:3001 |
 | API (contract at `/docs`) | http://localhost:3000 |
 | Live camera relay (HLS) | http://localhost:8888 |
+
+On a server, `docker-compose.prod.yml` serves the same three over HTTPS on
+your domain names; see "Connecting the mobile app" and "Keeping it running"
+in [backend/ARCHITECTURE.md](backend/ARCHITECTURE.md).
 
 To work on the API or the admin website, run them with npm instead:
 
@@ -137,8 +149,8 @@ assumed to be on the same host, port 8888, unless you pass `MEDIA_BASE_URL`. A
 release build must be given `API_BASE_URL` (and `MEDIA_BASE_URL` if the relay
 is somewhere else).
 
-Live video plays on Android, and on iOS once the relay is served over
-HTTPS, which Apple requires for low-latency HLS. The desktop browser preview
+Live video plays on Android and iOS (standard HLS; see the comment in
+`infra/mediamtx/mediamtx.yml` for why not low-latency). The desktop browser preview
 (`emulator.ps1`) shows the camera's still picture instead, because browsers
 other than Safari cannot play HLS without a helper.
 

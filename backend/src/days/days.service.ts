@@ -1,9 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { EventKind, Horse, HorseEvent } from '@prisma/client';
-import { ClubClock, ClubDay } from '../common/club-clock';
-import { targetsOf } from '../horses/horse.dto';
-import { PrismaService } from '../prisma/prisma.service';
-import { DaySummary, summariseDay } from './day-summary';
+import { ClubClock, ClubDay } from '../core/club-clock';
+import { PrismaService } from '../core/prisma.service';
+import { DaySummary, summariseDay, targetsOf } from './day-summary';
 
 @Injectable()
 export class DaysService {

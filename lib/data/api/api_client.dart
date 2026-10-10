@@ -34,6 +34,11 @@ class ApiClient {
     return response.data;
   }
 
+  Future<T?> patch<T>(String path, {Object? data}) async {
+    final response = await dio.patch<T>(path, data: data);
+    return response.data;
+  }
+
   void _authorise(RequestOptions options, RequestInterceptorHandler handler) {
     final token = session.accessToken;
     if (token != null) options.headers['Authorization'] = 'Bearer $token';

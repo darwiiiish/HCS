@@ -28,17 +28,16 @@ export class RealtimeService {
   }
 
   horseDayUpdated(horseId: string, ownerId: string | null): void {
-    if (ownerId) {
-      this.toUser(ownerId, RealtimeEvent.horseDayUpdated, { horseId });
-    }
-    this.toAdmins(RealtimeEvent.horseDayUpdated, { horseId });
+    this.toOwnerAndAdmins(ownerId, RealtimeEvent.horseDayUpdated, { horseId });
   }
 
   reportUpdated(horseId: string, ownerId: string | null, date: string): void {
-    if (ownerId) {
-      this.toUser(ownerId, RealtimeEvent.reportUpdated, { horseId, date });
-    }
-    this.toAdmins(RealtimeEvent.reportUpdated, { horseId, date });
+    this.toOwnerAndAdmins(ownerId, RealtimeEvent.reportUpdated, { horseId, date });
+  }
+
+  /** The user's own profile changed: their devices read it again. */
+  profileChanged(userId: string): void {
+    this.toUser(userId, RealtimeEvent.profileChanged, {});
   }
 
   /** Tells the user's devices to sign out, then drops their sockets. */
@@ -53,6 +52,12 @@ export class RealtimeService {
 
   ingested(payload: { horseId: string; kind: string; startedAt: Date }): void {
     this.toAdmins(RealtimeEvent.ingestEvent, payload);
+  }
+
+  /** To the horse's owner, if it has one, and to every admin. */
+  private toOwnerAndAdmins(ownerId: string | null, event: string, payload: object): void {
+    if (ownerId) this.toUser(ownerId, event, payload);
+    this.toAdmins(event, payload);
   }
 
   private toUser(userId: string, event: string, payload: object): void {

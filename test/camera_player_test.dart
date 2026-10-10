@@ -15,8 +15,9 @@ class _FakeVideoEngine extends VideoPlayerPlatform {
   final _events = <int, StreamController<VideoEvent>>{};
 
   /// Makes player [id] fail, as a dropped feed would.
-  void fail(int id) =>
-      _events[id]!.addError(PlatformException(code: 'VideoError', message: 'feed lost'));
+  void fail(int id) => _events[id]!.addError(
+    PlatformException(code: 'VideoError', message: 'feed lost'),
+  );
 
   @override
   Future<void> init() async {}

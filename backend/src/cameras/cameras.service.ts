@@ -1,8 +1,8 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { Camera } from '@prisma/client';
-import { randomSecret, sha256 } from '../common/crypto';
+import { randomSecret, sha256 } from '../core/crypto';
 import { MediaRelayService } from '../media/media-relay.service';
-import { PrismaService } from '../prisma/prisma.service';
+import { PrismaService } from '../core/prisma.service';
 import { RealtimeService } from '../realtime/realtime.service';
 import {
   CameraDto,

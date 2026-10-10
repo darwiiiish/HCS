@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hcs_app/l10n/app_localizations.dart';
 import 'package:hcs_app/config/stall_camera.dart';
 import 'package:hcs_app/models/horse.dart';
 import 'package:hcs_app/models/horse_report.dart';
@@ -70,6 +71,8 @@ Future<void> _pumpReports(
   imageCache.clear();
   await tester.pumpWidget(
     MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       debugShowCheckedModeBanner: false,
       theme: _theme(),
       onGenerateRoute: fixtureRouter(today: _clock).onGenerateRoute,
@@ -102,6 +105,8 @@ Future<void> _pumpDaily(
   imageCache.clear();
   await tester.pumpWidget(
     MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       debugShowCheckedModeBanner: false,
       theme: _theme(),
       onGenerateRoute: fixtureRouter(today: _clock).onGenerateRoute,
@@ -248,13 +253,17 @@ void main() {
     expect(find.textContaining('out in the sun on Wednesday.'), findsOneWidget);
   });
 
-  testWidgets('a highlight plays its clip full screen', (tester) async {
+  testWidgets('a highlight is badged as a sample, with nothing to play', (
+    tester,
+  ) async {
     await _pumpDaily(tester);
+
+    expect(find.text('SAMPLE IMAGE'), findsNWidgets(2));
+    expect(find.byIcon(Icons.play_arrow_rounded), findsNothing);
 
     await tester.tap(find.text('Morning Paddock Turnout'));
     await tester.pumpAndSettle();
-    expect(find.byType(InteractiveViewer), findsOneWidget);
-    expect(find.text('Morning Paddock Turnout'), findsOneWidget);
+    expect(find.byType(InteractiveViewer), findsNothing);
   });
 
   testWidgets('every horse\'s daily report fits a narrow phone', (
@@ -295,6 +304,8 @@ void main() {
     imageCache.clear();
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         theme: _theme(),
         onGenerateRoute: fixtureRouter(today: _clock).onGenerateRoute,
         home: HorseDashboardScreen(

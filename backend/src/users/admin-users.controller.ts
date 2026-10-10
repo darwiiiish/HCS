@@ -11,8 +11,8 @@ import {
   Query,
 } from '@nestjs/common';
 import { Role } from '@prisma/client';
-import { AuthUser } from '../common/auth-user';
-import { CurrentUser, Roles } from '../common/decorators';
+import { AuthUser } from '../core/auth-user';
+import { CurrentUser, Roles } from '../core/decorators';
 import { CreateUserDto, ResetPasswordDto, UpdateUserDto } from './user.dto';
 import { UsersService } from './users.service';
 

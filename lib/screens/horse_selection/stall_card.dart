@@ -3,8 +3,11 @@ import '../../theme/app_fonts.dart';
 import 'package:flutter/material.dart';
 
 import '../../models/horse.dart';
+import '../../services/app_tour.dart';
+import '../../l10n/labels.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/horse_status_tint.dart';
+import '../../theme/type_face.dart';
 import 'translator_box.dart';
 
 /// The sheet under the yard, showing the member's horse in the bay in front.
@@ -126,7 +129,7 @@ class _CardShell extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.5),
+            color: AppColors.shadow(0.5),
             blurRadius: 34,
             spreadRadius: -10,
             offset: const Offset(0, 16),
@@ -158,11 +161,12 @@ class _HorseDetails extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       mainAxisSize: MainAxisSize.min,
       children: [
-        _BayPlate(plate: horse.plate),
+        _BayPlate(plate: horse.plate(l)),
         SizedBox(height: compact ? 10 : 14),
         Text(
           horse.name,
@@ -174,7 +178,7 @@ class _HorseDetails extends StatelessWidget {
             fontSize: compact ? 25 : 28,
             height: 1.15,
             fontWeight: FontWeight.w500,
-            letterSpacing: -0.2,
+            letterSpacing: tracking(-0.2),
             color: AppColors.onSurface,
           ),
         ),
@@ -184,11 +188,11 @@ class _HorseDetails extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           textAlign: TextAlign.center,
-          style: const TextStyle(
+          style: TextStyle(
             fontFamily: AppFonts.sans,
             fontSize: 12,
             height: 16 / 12,
-            letterSpacing: 0.2,
+            letterSpacing: tracking(0.2),
             color: AppColors.outline,
           ),
         ),
@@ -206,20 +210,26 @@ class _HorseDetails extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Text(
-              horse.status.label.toUpperCase(),
-              style: const TextStyle(
+              horse.status.label(l).toUpperCase(),
+              style: TextStyle(
                 fontFamily: AppFonts.sans,
                 fontSize: 11,
                 height: 14 / 11,
                 fontWeight: FontWeight.w700,
-                letterSpacing: 1,
+                letterSpacing: tracking(1),
                 color: AppColors.onSurface,
               ),
             ),
           ],
         ),
         SizedBox(height: compact ? 12 : 16),
-        TranslatorBox(line: translation, onTap: onShowTranslationHistory),
+        TourTarget(
+          stop: TourStop.translator,
+          child: TranslatorBox(
+            line: translation,
+            onTap: onShowTranslationHistory,
+          ),
+        ),
       ],
     );
   }
@@ -235,12 +245,12 @@ class _BayPlate extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       plate,
-      style: const TextStyle(
+      style: TextStyle(
         fontFamily: AppFonts.sans,
         fontSize: 11,
         height: 14 / 11,
         fontWeight: FontWeight.w700,
-        letterSpacing: 2.2,
+        letterSpacing: tracking(2.2),
         color: AppColors.outline,
       ),
     );
@@ -262,12 +272,12 @@ class _NeutralChip extends StatelessWidget {
 class _ChipShell extends StatelessWidget {
   const _ChipShell({required this.child});
 
-  static const labelStyle = TextStyle(
+  static TextStyle get labelStyle => TextStyle(
     fontFamily: AppFonts.sans,
-    fontSize: 9,
-    height: 12 / 9,
+    fontSize: kMinFontSize,
+    height: 14 / 11,
     fontWeight: FontWeight.w600,
-    letterSpacing: 1.6,
+    letterSpacing: tracking(1.6),
     color: AppColors.onSurfaceVariant,
   );
 

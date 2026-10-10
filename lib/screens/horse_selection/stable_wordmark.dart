@@ -36,8 +36,8 @@ class StableWordmark extends StatelessWidget {
           ),
           Transform.translate(
             offset: const Offset(0, 9),
-            child: const Padding(
-              padding: EdgeInsets.only(left: 5.6),
+            child: Padding(
+              padding: const EdgeInsets.only(left: 5.6),
               child: Text(
                 'STABLE',
                 style: TextStyle(
@@ -46,8 +46,11 @@ class StableWordmark extends StatelessWidget {
                   height: 1,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 6.4,
-                  color: Colors.white,
-                  shadows: [Shadow(color: Color(0x99000000), blurRadius: 12)],
+                  // As strong as the page allows: white on the dark one.
+                  color: AppColors.isDark ? Colors.white : AppColors.onSurface,
+                  shadows: [
+                    Shadow(color: AppColors.shadow(0x99 / 255), blurRadius: 12),
+                  ],
                 ),
               ),
             ),

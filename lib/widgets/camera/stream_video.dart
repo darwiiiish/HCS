@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../controllers/camera_player.dart';
+import '../../l10n/labels.dart';
 import 'live_badge.dart';
 import 'no_feed_badge.dart';
 
@@ -46,15 +47,16 @@ class CameraBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final player = this.player;
-    if (player == null) return const NoFeedBadge(label: 'NO CAMERA');
+    if (player == null) return NoFeedBadge(label: l.badgeNoCamera);
     return ListenableBuilder(
       listenable: player,
       builder: (context, _) => switch (player.state) {
         CameraPlayerState.live => const LiveBadge(),
-        CameraPlayerState.offline => const NoFeedBadge(label: 'OFFLINE'),
+        CameraPlayerState.offline => NoFeedBadge(label: l.badgeOffline),
         CameraPlayerState.connecting ||
-        CameraPlayerState.stopped => const NoFeedBadge(label: 'CONNECTING'),
+        CameraPlayerState.stopped => NoFeedBadge(label: l.badgeConnecting),
       },
     );
   }

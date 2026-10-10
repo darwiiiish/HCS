@@ -17,6 +17,13 @@ enum Role {
   member
 }
 
+/// A language the mobile app is offered in: English, Arabic or Hebrew.
+enum Language {
+  en
+  ar
+  he
+}
+
 /// The six coats baked into assets/models/horse_stable_ring.glb. The app
 /// paints the chosen one onto whichever bay of the ring is in front.
 enum CoatPreset {
@@ -49,14 +56,18 @@ enum EventSource {
 }
 
 model User {
-  id           String   @id @default(uuid()) @db.Uuid
-  email        String   @unique
-  passwordHash String   @map("password_hash")
-  fullName     String   @map("full_name")
-  role         Role     @default(member)
-  isActive     Boolean  @default(true) @map("is_active")
-  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz
+  id           String     @id @default(uuid()) @db.Uuid
+  email        String     @unique
+  passwordHash String     @map("password_hash")
+  fullName     String     @map("full_name")
+  role         Role       @default(member)
+  isActive     Boolean    @default(true) @map("is_active")
+  /// The languages an admin lets this member use the app in; never empty.
+  languages    Language[] @default([en])
+  /// The one of [languages] the member has picked in the app.
+  language     Language   @default(en)
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime   @updatedAt @map("updated_at") @db.Timestamptz
 
   horses        Horse[]
   refreshTokens RefreshToken[]
@@ -201,6 +212,10 @@ model DailyReport {
   date            DateTime @db.Date
   title           String
   mood            String
+  /// Which of the server's stock narratives [title] and [mood] are, so the
+  /// app can show them in the member's language; null once an admin has
+  /// written their own words.
+  narrative       String?
   wellness        Decimal  @db.Decimal(4, 3)
   litres          Decimal  @db.Decimal(6, 2)
   litresTarget    Decimal  @map("litres_target") @db.Decimal(6, 2)

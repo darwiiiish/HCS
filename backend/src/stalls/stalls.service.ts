@@ -5,7 +5,8 @@ import {
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { cameraView } from '../cameras/camera.dto';
-import { PrismaService } from '../prisma/prisma.service';
+import { conflictOnUnique } from '../core/prisma-errors';
+import { PrismaService } from '../core/prisma.service';
 import { RealtimeService } from '../realtime/realtime.service';
 import { CreateStallDto, UpdateStallDto } from './stall.dto';
 
@@ -88,11 +89,5 @@ export class StallsService {
 }
 
 function uniqueCode(error: unknown): never {
-  if (
-    error instanceof Prisma.PrismaClientKnownRequestError &&
-    error.code === 'P2002'
-  ) {
-    throw new ConflictException('A stall with that code already exists');
-  }
-  throw error;
+  conflictOnUnique(error, 'A stall with that code already exists');
 }

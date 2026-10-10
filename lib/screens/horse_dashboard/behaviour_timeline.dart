@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/horse_day.dart';
 import '../../theme/app_colors.dart';
-import '../../utils/formatters.dart';
+import '../../l10n/labels.dart';
 import 'dashboard_chrome.dart';
 import '../../theme/telemetry_text.dart';
 import 'vital.dart';
@@ -22,10 +22,10 @@ class BehaviourTimeline extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (postures.isEmpty) {
-      return const DashboardPanel(
-        padding: EdgeInsets.fromLTRB(20, 22, 20, 22),
+      return DashboardPanel(
+        padding: const EdgeInsets.fromLTRB(20, 22, 20, 22),
         child: Text(
-          'The stall camera has not seen this horse settle yet today.',
+          context.l10n.behaviourEmpty,
           textAlign: TextAlign.center,
           style: TextStyle(
             fontFamily: AppFonts.sans,
@@ -91,9 +91,10 @@ class _PostureNode extends StatelessWidget {
       PostureKind.lyingDown => Icons.bedtime_outlined,
     };
     final minutes = posture.minutes;
+    final l = context.l10n;
     final when = current || minutes == null
-        ? '${posture.time} · Now'
-        : '${posture.time} · ${minutesLabel(minutes)}';
+        ? l.behaviourNow(posture.time)
+        : '${posture.time} · ${minutesLabel(l, minutes)}';
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -133,7 +134,7 @@ class _PostureNode extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         Text(
-          posture.kind.label,
+          posture.kind.label(l),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(

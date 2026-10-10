@@ -1,6 +1,7 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { Role } from '@prisma/client';
-import { PrismaService } from '../prisma/prisma.service';
+import { normaliseEmail } from '../core/email';
+import { PrismaService } from '../core/prisma.service';
 import { toUserDto, UserDto } from '../users/user.dto';
 import { verifyPassword } from './passwords';
 import { IssuedTokens, TokenService } from './token.service';
@@ -19,7 +20,7 @@ export class AuthService {
   /** Signs in with email and password. [role], when given, is required. */
   async login(email: string, password: string, role?: Role): Promise<Session> {
     const user = await this.prisma.user.findUnique({
-      where: { email: email.trim().toLowerCase() },
+      where: { email: normaliseEmail(email) },
     });
     const ok =
       !!user &&

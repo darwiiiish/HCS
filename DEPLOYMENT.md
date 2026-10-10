@@ -1,0 +1,263 @@
+# Deploying H_C_S
+
+Step by step, from an empty server to members signing in on their phones.
+How the pieces fit together is in
+[backend/ARCHITECTURE.md](backend/ARCHITECTURE.md).
+
+## 0. The layout: a cloud server, linked to the club
+
+```
+ THE CLUB (private network)                          THE CLOUD SERVER (public)
+ cameras 192.168.1.x ◄─RTSP─ link box ═══ encrypted tunnel ═══ media relay ─┐
+                                                                            ├─ gateway ◄── members' phones
+ YOLO box ── reads cameras locally,                            api ─────────┘    (HTTPS)   and the admin site
+             posts detections ──── HTTPS ─────────────────────► api.club.com
+```
+
+- The cameras stay private. The relay on the server reaches them through
+  an encrypted tunnel to a small always-on **link box** at the club (step
+  1b). Nothing at the club is opened to the internet.
+- The relay pulls each camera **once**, only while someone watches, so the
+  club's upload carries about 1.2 Mbps per watched camera, however many
+  members watch it. Members are served from the cloud.
+- YOLO pipelines are best run **at the club**, next to the cameras: they
+  read the video locally and send only small detection batches to
+  `https://api.club.com`. No video crosses the internet for them.
+- If the tunnel drops, live video shows "offline". Sign-in, dashboards,
+  reports and ingest keep working.
+
+## 1. The server
+
+- Linux (Ubuntu 24.04 LTS is a good default). 2 CPUs, 4 GB RAM and 40 GB of
+  disk are plenty for one club.
+- **Choose a provider by its outgoing traffic, not its CPU.** Live video is
+  what the server mostly sends: about 86 MB per member per 10 minutes
+  watched. Providers that include several TB of traffic a month in the
+  price (such as Hetzner or DigitalOcean) suit this. The big clouds (AWS,
+  Google Cloud, Azure) charge for every GB sent and get expensive for
+  video.
+- Docker Engine with the Compose plugin:
+  `curl -fsSL https://get.docker.com | sh`
+- Firewall: allow **80** and **443** (TCP, and UDP 443 for HTTP/3), plus
+  SSH. Keep everything else closed. The tunnel needs no open port
+  (Tailscale), or one UDP port (WireGuard, below).
+
+## 1b. Link the server to the club's cameras
+
+You need one always-on device **at the club, on the same network as the
+cameras, wired rather than on Wi-Fi**: a Raspberry Pi 4/5, a mini PC, a NAS
+that can run Tailscale, or a router with WireGuard built in. First note the
+cameras' network, e.g. `192.168.1.0/24` (cameras at `192.168.1.x`).
+
+### Option A: Tailscale (recommended: no ports to open at the club)
+
+Tailscale builds the encrypted tunnel for you and works behind any club
+router. The free plan covers this setup.
+
+1. Create a Tailscale account at <https://login.tailscale.com>.
+2. **On the link box** (Linux):
+   ```bash
+   curl -fsSL https://tailscale.com/install.sh | sh
+   echo 'net.ipv4.ip_forward = 1' | sudo tee /etc/sysctl.d/99-tailscale.conf
+   sudo sysctl -p /etc/sysctl.d/99-tailscale.conf
+   sudo tailscale up --advertise-routes=192.168.1.0/24
+   ```
+3. **On the cloud server:**
+   ```bash
+   curl -fsSL https://tailscale.com/install.sh | sh
+   sudo tailscale up --accept-routes
+   ```
+4. In the Tailscale admin console (Machines):
+   - on the link box, **Edit route settings** → approve `192.168.1.0/24`;
+   - on **both** machines, **Disable key expiry**, so the link doesn't stop
+     after 180 days.
+5. Check from the server: `ping 192.168.1.20` (a camera's address) answers.
+
+Docker containers on the server use the host's routes, so the relay
+reaches `192.168.1.x` through the tunnel with no change to the stack.
+
+### Option B: WireGuard (no third-party service)
+
+If the club's router supports WireGuard (MikroTik, OpenWrt, UniFi,
+pfSense…), or the link box runs it, set up a WireGuard tunnel with the
+server as one end:
+- open one UDP port on the server (e.g. 51820) in its firewall;
+- on the server, the club's peer gets `AllowedIPs = 10.100.0.2/32, 192.168.1.0/24`
+  (so the server routes the camera network into the tunnel);
+- on the club side, the server's peer gets `AllowedIPs = 10.100.0.1/32`,
+  and traffic from the tunnel to the cameras is masqueraded (NAT), so the
+  cameras need no route back.
+
+### Either way
+
+- The camera network must not overlap the server's own networks. Docker
+  uses `172.17.0.0/16`–`172.31.0.0/16`, so a club network in those ranges
+  needs renumbering, or Docker told to use other ranges. The usual
+  `192.168.x.x` and `10.x.x.x` are fine.
+- In the admin website, cameras keep their club addresses, e.g.
+  `rtsp://user:pass@192.168.1.20:554/stream1`.
+- Check that a camera answers from the server before going further, with
+  ffmpeg's `ffprobe` (`sudo apt install ffmpeg`):
+  `ffprobe rtsp://user:pass@192.168.1.20:554/stream1`.
+- Once the stack is running (step 4), check the same from inside Docker,
+  where the relay lives. The network is named after the folder you cloned
+  into, `hcs_edge` here:
+  `docker run --rm --network hcs_edge alpine ping -c 2 192.168.1.20`.
+  If the host reaches the camera but this doesn't, the server's firewall is
+  dropping traffic forwarded from Docker into the tunnel. Allow it through
+  Docker's own chain, naming the tunnel's interface (`tailscale0` or `wg0`):
+  `sudo iptables -I DOCKER-USER -o tailscale0 -j ACCEPT` (and make it
+  survive reboots, e.g. with the `iptables-persistent` package).
+
+## 2. Domain names
+
+Create three DNS `A` records pointing at the server's public IP, e.g.:
+
+| Name | For |
+|---|---|
+| `api.club.com` | the API (the app and the admin website call it) |
+| `live.club.com` | live camera video |
+| `admin.club.com` | the admin website |
+
+Wait until `ping api.club.com` answers with the server's IP. Caddy needs
+that to get the HTTPS certificates.
+
+## 3. Settings
+
+```bash
+git clone <your repository> hcs && cd hcs
+cp .env.example .env
+```
+
+Edit `.env`. Generate each secret with
+`openssl rand -base64 48 | tr -d '/+=' | head -c 64`.
+
+```ini
+JWT_ACCESS_SECRET=<64 random characters>
+MEDIA_SECRET=<64 different random characters>
+POSTGRES_PASSWORD=<letters and digits only, 24+ characters>
+CLUB_TIMEZONE=Africa/Cairo
+API_SITE=api.club.com
+LIVE_SITE=live.club.com
+ADMIN_SITE=admin.club.com
+```
+
+Keep a copy of `.env` somewhere safe (a password manager). Without it,
+existing backups can still be restored, but every member would have to
+sign in again.
+
+## 4. Start
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+docker compose -f docker-compose.yml -f docker-compose.prod.yml ps
+```
+
+All services should be `Up` (`healthy` where they have a check), and
+`migrate` should show `Exited (0)`. The first start takes a few minutes to
+build. Caddy gets the certificates within a minute of the names resolving;
+`docker compose logs gateway` shows it.
+
+To avoid repeating the two `-f` flags, put this in `.env`:
+`COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml`. Then
+`docker compose up -d --build` and every other command use both files. The
+commands below assume this.
+
+## 5. The first admin
+
+```bash
+docker compose run --rm api node dist/cli/create-admin.js
+```
+
+It asks for an email, a name and a password. Sign in at
+`https://admin.club.com` with them. If the password is ever lost, run the
+same command with `--reset-password` at the end.
+
+## 6. Check it works
+
+| Check | Expect |
+|---|---|
+| `https://api.club.com/health` | `{"status":"ok"}`, with a valid padlock |
+| `http://api.club.com/health` | redirected to `https://` |
+| `https://api.club.com/docs` | 404 (hidden on a server) |
+| `https://admin.club.com` | the sign-in page |
+| Admin website → Stalls & cameras → **Watch live** | the camera's picture (through the tunnel) |
+| `docker compose logs backup` | `backup written: /backups/hcs-….dump` |
+
+## 7. Set up the stable
+
+In the admin website, in this order:
+1. **Stalls & cameras**: each stall, and each camera with its RTSP address.
+   Use **Watch live** to check that the relay can reach it. In each
+   camera's own settings, set the keyframe (I-frame) interval to 1 second
+   to keep live video about 3 seconds behind real time.
+2. **Members**: each member, with a first password to give them.
+3. **Horses**: each horse, with its owner, stall and coat.
+4. For each camera a YOLO pipeline watches, **Create key**, and give the
+   pipeline (at the club) the key and the API address
+   (`https://api.club.com`); see
+   [backend/docs/vision-ingest.md](backend/docs/vision-ingest.md).
+
+## 8. The mobile app
+
+Build it against the server's names:
+
+```bash
+flutter build appbundle --release \
+  --dart-define=API_BASE_URL=https://api.club.com \
+  --dart-define=MEDIA_BASE_URL=https://live.club.com
+flutter build ipa --release \
+  --dart-define=API_BASE_URL=https://api.club.com \
+  --dart-define=MEDIA_BASE_URL=https://live.club.com
+```
+
+Upload the `.aab` to Google Play and the `.ipa` to App Store Connect.
+Members sign in with the email and password from step 7.
+
+The app only knows the names, so moving to another server later only means
+pointing the DNS records at it; members don't need an update.
+
+## 9. Backups
+
+The `backup` container writes a dump to `./backups` (in the `hcs` folder)
+when it starts and every night at 03:00 club time, and keeps 14 days.
+**Copy that folder off the server regularly**, for example with a nightly
+`rclone copy ./backups remote:hcs-backups` or `rsync` to another machine.
+A backup on the same disk doesn't survive the disk.
+
+To restore a dump (this replaces the current data):
+
+```bash
+docker compose stop api backup
+docker compose exec -T db pg_restore -U hcs -d hcs --clean --if-exists --no-owner < backups/hcs-2026-10-08_0300.dump
+docker compose start api backup
+```
+
+## 10. Updating
+
+```bash
+git pull
+docker compose up -d --build
+```
+
+`migrate` applies any new database changes before the new API starts. The
+API is away for a few seconds while it restarts; the app reconnects by
+itself. For no gap at all, run two copies first
+(`docker compose up -d --scale api=2`).
+
+If an update goes wrong, `git checkout <previous commit>` and run the same
+command. A database change cannot be undone that way, so take a fresh dump
+first: `docker compose restart backup` writes one immediately.
+
+## 11. Day to day
+
+| Task | Command |
+|---|---|
+| Is everything up? | `docker compose ps` |
+| Follow the API's log | `docker compose logs -f api` |
+| Restart one part | `docker compose restart api` |
+| More API capacity | `docker compose up -d --scale api=3` |
+| Disk use | `docker system df`, and `docker image prune` after updates |
+
+Worth adding: an outside uptime check (e.g. UptimeRobot, free) on
+`https://api.club.com/health`, so someone is told when the site is down.

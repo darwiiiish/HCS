@@ -1,11 +1,20 @@
-import { Controller, Get, Param, ParseUUIDPipe, Query } from '@nestjs/common';
-import { AuthUser } from '../common/auth-user';
-import { CurrentUser } from '../common/decorators';
-import { ParseDatePipe } from '../common/parse-date.pipe';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Query,
+} from '@nestjs/common';
+import { AuthUser } from '../core/auth-user';
+import { CurrentUser } from '../core/decorators';
+import { ParseDatePipe } from '../core/parse-date.pipe';
 import { DaysService } from '../days/days.service';
 import { HorsesService } from '../horses/horses.service';
 import { MediaService } from '../media/media.service';
 import { ReportsService } from '../reports/reports.service';
+import { SetLanguageDto } from '../users/user.dto';
 import { UsersService } from '../users/users.service';
 
 /**
@@ -25,6 +34,12 @@ export class MeController {
   @Get()
   me(@CurrentUser() user: AuthUser) {
     return this.users.get(user.id);
+  }
+
+  /** Switches the app to one of the languages an admin allows the member. */
+  @Patch('language')
+  setLanguage(@CurrentUser() user: AuthUser, @Body() body: SetLanguageDto) {
+    return this.users.setLanguage(user.id, body.language);
   }
 
   @Get('horses')

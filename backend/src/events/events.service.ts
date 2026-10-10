@@ -1,0 +1,168 @@
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
+import { Camera, EventKind, EventSource, Prisma } from '@prisma/client';
+import { AppConfig } from '../core/app-config';
+import { ClubClock } from '../core/club-clock';
+import { PrismaService } from '../core/prisma.service';
+import { RealtimeService } from '../realtime/realtime.service';
+import { ReportsService } from '../reports/reports.service';
+import {
+  CreateEventDto,
+  HorseEventDto,
+  IngestBatchDto,
+  IngestEventDto,
+  IngestResult,
+  toEventDto,
+} from './event.dto';
+import { checkEvent, CheckedEvent } from './event-check';
+import { chainPostures, EventRow } from './posture-chain';
+
+/**
+ * Records what horses did, from the vision pipelines and from admins, and
+ * tells everyone who is looking: the owner's app and the admin website
+ * refetch the horse's day, and a day that is already over has its report
+ * rebuilt.
+ */
+@Injectable()
+export class EventsService {
+  private readonly logger = new Logger(EventsService.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly config: AppConfig,
+    private readonly clock: ClubClock,
+    private readonly reports: ReportsService,
+    private readonly realtime: RealtimeService,
+  ) {}
+
+  /** A batch of detections from the pipeline watching [camera]. */
+  async ingest(camera: Camera, batch: IngestBatchDto): Promise<IngestResult> {
+    const skipped: IngestResult['skipped'] = [];
+    const rows: EventRow[] = [];
+    const stallId = camera.stallId;
+
+    for (const [index, event] of batch.events.entries()) {
+      const checked = this.check(event);
+      if (!checked.ok) {
+        skipped.push({ index, reason: checked.reason });
+        continue;
+      }
+      const horseId = await this.horseInStallAt(stallId, checked.startedAt);
+      if (!horseId) {
+        skipped.push({ index, reason: 'no horse in that stall at that time' });
+        continue;
+      }
+      rows.push({
+        horseId,
+        stallId,
+        kind: event.kind,
+        startedAt: checked.startedAt,
+        endedAt: checked.endedAt,
+        data: checked.data as unknown as Prisma.InputJsonObject,
+        confidence: event.confidence,
+        source: EventSource.vision,
+        externalId: event.externalId,
+      });
+    }
+
+    const accepted = await this.prisma.$transaction(async (tx) => {
+      await chainPostures(tx, rows);
+      const { count } = await tx.horseEvent.createMany({
+        data: rows,
+        skipDuplicates: true,
+      });
+      return count;
+    });
+    await this.announce(rows);
+    return { accepted, duplicates: rows.length - accepted, skipped };
+  }
+
+  /** The horse's events on [date] (club calendar), oldest first. */
+  async listForDay(horseId: string, date?: string): Promise<HorseEventDto[]> {
+    const day = this.clock.day(date);
+    const events = await this.prisma.horseEvent.findMany({
+      where: { horseId, startedAt: { gte: day.start, lt: day.end } },
+      orderBy: { startedAt: 'asc' },
+    });
+    return events.map(toEventDto);
+  }
+
+  /** An admin records an event by hand, e.g. a care visit the camera missed. */
+  async record(horseId: string, body: CreateEventDto): Promise<HorseEventDto> {
+    const horse = await this.prisma.horse.findUnique({ where: { id: horseId } });
+    if (!horse) throw new NotFoundException('Horse not found');
+    const checked = this.check(body);
+    if (!checked.ok) throw new BadRequestException(checked.reason);
+
+    const row: EventRow = {
+      horseId,
+      stallId: horse.stallId,
+      kind: body.kind,
+      startedAt: checked.startedAt,
+      endedAt: checked.endedAt,
+      data: checked.data as unknown as Prisma.InputJsonObject,
+      source: EventSource.admin,
+    };
+    const created = await this.prisma.$transaction(async (tx) => {
+      await chainPostures(tx, [row]);
+      return tx.horseEvent.create({ data: row });
+    });
+    await this.announce([row]);
+    return toEventDto(created);
+  }
+
+  async remove(id: string): Promise<void> {
+    const event = await this.prisma.horseEvent.findUnique({ where: { id } });
+    if (!event) throw new NotFoundException('Event not found');
+    await this.prisma.horseEvent.delete({ where: { id } });
+    await this.announce([event]);
+  }
+
+  /** Whether [event] can be stored, at the configured confidence threshold. */
+  private check(
+    event: Pick<IngestEventDto, 'kind' | 'startedAt' | 'endedAt' | 'data' | 'confidence'>,
+  ): CheckedEvent {
+    return checkEvent(event, this.config.ingestMinConfidence);
+  }
+
+  /** The horse that was standing in [stallId] at [at]. */
+  private async horseInStallAt(stallId: string, at: Date): Promise<string | null> {
+    const stay = await this.prisma.horseStallStay.findFirst({
+      where: {
+        stallId,
+        startedAt: { lte: at },
+        OR: [{ endedAt: null }, { endedAt: { gt: at } }],
+      },
+      orderBy: { startedAt: 'desc' },
+    });
+    return stay?.horseId ?? null;
+  }
+
+  /** Tells apps and admins, and rebuilds reports for finished days. */
+  private async announce(
+    rows: { horseId: string; kind: EventKind; startedAt: Date }[],
+  ): Promise<void> {
+    const datesByHorse = new Map<string, Set<string>>();
+    for (const row of rows) {
+      const dates = datesByHorse.get(row.horseId) ?? new Set<string>();
+      dates.add(this.clock.dayOf(row.startedAt).date);
+      datesByHorse.set(row.horseId, dates);
+      this.realtime.ingested(row);
+    }
+    for (const [horseId, dates] of datesByHorse) {
+      const horse = await this.prisma.horse.findUnique({ where: { id: horseId } });
+      if (!horse) continue;
+      this.realtime.horseDayUpdated(horse.id, horse.ownerId);
+      for (const date of dates) {
+        await this.reports.rebuildIfPast(horse, date).catch((error) =>
+          this.logger.error(`rebuilding ${horseId} ${date} failed`, error),
+        );
+      }
+    }
+    if (rows.length) this.realtime.adminChanged('events');
+  }
+}

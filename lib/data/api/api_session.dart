@@ -24,6 +24,7 @@ class ApiSession {
 
   final _accessTokens = StreamController<String?>.broadcast();
   final _ended = StreamController<void>.broadcast();
+  final _members = StreamController<Member>.broadcast();
 
   String? get accessToken => _accessToken;
 
@@ -38,11 +39,19 @@ class ApiSession {
   /// Fires when the club ended the session, not the member.
   Stream<void> get ended => _ended.stream;
 
+  /// The member each session that opens belongs to, as the club sent them.
+  Stream<Member> get members => _members.stream;
+
   /// Takes up the session in a sign-in or refresh response.
-  Future<Member> open(Map<String, dynamic> body, {required bool remember}) async {
+  Future<Member> open(
+    Map<String, dynamic> body, {
+    required bool remember,
+  }) async {
     _remember = remember;
     await _take(body);
-    return Member.fromJson(body['user'] as Map<String, dynamic>);
+    final member = Member.fromJson(body['user'] as Map<String, dynamic>);
+    _members.add(member);
+    return member;
   }
 
   /// Picks a remembered session back up, or returns null if there is none
@@ -72,9 +81,8 @@ class ApiSession {
 
   /// Swaps the refresh token for a new pair. Concurrent callers share one
   /// request. False when the club refused it, which ends the session.
-  Future<bool> refresh() => _refreshing ??= _refresh().whenComplete(
-    () => _refreshing = null,
-  );
+  Future<bool> refresh() =>
+      _refreshing ??= _refresh().whenComplete(() => _refreshing = null);
 
   Future<bool> _refresh() async {
     final token = _refreshToken;

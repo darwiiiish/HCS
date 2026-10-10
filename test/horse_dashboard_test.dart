@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hcs_app/config/stall_camera.dart';
+import 'package:hcs_app/l10n/labels.dart';
 import 'package:hcs_app/models/camera_stream.dart';
 import 'package:hcs_app/models/horse.dart';
 import 'package:hcs_app/models/horse_day.dart';
@@ -11,7 +12,6 @@ import 'package:hcs_app/models/member.dart';
 import 'package:hcs_app/screens/horse_dashboard_screen.dart';
 import 'package:hcs_app/screens/login_screen.dart';
 import 'package:hcs_app/theme/app_colors.dart';
-import 'package:hcs_app/utils/formatters.dart';
 
 import 'fixtures/fixture_app.dart';
 import 'fixtures/fixture_horse_day.dart';
@@ -56,6 +56,8 @@ Future<void> _pumpDashboard(
   imageCache.clear();
   await tester.pumpWidget(
     MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         brightness: Brightness.dark,
@@ -188,8 +190,9 @@ void main() {
     expect(day.activity.hoursIn(ActivityPlace.paddock), 2.5);
     expect(day.activity.hoursIn(ActivityPlace.stall).toStringAsFixed(1), '1.7');
     expect(day.care.progress, 1);
-    expect(minutesLabel(100), '1h 40m');
-    expect(minutesLabel(8), '8m');
+    final l = lookupAppLocalizations(const Locale('en'));
+    expect(minutesLabel(l, 100), '1h 40m');
+    expect(minutesLabel(l, 8), '8m');
   });
 
   for (final (card, title, headline) in [

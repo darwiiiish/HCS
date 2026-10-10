@@ -22,6 +22,11 @@ mixin LiveRead<W extends StatefulWidget, T> on State<W> {
   /// Why the first read failed; null once there is a value.
   Object? get liveError => _value == null ? _error : null;
 
+  /// Why the latest re-read failed while [liveValue] stayed on screen, so
+  /// the screen can say what it shows may be out of date; null once a read
+  /// succeeds.
+  Object? get liveRefreshError => _value == null ? null : _error;
+
   Future<T> fetch();
 
   Stream<StableUpdate> get updates;

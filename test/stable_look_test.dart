@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_3d_controller/flutter_3d_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hcs_app/l10n/app_localizations.dart';
 
 import 'package:hcs_app/screens/horse_selection_screen.dart';
 import 'package:hcs_app/theme/stable_look.dart';
@@ -72,6 +73,8 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(
         MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           onGenerateRoute: fixtureRouter().onGenerateRoute,
           home: HorseSelectionScreen(
             repository: FixtureStableRepository(),

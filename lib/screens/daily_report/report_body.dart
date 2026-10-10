@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../config/stall_camera.dart';
 import '../../models/horse.dart';
 import '../../models/horse_report.dart';
+import '../../services/app_tour.dart';
+import '../../l10n/labels.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_fonts.dart';
 import '../../theme/horse_status_tint.dart';
@@ -17,90 +19,99 @@ class ReportBody extends StatelessWidget {
     required this.horse,
     required this.report,
     required this.today,
-    required this.onPlay,
   });
 
   final Horse horse;
   final DailyReport report;
   final DateTime today;
-  final void Function(ReportMoment moment, String frame) onPlay;
 
   /// `today`, `yesterday`, `on Tuesday`, `on 12 September`.
-  String get _when {
+  String _when(AppLocalizations l, String locale) {
     final days = DateTime.utc(today.year, today.month, today.day)
         .difference(
           DateTime.utc(report.date.year, report.date.month, report.date.day),
         )
         .inDays;
-    if (days == 0) return 'today';
-    if (days == 1) return 'yesterday';
-    if (days < 7) return 'on ${kWeekdayNames[report.date.weekday - 1]}';
-    return 'on ${report.date.day} ${kMonthNames[report.date.month - 1]}';
+    if (days == 0) return l.whenToday;
+    if (days == 1) return l.whenYesterday;
+    if (days < 7) return l.whenOn(weekdayName(report.date, locale));
+    return l.whenOn(dayMonth(report.date, locale));
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final isToday = DateUtils.isSameDay(report.date, today);
     final hours = report.activeHours;
-    final goalHours = report.activeGoalHours;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _Identity(horse: horse, showStatus: isToday),
         const SizedBox(height: 32),
-        Center(child: VitalityRing(score: report.wellness)),
-        const SizedBox(height: 20),
-        Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 280),
-            child: Text(
-              '"${horse.name} was ${report.mood} $_when."',
-              textAlign: TextAlign.center,
-              style: DailyReportText.serif(
-                16,
-                color: AppColors.onSurface.withValues(alpha: 0.8),
-                height: 1.6,
-                style: FontStyle.italic,
+        TourTarget(
+          stop: TourStop.reportVitality,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(child: VitalityRing(score: report.wellness)),
+              const SizedBox(height: 20),
+              Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 280),
+                  child: Text(
+                    l.reportSentence(
+                      horse.name,
+                      report.moodIn(l),
+                      _when(l, context.localeTag),
+                    ),
+                    textAlign: TextAlign.center,
+                    style: DailyReportText.serif(
+                      16,
+                      color: AppColors.onSurface.withValues(alpha: 0.8),
+                      height: 1.6,
+                      style: FontStyle.italic,
+                    ),
+                  ),
+                ),
               ),
-            ),
+            ],
           ),
         ),
         const SizedBox(height: 28),
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 24),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _Pillar(
-                label: 'Hydration',
-                value: report.litres.round().toString(),
-                unit: 'L',
-                note: percentLabel(report.hydration),
-                noteColor: report.hydration >= 0.9 ? kGoodTint : null,
-              ),
-              _Pillar(
-                label: 'Nutrition',
-                value: report.kilograms.toStringAsFixed(1),
-                unit: 'kg',
-                note: percentLabel(report.eaten),
-                noteColor: report.eaten >= 0.9 ? kGoodTint : null,
-              ),
-              _Pillar(
-                label: 'Movement',
-                value: hours.toStringAsFixed(1),
-                unit: 'h',
-                note: hours >= goalHours
-                    ? 'Active'
-                    : hours >= goalHours / 2
-                    ? 'Steady'
-                    : 'Rested',
-              ),
-              _Pillar(
-                label: 'Care',
-                value: '${report.careVisits}',
-                note: report.careVisits == 1 ? 'Visit' : 'Visits',
-              ),
-            ],
+        TourTarget(
+          stop: TourStop.reportPillars,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 24),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _Pillar(
+                  label: l.pillarHydration,
+                  value: report.litres.round().toString(),
+                  unit: l.unitLitres,
+                  note: percentLabel(report.hydration),
+                  noteColor: report.hydration >= 0.9 ? goodTint : null,
+                ),
+                _Pillar(
+                  label: l.pillarNutrition,
+                  value: report.kilograms.toStringAsFixed(1),
+                  unit: l.unitKilograms,
+                  note: percentLabel(report.eaten),
+                  noteColor: report.eaten >= 0.9 ? goodTint : null,
+                ),
+                _Pillar(
+                  label: l.pillarMovement,
+                  value: hours.toStringAsFixed(1),
+                  unit: l.unitHours,
+                  note: report.movementIn(l),
+                ),
+                _Pillar(
+                  label: l.pillarCare,
+                  value: '${report.careVisits}',
+                  note: l.careVisits(report.careVisits),
+                ),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 24),
@@ -110,7 +121,7 @@ class ReportBody extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                'DAY HIGHLIGHTS',
+                l.dayHighlights,
                 style: DailyReportText.label(
                   11,
                   color: AppColors.onSurfaceVariant.withValues(alpha: 0.8),
@@ -119,8 +130,7 @@ class ReportBody extends StatelessWidget {
               ),
             ),
             Text(
-              '${report.moments.length} '
-              '${report.moments.length == 1 ? 'MOMENT' : 'MOMENTS'}',
+              l.momentsCount(report.moments.length),
               style: DailyReportText.mono(
                 10,
                 color: AppColors.onSurfaceVariant.withValues(alpha: 0.6),
@@ -131,12 +141,14 @@ class ReportBody extends StatelessWidget {
         const SizedBox(height: 16),
         for (final (i, moment) in report.moments.indexed) ...[
           if (i > 0) const SizedBox(height: 16),
-          MomentCard(
-            moment: moment,
-            // Stills of the bay until the cameras are connected; see
-            // tool/render_stall_cameras.py.
-            frame: i.isEven ? horse.clipFrame : horse.liveFrame,
-            onPlay: onPlay,
+          _firstMoment(
+            i,
+            MomentCard(
+              moment: moment,
+              // Stills of the bay until the cameras are connected; see
+              // tool/render_stall_cameras.py.
+              frame: i.isEven ? horse.clipFrame : horse.liveFrame,
+            ),
           ),
         ],
       ],
@@ -144,12 +156,13 @@ class ReportBody extends StatelessWidget {
   }
 }
 
+/// The day's first highlight, [card] at index 0, marked out for the tour.
+Widget _firstMoment(int index, Widget card) =>
+    index == 0 ? TourTarget(stop: TourStop.reportMoments, child: card) : card;
+
 /// The horse's name and breed, and on today's report where it is now.
 class _Identity extends StatelessWidget {
-  const _Identity({
-    required this.horse,
-    required this.showStatus,
-  });
+  const _Identity({required this.horse, required this.showStatus});
 
   final Horse horse;
 
@@ -158,62 +171,78 @@ class _Identity extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final where = showStatus
-        ? '${horse.plate} • ${horse.status.label}'.toUpperCase()
-        : horse.plate;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  horse.name.toUpperCase(),
+        ? '${horse.plate(l)} • ${horse.status.label(l)}'.toUpperCase()
+        : horse.plate(l);
+    // The status takes the room it needs, up to a little over half the row;
+    // the name has the rest. A long status (in Arabic, say) is cut short
+    // rather than pushing off the screen.
+    return LayoutBuilder(
+      builder: (context, constraints) => Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    horse.name.toUpperCase(),
+                    maxLines: 1,
+                    style: DailyReportText.serif(30, spacing: 1.2),
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  horse.breed.toUpperCase(),
                   maxLines: 1,
-                  style: DailyReportText.serif(30, spacing: 1.2),
+                  overflow: TextOverflow.ellipsis,
+                  style: DailyReportText.label(
+                    11,
+                    color: AppColors.onSurfaceVariant,
+                    weight: FontWeight.w500,
+                    spacing: 1.3,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                horse.breed.toUpperCase(),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: DailyReportText.label(
-                  11,
-                  color: AppColors.onSurfaceVariant,
-                  weight: FontWeight.w500,
-                  spacing: 1.3,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-        const SizedBox(width: 12),
-        Padding(
-          padding: const EdgeInsets.only(bottom: 20),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 6,
-                height: 6,
-                decoration: BoxDecoration(
-                  color: showStatus
-                      ? horse.status.tint
-                      : AppColors.onSurfaceVariant.withValues(alpha: 0.4),
-                  shape: BoxShape.circle,
-                ),
+          const SizedBox(width: 12),
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: constraints.maxWidth * 0.55),
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 20),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 6,
+                    height: 6,
+                    decoration: BoxDecoration(
+                      color: showStatus
+                          ? horse.status.tint
+                          : AppColors.onSurfaceVariant.withValues(alpha: 0.4),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      where,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: DailyReportText.mono(10, spacing: 1.8),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 8),
-              Text(where, style: DailyReportText.mono(10, spacing: 1.8)),
-            ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
