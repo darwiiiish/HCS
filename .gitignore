@@ -65,3 +65,6 @@ dist/
 
 # Database dumps written by the compose `backup` service
 backups/
+
+# Local assistant settings (per machine)
+.claude/

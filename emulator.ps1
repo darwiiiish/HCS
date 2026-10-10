@@ -2,7 +2,7 @@
 # shown inside Edge via the device_preview package. Run with: .\emulator.ps1
 #
 # The app talks to the club's API at $env:API_BASE_URL, or the development
-# one on this machine (http://localhost:3000, see backend/README.md).
+# one on this machine (http://localhost:3000, see README.md).
 
 $env:JAVA_HOME = "D:\dev\jdk"
 $env:ANDROID_HOME = "D:\dev\android-sdk"
