@@ -1,4 +1,6 @@
 import { Role } from '@prisma/client';
+import { VisionWatch } from '../src/days/vision-watch';
+import { RealtimeService } from '../src/realtime/realtime.service';
 import { bearer, createUser, Harness, login, startApp } from './harness';
 
 /** Today (UTC, the test club's zone) at [hh]:[mm]. */
@@ -133,6 +135,82 @@ describe('vision ingest', () => {
       activeHours: 2,
       moments: [{ place: 'Meadow Paddock', title: 'Paddock Free Roam' }],
     });
+  });
+
+  it('keeps what the camera sees now, and tells the owner the AI is watching', async () => {
+    await h
+      .http()
+      .post('/ingest/heartbeat')
+      .set('x-api-key', apiKey)
+      .send({ posture: 'lying_down', confidence: 0.87, person: true })
+      .expect(204);
+    const stalls = await h.http().get('/admin/stalls').set(bearer(admin)).expect(200);
+    const cam = stalls.body.flatMap((s: { cameras: object[] }) => s.cameras)[0];
+    expect(cam.visionStatus).toMatchObject({ posture: 'lying_down', confidence: 0.87, person: true });
+
+    // A bare heartbeat keeps the last status; a bad one is refused.
+    await h.http().post('/ingest/heartbeat').set('x-api-key', apiKey).expect(204);
+    await h
+      .http()
+      .post('/ingest/heartbeat')
+      .set('x-api-key', apiKey)
+      .send({ posture: 'flying' })
+      .expect(400);
+    const camera = await h.prisma.camera.findUniqueOrThrow({ where: { id: cameraId } });
+    expect(camera.visionStatus).toMatchObject({ posture: 'lying_down', person: true });
+
+    const day = await h.http().get(`/me/horses/${horseId}/day`).set(bearer(member)).expect(200);
+    expect(day.body.vision).toMatchObject({ watching: true });
+    expect(Array.isArray(day.body.alerts)).toBe(true);
+    const past = await h
+      .http()
+      .get(`/me/horses/${horseId}/day?date=${yesterdayAt(0).slice(0, 10)}`)
+      .set(bearer(member))
+      .expect(200);
+    expect(past.body).toMatchObject({ vision: null, alerts: [] });
+
+    // Silent for longer than 5 minutes: the AI is offline.
+    await h.prisma.camera.update({
+      where: { id: cameraId },
+      data: { lastSeenAt: new Date(Date.now() - 6 * 60_000) },
+    });
+    const quiet = await h.http().get(`/me/horses/${horseId}/day`).set(bearer(member));
+    expect(quiet.body.vision.watching).toBe(false);
+  });
+
+  it('tells the owner when a lie-down grows long or the camera falls quiet', async () => {
+    const watch = h.app.get(VisionWatch);
+    const realtime = h.app.get(RealtimeService);
+    const told = jest.spyOn(realtime, 'horseDayUpdated');
+    const now = new Date();
+    const minutesAgo = (m: number) => new Date(now.getTime() - m * 60_000);
+
+    // Quiet since 6 minutes ago (the test above): the owner is told once it crosses 5.
+    await watch.look(now);
+    expect(told).toHaveBeenCalledWith(horseId, expect.any(String));
+    told.mockClear();
+
+    // Quiet long ago, and no long lie-down: nothing new to say.
+    await h.prisma.camera.update({ where: { id: cameraId }, data: { lastSeenAt: minutesAgo(60) } });
+    await h.prisma.horseEvent.updateMany({
+      where: { horseId, kind: 'posture', endedAt: null },
+      data: { endedAt: minutesAgo(1) },
+    });
+    await watch.look(now);
+    expect(told).not.toHaveBeenCalled();
+
+    await h.prisma.horseEvent.create({
+      data: {
+        horseId,
+        kind: 'posture',
+        startedAt: minutesAgo(180.5),
+        data: { posture: 'lying_down' },
+        externalId: 'long-lie',
+      },
+    });
+    await watch.look(now);
+    expect(told).toHaveBeenCalledWith(horseId, expect.any(String));
+    told.mockRestore();
   });
 
   it('lets an admin correct the record', async () => {

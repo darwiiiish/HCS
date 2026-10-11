@@ -9,7 +9,9 @@ import {
 import { ApiHeader, ApiTags } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
 import { Request } from 'express';
+import { HeartbeatDto } from '../cameras/camera.dto';
 import { CAMERA_KEY_HEADER, CameraKeyGuard, cameraOf } from '../cameras/camera-key.guard';
+import { CamerasService } from '../cameras/cameras.service';
 import { Public } from '../core/decorators';
 import { IngestBatchDto, IngestResult } from './event.dto';
 import { EventsService } from './events.service';
@@ -26,7 +28,10 @@ import { EventsService } from './events.service';
 @UseGuards(CameraKeyGuard)
 @Controller('ingest')
 export class IngestController {
-  constructor(private readonly events: EventsService) {}
+  constructor(
+    private readonly events: EventsService,
+    private readonly cameras: CamerasService,
+  ) {}
 
   /** A batch of detections (up to 500). */
   @Post('events')
@@ -35,10 +40,14 @@ export class IngestController {
     return this.events.ingest(cameraOf(request), body);
   }
 
-  /** "Still running", so admins can see a pipeline that has stopped. */
+  /**
+   * "Still running", so admins can see a pipeline that has stopped, with
+   * what the camera sees right now (optional).
+   */
   @Post('heartbeat')
   @HttpCode(204)
-  heartbeat(): void {
+  async heartbeat(@Req() request: Request, @Body() body: HeartbeatDto): Promise<void> {
     // CameraKeyGuard has already recorded the camera's pipeline as seen.
+    await this.cameras.report(cameraOf(request), body);
   }
 }

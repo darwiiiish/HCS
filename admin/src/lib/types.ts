@@ -49,7 +49,18 @@ export interface Camera {
   keyPrefix: string | null;
   /** When the camera's YOLO pipeline last posted. */
   lastSeenAt: string | null;
+  /** What that pipeline last said it sees; null before its first heartbeat. */
+  visionStatus: VisionStatus | null;
   createdAt: string;
+}
+
+/** What a camera's YOLO pipeline sees right now, from its heartbeat. */
+export interface VisionStatus {
+  posture: 'standing' | 'lying_down' | null;
+  confidence: number | null;
+  /** A person is in the stall. */
+  person: boolean;
+  at: string;
 }
 
 /** A ticket to watch a camera through the media relay. */
@@ -88,6 +99,10 @@ export interface HorseDay {
   activity: { score: number; goalHours: number; sessions: { name: string; at: string; minutes: number; place: string }[] };
   care: { groom: string; scheduled: number; entries: { task: string; note: string; at: string; minutes: number }[] };
   behaviour: { kind: string; at: string; minutes: number | null }[];
+  /** long_lie: lying down longer than the API's LONG_LIE_MINUTES. */
+  alerts: { kind: 'long_lie'; since: string; minutes: number }[];
+  /** Today only, for a stall with a keyed camera; else null. */
+  vision: { watching: boolean; lastSeenAt: string | null } | null;
 }
 
 export interface ReportMoment {

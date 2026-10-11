@@ -1,6 +1,7 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { IANAZone } from 'luxon';
+import { DEFAULT_LONG_LIE_MINUTES } from '../days/day-summary';
 
 /**
  * Typed access to the environment (see .env.example), checked once at
@@ -25,6 +26,7 @@ export class AppConfig implements OnModuleInit {
       ['REFRESH_TTL_DAYS', this.refreshTtlDays],
       ['STREAM_TICKET_TTL_SECONDS', this.streamTicketTtlSeconds],
       ['RATE_LIMIT_PER_MINUTE', this.rateLimitPerMinute],
+      ['LONG_LIE_MINUTES', this.longLieMinutes],
     ];
     for (const [key, value] of positive) {
       if (!(value > 0)) problems.push(`${key} must be a positive number`);
@@ -131,6 +133,14 @@ export class AppConfig implements OnModuleInit {
 
   get ingestMinConfidence(): number {
     return this.number('INGEST_MIN_CONFIDENCE', 0.5);
+  }
+
+  /**
+   * How long a horse may lie down before its owner's dashboard and the
+   * admin website raise an alert, in minutes.
+   */
+  get longLieMinutes(): number {
+    return this.number('LONG_LIE_MINUTES', DEFAULT_LONG_LIE_MINUTES);
   }
 
   /** [key] as a number; [fallback] when unset (checked in onModuleInit). */

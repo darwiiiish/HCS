@@ -11,6 +11,8 @@ import {
   Badge,
   Button,
   Card,
+  dateTime,
+  duration,
   Empty,
   ErrorText,
   Loading,
@@ -26,7 +28,7 @@ import {
   useHorseEvents,
   useHorseReports,
 } from '@/lib/queries';
-import type { DailyReport, HorseEvent } from '@/lib/types';
+import type { DailyReport, HorseDay, HorseEvent } from '@/lib/types';
 
 export default function HorsePage() {
   const { id } = useParams<{ id: string }>();
@@ -121,8 +123,24 @@ export default function HorsePage() {
         <Card className="lg:col-span-2">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="font-serif text-xl">Today</h2>
-            <Badge tone="gold">Live</Badge>
+            <VisionBadge vision={day.data?.vision ?? null} />
           </div>
+          {day.data?.alerts.map((alert) => (
+            <p
+              key={alert.kind}
+              role="alert"
+              className="mb-4 rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm"
+            >
+              <span className="font-semibold text-danger">
+                Lying down for {duration(alert.minutes)}
+              </span>
+              <span className="text-muted">
+                {' '}
+                since {time(alert.since)}, longer than usual. Check on {h.name} and tell the owner.
+              </span>
+            </p>
+          ))}
+          {day.data && <NowLine day={day.data} />}
           {day.isPending ? (
             <Loading />
           ) : day.data ? (
@@ -245,6 +263,35 @@ export default function HorsePage() {
         />
       )}
     </>
+  );
+}
+
+/** Whether the stall camera's YOLO pipeline is watching the horse now. */
+function VisionBadge({ vision }: { vision: HorseDay['vision'] }) {
+  if (!vision) return <Badge tone="gold">Live</Badge>;
+  return vision.watching ? (
+    <Badge tone="ok">AI watching</Badge>
+  ) : (
+    <span title={`Last heard ${dateTime(vision.lastSeenAt)}`}>
+      <Badge tone="danger">AI offline</Badge>
+    </span>
+  );
+}
+
+/** What the camera last saw the horse doing, and for how long. */
+function NowLine({ day }: { day: HorseDay }) {
+  const now = day.behaviour.at(-1);
+  if (!now || now.minutes !== null) return null;
+  const minutes = (Date.now() - new Date(now.at).getTime()) / 60_000;
+  return (
+    <p className="mb-4 text-sm">
+      <span className="font-semibold uppercase tracking-wider text-muted">Now </span>
+      {now.kind === 'lying_down' ? 'Lying down' : now.kind === 'rolling' ? 'Rolling' : 'Standing'}
+      <span className="text-muted">
+        {' '}
+        since {time(now.at)} · {duration(Math.max(0, minutes))}
+      </span>
+    </p>
   );
 }
 

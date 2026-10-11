@@ -1,21 +1,29 @@
 import { Injectable } from '@nestjs/common';
 import { EventKind, Horse, HorseEvent } from '@prisma/client';
+import { PIPELINE_QUIET_MS } from '../cameras/camera.dto';
+import { AppConfig } from '../core/app-config';
 import { ClubClock, ClubDay } from '../core/club-clock';
 import { PrismaService } from '../core/prisma.service';
-import { DaySummary, summariseDay, targetsOf } from './day-summary';
+import { DaySummary, DayVision, summariseDay, targetsOf } from './day-summary';
 
 @Injectable()
 export class DaysService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly clock: ClubClock,
+    private readonly config: AppConfig,
   ) {}
 
   /** The horse's day [date] (club calendar), or today. */
   async summary(horse: Horse, date?: string): Promise<DaySummary> {
     const day = this.clock.day(date);
+    const now = new Date();
     const events = await this.eventsOn(horse.id, day);
-    return summariseDay(events, targetsOf(horse), day);
+    const summary = summariseDay(events, targetsOf(horse), day, now, this.config.longLieMinutes);
+    if (now >= day.start && now < day.end) {
+      summary.day.vision = await this.visionOf(horse, now);
+    }
+    return summary;
   }
 
   /**
@@ -40,5 +48,23 @@ export class DaysService {
       }),
     ]);
     return carried ? [carried, ...events] : events;
+  }
+
+  /**
+   * Whether a YOLO pipeline is watching the horse's stall: null when no
+   * camera there has a key, so there is no AI to speak of.
+   */
+  private async visionOf(horse: Horse, now: Date): Promise<DayVision | null> {
+    if (!horse.stallId) return null;
+    const cameras = await this.prisma.camera.findMany({
+      where: { stallId: horse.stallId, keyHash: { not: null } },
+      select: { lastSeenAt: true },
+    });
+    if (!cameras.length) return null;
+    const last = Math.max(0, ...cameras.map((c) => c.lastSeenAt?.getTime() ?? 0));
+    return {
+      watching: now.getTime() - last < PIPELINE_QUIET_MS,
+      lastSeenAt: last ? new Date(last).toISOString() : null,
+    };
   }
 }

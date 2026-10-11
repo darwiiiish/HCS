@@ -1,6 +1,7 @@
 # A stand-in for a real IP camera, for trying the stack without one. It
-# serves a moving test picture at rtsp://demo-camera:8554/stall
-# (from inside docker compose). Give a camera that address in the admin
+# serves a moving test picture at rtsp://demo-camera:8554/stall, and a stall
+# with a horse standing in it at rtsp://demo-camera:8554/horse for the YOLO
+# pipeline to see (from inside docker compose). Give a camera that address in the admin
 # website to watch it in the app.
 #
 # Started only with: docker compose --profile demo up -d
@@ -28,6 +29,14 @@ paths:
       ffmpeg -hide_banner -loglevel warning -re
       -f lavfi -i testsrc2=size=1280x720:rate=25
       -c:v libx264 -preset veryfast -tune zerolatency -g 25 -pix_fmt yuv420p
+      -f rtsp rtsp://localhost:$RTSP_PORT/$MTX_PATH
+    runOnDemandRestart: true
+    runOnDemandCloseAfter: 20s
+  horse:
+    runOnDemand: >-
+      ffmpeg -hide_banner -loglevel warning -re
+      -loop 1 -framerate 5 -i /horse.jpg
+      -c:v libx264 -preset veryfast -tune zerolatency -g 10 -pix_fmt yuv420p
       -f rtsp rtsp://localhost:$RTSP_PORT/$MTX_PATH
     runOnDemandRestart: true
     runOnDemandCloseAfter: 20s

@@ -1,0 +1,89 @@
+# vision: the YOLO pipeline
+
+Watches the stall cameras and tells the API what the horse is doing: its
+posture (`standing` / `lying_down`), and each visit of a person to the
+stall (a `care` detection). It follows the contract in
+[backend/docs/vision-ingest.md](../backend/docs/vision-ingest.md).
+
+```
+cameras ─tunnel─► media (relay :8554) ─RTSP─► vision ─HTTP─► api /ingest/events
+                                              (OpenVINO, CPU)      └► dashboard, reports
+```
+
+- Runs on the **main server**, in the same Docker stack as the API. It reads
+  each camera through the relay with the camera's key, so it never needs the
+  camera's password, and it reaches the API on the internal network.
+- **CPU only.** The model is OpenVINO FP32 at 384×640: about 50 ms per frame
+  on 8 cores and 80 ms on 2 threads. At 1 frame per second per camera, 5
+  cameras use about 20% of 2 vCPUs. Use an **x86 (Intel/AMD)** server, not
+  ARM.
+- The relay pulls a camera only while someone reads it, and the pipeline
+  reads all the time. So each watched camera sends about 1.2 Mbps from the
+  club to the server, all the time.
+
+## What it does
+
+Each camera gets its own thread:
+1. Read the stream and keep only the newest frame. Reconnect when the stream drops.
+2. Once a second (`FPS`), run the model and take the most confident
+   `standing` / `lying` box at or above `CONF` (0.35), and whether a
+   `person` box is there too. The `head` class is not used yet.
+3. Accept a new posture only after `CONFIRM` (5) samples in a row agree.
+   Then queue a `posture` detection that starts when the new posture was
+   first seen.
+4. A person seen `CONFIRM` samples in a row starts a stall visit; nobody
+   seen for `VISIT_GAP` (60 s) ends it. A visit of `VISIT_MIN` (60 s) or
+   more is queued as a `care` detection ("Stall visit"), which fills the
+   horse's Care vital.
+5. Post the queue every `BATCH_SECONDS` (15). A failed post is kept and
+   retried, and `externalId` makes repeats safe. Send a heartbeat every
+   `HEARTBEAT_SECONDS` (60), and at once when the posture or the person
+   changes, saying what the camera sees now. The admin website shows it
+   under the camera (**Sees**).
+
+## Set up
+
+1. Admin website → **Stalls & cameras**: for each camera, note its id and
+   use **Create key**.
+2. In `.env` next to `docker-compose.yml`:
+   ```ini
+   VISION_CAMERAS='[{"name":"stall-1","camera_id":"<camera id>","key":"hcs_…"}]'
+   ```
+   For a camera the relay doesn't serve, give `"rtsp": "rtsp://…"` in place
+   of `camera_id`.
+3. Start it with the rest of the stack:
+   ```bash
+   docker compose --profile vision up -d --build
+   docker compose logs -f vision
+   ```
+   Expect `stream open`, then `standing (0.9x)` and `accepted 1`. In the
+   admin website the camera's key no longer shows **Quiet**.
+
+## Try it on a video file (no API, no Docker)
+
+```bash
+pip install -r vision/requirements.txt
+python vision/worker.py --test path/to/clip.mp4
+```
+
+It prints each posture change, each stall visit and the time per frame.
+The decisions (posture, visits) have tests that need no model or camera:
+
+```bash
+cd vision && python -m unittest test_worker
+```
+
+## Settings (environment)
+
+| Name | Default | |
+|---|---|---|
+| `CAMERAS` | `[]` | JSON list of `{name, key, camera_id \| rtsp}` |
+| `API_URL` | `http://api:3000` | |
+| `RELAY_RTSP` | `rtsp://yolo:{key}@media:8554/cam-{camera_id}` | |
+| `FPS` | `1` | frames analysed per second, per camera |
+| `CONF` | `0.35` | lowest box confidence that counts |
+| `CONFIRM` | `5` | samples in a row before a change is accepted |
+| `VISIT_GAP` | `60` | seconds without a person that end a stall visit |
+| `VISIT_MIN` | `60` | shortest stall visit that counts as care |
+| `OV_THREADS` | `0` | CPU threads for OpenVINO (0 = it decides) |
+| `MODEL` | `models/posture4-overhead/posture4.xml` | |

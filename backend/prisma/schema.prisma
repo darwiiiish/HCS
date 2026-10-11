@@ -108,17 +108,19 @@ model Stall {
 /// from; it may carry the camera's password, so it is only ever shown to
 /// admins, and members watch through the relay instead. The key is what the
 /// YOLO pipeline watching this camera posts its detections with: only its
-/// hash is kept.
+/// hash is kept. [visionStatus] is what that pipeline last said it sees:
+/// { posture: "standing" | "lying_down" | null, confidence, person, at }.
 model Camera {
-  id         String    @id @default(uuid()) @db.Uuid
-  stallId    String    @map("stall_id") @db.Uuid
-  name       String
-  streamUrl  String?   @map("stream_url")
-  keyPrefix  String?   @map("key_prefix")
-  keyHash    String?   @unique @map("key_hash")
-  lastSeenAt DateTime? @map("last_seen_at") @db.Timestamptz
-  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  id           String    @id @default(uuid()) @db.Uuid
+  stallId      String    @map("stall_id") @db.Uuid
+  name         String
+  streamUrl    String?   @map("stream_url")
+  keyPrefix    String?   @map("key_prefix")
+  keyHash      String?   @unique @map("key_hash")
+  lastSeenAt   DateTime? @map("last_seen_at") @db.Timestamptz
+  visionStatus Json?     @map("vision_status")
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz
 
   stall Stall @relation(fields: [stallId], references: [id], onDelete: Cascade)
 

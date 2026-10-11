@@ -84,7 +84,20 @@ rather than retrying.
 
 Send this every minute or so, even when nothing is detected. The admin
 website marks a camera's key **Quiet** when it has not been heard from for 5
-minutes.
+minutes, and the owner's app says the AI is offline.
+
+The body is optional. With it, the pipeline says what the camera sees right
+now, which the admin website shows under the camera:
+
+```json
+{ "posture": "standing", "confidence": 0.91, "person": false }
+```
+
+| Field | Notes |
+|---|---|
+| `posture` | `standing`, `lying_down`, or `null` when it has not settled on one. |
+| `confidence` | 0–1, for `posture`. |
+| `person` | Whether a person is in the stall. |
 
 ## What happens next
 
@@ -94,3 +107,7 @@ minutes.
   that day's report rebuilt. Reports an admin has edited are left alone.
 - **At 00:15 club time** (`CLUB_TIMEZONE`) the API files yesterday's report
   for every horse.
+- **A horse lying down for `LONG_LIE_MINUTES`** (default 180) gets a
+  `long_lie` alert on its day (`alerts`), shown on the owner's dashboard and
+  the admin website. The day also says whether a pipeline is watching the
+  stall (`vision`).

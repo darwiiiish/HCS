@@ -9,6 +9,7 @@ import {
   Card,
   dateTime,
   Empty,
+  percent,
   ErrorText,
   Field,
   Input,
@@ -18,10 +19,20 @@ import {
 } from '@/components/ui';
 import { API_URL } from '@/lib/api';
 import { useApiMutation, useStalls } from '@/lib/queries';
-import type { Camera, Stall } from '@/lib/types';
+import type { Camera, Stall, VisionStatus } from '@/lib/types';
 
 /** A YOLO pipeline not heard from in this long is shown as quiet. */
 const QUIET_AFTER_MS = 5 * 60 * 1000;
+
+/** What a reporting pipeline says its camera sees, e.g. "Standing 91% · person in stall". */
+function seen(status: VisionStatus): string {
+  const posture = status.posture
+    ? `${status.posture === 'lying_down' ? 'Lying down' : 'Standing'}${
+        status.confidence !== null ? ` ${percent(status.confidence)}` : ''
+      }`
+    : 'No horse seen';
+  return status.person ? `${posture} · person in stall` : posture;
+}
 
 /** rtsp://user:secret@host → rtsp://user:•••@host, for showing on screen. */
 function maskPassword(url: string): string {
@@ -156,6 +167,14 @@ export default function StallsPage() {
                               <Badge tone="ok">Reporting</Badge>
                             )}
                             <span className="text-outline">last heard {dateTime(cam.lastSeenAt)}</span>
+                            {!quiet && cam.visionStatus && (
+                              <span className="basis-full text-on-surface">
+                                <span className="font-semibold uppercase tracking-wider text-muted">
+                                  Sees{' '}
+                                </span>
+                                {seen(cam.visionStatus)}
+                              </span>
+                            )}
                           </>
                         ) : (
                           <span className="text-outline">none</span>

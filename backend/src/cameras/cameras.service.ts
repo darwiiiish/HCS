@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { Camera } from '@prisma/client';
+import { Camera, Prisma } from '@prisma/client';
 import { randomSecret, sha256 } from '../core/crypto';
 import { MediaRelayService } from '../media/media-relay.service';
 import { PrismaService } from '../core/prisma.service';
@@ -8,8 +8,11 @@ import {
   CameraDto,
   cameraView,
   CreateCameraDto,
+  HeartbeatDto,
+  PIPELINE_QUIET_MS,
   toCameraDto,
   UpdateCameraDto,
+  VisionStatus,
 } from './camera.dto';
 
 const KEY_PREFIX = 'hcs_';
@@ -84,6 +87,7 @@ export class CamerasService {
         keyPrefix: apiKey.slice(0, KEY_PREFIX.length + 6),
         keyHash: sha256(apiKey),
         lastSeenAt: null,
+        visionStatus: Prisma.DbNull,
       },
       select: cameraView,
     });
@@ -95,7 +99,7 @@ export class CamerasService {
     await this.find(id);
     const camera = await this.prisma.camera.update({
       where: { id },
-      data: { keyPrefix: null, keyHash: null, lastSeenAt: null },
+      data: { keyPrefix: null, keyHash: null, lastSeenAt: null, visionStatus: Prisma.DbNull },
       select: cameraView,
     });
     this.realtime.adminChanged('cameras');
@@ -111,12 +115,43 @@ export class CamerasService {
   /** Records that [camera]'s pipeline was heard from, at most every 30 seconds. */
   async touch(camera: Camera): Promise<void> {
     const last = camera.lastSeenAt?.getTime() ?? 0;
-    if (Date.now() - last < SEEN_WRITE_INTERVAL_MS) return;
+    const silence = Date.now() - last;
+    if (silence < SEEN_WRITE_INTERVAL_MS) return;
     await this.prisma.camera.update({
       where: { id: camera.id },
       data: { lastSeenAt: new Date() },
     });
     this.realtime.adminChanged('cameras');
+    // Back after falling quiet: the owner's app shows the AI watching again.
+    if (silence >= PIPELINE_QUIET_MS) {
+      const horse = await this.prisma.horse.findUnique({
+        where: { stallId: camera.stallId },
+        select: { id: true, ownerId: true },
+      });
+      if (horse) this.realtime.horseDayUpdated(horse.id, horse.ownerId);
+    }
+  }
+
+  /**
+   * Keeps what [camera]'s pipeline says it sees now, from its heartbeat. A
+   * heartbeat that says nothing about it leaves the last status alone.
+   */
+  async report(camera: Camera, body: HeartbeatDto): Promise<void> {
+    if (body.posture === undefined && body.person === undefined) return;
+    const before = camera.visionStatus as unknown as VisionStatus | null;
+    const status: VisionStatus = {
+      posture: body.posture ?? null,
+      confidence: body.posture ? (body.confidence ?? null) : null,
+      person: body.person ?? false,
+      at: new Date().toISOString(),
+    };
+    await this.prisma.camera.update({
+      where: { id: camera.id },
+      data: { visionStatus: status as unknown as Prisma.InputJsonObject },
+    });
+    if (before?.posture !== status.posture || before?.person !== status.person) {
+      this.realtime.adminChanged('cameras');
+    }
   }
 
   private async find(id: string): Promise<Camera> {

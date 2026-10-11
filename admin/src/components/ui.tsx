@@ -214,6 +214,13 @@ export function time(iso: string): string {
   return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 
+/** 135 → "2 h 15 min". */
+export function duration(minutes: number): string {
+  const h = Math.floor(minutes / 60);
+  const m = Math.round(minutes % 60);
+  return h ? `${h} h${m ? ` ${m} min` : ''}` : `${m} min`;
+}
+
 export function dateTime(iso: string | null): string {
   return iso ? new Date(iso).toLocaleString() : '—';
 }
