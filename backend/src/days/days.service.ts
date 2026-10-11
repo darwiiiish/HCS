@@ -64,13 +64,16 @@ export class DaysService {
     const last = Math.max(0, ...cameras.map((c) => c.lastSeenAt?.getTime() ?? 0));
     const watching = now.getTime() - last < PIPELINE_QUIET_MS;
     // Out only when every camera that says so agrees the horse is gone.
-    const says = cameras
-      .map((c) => (c.visionStatus as unknown as VisionStatus | null)?.horse)
-      .filter((horse): horse is boolean => horse !== undefined);
+    const statuses = cameras
+      .map((c) => c.visionStatus as unknown as VisionStatus | null)
+      .filter((s): s is VisionStatus => !!s);
+    const says = statuses.map((s) => s.horse).filter((horse): horse is boolean => horse !== undefined);
     return {
       watching,
       lastSeenAt: last ? new Date(last).toISOString() : null,
       inStall: watching && says.length ? says.some(Boolean) : null,
+      person: watching && statuses.some((s) => s.person),
+      doing: watching ? (statuses.find((s) => s.doing)?.doing ?? null) : null,
     };
   }
 }

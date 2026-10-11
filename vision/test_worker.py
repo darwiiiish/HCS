@@ -181,7 +181,15 @@ class WatcherTest(unittest.TestCase):
         self.assertEqual(w.status()["posture"], "standing")
         for t in range(CONFIRM, CONFIRM + int(AWAY_AFTER) + 1):
             w.see(t, Sight())
-        self.assertEqual(w.status(), {"posture": None, "confidence": None, "person": False, "horse": False})
+        self.assertEqual(w.status(), {"posture": None, "confidence": None, "person": False, "horse": False,
+                                      "doing": None})
+
+    def test_status_says_when_the_horse_is_drinking(self):
+        w = Watcher("cam")
+        w.zones.set(ZONES)
+        for t in range(5):
+            w.see(t, Sight(posture="standing", conf=0.9, heads=[(0.1, 0.1)]))
+        self.assertEqual(w.status()["doing"], "drinking")
 
 
 if __name__ == "__main__":

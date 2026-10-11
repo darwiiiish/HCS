@@ -239,6 +239,13 @@ class Zones:
                               else Sessions(ZONE_CONFIRM, ZONE_GAP, ZONE_MIN))
         self.zones = fresh
 
+    def doing(self) -> str | None:
+        """"eating" or "drinking" while the head is in a zone now."""
+        for zone, spells in self.zones.values():
+            if spells.present:
+                return "drinking" if zone.kind == "water" else "eating"
+        return None
+
     def update(self, ts: float, heads: list) -> list:
         """(zone, start, end) for each spell that has just ended."""
         ended = []
@@ -405,7 +412,8 @@ class Watcher:
         return {"posture": self.debounce.current if not self.away.present else None,
                 "confidence": round(self.debounce.conf, 3) if self.debounce.current and not self.away.present
                 else None,
-                "person": self.visits.present, "horse": not self.away.present}
+                "person": self.visits.present, "horse": not self.away.present,
+                "doing": self.zones.doing() if not self.away.present else None}
 
     def see(self, ts: float, sight: Sight) -> list[dict]:
         events = []
@@ -475,7 +483,7 @@ def watch(model: PostureModel, cam: dict):
             next_flush = tick + BATCH_SECONDS
         # What the camera sees now: sent every HEARTBEAT_SECONDS, and as soon as it changes.
         status = watcher.status()
-        seen = (status["posture"], status["person"], status["horse"])
+        seen = (status["posture"], status["person"], status["horse"], status["doing"])
         if tick >= next_beat or seen != sent:
             api.heartbeat(status)
             sent, next_beat = seen, tick + HEARTBEAT_SECONDS

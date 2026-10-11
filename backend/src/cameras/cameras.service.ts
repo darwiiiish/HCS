@@ -159,6 +159,7 @@ export class CamerasService {
       confidence: body.posture ? (body.confidence ?? null) : null,
       person: body.person ?? false,
       ...(body.horse !== undefined ? { horse: body.horse } : {}),
+      ...(body.doing !== undefined ? { doing: body.doing } : {}),
       at: new Date().toISOString(),
     };
     await this.prisma.camera.update({
@@ -168,7 +169,8 @@ export class CamerasService {
     if (
       before?.posture !== status.posture ||
       before?.person !== status.person ||
-      before?.horse !== status.horse
+      before?.horse !== status.horse ||
+      before?.doing !== status.doing
     ) {
       this.realtime.adminChanged('cameras');
     }

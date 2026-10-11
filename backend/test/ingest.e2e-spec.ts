@@ -268,6 +268,18 @@ describe('vision ingest', () => {
     expect(played.body.toString()).toBe('not really a video');
     await h.http().get(url.replace(/sig=[^&]+/, 'sig=forged')).expect(401);
     await h.http().get('/recordings/cam-1.mp4').expect(401);
+
+    // The horse's owner may play it too, once a visit to their horse has it.
+    await h.http().get(`/me/horses/${horseId}/recordings/cam-1.mp4`).set(bearer(member)).expect(404);
+    await ingest([
+      { kind: 'care', startedAt: todayAt(0, 5), endedAt: todayAt(0, 6), data: { task: 'Stall visit', clip: 'cam-1.mp4' }, externalId: 'c3' },
+    ]).expect(200);
+    const mine = await h.http().get(`/me/horses/${horseId}/recordings/cam-1.mp4`).set(bearer(member)).expect(200);
+    await h.http().get(mine.body.url).expect(200);
+    const day = await h.http().get(`/me/horses/${horseId}/day`).set(bearer(member)).expect(200);
+    expect(day.body.care.entries.find((e: { clip: string | null }) => e.clip)?.clip).toBe('cam-1.mp4');
+    expect(day.body.presentation).toMatchObject({ notices: expect.any(Array) });
+    await h.prisma.horseEvent.deleteMany({ where: { externalId: 'c3' } });
   });
 
   it('lets an admin correct the record', async () => {
@@ -279,7 +291,7 @@ describe('vision ingest', () => {
       .expect(201);
     let day = await h.http().get(`/me/horses/${horseId}/day`).set(bearer(member));
     expect(day.body.care.entries).toEqual([
-      { task: 'Hoof Pick', note: 'All good', at: todayAt(0, 20), minutes: 20 },
+      { task: 'Hoof Pick', note: 'All good', clip: null, at: todayAt(0, 20), minutes: 20 },
     ]);
 
     await h.http().delete(`/admin/events/${created.body.id}`).set(bearer(admin)).expect(204);

@@ -52,6 +52,10 @@ export interface DayVision {
   lastSeenAt: string | null;
   /** Whether the camera sees the horse in its stall now; null when it cannot tell. */
   inStall: boolean | null;
+  /** A person in the stall now. */
+  person: boolean;
+  /** At a feeder or waterer now. */
+  doing: 'eating' | 'drinking' | null;
 }
 
 /** One horse's day, in the shape the app's dashboard reads (HorseDay). */
@@ -81,7 +85,8 @@ export interface HorseDayDto {
   care: {
     groom: string;
     scheduled: number;
-    entries: { task: string; note: string; at: string; minutes: number }[];
+    /** clip: the visit's recording, played through /me/horses/:id/recordings. */
+    entries: { task: string; note: string; at: string; minutes: number; clip: string | null }[];
   };
   /** Oldest first; the last entry is what the horse is doing now. */
   behaviour: { kind: PostureKind; at: string; minutes: number | null }[];
@@ -219,6 +224,7 @@ export function summariseDay(
         return {
           task: d.task,
           note: d.note,
+          clip: d.clip ?? null,
           at: e.startedAt.toISOString(),
           minutes: Math.round(minutesOf(e, now)),
         };

@@ -93,6 +93,11 @@ export class HeartbeatDto {
   @IsOptional()
   @IsBoolean()
   horse?: boolean;
+
+  /** Its head at a feeder or waterer now; null when neither. */
+  @IsOptional()
+  @IsIn(['eating', 'drinking'])
+  doing?: 'eating' | 'drinking' | null;
 }
 
 /**
@@ -155,6 +160,7 @@ export interface VisionStatus {
   person: boolean;
   /** Whether the horse is in view; absent from older pipelines. */
   horse?: boolean;
+  doing?: 'eating' | 'drinking' | null;
   at: string;
 }
 
