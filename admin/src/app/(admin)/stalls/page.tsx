@@ -345,8 +345,8 @@ function CameraModal({
           <Input required value={name} onChange={(e) => setName(e.target.value)} />
         </Field>
         <Field
-          label="RTSP stream address"
-          hint="e.g. rtsp://user:password@192.168.1.20:554/stream1 — the relay pulls it; members never see it."
+          label="Stream address"
+          hint="RTSP, e.g. rtsp://user:password@192.168.1.20:554/stream1, or an HLS playlist (https://…/index.m3u8). The relay pulls it; members never see it."
         >
           <Input
             value={streamUrl}

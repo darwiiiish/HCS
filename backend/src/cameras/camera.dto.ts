@@ -25,11 +25,13 @@ import {
 export const PIPELINE_QUIET_MS = 5 * 60_000;
 
 /**
- * An RTSP address, as cameras give them: rtsp:// or rtsps://, optionally
- * with credentials (rtsp://user:pass@192.168.1.20:554/stream1).
+ * Where the relay pulls a camera from: an RTSP address, as cameras give
+ * them (rtsp://user:pass@192.168.1.20:554/stream1), or an HLS playlist
+ * (https://…/index.m3u8), e.g. a camera on another network offered through
+ * a web tunnel.
  */
-const RTSP_URL = /^rtsps?:\/\/[^\s]+$/i;
-const RTSP_URL_MESSAGE = 'streamUrl must be an rtsp:// or rtsps:// address';
+const RTSP_URL = /^(rtsps?:\/\/[^\s]+|https?:\/\/[^\s]+\.m3u8(\?[^\s]*)?)$/i;
+const RTSP_URL_MESSAGE = 'streamUrl must be an rtsp:// address or an https://….m3u8 playlist';
 
 export class CreateCameraDto {
   @IsUUID()
