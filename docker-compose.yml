@@ -82,6 +82,10 @@ services:
       API_DOCS: ${API_DOCS:-false}
       # Requests come through one proxy, the gateway.
       TRUST_PROXY: "1"
+      # The YOLO pipeline's recordings of visits, played to admins.
+      RECORDINGS_DIR: /recordings
+    volumes:
+      - recordings:/recordings:ro
     networks: [edge, data]
     healthcheck:
       # Up and able to reach the database.
@@ -156,6 +160,10 @@ services:
       CAMERAS: ${VISION_CAMERAS:-[]}
       FPS: ${VISION_FPS:-1}
       OV_THREADS: ${VISION_THREADS:-0}
+      RECORDINGS_DIR: /recordings
+      RECORDINGS_KEEP_DAYS: ${RECORDINGS_KEEP_DAYS:-14}
+    volumes:
+      - recordings:/recordings
     networks: [edge]
     logging: *logging
 
@@ -261,5 +269,7 @@ networks:
 
 volumes:
   hcs-db:
+  # Recordings of people's visits to the stalls (vision writes, api reads).
+  recordings:
   caddy-data:
   caddy-config:

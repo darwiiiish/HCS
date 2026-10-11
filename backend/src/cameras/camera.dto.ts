@@ -1,5 +1,8 @@
 import { Prisma } from '@prisma/client';
+import { Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
+  IsArray,
   IsBoolean,
   IsIn,
   IsNumber,
@@ -12,6 +15,7 @@ import {
   Min,
   MinLength,
   ValidateIf,
+  ValidateNested,
 } from 'class-validator';
 
 /**
@@ -84,6 +88,64 @@ export class HeartbeatDto {
   @IsOptional()
   @IsBoolean()
   person?: boolean;
+
+  /** Whether the horse is in the stall. */
+  @IsOptional()
+  @IsBoolean()
+  horse?: boolean;
+}
+
+/**
+ * A feeder or waterer in a camera's picture. The pipeline counts the time
+ * the horse's head spends inside it as eating or drinking, at [rate] kg or
+ * litres a minute. x, y, w, h are fractions of the picture, from top left.
+ */
+export class ZoneDto {
+  @IsString()
+  @MinLength(1)
+  @MaxLength(40)
+  id: string;
+
+  @IsIn(['feed', 'water'])
+  kind: 'feed' | 'water';
+
+  @IsString()
+  @MinLength(1)
+  @MaxLength(60)
+  label: string;
+
+  @IsNumber()
+  @Min(0)
+  @Max(1)
+  x: number;
+
+  @IsNumber()
+  @Min(0)
+  @Max(1)
+  y: number;
+
+  @IsNumber()
+  @Min(0.01)
+  @Max(1)
+  w: number;
+
+  @IsNumber()
+  @Min(0.01)
+  @Max(1)
+  h: number;
+
+  @IsNumber()
+  @Min(0.001)
+  @Max(100)
+  rate: number;
+}
+
+export class SetZonesDto {
+  @IsArray()
+  @ArrayMaxSize(12)
+  @ValidateNested({ each: true })
+  @Type(() => ZoneDto)
+  zones: ZoneDto[];
 }
 
 /** What a camera's pipeline last said it sees, and when. */
@@ -91,6 +153,8 @@ export interface VisionStatus {
   posture: HeartbeatDto['posture'];
   confidence: number | null;
   person: boolean;
+  /** Whether the horse is in view; absent from older pipelines. */
+  horse?: boolean;
   at: string;
 }
 
@@ -106,6 +170,8 @@ export interface CameraDto {
   lastSeenAt: Date | null;
   /** What that pipeline last said it sees; null before its first heartbeat. */
   visionStatus: VisionStatus | null;
+  /** Its feeder and waterer, for the pipeline. */
+  zones: ZoneDto[];
   createdAt: Date;
 }
 
@@ -118,6 +184,7 @@ export const cameraView = {
   keyPrefix: true,
   lastSeenAt: true,
   visionStatus: true,
+  zones: true,
   createdAt: true,
 } satisfies Prisma.CameraSelect;
 
@@ -132,6 +199,7 @@ export function toCameraDto(camera: CameraRow): CameraDto {
     keyPrefix: camera.keyPrefix,
     lastSeenAt: camera.lastSeenAt,
     visionStatus: camera.visionStatus as unknown as VisionStatus | null,
+    zones: camera.zones as unknown as ZoneDto[],
     createdAt: camera.createdAt,
   };
 }

@@ -10,6 +10,7 @@ import {
   CreateCameraDto,
   HeartbeatDto,
   PIPELINE_QUIET_MS,
+  SetZonesDto,
   toCameraDto,
   UpdateCameraDto,
   VisionStatus,
@@ -106,6 +107,18 @@ export class CamerasService {
     return toCameraDto(camera);
   }
 
+  /** Where the camera's feeder and waterer are; its pipeline reads them. */
+  async setZones(id: string, body: SetZonesDto): Promise<CameraDto> {
+    await this.find(id);
+    const camera = await this.prisma.camera.update({
+      where: { id },
+      data: { zones: body.zones as unknown as Prisma.InputJsonArray },
+      select: cameraView,
+    });
+    this.realtime.adminChanged('cameras');
+    return toCameraDto(camera);
+  }
+
   /** The camera [apiKey] belongs to, or null. */
   async byKey(apiKey: string): Promise<Camera | null> {
     if (!apiKey.startsWith(KEY_PREFIX)) return null;
@@ -137,19 +150,26 @@ export class CamerasService {
    * heartbeat that says nothing about it leaves the last status alone.
    */
   async report(camera: Camera, body: HeartbeatDto): Promise<void> {
-    if (body.posture === undefined && body.person === undefined) return;
+    if (body.posture === undefined && body.person === undefined && body.horse === undefined) {
+      return;
+    }
     const before = camera.visionStatus as unknown as VisionStatus | null;
     const status: VisionStatus = {
       posture: body.posture ?? null,
       confidence: body.posture ? (body.confidence ?? null) : null,
       person: body.person ?? false,
+      ...(body.horse !== undefined ? { horse: body.horse } : {}),
       at: new Date().toISOString(),
     };
     await this.prisma.camera.update({
       where: { id: camera.id },
       data: { visionStatus: status as unknown as Prisma.InputJsonObject },
     });
-    if (before?.posture !== status.posture || before?.person !== status.person) {
+    if (
+      before?.posture !== status.posture ||
+      before?.person !== status.person ||
+      before?.horse !== status.horse
+    ) {
       this.realtime.adminChanged('cameras');
     }
   }

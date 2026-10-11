@@ -48,6 +48,8 @@ enum EventKind {
   activity
   posture
   care
+  /// Out of the stall: the camera saw no horse from startedAt to endedAt.
+  away
 }
 
 enum EventSource {
@@ -110,6 +112,9 @@ model Stall {
 /// YOLO pipeline watching this camera posts its detections with: only its
 /// hash is kept. [visionStatus] is what that pipeline last said it sees:
 /// { posture: "standing" | "lying_down" | null, confidence, person, at }.
+/// [zones] are its feeder and waterer, drawn by an admin over the picture:
+/// [{ id, kind: "feed" | "water", label, x, y, w, h (0-1), rate }], rate in
+/// kg or litres a minute.
 model Camera {
   id           String    @id @default(uuid()) @db.Uuid
   stallId      String    @map("stall_id") @db.Uuid
@@ -119,6 +124,7 @@ model Camera {
   keyHash      String?   @unique @map("key_hash")
   lastSeenAt   DateTime? @map("last_seen_at") @db.Timestamptz
   visionStatus Json?     @map("vision_status")
+  zones        Json      @default("[]")
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz
   updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz
 
@@ -185,7 +191,8 @@ model HorseStallStay {
 ///   feed     { name, kilograms }
 ///   activity { name, place: "paddock" | "stall", location?, quality? }
 ///   posture  { posture: "standing" | "rolling" | "lying_down" }
-///   care     { task, note }
+///   care     { task, note, clip? }   clip: the visit's recording
+///   away     {}
 model HorseEvent {
   id         String      @id @default(uuid()) @db.Uuid
   horseId    String      @map("horse_id") @db.Uuid

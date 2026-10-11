@@ -1,4 +1,6 @@
 import { Role } from '@prisma/client';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { VisionWatch } from '../src/days/vision-watch';
 import { RealtimeService } from '../src/realtime/realtime.service';
 import { bearer, createUser, Harness, login, startApp } from './harness';
@@ -142,7 +144,7 @@ describe('vision ingest', () => {
       .http()
       .post('/ingest/heartbeat')
       .set('x-api-key', apiKey)
-      .send({ posture: 'lying_down', confidence: 0.87, person: true })
+      .send({ posture: 'lying_down', confidence: 0.87, person: true, horse: true })
       .expect(204);
     const stalls = await h.http().get('/admin/stalls').set(bearer(admin)).expect(200);
     const cam = stalls.body.flatMap((s: { cameras: object[] }) => s.cameras)[0];
@@ -160,7 +162,7 @@ describe('vision ingest', () => {
     expect(camera.visionStatus).toMatchObject({ posture: 'lying_down', person: true });
 
     const day = await h.http().get(`/me/horses/${horseId}/day`).set(bearer(member)).expect(200);
-    expect(day.body.vision).toMatchObject({ watching: true });
+    expect(day.body.vision).toMatchObject({ watching: true, inStall: true });
     expect(Array.isArray(day.body.alerts)).toBe(true);
     const past = await h
       .http()
@@ -211,6 +213,61 @@ describe('vision ingest', () => {
     await watch.look(now);
     expect(told).toHaveBeenCalledWith(horseId, expect.any(String));
     told.mockRestore();
+  });
+
+  it('tells the pipeline where the feeder and waterer are', async () => {
+    const zones = [
+      { id: 'w1', kind: 'water', label: 'Waterer', x: 0.1, y: 0.2, w: 0.1, h: 0.1, rate: 4 },
+      { id: 'f1', kind: 'feed', label: 'Hay net', x: 0.6, y: 0.1, w: 0.2, h: 0.2, rate: 0.03 },
+    ];
+    await h
+      .http()
+      .put(`/admin/cameras/${cameraId}/zones`)
+      .set(bearer(admin))
+      .send({ zones: [{ ...zones[0], kind: 'bath' }] })
+      .expect(400);
+    await h.http().put(`/admin/cameras/${cameraId}/zones`).set(bearer(admin)).send({ zones }).expect(200);
+    const config = await h.http().get('/ingest/config').set('x-api-key', apiKey).expect(200);
+    expect(config.body).toEqual({ zones });
+  });
+
+  it('records time out of the stall, and visits with their recording', async () => {
+    await ingest([
+      { kind: 'away', startedAt: todayAt(0, 1), endedAt: todayAt(0, 4), data: {}, externalId: 'a1' },
+      {
+        kind: 'care',
+        startedAt: todayAt(0, 2),
+        endedAt: todayAt(0, 3),
+        data: { task: 'Stall visit', note: 'Seen by the stall camera', clip: 'cam-1.mp4' },
+        externalId: 'c1',
+      },
+      { kind: 'care', startedAt: todayAt(0, 2), endedAt: todayAt(0, 3), data: { task: 'Visit', clip: '../etc/passwd' }, externalId: 'c2' },
+    ]).expect(200);
+    const day = await h.http().get(`/me/horses/${horseId}/day`).set(bearer(member)).expect(200);
+    expect(day.body.away).toEqual([{ at: todayAt(0, 1), until: todayAt(0, 4), minutes: 3 }]);
+
+    const events = await h.http().get(`/admin/horses/${horseId}/events`).set(bearer(admin)).expect(200);
+    const care = events.body.filter((e: { kind: string }) => e.kind === 'care');
+    // A clip name that is not a plain file name is dropped.
+    expect(care.map((e: { data: { clip?: string } }) => e.data.clip ?? null).sort()).toEqual(['cam-1.mp4', null]);
+
+    await h.prisma.horseEvent.deleteMany({ where: { externalId: { in: ['a1', 'c1', 'c2'] } } });
+  });
+
+  it('plays a recording to an admin through a signed, short-lived link', async () => {
+    const dir = process.env.RECORDINGS_DIR!;
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'cam-1.mp4'), 'not really a video');
+
+    await h.http().get('/admin/recordings/cam-1.mp4').set(bearer(member)).expect(403);
+    await h.http().get('/admin/recordings/nope.mp4').set(bearer(admin)).expect(404);
+    const { url } = (
+      await h.http().get('/admin/recordings/cam-1.mp4').set(bearer(admin)).expect(200)
+    ).body;
+    const played = await h.http().get(url).expect(200);
+    expect(played.body.toString()).toBe('not really a video');
+    await h.http().get(url.replace(/sig=[^&]+/, 'sig=forged')).expect(401);
+    await h.http().get('/recordings/cam-1.mp4').expect(401);
   });
 
   it('lets an admin correct the record', async () => {

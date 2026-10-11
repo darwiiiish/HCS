@@ -135,6 +135,11 @@ export class AppConfig implements OnModuleInit {
     return this.number('INGEST_MIN_CONFIDENCE', 0.5);
   }
 
+  /** Where the YOLO pipeline keeps its recordings of visits (shared with it). */
+  get recordingsDir(): string {
+    return this.config.get<string>('RECORDINGS_DIR') || '/recordings';
+  }
+
   /**
    * How long a horse may lie down before its owner's dashboard and the
    * admin website raise an alert, in minutes.

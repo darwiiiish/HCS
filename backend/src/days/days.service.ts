@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { EventKind, Horse, HorseEvent } from '@prisma/client';
-import { PIPELINE_QUIET_MS } from '../cameras/camera.dto';
+import { PIPELINE_QUIET_MS, VisionStatus } from '../cameras/camera.dto';
 import { AppConfig } from '../core/app-config';
 import { ClubClock, ClubDay } from '../core/club-clock';
 import { PrismaService } from '../core/prisma.service';
@@ -58,13 +58,19 @@ export class DaysService {
     if (!horse.stallId) return null;
     const cameras = await this.prisma.camera.findMany({
       where: { stallId: horse.stallId, keyHash: { not: null } },
-      select: { lastSeenAt: true },
+      select: { lastSeenAt: true, visionStatus: true },
     });
     if (!cameras.length) return null;
     const last = Math.max(0, ...cameras.map((c) => c.lastSeenAt?.getTime() ?? 0));
+    const watching = now.getTime() - last < PIPELINE_QUIET_MS;
+    // Out only when every camera that says so agrees the horse is gone.
+    const says = cameras
+      .map((c) => (c.visionStatus as unknown as VisionStatus | null)?.horse)
+      .filter((horse): horse is boolean => horse !== undefined);
     return {
-      watching: now.getTime() - last < PIPELINE_QUIET_MS,
+      watching,
       lastSeenAt: last ? new Date(last).toISOString() : null,
+      inStall: watching && says.length ? says.some(Boolean) : null,
     };
   }
 }

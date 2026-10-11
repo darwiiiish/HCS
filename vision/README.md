@@ -1,8 +1,12 @@
 # vision: the YOLO pipeline
 
-Watches the stall cameras and tells the API what the horse is doing: its
-posture (`standing` / `lying_down`), and each visit of a person to the
-stall (a `care` detection). It follows the contract in
+Watches the stall cameras and tells the API what the horse is doing:
+- its posture (`standing` / `lying_down`);
+- eating and drinking: its head in a feeder or waterer area an admin drew
+  over the camera's picture (**Stalls & cameras → Feed & water areas**);
+- when it is out of its stall (`away`) and when it came back;
+- each visit of a person to the stall (`care`), with a **recording** of it
+  the admin website plays. It follows the contract in
 [backend/docs/vision-ingest.md](../backend/docs/vision-ingest.md).
 
 ```
@@ -35,7 +39,19 @@ Each camera gets its own thread:
    seen for `VISIT_GAP` (60 s) ends it. A visit of `VISIT_MIN` (60 s) or
    more is queued as a `care` detection ("Stall visit"), which fills the
    horse's Care vital.
-5. Post the queue every `BATCH_SECONDS` (15). A failed post is kept and
+5. The head (class `head`) inside a feed/water area for `ZONE_CONFIRM`
+   samples starts eating/drinking; out of it for `ZONE_GAP` (20 s) ends it.
+   A spell of `ZONE_MIN` (10 s) or more is posted as `feed` (kg) or `drink`
+   (litres): its minutes times the area's rate. The areas are read from the
+   API (`GET /ingest/config`) every minute.
+6. No horse in view for `AWAY_AFTER` (120 s) means it is out of its stall;
+   back in view for `AWAY_BACK` (10 s) ends that, posted as `away`.
+7. While a person is in the stall, ffmpeg copies the stream to
+   `RECORDINGS_DIR` (shared with the API). A visit that counts keeps its
+   recording (the care event's `clip`); one that does not is deleted.
+   Recordings older than `RECORDINGS_KEEP_DAYS` (14) are deleted.
+8. Post detections as soon as there are any, and retry the queue every
+   `BATCH_SECONDS` (15). A failed post is kept and
    retried, and `externalId` makes repeats safe. Send a heartbeat every
    `HEARTBEAT_SECONDS` (60), and at once when the posture or the person
    changes, saying what the camera sees now. The admin website shows it
@@ -85,5 +101,10 @@ cd vision && python -m unittest test_worker
 | `CONFIRM` | `5` | samples in a row before a change is accepted |
 | `VISIT_GAP` | `60` | seconds without a person that end a stall visit |
 | `VISIT_MIN` | `60` | shortest stall visit that counts as care |
+| `ZONE_CONFIRM` / `ZONE_GAP` / `ZONE_MIN` | `3` / `20` / `10` | eating/drinking spells |
+| `AWAY_AFTER` / `AWAY_BACK` | `120` / `10` | seconds unseen before out; seen before back |
+| `RECORD` | `1` | record people's visits |
+| `RECORD_MAX` | `900` | longest recording, seconds |
+| `RECORDINGS_KEEP_DAYS` | `14` | |
 | `OV_THREADS` | `0` | CPU threads for OpenVINO (0 = it decides) |
 | `MODEL` | `models/posture4-overhead/posture4.xml` | |

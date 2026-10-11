@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { FormEvent, useState } from 'react';
 import { LivePlayerModal } from '@/components/live-player';
+import { ZoneEditorModal } from '@/components/zone-editor';
 import {
   Badge,
   Button,
@@ -26,11 +27,14 @@ const QUIET_AFTER_MS = 5 * 60 * 1000;
 
 /** What a reporting pipeline says its camera sees, e.g. "Standing 91% · person in stall". */
 function seen(status: VisionStatus): string {
-  const posture = status.posture
-    ? `${status.posture === 'lying_down' ? 'Lying down' : 'Standing'}${
-        status.confidence !== null ? ` ${percent(status.confidence)}` : ''
-      }`
-    : 'No horse seen';
+  const posture =
+    status.horse === false
+      ? 'Horse out of the stall'
+      : status.posture
+        ? `${status.posture === 'lying_down' ? 'Lying down' : 'Standing'}${
+            status.confidence !== null ? ` ${percent(status.confidence)}` : ''
+          }`
+        : 'No horse seen';
   return status.person ? `${posture} · person in stall` : posture;
 }
 
@@ -44,6 +48,7 @@ export default function StallsPage() {
   const [editing, setEditing] = useState<Stall | 'new' | null>(null);
   const [camera, setCamera] = useState<{ stall: Stall; camera?: Camera } | null>(null);
   const [watching, setWatching] = useState<Camera | null>(null);
+  const [zoning, setZoning] = useState<Camera | null>(null);
   const [newKey, setNewKey] = useState<{ camera: string; key: string } | null>(null);
 
   const remove = useApiMutation<string>((id) => ({ path: `/admin/stalls/${id}`, method: 'DELETE' }), [
@@ -138,6 +143,13 @@ export default function StallsPage() {
                           >
                             Watch live
                           </Button>
+                          <Button
+                            variant="ghost"
+                            disabled={!cam.streamUrl}
+                            onClick={() => setZoning(cam)}
+                          >
+                            Feed &amp; water areas{cam.zones?.length ? ` (${cam.zones.length})` : ''}
+                          </Button>
                           <Button variant="ghost" onClick={() => setCamera({ stall, camera: cam })}>
                             Edit
                           </Button>
@@ -230,6 +242,7 @@ export default function StallsPage() {
       {camera && (
         <CameraModal stall={camera.stall} camera={camera.camera} onClose={() => setCamera(null)} />
       )}
+      {zoning && <ZoneEditorModal camera={zoning} onClose={() => setZoning(null)} />}
       {watching && (
         <LivePlayerModal cameraId={watching.id} name={watching.name} onClose={() => setWatching(null)} />
       )}

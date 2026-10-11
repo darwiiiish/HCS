@@ -5,7 +5,7 @@ export type Role = 'admin' | 'member';
 export type Language = 'en' | 'ar' | 'he';
 export type CoatPreset = 'black' | 'chestnut' | 'pinto' | 'dapple_grey' | 'grey' | 'bay';
 export type HorseStatus = 'stabled' | 'training' | 'turned_out' | 'veterinary';
-export type EventKind = 'drink' | 'feed' | 'activity' | 'posture' | 'care';
+export type EventKind = 'drink' | 'feed' | 'activity' | 'posture' | 'care' | 'away';
 
 export interface User {
   id: string;
@@ -51,7 +51,24 @@ export interface Camera {
   lastSeenAt: string | null;
   /** What that pipeline last said it sees; null before its first heartbeat. */
   visionStatus: VisionStatus | null;
+  /** Its feeder and waterer, as drawn over the picture. */
+  zones: Zone[];
   createdAt: string;
+}
+
+/**
+ * A feeder or waterer in a camera's picture: x, y, w, h are fractions of it
+ * from the top left; rate is kg (feed) or litres (water) a minute.
+ */
+export interface Zone {
+  id: string;
+  kind: 'feed' | 'water';
+  label: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  rate: number;
 }
 
 /** What a camera's YOLO pipeline sees right now, from its heartbeat. */
@@ -60,6 +77,8 @@ export interface VisionStatus {
   confidence: number | null;
   /** A person is in the stall. */
   person: boolean;
+  /** The horse is in view; false once it has been gone a while. */
+  horse?: boolean;
   at: string;
 }
 
@@ -99,10 +118,12 @@ export interface HorseDay {
   activity: { score: number; goalHours: number; sessions: { name: string; at: string; minutes: number; place: string }[] };
   care: { groom: string; scheduled: number; entries: { task: string; note: string; at: string; minutes: number }[] };
   behaviour: { kind: string; at: string; minutes: number | null }[];
+  /** Out of the stall, newest first. */
+  away: { at: string; until: string; minutes: number }[];
   /** long_lie: lying down longer than the API's LONG_LIE_MINUTES. */
   alerts: { kind: 'long_lie'; since: string; minutes: number }[];
   /** Today only, for a stall with a keyed camera; else null. */
-  vision: { watching: boolean; lastSeenAt: string | null } | null;
+  vision: { watching: boolean; lastSeenAt: string | null; inStall: boolean | null } | null;
 }
 
 export interface ReportMoment {

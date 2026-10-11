@@ -1,25 +1,17 @@
 'use client';
 
 import Hls from 'hls.js';
-import { useEffect, useRef, useState } from 'react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
 import { api, MEDIA_URL } from '@/lib/api';
 import type { StreamTicket } from '@/lib/types';
 import { ErrorText, Modal } from './ui';
 
 /**
- * A camera's live feed, through the media relay, for an admin to check it.
- * The relay pulls the camera only while someone watches, so the first
- * picture takes a few seconds.
+ * A camera's live feed, through the media relay, with [children] drawn over
+ * it (filling the picture). The relay pulls the camera only while someone
+ * watches, so the first picture takes a few seconds.
  */
-export function LivePlayerModal({
-  cameraId,
-  name,
-  onClose,
-}: {
-  cameraId: string;
-  name: string;
-  onClose: () => void;
-}) {
+export function LiveVideo({ cameraId, children }: { cameraId: string; children?: ReactNode }) {
   const video = useRef<HTMLVideoElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -62,7 +54,7 @@ export function LivePlayerModal({
   }, [cameraId]);
 
   return (
-    <Modal title={`${name} · live`} onClose={onClose} wide>
+    <>
       <div className="relative aspect-video overflow-hidden rounded-xl bg-black">
         <video
           ref={video}
@@ -70,17 +62,35 @@ export function LivePlayerModal({
           autoPlay
           playsInline
           onPlaying={() => setPlaying(true)}
-          className="h-full w-full object-contain"
+          className="h-full w-full object-fill"
         />
         {!playing && !error && (
           <p className="absolute inset-0 flex items-center justify-center text-sm text-muted">
             Connecting to the camera…
           </p>
         )}
+        {children}
       </div>
       <div className="mt-3">
         <ErrorText error={error} />
       </div>
+    </>
+  );
+}
+
+/** A camera's live feed in a window, for an admin to check it. */
+export function LivePlayerModal({
+  cameraId,
+  name,
+  onClose,
+}: {
+  cameraId: string;
+  name: string;
+  onClose: () => void;
+}) {
+  return (
+    <Modal title={`${name} · live`} onClose={onClose} wide>
+      <LiveVideo cameraId={cameraId} />
     </Modal>
   );
 }

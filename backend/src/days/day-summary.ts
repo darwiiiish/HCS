@@ -50,6 +50,8 @@ export interface DayVision {
   /** Heard from in the last few minutes. */
   watching: boolean;
   lastSeenAt: string | null;
+  /** Whether the camera sees the horse in its stall now; null when it cannot tell. */
+  inStall: boolean | null;
 }
 
 /** One horse's day, in the shape the app's dashboard reads (HorseDay). */
@@ -83,6 +85,8 @@ export interface HorseDayDto {
   };
   /** Oldest first; the last entry is what the horse is doing now. */
   behaviour: { kind: PostureKind; at: string; minutes: number | null }[];
+  /** When the horse was out of its stall, newest first: left at [at], back at [until]. */
+  away: { at: string; until: string; minutes: number }[];
   /** Only while the day is running; empty once it is over. */
   alerts: DayAlert[];
   /** Today only, and only for a stall with a keyed camera; else null. */
@@ -135,6 +139,7 @@ export function summariseDay(
   const feeds = of(EventKind.feed).filter(inDay).sort(newestFirst);
   const sessions = of(EventKind.activity).filter(inDay).sort(newestFirst);
   const care = of(EventKind.care).filter(inDay).sort(newestFirst);
+  const away = of(EventKind.away).filter(inDay).sort(newestFirst);
   const postures = of(EventKind.posture).sort(
     (a, b) => a.startedAt.getTime() - b.startedAt.getTime(),
   );
@@ -223,6 +228,11 @@ export function summariseDay(
       kind: (e.data as unknown as PostureData).posture,
       at: e.startedAt.toISOString(),
       minutes: e.endedAt ? Math.round(minutesOf(e, now)) : null,
+    })),
+    away: away.map((e) => ({
+      at: e.startedAt.toISOString(),
+      until: (e.endedAt ?? now).toISOString(),
+      minutes: Math.round(minutesOf(e, now)),
     })),
     alerts: now < window.end ? alertsOf(postures.at(-1), now, longLieMinutes) : [],
     vision: null,

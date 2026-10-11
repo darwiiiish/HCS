@@ -3,6 +3,7 @@ import { CamerasModule } from '../cameras/cameras.module';
 import { ReportsModule } from '../reports/reports.module';
 import { AdminEventsController } from './admin-events.controller';
 import { EventsService } from './events.service';
+import { RecordingsController } from '../recordings/recordings.controller';
 import { IngestController } from './ingest.controller';
 
 /**
@@ -13,7 +14,7 @@ import { IngestController } from './ingest.controller';
  */
 @Module({
   imports: [ReportsModule, CamerasModule],
-  controllers: [IngestController, AdminEventsController],
+  controllers: [IngestController, AdminEventsController, RecordingsController],
   providers: [EventsService],
 })
 export class EventsModule {}

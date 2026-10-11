@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Get,
   HttpCode,
   Post,
   Req,
@@ -38,6 +39,12 @@ export class IngestController {
   @HttpCode(200)
   ingest(@Req() request: Request, @Body() body: IngestBatchDto): Promise<IngestResult> {
     return this.events.ingest(cameraOf(request), body);
+  }
+
+  /** What the pipeline needs to know about its camera: where the feeder and waterer are. */
+  @Get('config')
+  config(@Req() request: Request) {
+    return { zones: cameraOf(request).zones };
   }
 
   /**
