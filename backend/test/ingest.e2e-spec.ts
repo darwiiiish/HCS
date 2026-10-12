@@ -1,4 +1,8 @@
 import { Role } from '@prisma/client';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { VisionWatch } from '../src/days/vision-watch';
+import { RealtimeService } from '../src/realtime/realtime.service';
 import { bearer, createUser, Harness, login, startApp } from './harness';
 
 /** Today (UTC, the test club's zone) at [hh]:[mm]. */
@@ -135,6 +139,149 @@ describe('vision ingest', () => {
     });
   });
 
+  it('keeps what the camera sees now, and tells the owner the AI is watching', async () => {
+    await h
+      .http()
+      .post('/ingest/heartbeat')
+      .set('x-api-key', apiKey)
+      .send({ posture: 'lying_down', confidence: 0.87, person: true, horse: true })
+      .expect(204);
+    const stalls = await h.http().get('/admin/stalls').set(bearer(admin)).expect(200);
+    const cam = stalls.body.flatMap((s: { cameras: object[] }) => s.cameras)[0];
+    expect(cam.visionStatus).toMatchObject({ posture: 'lying_down', confidence: 0.87, person: true });
+
+    // A bare heartbeat keeps the last status; a bad one is refused.
+    await h.http().post('/ingest/heartbeat').set('x-api-key', apiKey).expect(204);
+    await h
+      .http()
+      .post('/ingest/heartbeat')
+      .set('x-api-key', apiKey)
+      .send({ posture: 'flying' })
+      .expect(400);
+    const camera = await h.prisma.camera.findUniqueOrThrow({ where: { id: cameraId } });
+    expect(camera.visionStatus).toMatchObject({ posture: 'lying_down', person: true });
+
+    const day = await h.http().get(`/me/horses/${horseId}/day`).set(bearer(member)).expect(200);
+    expect(day.body.vision).toMatchObject({ watching: true, inStall: true });
+    expect(Array.isArray(day.body.alerts)).toBe(true);
+    const past = await h
+      .http()
+      .get(`/me/horses/${horseId}/day?date=${yesterdayAt(0).slice(0, 10)}`)
+      .set(bearer(member))
+      .expect(200);
+    expect(past.body).toMatchObject({ vision: null, alerts: [] });
+
+    // Silent for longer than 5 minutes: the AI is offline.
+    await h.prisma.camera.update({
+      where: { id: cameraId },
+      data: { lastSeenAt: new Date(Date.now() - 6 * 60_000) },
+    });
+    const quiet = await h.http().get(`/me/horses/${horseId}/day`).set(bearer(member));
+    expect(quiet.body.vision.watching).toBe(false);
+  });
+
+  it('tells the owner when a lie-down grows long or the camera falls quiet', async () => {
+    const watch = h.app.get(VisionWatch);
+    const realtime = h.app.get(RealtimeService);
+    const told = jest.spyOn(realtime, 'horseDayUpdated');
+    const now = new Date();
+    const minutesAgo = (m: number) => new Date(now.getTime() - m * 60_000);
+
+    // Quiet since 6 minutes ago (the test above): the owner is told once it crosses 5.
+    await watch.look(now);
+    expect(told).toHaveBeenCalledWith(horseId, expect.any(String));
+    told.mockClear();
+
+    // Quiet long ago, and no long lie-down: nothing new to say.
+    await h.prisma.camera.update({ where: { id: cameraId }, data: { lastSeenAt: minutesAgo(60) } });
+    await h.prisma.horseEvent.updateMany({
+      where: { horseId, kind: 'posture', endedAt: null },
+      data: { endedAt: minutesAgo(1) },
+    });
+    await watch.look(now);
+    expect(told).not.toHaveBeenCalled();
+
+    await h.prisma.horseEvent.create({
+      data: {
+        horseId,
+        kind: 'posture',
+        startedAt: minutesAgo(180.5),
+        data: { posture: 'lying_down' },
+        externalId: 'long-lie',
+      },
+    });
+    await watch.look(now);
+    expect(told).toHaveBeenCalledWith(horseId, expect.any(String));
+    told.mockRestore();
+  });
+
+  it('tells the pipeline where the feeder and waterer are', async () => {
+    const zones = [
+      { id: 'w1', kind: 'water', label: 'Waterer', x: 0.1, y: 0.2, w: 0.1, h: 0.1, rate: 4 },
+      { id: 'f1', kind: 'feed', label: 'Hay net', x: 0.6, y: 0.1, w: 0.2, h: 0.2, rate: 0.03 },
+    ];
+    await h
+      .http()
+      .put(`/admin/cameras/${cameraId}/zones`)
+      .set(bearer(admin))
+      .send({ zones: [{ ...zones[0], kind: 'bath' }] })
+      .expect(400);
+    await h.http().put(`/admin/cameras/${cameraId}/zones`).set(bearer(admin)).send({ zones }).expect(200);
+    const config = await h.http().get('/ingest/config').set('x-api-key', apiKey).expect(200);
+    expect(config.body).toEqual({ zones });
+  });
+
+  it('records time out of the stall, and visits with their recording', async () => {
+    await ingest([
+      { kind: 'away', startedAt: todayAt(0, 1), endedAt: todayAt(0, 4), data: {}, externalId: 'a1' },
+      {
+        kind: 'care',
+        startedAt: todayAt(0, 2),
+        endedAt: todayAt(0, 3),
+        data: { task: 'Stall visit', note: 'Seen by the stall camera', clip: 'cam-1.mp4' },
+        externalId: 'c1',
+      },
+      { kind: 'care', startedAt: todayAt(0, 2), endedAt: todayAt(0, 3), data: { task: 'Visit', clip: '../etc/passwd' }, externalId: 'c2' },
+    ]).expect(200);
+    const day = await h.http().get(`/me/horses/${horseId}/day`).set(bearer(member)).expect(200);
+    expect(day.body.away).toEqual([{ at: todayAt(0, 1), until: todayAt(0, 4), minutes: 3 }]);
+
+    const events = await h.http().get(`/admin/horses/${horseId}/events`).set(bearer(admin)).expect(200);
+    const care = events.body.filter((e: { kind: string }) => e.kind === 'care');
+    // A clip name that is not a plain file name is dropped.
+    expect(care.map((e: { data: { clip?: string } }) => e.data.clip ?? null).sort()).toEqual(['cam-1.mp4', null]);
+
+    await h.prisma.horseEvent.deleteMany({ where: { externalId: { in: ['a1', 'c1', 'c2'] } } });
+  });
+
+  it('plays a recording to an admin through a signed, short-lived link', async () => {
+    const dir = process.env.RECORDINGS_DIR!;
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'cam-1.mp4'), 'not really a video');
+
+    await h.http().get('/admin/recordings/cam-1.mp4').set(bearer(member)).expect(403);
+    await h.http().get('/admin/recordings/nope.mp4').set(bearer(admin)).expect(404);
+    const { url } = (
+      await h.http().get('/admin/recordings/cam-1.mp4').set(bearer(admin)).expect(200)
+    ).body;
+    const played = await h.http().get(url).expect(200);
+    expect(played.body.toString()).toBe('not really a video');
+    await h.http().get(url.replace(/sig=[^&]+/, 'sig=forged')).expect(401);
+    await h.http().get('/recordings/cam-1.mp4').expect(401);
+
+    // The horse's owner may play it too, once a visit to their horse has it.
+    await h.http().get(`/me/horses/${horseId}/recordings/cam-1.mp4`).set(bearer(member)).expect(404);
+    await ingest([
+      { kind: 'care', startedAt: todayAt(0, 5), endedAt: todayAt(0, 6), data: { task: 'Stall visit', clip: 'cam-1.mp4' }, externalId: 'c3' },
+    ]).expect(200);
+    const mine = await h.http().get(`/me/horses/${horseId}/recordings/cam-1.mp4`).set(bearer(member)).expect(200);
+    await h.http().get(mine.body.url).expect(200);
+    const day = await h.http().get(`/me/horses/${horseId}/day`).set(bearer(member)).expect(200);
+    expect(day.body.care.entries.find((e: { clip: string | null }) => e.clip)?.clip).toBe('cam-1.mp4');
+    expect(day.body.presentation).toMatchObject({ notices: expect.any(Array) });
+    await h.prisma.horseEvent.deleteMany({ where: { externalId: 'c3' } });
+  });
+
   it('lets an admin correct the record', async () => {
     const created = await h
       .http()
@@ -144,7 +291,7 @@ describe('vision ingest', () => {
       .expect(201);
     let day = await h.http().get(`/me/horses/${horseId}/day`).set(bearer(member));
     expect(day.body.care.entries).toEqual([
-      { task: 'Hoof Pick', note: 'All good', at: todayAt(0, 20), minutes: 20 },
+      { task: 'Hoof Pick', note: 'All good', clip: null, at: todayAt(0, 20), minutes: 20 },
     ]);
 
     await h.http().delete(`/admin/events/${created.body.id}`).set(bearer(admin)).expect(204);

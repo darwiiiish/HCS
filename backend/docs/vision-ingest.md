@@ -55,7 +55,7 @@ Send up to 500 detections per request. Batches every 10–30 seconds work well.
 
 | Field | Required | Notes |
 |---|---|---|
-| `kind` | yes | `drink`, `feed`, `activity`, `posture` or `care`. |
+| `kind` | yes | `drink`, `feed`, `activity`, `posture`, `care` or `away`. |
 | `startedAt` | yes | ISO-8601 with timezone. At most 5 minutes in the future. |
 | `endedAt` | yes, except for `posture` | A posture lasts until the horse's next posture. |
 | `confidence` | no | 0–1. Detections below `INGEST_MIN_CONFIDENCE` (default 0.5) are dropped. |
@@ -68,7 +68,8 @@ Send up to 500 detections per request. Batches every 10–30 seconds work well.
 | `feed` | `{ "name": string, "kilograms": number }` | Horse eating at the manger. Kilograms come from the scale, or are estimated. |
 | `activity` | `{ "name": string, "place": "paddock" \| "stall", "location"?: string, "quality"?: 0–1 }` | Horse moving. `quality` rates the gait and whether there are signs of distress. |
 | `posture` | `{ "posture": "standing" \| "lying_down" \| "rolling" }` | Send one when the posture changes. Repeated rolling lowers the wellness score. |
-| `care` | `{ "task": string, "note"?: string }` | A person working in the stall. |
+| `care` | `{ "task": string, "note"?: string, "clip"?: string }` | A person working in the stall. `clip`: the file name of its recording in `RECORDINGS_DIR`. |
+| `away` | `{}` | The horse out of its stall, from `startedAt` to `endedAt`. |
 
 Response:
 
@@ -80,11 +81,37 @@ A skipped detection is not an error. It means there was no horse to credit,
 the confidence was too low, or the data was malformed. Log the reasons
 rather than retrying.
 
+## `GET /ingest/config`
+
+What the pipeline should know about its camera: the feeder and waterer
+areas an admin drew over its picture.
+
+```json
+{ "zones": [{ "id": "water-1", "kind": "water", "label": "Waterer", "x": 0.1, "y": 0.2, "w": 0.1, "h": 0.1, "rate": 4 }] }
+```
+
+x, y, w, h are fractions of the picture from the top left; `rate` is litres
+(water) or kg (feed) a minute.
+
 ## `POST /ingest/heartbeat`
 
 Send this every minute or so, even when nothing is detected. The admin
 website marks a camera's key **Quiet** when it has not been heard from for 5
-minutes.
+minutes, and the owner's app says the AI is offline.
+
+The body is optional. With it, the pipeline says what the camera sees right
+now, which the admin website shows under the camera:
+
+```json
+{ "posture": "standing", "confidence": 0.91, "person": false }
+```
+
+| Field | Notes |
+|---|---|
+| `posture` | `standing`, `lying_down`, or `null` when it has not settled on one. |
+| `confidence` | 0–1, for `posture`. |
+| `person` | Whether a person is in the stall. |
+| `horse` | Whether the horse is in its stall (false once it has been gone a while). |
 
 ## What happens next
 
@@ -94,3 +121,7 @@ minutes.
   that day's report rebuilt. Reports an admin has edited are left alone.
 - **At 00:15 club time** (`CLUB_TIMEZONE`) the API files yesterday's report
   for every horse.
+- **A horse lying down for `LONG_LIE_MINUTES`** (default 180) gets a
+  `long_lie` alert on its day (`alerts`), shown on the owner's dashboard and
+  the admin website. The day also says whether a pipeline is watching the
+  stall (`vision`).

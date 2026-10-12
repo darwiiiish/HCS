@@ -35,6 +35,29 @@ export function targetsOf(horse: {
   };
 }
 
+/**
+ * Something about the horse's day an owner should look at now:
+ *   long_lie  lying down for longer than LONG_LIE_MINUTES (a colic warning).
+ */
+export interface DayAlert {
+  kind: 'long_lie';
+  since: string;
+  minutes: number;
+}
+
+/** Whether a YOLO pipeline is watching the horse's stall today. */
+export interface DayVision {
+  /** Heard from in the last few minutes. */
+  watching: boolean;
+  lastSeenAt: string | null;
+  /** Whether the camera sees the horse in its stall now; null when it cannot tell. */
+  inStall: boolean | null;
+  /** A person in the stall now. */
+  person: boolean;
+  /** At a feeder or waterer now. */
+  doing: 'eating' | 'drinking' | null;
+}
+
 /** One horse's day, in the shape the app's dashboard reads (HorseDay). */
 export interface HorseDayDto {
   date: string;
@@ -62,10 +85,17 @@ export interface HorseDayDto {
   care: {
     groom: string;
     scheduled: number;
-    entries: { task: string; note: string; at: string; minutes: number }[];
+    /** clip: the visit's recording, played through /me/horses/:id/recordings. */
+    entries: { task: string; note: string; at: string; minutes: number; clip: string | null }[];
   };
   /** Oldest first; the last entry is what the horse is doing now. */
   behaviour: { kind: PostureKind; at: string; minutes: number | null }[];
+  /** When the horse was out of its stall, newest first: left at [at], back at [until]. */
+  away: { at: string; until: string; minutes: number }[];
+  /** Only while the day is running; empty once it is over. */
+  alerts: DayAlert[];
+  /** Today only, and only for a stall with a keyed camera; else null. */
+  vision: DayVision | null;
 }
 
 /** The day's figures, before they are laid out for the app. */
@@ -85,19 +115,24 @@ export interface DaySummary {
   totals: DayTotals;
 }
 
+/** How long a horse may lie down before its owner is alerted, by default. */
+export const DEFAULT_LONG_LIE_MINUTES = 180;
+
 /**
  * Lays [events] out as the horse's day [date], running [start] to [end].
  *
  * [events] are the day's events, plus optionally the posture the horse was
  * already in when the day began. While the day is still running (now <
  * end) the targets are pro-rated by how much of it has gone, so a horse that
- * has drunk a third of its water by 8am is on track, not failing.
+ * has drunk a third of its water by 8am is on track, not failing, and a
+ * horse lying down for [longLieMinutes] or more raises an alert.
  */
 export function summariseDay(
   events: HorseEvent[],
   targets: DayTargets,
   window: { date: string; start: Date; end: Date },
   now: Date = new Date(),
+  longLieMinutes: number = DEFAULT_LONG_LIE_MINUTES,
 ): DaySummary {
   const of = (kind: EventKind) =>
     events.filter((e) => e.kind === kind);
@@ -109,6 +144,7 @@ export function summariseDay(
   const feeds = of(EventKind.feed).filter(inDay).sort(newestFirst);
   const sessions = of(EventKind.activity).filter(inDay).sort(newestFirst);
   const care = of(EventKind.care).filter(inDay).sort(newestFirst);
+  const away = of(EventKind.away).filter(inDay).sort(newestFirst);
   const postures = of(EventKind.posture).sort(
     (a, b) => a.startedAt.getTime() - b.startedAt.getTime(),
   );
@@ -188,6 +224,7 @@ export function summariseDay(
         return {
           task: d.task,
           note: d.note,
+          clip: d.clip ?? null,
           at: e.startedAt.toISOString(),
           minutes: Math.round(minutesOf(e, now)),
         };
@@ -198,6 +235,13 @@ export function summariseDay(
       at: e.startedAt.toISOString(),
       minutes: e.endedAt ? Math.round(minutesOf(e, now)) : null,
     })),
+    away: away.map((e) => ({
+      at: e.startedAt.toISOString(),
+      until: (e.endedAt ?? now).toISOString(),
+      minutes: Math.round(minutesOf(e, now)),
+    })),
+    alerts: now < window.end ? alertsOf(postures.at(-1), now, longLieMinutes) : [],
+    vision: null,
   };
 
   return {
@@ -239,6 +283,19 @@ export function wellnessScore(parts: {
     0.15 * parts.care;
   const rollingPenalty = Math.min(0.2, Math.max(0, parts.rolls - 2) * 0.05);
   return clamp01(base - rollingPenalty);
+}
+
+/** The alerts raised by [current], the posture the horse is in now. */
+function alertsOf(
+  current: HorseEvent | undefined,
+  now: Date,
+  longLieMinutes: number,
+): DayAlert[] {
+  if (!current || current.endedAt) return [];
+  if ((current.data as unknown as PostureData).posture !== 'lying_down') return [];
+  const minutes = Math.round(minutesOf(current, now));
+  if (minutes < longLieMinutes) return [];
+  return [{ kind: 'long_lie', since: current.startedAt.toISOString(), minutes }];
 }
 
 /** How much of the day has gone, 0.05-1; 1 for a day that is over. */

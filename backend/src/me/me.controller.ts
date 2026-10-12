@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Get,
+  NotFoundException,
   Param,
   ParseUUIDPipe,
   Patch,
@@ -9,7 +10,11 @@ import {
 } from '@nestjs/common';
 import { AuthUser } from '../core/auth-user';
 import { CurrentUser } from '../core/decorators';
+import { ClubClock } from '../core/club-clock';
 import { ParseDatePipe } from '../core/parse-date.pipe';
+import { PrismaService } from '../core/prisma.service';
+import { present } from '../days/presentation';
+import { RecordingsService } from '../recordings/recordings.service';
 import { DaysService } from '../days/days.service';
 import { HorsesService } from '../horses/horses.service';
 import { MediaService } from '../media/media.service';
@@ -29,6 +34,9 @@ export class MeController {
     private readonly days: DaysService,
     private readonly reports: ReportsService,
     private readonly media: MediaService,
+    private readonly recordings: RecordingsService,
+    private readonly prisma: PrismaService,
+    private readonly clock: ClubClock,
   ) {}
 
   @Get()
@@ -54,7 +62,27 @@ export class MeController {
     @Query('date', ParseDatePipe) date?: string,
   ) {
     const horse = await this.horses.readableBy(id, user);
-    return (await this.days.summary(horse, date)).day;
+    const { day } = await this.days.summary(horse, date);
+    // Worded here, in the member's language, so the app shows new
+    // detections without an update.
+    const { language } = await this.users.get(user.id);
+    return { ...day, presentation: present(day, horse.name, language, this.clock.zone) };
+  }
+
+  /** A link to play the recording of a visit to the horse's stall. */
+  @Get('horses/:id/recordings/:file')
+  async recording(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('file') file: string,
+  ) {
+    const horse = await this.horses.readableBy(id, user);
+    const visit = await this.prisma.horseEvent.findFirst({
+      where: { horseId: horse.id, data: { path: ['clip'], equals: file } },
+      select: { id: true },
+    });
+    if (!visit) throw new NotFoundException('Recording not found');
+    return this.recordings.link(file);
   }
 
   /**

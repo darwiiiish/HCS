@@ -167,6 +167,7 @@ export function pickMoments(events: HorseEvent[]): ReportMoment[] {
         break;
       }
       case EventKind.drink:
+      case EventKind.away:
         break;
     }
   }

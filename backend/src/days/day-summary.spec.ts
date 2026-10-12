@@ -90,6 +90,23 @@ describe('summariseDay', () => {
     );
     expect(totals.wellness).toBe(1);
   });
+
+  it('alerts while the horse has been lying down too long, and only then', () => {
+    const lying = event(EventKind.posture, '01:00', null, { posture: 'lying_down' });
+    const at = (hhmm: string) => new Date(`2026-05-01T${hhmm}:00Z`);
+    const alerts = (now: Date, events = [lying]) =>
+      summariseDay(events, targets, window, now, 180).day.alerts;
+
+    expect(alerts(at('03:59'))).toEqual([]);
+    expect(alerts(at('04:00'))).toEqual([
+      { kind: 'long_lie', since: '2026-05-01T01:00:00.000Z', minutes: 180 },
+    ]);
+    // Up again: nothing to alert about.
+    const standing = event(EventKind.posture, '04:30', null, { posture: 'standing' });
+    expect(alerts(at('05:00'), [{ ...lying, endedAt: at('04:30') }, standing])).toEqual([]);
+    // A finished day raises nothing, whatever it ended in.
+    expect(alerts(afterTheDay)).toEqual([]);
+  });
 });
 
 describe('narrative', () => {

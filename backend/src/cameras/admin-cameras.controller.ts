@@ -8,12 +8,13 @@ import {
   ParseUUIDPipe,
   Patch,
   Post,
+  Put,
 } from '@nestjs/common';
 import { Role } from '@prisma/client';
 import { AuthUser } from '../core/auth-user';
 import { CurrentUser, Roles } from '../core/decorators';
 import { MediaService } from '../media/media.service';
-import { CreateCameraDto, UpdateCameraDto } from './camera.dto';
+import { CreateCameraDto, SetZonesDto, UpdateCameraDto } from './camera.dto';
 import { CamerasService } from './cameras.service';
 
 @Roles(Role.admin)
@@ -38,6 +39,12 @@ export class AdminCamerasController {
   @HttpCode(204)
   async remove(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
     await this.cameras.remove(id);
+  }
+
+  /** The feeder and waterer in the camera's picture, for its pipeline. */
+  @Put(':id/zones')
+  setZones(@Param('id', ParseUUIDPipe) id: string, @Body() body: SetZonesDto) {
+    return this.cameras.setZones(id, body);
   }
 
   /** A new key for the YOLO pipeline watching this camera; shown once. */

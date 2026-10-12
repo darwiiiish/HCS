@@ -1,20 +1,37 @@
 import { Prisma } from '@prisma/client';
+import { Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
+  IsArray,
+  IsBoolean,
+  IsIn,
+  IsNumber,
   IsOptional,
   IsString,
   IsUUID,
   Matches,
+  Max,
   MaxLength,
+  Min,
   MinLength,
   ValidateIf,
+  ValidateNested,
 } from 'class-validator';
 
 /**
- * An RTSP address, as cameras give them: rtsp:// or rtsps://, optionally
- * with credentials (rtsp://user:pass@192.168.1.20:554/stream1).
+ * A pipeline not heard from in this long counts as stopped: its camera's
+ * key shows Quiet to admins, and its horse's owner sees the AI is offline.
  */
-const RTSP_URL = /^rtsps?:\/\/[^\s]+$/i;
-const RTSP_URL_MESSAGE = 'streamUrl must be an rtsp:// or rtsps:// address';
+export const PIPELINE_QUIET_MS = 5 * 60_000;
+
+/**
+ * Where the relay pulls a camera from: an RTSP address, as cameras give
+ * them (rtsp://user:pass@192.168.1.20:554/stream1), or an HLS playlist
+ * (https://…/index.m3u8), e.g. a camera on another network offered through
+ * a web tunnel.
+ */
+const RTSP_URL = /^(rtsps?:\/\/[^\s]+|https?:\/\/[^\s]+\.m3u8(\?[^\s]*)?)$/i;
+const RTSP_URL_MESSAGE = 'streamUrl must be an rtsp:// address or an https://….m3u8 playlist';
 
 export class CreateCameraDto {
   @IsUUID()
@@ -50,6 +67,105 @@ export class UpdateCameraDto {
   streamUrl?: string | null;
 }
 
+/** The postures a pipeline can see now; rolling is only ever an event. */
+const SEEN_POSTURES = ['standing', 'lying_down'] as const;
+
+/**
+ * A pipeline's heartbeat: what its camera sees right now. Every field is
+ * optional, so a pipeline that only says it is alive still may.
+ */
+export class HeartbeatDto {
+  /** The horse's posture now; null when the pipeline has not settled on one. */
+  @IsOptional()
+  @IsIn(SEEN_POSTURES)
+  posture?: (typeof SEEN_POSTURES)[number] | null;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  @Max(1)
+  confidence?: number | null;
+
+  /** Whether a person is in the stall. */
+  @IsOptional()
+  @IsBoolean()
+  person?: boolean;
+
+  /** Whether the horse is in the stall. */
+  @IsOptional()
+  @IsBoolean()
+  horse?: boolean;
+
+  /** Its head at a feeder or waterer now; null when neither. */
+  @IsOptional()
+  @IsIn(['eating', 'drinking'])
+  doing?: 'eating' | 'drinking' | null;
+}
+
+/**
+ * A feeder or waterer in a camera's picture. The pipeline counts the time
+ * the horse's head spends inside it as eating or drinking, at [rate] kg or
+ * litres a minute. x, y, w, h are fractions of the picture, from top left.
+ */
+export class ZoneDto {
+  @IsString()
+  @MinLength(1)
+  @MaxLength(40)
+  id: string;
+
+  @IsIn(['feed', 'water'])
+  kind: 'feed' | 'water';
+
+  @IsString()
+  @MinLength(1)
+  @MaxLength(60)
+  label: string;
+
+  @IsNumber()
+  @Min(0)
+  @Max(1)
+  x: number;
+
+  @IsNumber()
+  @Min(0)
+  @Max(1)
+  y: number;
+
+  @IsNumber()
+  @Min(0.01)
+  @Max(1)
+  w: number;
+
+  @IsNumber()
+  @Min(0.01)
+  @Max(1)
+  h: number;
+
+  @IsNumber()
+  @Min(0.001)
+  @Max(100)
+  rate: number;
+}
+
+export class SetZonesDto {
+  @IsArray()
+  @ArrayMaxSize(12)
+  @ValidateNested({ each: true })
+  @Type(() => ZoneDto)
+  zones: ZoneDto[];
+}
+
+/** What a camera's pipeline last said it sees, and when. */
+export interface VisionStatus {
+  posture: HeartbeatDto['posture'];
+  confidence: number | null;
+  person: boolean;
+  /** Whether the horse is in view; absent from older pipelines. */
+  horse?: boolean;
+  doing?: 'eating' | 'drinking' | null;
+  at: string;
+}
+
 /** A camera as admins see it: its RTSP address, never its key's hash. */
 export interface CameraDto {
   id: string;
@@ -60,6 +176,10 @@ export interface CameraDto {
   keyPrefix: string | null;
   /** When its YOLO pipeline last posted. */
   lastSeenAt: Date | null;
+  /** What that pipeline last said it sees; null before its first heartbeat. */
+  visionStatus: VisionStatus | null;
+  /** Its feeder and waterer, for the pipeline. */
+  zones: ZoneDto[];
   createdAt: Date;
 }
 
@@ -71,6 +191,8 @@ export const cameraView = {
   streamUrl: true,
   keyPrefix: true,
   lastSeenAt: true,
+  visionStatus: true,
+  zones: true,
   createdAt: true,
 } satisfies Prisma.CameraSelect;
 
@@ -84,6 +206,8 @@ export function toCameraDto(camera: CameraRow): CameraDto {
     streamUrl: camera.streamUrl,
     keyPrefix: camera.keyPrefix,
     lastSeenAt: camera.lastSeenAt,
+    visionStatus: camera.visionStatus as unknown as VisionStatus | null,
+    zones: camera.zones as unknown as ZoneDto[],
     createdAt: camera.createdAt,
   };
 }

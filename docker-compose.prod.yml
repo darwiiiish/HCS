@@ -26,7 +26,9 @@ services:
 
   api:
     environment:
-      CORS_ORIGINS: https://${ADMIN_SITE}
+      # APP_DEV_ORIGIN: one more origin, e.g. http://localhost:5050 for the
+      # app's web preview against this server; unset in real use.
+      CORS_ORIGINS: https://${ADMIN_SITE},${APP_DEV_ORIGIN:-}
 
   admin:
     build:

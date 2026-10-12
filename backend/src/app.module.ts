@@ -12,6 +12,7 @@ import { HorsesModule } from './horses/horses.module';
 import { MediaModule } from './media/media.module';
 import { MeModule } from './me/me.module';
 import { RealtimeModule } from './realtime/realtime.module';
+import { RecordingsModule } from './recordings/recordings.module';
 import { ReportsModule } from './reports/reports.module';
 import { StallsModule } from './stalls/stalls.module';
 import { UsersModule } from './users/users.module';
@@ -45,6 +46,7 @@ import { UsersModule } from './users/users.module';
 
     // What horses did, and what is made of it.
     EventsModule, // YOLO ingest + admin corrections
+    RecordingsModule, // recordings of visits
     DaysModule, // a day, live
     ReportsModule, // finished days, filed
 

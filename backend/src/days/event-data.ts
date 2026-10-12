@@ -30,14 +30,23 @@ export interface PostureData {
 export interface CareData {
   task: string;
   note: string;
+  /** The recording of the visit (a file in RECORDINGS_DIR), if any. */
+  clip?: string;
 }
+
+/** Out of the stall: the event's start and end say when. */
+export type AwayData = Record<string, never>;
+
+/** A recording's file name, as the pipeline writes them. */
+export const CLIP_NAME = /^[\w-]+\.mp4$/;
 
 export type EventData =
   | DrinkData
   | FeedData
   | ActivityData
   | PostureData
-  | CareData;
+  | CareData
+  | AwayData;
 
 const POSTURES: PostureKind[] = ['standing', 'rolling', 'lying_down'];
 const PLACES: ActivityPlace[] = ['paddock', 'stall'];
@@ -89,8 +98,17 @@ export function parseEventData(
     case EventKind.care: {
       const task = text(d.task);
       if (!task) return { error: 'care needs a task' };
-      return { data: { task, note: text(d.note) } };
+      const clip = text(d.clip);
+      return {
+        data: {
+          task,
+          note: text(d.note),
+          ...(CLIP_NAME.test(clip) ? { clip } : {}),
+        },
+      };
     }
+    case EventKind.away:
+      return { data: {} };
   }
 }
 
