@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../config/stall_camera.dart';
 import '../../models/horse.dart';
 import '../../services/app_tour.dart';
 import '../../theme/app_colors.dart';
@@ -72,29 +71,20 @@ class ReportsHeader extends StatelessWidget {
   }
 }
 
-/// The horse's head, cut out of its stall-camera still.
-///
-/// tool/render_stall_cameras.py frames every bay the same way, with the
-/// horse's face at [_face] in a 2:1 frame, so one crop fits all six.
+/// The horse's initial in a circle: no picture of the horse is kept.
 class _StallPortrait extends StatelessWidget {
   const _StallPortrait({required this.horse, required this.size});
 
   final Horse horse;
   final double size;
 
-  /// Where the face sits in the frame, as fractions of its width and height.
-  static const _face = Offset(0.432, 0.46);
-
-  /// How much of the frame's width the portrait shows.
-  static const _window = 0.16;
-
   @override
   Widget build(BuildContext context) {
-    final width = size / _window;
-    final height = width / 2;
+    final name = horse.name.trim();
     return Container(
       width: size,
       height: size,
+      alignment: Alignment.center,
       decoration: BoxDecoration(
         color: AppColors.surfaceContainerHigh,
         shape: BoxShape.circle,
@@ -102,17 +92,12 @@ class _StallPortrait extends StatelessWidget {
           BoxShadow(color: AppColors.shadow(0x40 / 255), blurRadius: 2),
         ],
       ),
-      child: ClipOval(
-        child: Stack(
-          children: [
-            Positioned(
-              left: size / 2 - _face.dx * width,
-              top: size / 2 - _face.dy * height,
-              width: width,
-              height: height,
-              child: Image.asset(horse.liveFrame, fit: BoxFit.fill),
-            ),
-          ],
+      child: Text(
+        name.isEmpty ? '?' : name.characters.first.toUpperCase(),
+        style: TextStyle(
+          fontSize: size * 0.42,
+          fontWeight: FontWeight.w700,
+          color: AppColors.primary,
         ),
       ),
     );

@@ -68,9 +68,10 @@ class FootageViewer extends StatelessWidget {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    Center(child: Image.asset(frame, fit: BoxFit.contain)),
-                    if (player case final player?)
+                    if (player case final player?) ...[
                       StreamVideo(player: player, fit: BoxFit.contain),
+                      CameraWaiting(player: player),
+                    ],
                   ],
                 ),
               ),

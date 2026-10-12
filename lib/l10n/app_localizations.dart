@@ -1791,6 +1791,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Send this report as a PDF to your vet or trainer, save it to your phone, or print it.'**
   String get tourReportShareBody;
+
+  /// Stall camera recording of a visit.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch recording'**
+  String get watchRecording;
+
+  /// Stall camera recording of a visit.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get playRecording;
+
+  /// Stall camera recording of a visit.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get pauseRecording;
 }
 
 class _AppLocalizationsDelegate

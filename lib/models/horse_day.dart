@@ -11,6 +11,7 @@ class HorseDay {
     required this.activity,
     required this.care,
     required this.behaviour,
+    this.presentation = Presentation.none,
   });
 
   factory HorseDay.fromJson(Map<String, dynamic> json) => HorseDay(
@@ -23,6 +24,10 @@ class HorseDay {
       for (final p in json['behaviour'] as List)
         Posture.fromJson(p as Map<String, dynamic>),
     ],
+    presentation: switch (json['presentation']) {
+      final Map<String, dynamic> p => Presentation.fromJson(p),
+      _ => Presentation.none,
+    },
   );
 
   /// The overall score, 0–1, so far today.
@@ -39,6 +44,60 @@ class HorseDay {
 
   /// What the horse is doing now; null until a camera has seen it today.
   Posture? get currentPosture => behaviour.isEmpty ? null : behaviour.last;
+
+  /// How the server words the horse's state right now.
+  final Presentation presentation;
+}
+
+/// What the server says to show about the horse right now, already in the
+/// member's language: the line over the live camera, and notices. The app
+/// draws them as they come, so what the stall's AI learns to see reaches
+/// members without an app update.
+class Presentation {
+  const Presentation({this.live, this.notices = const []});
+
+  factory Presentation.fromJson(Map<String, dynamic> json) => Presentation(
+    live: json['live'] as String?,
+    notices: [
+      for (final n in json['notices'] as List? ?? const [])
+        Notice.fromJson(n as Map<String, dynamic>),
+    ],
+  );
+
+  static const none = Presentation();
+
+  /// The line over the live camera; null leaves the app's own.
+  final String? live;
+  final List<Notice> notices;
+}
+
+/// Something to tell the member about the horse now.
+class Notice {
+  const Notice({required this.tone, required this.title, required this.body});
+
+  factory Notice.fromJson(Map<String, dynamic> json) => Notice(
+    tone: NoticeTone.fromApi(json['tone'] as String?),
+    title: json['title'] as String? ?? '',
+    body: json['body'] as String? ?? '',
+  );
+
+  final NoticeTone tone;
+  final String title;
+  final String body;
+}
+
+enum NoticeTone {
+  /// Act now.
+  alert,
+
+  /// Something is off.
+  warn,
+
+  /// Good to know.
+  info;
+
+  static NoticeTone fromApi(String? name) =>
+      values.firstWhere((t) => t.name == name, orElse: () => NoticeTone.info);
 }
 
 /// Water, measured as time spent at the automatic waterer and converted to
@@ -224,6 +283,7 @@ class CareEntry {
     required this.note,
     required this.at,
     required this.minutes,
+    this.clip,
   });
 
   factory CareEntry.fromJson(Map<String, dynamic> json) => CareEntry(
@@ -231,10 +291,14 @@ class CareEntry {
     note: json['note'] as String? ?? '',
     at: _time(json['at']),
     minutes: (json['minutes'] as num).toInt(),
+    clip: json['clip'] as String?,
   );
 
   final String task;
   final String note;
+
+  /// The stall camera's recording of the visit, if it made one.
+  final String? clip;
   final DateTime at;
   final int minutes;
 

@@ -298,5 +298,8 @@
   "reportPdfTitle": "דוח יומי",
   "reportPdfPrepared": "הוכן על ידי HCS ב-{when}",
   "tourReportShareTitle": "שיתוף או הורדה",
-  "tourReportShareBody": "שלח את הדוח הזה כ-PDF לווטרינר או למאמן, שמור אותו בטלפון, או הדפס אותו."
+  "tourReportShareBody": "שלח את הדוח הזה כ-PDF לווטרינר או למאמן, שמור אותו בטלפון, או הדפס אותו.",
+  "watchRecording": "צפייה בהקלטה",
+  "playRecording": "הפעלה",
+  "pauseRecording": "השהיה"
 }

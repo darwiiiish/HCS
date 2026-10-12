@@ -5,6 +5,7 @@ import '../../models/horse_report.dart';
 import '../stable_repository.dart';
 import '../stable_update.dart';
 import 'api_client.dart';
+import 'api_config.dart';
 import 'realtime_client.dart';
 
 /// The member's stable, read from the club's API, with updates pushed over
@@ -30,6 +31,14 @@ class ApiStableRepository implements StableRepository {
       '/me/horses/${horse.id}/day',
     );
     return HorseDay.fromJson(body);
+  }
+
+  @override
+  Future<Uri> recordingFor(Horse horse, String clip) async {
+    final body = await _api.get<Map<String, dynamic>>(
+      '/me/horses/${horse.id}/recordings/${Uri.encodeComponent(clip)}',
+    );
+    return Uri.parse(apiBaseUrl()).resolve(body['url'] as String);
   }
 
   @override

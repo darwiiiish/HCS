@@ -1019,4 +1019,13 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get tourReportShareBody =>
       'أرسل هذا التقرير كملف PDF إلى طبيبك البيطري أو مدرّبك، أو احفظه على هاتفك، أو اطبعه.';
+
+  @override
+  String get watchRecording => 'مشاهدة التسجيل';
+
+  @override
+  String get playRecording => 'تشغيل';
+
+  @override
+  String get pauseRecording => 'إيقاف مؤقت';
 }

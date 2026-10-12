@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../config/stall_camera.dart';
 import '../../l10n/labels.dart';
 import '../../models/horse.dart';
 import '../../models/horse_day.dart';
@@ -17,12 +16,13 @@ void showVitalSheet(
   required Vital vital,
   required Horse horse,
   required HorseDay day,
+  void Function(CareEntry entry)? onPlayRecording,
 }) {
   final sheet = switch (vital) {
     Vital.hydration => _HydrationSheet(horse: horse, day: day),
     Vital.nutrition => _NutritionSheet(horse: horse, day: day),
     Vital.activity => _ActivitySheet(horse: horse, day: day),
-    Vital.care => _CareSheet(horse: horse, day: day),
+    Vital.care => _CareSheet(horse: horse, day: day, onPlay: onPlayRecording),
   };
   showDashboardSheet(context, sheet);
 }
@@ -50,14 +50,12 @@ class _HydrationSheet extends StatelessWidget {
           sideValue: l.drinkingEvents(water.events.length),
           tint: tint,
         ),
-        for (final (i, drink) in water.events.indexed)
+        for (final drink in water.events)
           ClipCard(
             title: drink.time,
             duration: secondsLabel(l, drink.seconds),
             figure: l.litresSpaced(drink.litres.toStringAsFixed(1)),
             tint: tint,
-            frame: horse.clipFrame,
-            frameAlignment: clipCropFor(i),
             tags: [l.tagWaterer, drink.time],
             note: l.drinkNote(
               drink.seconds,
@@ -92,14 +90,12 @@ class _NutritionSheet extends StatelessWidget {
           sideValue: l.feedsComplete(food.feeds.length),
           tint: tint,
         ),
-        for (final (i, feed) in food.feeds.indexed)
+        for (final feed in food.feeds)
           ClipCard(
             title: feed.name,
             duration: l.durationMinutes(feed.minutes),
             figure: l.kilogramsValue(feed.kilograms.toStringAsFixed(1)),
             tint: tint,
-            frame: horse.clipFrame,
-            frameAlignment: clipCropFor(i + 1),
             tags: [l.tagManger, feed.time],
           ),
       ],
@@ -152,15 +148,11 @@ class _ActivitySheet extends StatelessWidget {
             ),
           ],
         ),
-        for (final (i, session) in move.sessions.indexed)
+        for (final session in move.sessions)
           ClipCard(
             title: session.name,
             figure: minutesLabel(l, session.minutes),
             tint: tint,
-            frame: session.place == ActivityPlace.stall
-                ? horse.clipFrame
-                : horse.liveFrame,
-            frameAlignment: clipCropFor(i + 2),
             tags: [
               session.place == ActivityPlace.paddock
                   ? l.tagPaddock
@@ -232,10 +224,13 @@ class _PlaceStat extends StatelessWidget {
 }
 
 class _CareSheet extends StatelessWidget {
-  const _CareSheet({required this.horse, required this.day});
+  const _CareSheet({required this.horse, required this.day, this.onPlay});
 
   final Horse horse;
   final HorseDay day;
+
+  /// Plays a visit's recording; the button shows only for visits that have one.
+  final void Function(CareEntry entry)? onPlay;
 
   @override
   Widget build(BuildContext context) {
@@ -260,28 +255,21 @@ class _CareSheet extends StatelessWidget {
             title: entry.task,
             duration: l.durationMinutes(entry.minutes),
             tint: tint,
-            frame: i.isEven ? horse.clipFrame : horse.liveFrame,
-            frameAlignment: clipCropFor(i),
             tags: [
               l.tagEntry((total - i).toString().padLeft(2, '0')),
               entry.time,
             ],
             note: entry.note,
-            noteTrailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.verified_outlined, size: 13, color: tint),
-                const SizedBox(width: 4),
-                Text(
-                  l.verified,
-                  style: TelemetryText.mono(
-                    10,
-                    color: tint,
-                    weight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ),
+            noteTrailing: entry.clip != null && onPlay != null
+                ? TextButton.icon(
+                    onPressed: () => onPlay!(entry),
+                    icon: Icon(Icons.play_circle_outline, size: 16, color: tint),
+                    label: Text(
+                      l.watchRecording,
+                      style: TelemetryText.mono(10, color: tint, weight: FontWeight.w700),
+                    ),
+                  )
+                : null,
           ),
       ],
     );

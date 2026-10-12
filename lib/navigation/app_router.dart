@@ -41,11 +41,20 @@ class AppRouter {
   Widget login() => LoginPage(authService: authService);
 
   /// For [MaterialApp.onGenerateRoute].
+  ///
+  /// A page opened without what it shows (a browser reload on the web
+  /// restores the page's name but not its horse) opens the app afresh.
   Route<void>? onGenerateRoute(RouteSettings settings) {
+    final arguments = settings.arguments;
     final WidgetBuilder? builder = switch (settings.name) {
       AppRoutes.login => (_) => login(),
+      AppRoutes.stable when arguments is! StableRouteArgs => (_) => home(),
+      AppRoutes.dashboard ||
+      AppRoutes.reports when arguments is! HorseRouteArgs => (_) => home(),
+      AppRoutes.dailyReport when arguments is! DailyReportRouteArgs =>
+        (_) => home(),
       AppRoutes.stable => (_) {
-        final args = settings.arguments! as StableRouteArgs;
+        final args = arguments as StableRouteArgs;
         return HorseSelectionScreen(
           member: args.member,
           repository: repository,
@@ -53,7 +62,7 @@ class AppRouter {
         );
       },
       AppRoutes.dashboard => (_) {
-        final args = settings.arguments! as HorseRouteArgs;
+        final args = arguments as HorseRouteArgs;
         return HorseDashboardScreen(
           horse: args.horse,
           member: args.member,
@@ -62,7 +71,7 @@ class AppRouter {
         );
       },
       AppRoutes.reports => (_) {
-        final args = settings.arguments! as HorseRouteArgs;
+        final args = arguments as HorseRouteArgs;
         return HorseReportsScreen(
           horse: args.horse,
           member: args.member,
@@ -71,7 +80,7 @@ class AppRouter {
         );
       },
       AppRoutes.dailyReport => (_) {
-        final args = settings.arguments! as DailyReportRouteArgs;
+        final args = arguments as DailyReportRouteArgs;
         return DailyReportScreen(
           horse: args.horse,
           report: args.report,

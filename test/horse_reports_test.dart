@@ -253,12 +253,13 @@ void main() {
     expect(find.textContaining('out in the sun on Wednesday.'), findsOneWidget);
   });
 
-  testWidgets('a highlight is badged as a sample, with nothing to play', (
+  testWidgets('a highlight shows no stand-in picture, and nothing to play', (
     tester,
   ) async {
     await _pumpDaily(tester);
 
-    expect(find.text('SAMPLE IMAGE'), findsNWidgets(2));
+    expect(find.text('SAMPLE IMAGE'), findsNothing);
+    expect(find.byType(Image), findsNothing);
     expect(find.byIcon(Icons.play_arrow_rounded), findsNothing);
 
     await tester.tap(find.text('Morning Paddock Turnout'));
