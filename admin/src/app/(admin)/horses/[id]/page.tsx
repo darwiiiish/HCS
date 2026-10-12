@@ -5,12 +5,15 @@ import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { EventFormModal } from '@/components/event-form';
 import { HorseFormModal } from '@/components/horse-form';
-import { coatLabel, statusLabel } from '@/components/horse-rows';
+import { coatLabel, describeEvent, statusLabel } from '@/components/horse-rows';
+import { RecordingModal } from '@/components/recording-player';
 import { ReportFormModal } from '@/components/report-form';
 import {
   Badge,
   Button,
   Card,
+  dateTime,
+  duration,
   Empty,
   ErrorText,
   Loading,
@@ -26,7 +29,7 @@ import {
   useHorseEvents,
   useHorseReports,
 } from '@/lib/queries';
-import type { DailyReport, HorseEvent } from '@/lib/types';
+import type { DailyReport, HorseDay } from '@/lib/types';
 
 export default function HorsePage() {
   const { id } = useParams<{ id: string }>();
@@ -37,6 +40,7 @@ export default function HorsePage() {
   const reports = useHorseReports(id);
   const [editing, setEditing] = useState(false);
   const [recording, setRecording] = useState(false);
+  const [watching, setWatching] = useState<{ file: string; title: string } | null>(null);
   const [editingReport, setEditingReport] = useState<DailyReport | null>(null);
 
   const remove = useApiMutation<void>(() => ({ path: `/admin/horses/${id}`, method: 'DELETE' }), [
@@ -121,8 +125,32 @@ export default function HorsePage() {
         <Card className="lg:col-span-2">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="font-serif text-xl">Today</h2>
-            <Badge tone="gold">Live</Badge>
+            <VisionBadge vision={day.data?.vision ?? null} />
           </div>
+          {day.data?.alerts.map((alert) => (
+            <p
+              key={alert.kind}
+              role="alert"
+              className="mb-4 rounded-xl border border-danger/40 bg-danger/10 px-4 py-3 text-sm"
+            >
+              <span className="font-semibold text-danger">
+                Lying down for {duration(alert.minutes)}
+              </span>
+              <span className="text-muted">
+                {' '}
+                since {time(alert.since)}, longer than usual. Check on {h.name} and tell the owner.
+              </span>
+            </p>
+          ))}
+          {day.data && <NowLine day={day.data} />}
+          {!!day.data?.away.length && (
+            <p className="mb-4 text-sm">
+              <span className="font-semibold uppercase tracking-wider text-muted">Out of the stall </span>
+              {day.data.away
+                .map((a) => `${time(a.at)}–${time(a.until)} (${duration(a.minutes)})`)
+                .join(' · ')}
+            </p>
+          )}
           {day.isPending ? (
             <Loading />
           ) : day.data ? (
@@ -166,7 +194,7 @@ export default function HorsePage() {
                   {event.endedAt && `–${time(event.endedAt)}`}
                 </td>
                 <td className="px-4 py-2 capitalize">{event.kind}</td>
-                <td className="px-4 py-2 text-muted">{describe(event)}</td>
+                <td className="px-4 py-2 text-muted">{describeEvent(event)}</td>
                 <td className="px-4 py-2">
                   <Badge tone={event.source === 'vision' ? 'neutral' : 'gold'}>
                     {event.source}
@@ -174,6 +202,16 @@ export default function HorsePage() {
                   </Badge>
                 </td>
                 <td className="px-4 py-2 text-right">
+                  {typeof event.data.clip === 'string' && (
+                    <Button
+                      variant="ghost"
+                      onClick={() =>
+                        setWatching({ file: event.data.clip as string, title: `Visit at ${time(event.startedAt)}` })
+                      }
+                    >
+                      Watch recording
+                    </Button>
+                  )}
                   <Button
                     variant="ghost"
                     onClick={() => confirm('Delete this event?') && removeEvent.mutate(event.id)}
@@ -237,6 +275,9 @@ export default function HorsePage() {
 
       {editing && <HorseFormModal horse={h} onClose={() => setEditing(false)} />}
       {recording && <EventFormModal horseId={id} onClose={() => setRecording(false)} />}
+      {watching && (
+        <RecordingModal file={watching.file} title={watching.title} onClose={() => setWatching(null)} />
+      )}
       {editingReport && (
         <ReportFormModal
           horseId={id}
@@ -248,6 +289,43 @@ export default function HorsePage() {
   );
 }
 
+/** Whether the stall camera's YOLO pipeline is watching the horse now. */
+function VisionBadge({ vision }: { vision: HorseDay['vision'] }) {
+  if (!vision) return <Badge tone="gold">Live</Badge>;
+  return vision.watching ? (
+    <Badge tone="ok">AI watching</Badge>
+  ) : (
+    <span title={`Last heard ${dateTime(vision.lastSeenAt)}`}>
+      <Badge tone="danger">AI offline</Badge>
+    </span>
+  );
+}
+
+/** What the camera last saw the horse doing, and for how long. */
+function NowLine({ day }: { day: HorseDay }) {
+  if (day.vision?.inStall === false) {
+    return (
+      <p className="mb-4 text-sm">
+        <span className="font-semibold uppercase tracking-wider text-muted">Now </span>
+        Out of the stall
+      </p>
+    );
+  }
+  const now = day.behaviour.at(-1);
+  if (!now || now.minutes !== null) return null;
+  const minutes = (Date.now() - new Date(now.at).getTime()) / 60_000;
+  return (
+    <p className="mb-4 text-sm">
+      <span className="font-semibold uppercase tracking-wider text-muted">Now </span>
+      {now.kind === 'lying_down' ? 'Lying down' : now.kind === 'rolling' ? 'Rolling' : 'Standing'}
+      <span className="text-muted">
+        {' '}
+        since {time(now.at)} · {duration(Math.max(0, minutes))}
+      </span>
+    </p>
+  );
+}
+
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div>
@@ -255,20 +333,4 @@ function Stat({ label, value }: { label: string; value: string }) {
       <p className="mt-1 text-lg font-semibold">{value}</p>
     </div>
   );
-}
-
-function describe(event: HorseEvent): string {
-  const d = event.data as Record<string, string | number>;
-  switch (event.kind) {
-    case 'drink':
-      return `${d.litres} L`;
-    case 'feed':
-      return `${d.name}, ${d.kilograms} kg`;
-    case 'activity':
-      return `${d.name} (${d.location ?? d.place})`;
-    case 'posture':
-      return String(d.posture).replace('_', ' ');
-    case 'care':
-      return d.note ? `${d.task}: ${d.note}` : String(d.task);
-  }
 }

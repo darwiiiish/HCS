@@ -11,6 +11,7 @@ const KINDS: { value: EventKind; label: string }[] = [
   { value: 'feed', label: 'Feed' },
   { value: 'activity', label: 'Activity' },
   { value: 'posture', label: 'Posture' },
+  { value: 'away', label: 'Out of the stall' },
 ];
 
 /** "HH:mm" today, as an ISO instant. */
@@ -53,6 +54,7 @@ export function EventFormModal({ horseId, onClose }: { horseId: string; onClose:
         feed: { name: fields.name, kilograms: Number(fields.kilograms) },
         activity: { name: fields.name, place: fields.place },
         posture: { posture: fields.posture },
+        away: {},
       }[kind];
       return {
         path: `/admin/horses/${horseId}/events`,
