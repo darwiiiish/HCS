@@ -1,8 +1,0 @@
-# The app's words: lib/l10n/app_en.arb is the source, app_ar.arb and
-# app_he.arb its translations. `flutter gen-l10n` (run by every build)
-# generates lib/l10n/app_localizations*.dart from them.
-arb-dir: lib/l10n
-template-arb-file: app_en.arb
-output-localization-file: app_localizations.dart
-output-class: AppLocalizations
-nullable-getter: false
