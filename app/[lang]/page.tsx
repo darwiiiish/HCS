@@ -1,0 +1,86 @@
+import Image from "next/image";
+import { notFound } from "next/navigation";
+import Capabilities from "@/components/Capabilities";
+import ContactClose from "@/components/ContactClose";
+import FeaturesStory from "@/components/FeaturesStory";
+import HardwareStage from "@/components/HardwareStage";
+import HeroParallax from "@/components/HeroParallax";
+import HorseReveal from "@/components/HorseReveal";
+import NavMenu from "@/components/NavMenu";
+import PlanLedger from "@/components/PlanLedger";
+import Preloader from "@/components/Preloader";
+import ProcessedDemo from "@/components/ProcessedDemo";
+import ShowcaseStage from "@/components/ShowcaseStage";
+import { copy, LANGS, type Lang } from "@/content/copy";
+
+export default async function Page({ params }: PageProps<"/[lang]">) {
+  const { lang } = await params;
+  if (!(LANGS as readonly string[]).includes(lang)) notFound();
+
+  const active = lang as Lang;
+  const other = active === "en" ? "ar" : "en";
+  const t = copy[active];
+
+  return (
+    <>
+      <Preloader label={t.accessibility.loading} />
+      <a className="skip-link" href="#main">{t.accessibility.skip}</a>
+      <main className="folio-page" id="main">
+        <div className="hero-stack">
+          <section className="folio-hero" aria-labelledby="hero-title">
+            <div className="folio-hero__pin">
+            <HorseReveal alt={t.hero.alt} mark={t.hero.mark} />
+            <span className="hero-night" aria-hidden="true" />
+            <HeroParallax />
+            <header className="site-nav">
+              <a className="site-nav__brand" href={`/${active}`} aria-label={t.nav.home}>
+                <Image
+                  className="site-nav__mark"
+                  src="/assets/hcs-mark-v1.webp"
+                  alt=""
+                  aria-hidden="true"
+                  width={64}
+                  height={96}
+                  priority
+                  unoptimized
+                />
+              </a>
+              <a className="site-nav__lang-quick" href={`/${other}`} lang={other} hrefLang={other} aria-label={t.nav.language}>{other.toUpperCase()}</a>
+              <NavMenu openLabel={t.nav.menuOpen} closeLabel={t.nav.menuClose} />
+              <nav className="site-nav__links" id="site-nav-links" aria-label={t.nav.primaryLabel}>
+                {t.hero.navigation.map((item) => <a href={item.href} key={item.href}>{item.label}</a>)}
+                <a className="site-nav__language" href={`/${other}`} lang={other} hrefLang={other} aria-label={t.nav.language}>{other.toUpperCase()}</a>
+              </nav>
+            </header>
+            <h1 className="hero-story__lines" id="hero-title">
+              {t.hero.story.lines.map((line, i) => (
+                <span className="hero-story__line" key={line} style={{ "--at": 0.2 + i * 0.17 } as React.CSSProperties}>{line}</span>
+              ))}
+            </h1>
+            <div className="hero-story__answer">
+              <p className="hero-story__reply" style={{ "--at": 0.56 } as React.CSSProperties}>{t.hero.story.answer}</p>
+              <p className="hero-story__lede" style={{ "--at": 0.66 } as React.CSSProperties}>{t.hero.story.lede}</p>
+              <a className="hero-story__action" href="#contact" style={{ "--at": 0.72 } as React.CSSProperties}>{t.hero.primary}</a>
+            </div>
+            <span className="hero-cue" aria-hidden="true">{t.hero.story.cue}</span>
+            </div>
+          </section>
+          <FeaturesStory features={t.features} />
+        </div>
+
+        <ShowcaseStage showcase={t.showcase} dir={t.dir} />
+
+        <ProcessedDemo demo={t.demo} />
+
+        <Capabilities capabilities={t.capabilities} />
+
+        <HardwareStage hardware={t.hardware} />
+
+        <PlanLedger plans={t.plans} />
+
+        <ContactClose contact={t.contact} footer={t.footer} navLabel={t.nav.footerLabel} />
+
+      </main>
+    </>
+  );
+}

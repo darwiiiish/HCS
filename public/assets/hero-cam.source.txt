@@ -1,0 +1,34 @@
+Hero camera frames: hero-cam-standing-cctv-v2.webp, hero-cam-lying-cctv-v2.webp,
+hero-cam-rolling-cctv-v2.webp, hero-cam-care-cctv-v1.webp, hero-cam-security-cctv-v1.webp,
+hero-cam-vet-cctv-v1.webp
+
+What they are: GENERATED illustrations, not footage. The hero horse as a stall night camera would see it.
+Nothing here was filmed, and the page must not present these frames as a recording.
+
+How they were made (built-in image generation, 2026-09-24):
+  standing-cctv  regenerated from the prior standing composition as a clean monochrome infrared stable-camera
+                 still. The horse is standing naturally, with no anatomy, wearable, labels, or overlay in frame.
+  lying-cctv     regenerated from the prior lying composition as a clean monochrome infrared stable-camera still.
+                 The horse is lying on its side, with no anatomy, wearable, labels, or overlay in frame.
+  rolling-cctv   regenerated from the prior rolling composition as a clean monochrome infrared stable-camera
+                 still. The horse is rolling on its back, with no anatomy, wearable, labels, or overlay in frame.
+
+The three images are illustrative behaviour states, not a recorded case and not model output. Any wearable
+values shown by the page are illustrative planned-concept UI, not readings from these generated images.
+
+Story frames added 2026-09-24 (kie.ai gpt-image-2-image-to-image, input hero-cam-standing-cctv-v2.png; saved as WebP q80, 1915x821):
+  care-cctv-v1      a groom, face away from camera, filling the hay rack; horse standing calm.
+  security-cctv-v1  a person in a dark hooded jacket just inside the stall entrance at night, face not visible.
+  vet-cctv-v1       a vet, face turned away, with a stethoscope against the horse's belly; stall light on.
+Illustrative only, like the three above: no one was filmed, and none of these are model output.
+
+Boxes shown over the frames (components/HeroCamera.tsx, FRAMES.boxes), added 2026-09-24: unedited output of
+runs/posture6-colic-yolo26s/weights/best.pt on each WebP at conf 0.25; the page draws detections >= 0.50
+(the operating confidence), top horse posture box plus any person, head boxes left out.
+  standing   standing 0.92  [0.3418, 0.2248, 0.6450, 0.8922]
+  lying      lying    0.87  [0.2452, 0.5498, 0.7424, 0.9084]
+  rolling    rolling  0.91  [0.2929, 0.4639, 0.7394, 0.8744]
+  care       standing 0.92  [0.3361, 0.2235, 0.6419, 0.9002]   person 0.59  [0.1285, 0.2045, 0.2851, 0.8288]
+  security   standing 0.92  [0.3431, 0.2450, 0.6424, 0.8951]   (the hooded visitor is missed: read as standing 0.36, not drawn)
+  vet        flank_watch 0.81 [0.3335, 0.2923, 0.6700, 0.9055] (vet at the flank read as the horse watching its flank; no person box)
+The frames stay illustrations; only the boxes are model output.

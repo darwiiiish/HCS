@@ -1,0 +1,17 @@
+Source: C:\Users\ahmed\Downloads\Supplementary File Table Video Photo\Supplementary File Table Video Photo\S28_VIDEO 2h Rolling.mp4
+Clip: seconds 8-34 of the original, audio removed, 25fps. Bottom 80px cropped to remove the
+      source paper's own burned-in "Rolling" caption; no other content edits.
+Origin: supplementary video material from an equine discomfort-behaviour ethogram (sign 2h, Rolling).
+Rights: third-party academic supplementary material. Clear permission before publishing this page.
+
+Status labels shown over the clip come from runs/posture6-colic-yolo26s at conf 0.50,
+measured on the original file. Timeline in seconds of the CLIP (original minus 8s):
+  0-3   standing   peak 0.91
+  3-6   lying      peak 0.91
+  6-12  rolling    peak 0.90
+  12-15 lying      peak 0.91
+  15-17 rolling    peak 0.92
+  17-19 lying      peak 0.90
+  19-21 rolling    peak 0.90
+  21-23 lying      peak 0.88
+  23-26 standing   peak 0.90
