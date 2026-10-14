@@ -68,8 +68,12 @@ Send up to 500 detections per request. Batches every 10–30 seconds work well.
 | `feed` | `{ "name": string, "kilograms": number }` | Horse eating at the manger. Kilograms come from the scale, or are estimated. |
 | `activity` | `{ "name": string, "place": "paddock" \| "stall", "location"?: string, "quality"?: 0–1 }` | Horse moving. `quality` rates the gait and whether there are signs of distress. |
 | `posture` | `{ "posture": "standing" \| "lying_down" \| "rolling" }` | Send one when the posture changes. Repeated rolling lowers the wellness score. |
-| `care` | `{ "task": string, "note"?: string, "clip"?: string }` | A person working in the stall. `clip`: the file name of its recording in `RECORDINGS_DIR`. |
+| `care` | `{ "task": string, "note"?: string }` | A person working in the stall. |
 | `away` | `{}` | The horse out of its stall, from `startedAt` to `endedAt`. |
+
+Any `data` may also carry `"clip"`: the file name (`[\w-]+.mp4`) of the
+detection's video in `RECORDINGS_DIR`. A clip that is cut after the
+detection is posted is attached with `POST /ingest/clips`.
 
 Response:
 
@@ -80,6 +84,26 @@ Response:
 A skipped detection is not an error. It means there was no horse to credit,
 the confidence was too low, or the data was malformed. Log the reasons
 rather than retrying.
+
+## `POST /ingest/clips`
+
+The video clips the pipeline has cut of detections it posted earlier, up to
+100 at a time, each found by its `externalId` among this camera's stall's
+detections:
+
+```json
+{ "clips": [{ "externalId": "stall-1-1760420000-water-1", "clip": "stall-1-1760420000-water-1.mp4" }] }
+```
+
+Response:
+
+```json
+{ "attached": ["stall-1-1760420000-water-1"], "missing": [] }
+```
+
+`missing`: detections not stored (yet). Either still in the pipeline's
+queue, so try again shortly, or turned down when posted (too unsure), so
+give up after a few tries and delete the clip.
 
 ## `GET /ingest/config`
 

@@ -2,7 +2,12 @@
 
     cd vision && python -m unittest test_worker
 """
+import shutil
+import subprocess
+import tempfile
+import time
 import unittest
+from pathlib import Path
 
 import numpy as np
 
@@ -113,9 +118,9 @@ class ZonesTest(unittest.TestCase):
         z, ended = Zones(), []
         z.set(ZONES)
         for t in range(120):
-            ended += z.update(t, [(0.1, 0.1)])
+            ended += z.update(t, [(0.1, 0.1)])[1]
         for t in range(120, 120 + int(ZONE_GAP) + 2):
-            ended += z.update(t, [])
+            ended += z.update(t, [])[1]
         (zone, start, end), = ended
         event = zone.event("cam", start, end)
         self.assertEqual(event["kind"], "drink")
@@ -138,41 +143,70 @@ class ZonesTest(unittest.TestCase):
         self.assertFalse(z.zones["w1"][1].present)
 
 
-class FakeRecorder:
+class FakeClipper:
+    """Notes what the Watcher asks for, in order."""
+
     def __init__(self):
-        self.started, self.stopped = [], []
+        self.calls = []
 
-    def start(self, ts):
-        self.started.append(ts)
+    def begin(self, external_id, start):
+        self.calls.append(("begin", external_id, start))
 
-    def stop(self, keep):
-        self.stopped.append(keep)
-        return "cam-0.mp4" if keep else None
+    def finish(self, external_id, end):
+        self.calls.append(("finish", external_id, end))
+
+    def moment(self, external_id, at, after):
+        self.calls.append(("moment", external_id, at))
 
 
 class WatcherTest(unittest.TestCase):
-    def test_records_a_visit_and_attaches_the_recording(self):
-        rec = FakeRecorder()
-        w, events = Watcher("cam", rec), []
+    def test_a_visit_gets_a_clip_from_start_to_end(self):
+        clips = FakeClipper()
+        w, events = Watcher("cam", clips), []
         horse = Sight(posture="standing", conf=0.9)
         for t in range(int(VISIT_MIN) + 10):
             events += w.see(t, Sight(posture="standing", conf=0.9, person=True))
-        self.assertEqual(rec.started, [0])
         for t in range(int(VISIT_MIN) + 10, int(VISIT_MIN) + 12 + int(VISIT_GAP)):
             events += w.see(t, horse)
         care = [e for e in events if e["kind"] == "care"]
         self.assertEqual(len(care), 1)
-        self.assertEqual(care[0]["data"]["clip"], "cam-0.mp4")
-        self.assertEqual(rec.stopped, [True])
+        visit = [c for c in clips.calls if c[1] == care[0]["externalId"]]
+        self.assertEqual(visit, [("begin", "cam-0-care", 0), ("finish", "cam-0-care", VISIT_MIN + 9)])
 
-    def test_a_short_visit_throws_its_recording_away(self):
-        rec = FakeRecorder()
-        w = Watcher("cam", rec)
+    def test_a_short_visit_throws_its_clip_away(self):
+        clips = FakeClipper()
+        w = Watcher("cam", clips)
         for t in range(CONFIRM + 2):
             w.see(t, Sight(person=True))
         for t in range(CONFIRM + 2, CONFIRM + 4 + int(VISIT_GAP)):
             w.see(t, Sight())
-        self.assertEqual(rec.stopped, [False])
+        self.assertIn(("finish", "cam-0-care", None), clips.calls)
+
+    def test_a_drink_and_a_posture_get_clips(self):
+        clips = FakeClipper()
+        w, events = Watcher("cam", clips), []
+        w.zones.set(ZONES)
+        for t in range(60):
+            events += w.see(t, Sight(posture="standing", conf=0.9, heads=[(0.1, 0.1)]))
+        for t in range(60, 60 + int(ZONE_GAP) + 2):
+            events += w.see(t, Sight(posture="standing", conf=0.9))
+        drink, = [e for e in events if e["kind"] == "drink"]
+        posture, = [e for e in events if e["kind"] == "posture"]
+        self.assertIn(("begin", drink["externalId"], 0), clips.calls)
+        self.assertIn(("finish", drink["externalId"], 59), clips.calls)
+        self.assertIn(("moment", posture["externalId"], 0), clips.calls)
+
+    def test_kinds_left_out_of_clip_kinds_get_none(self):
+        clips = FakeClipper()
+        w = Watcher("cam", clips)
+        kinds = worker.CLIP_KINDS
+        worker.CLIP_KINDS = {"care"}
+        try:
+            for t in range(CONFIRM):
+                w.see(t, Sight(posture="standing", conf=0.9))
+        finally:
+            worker.CLIP_KINDS = kinds
+        self.assertEqual(clips.calls, [])
 
     def test_status_says_when_the_horse_is_out(self):
         w = Watcher("cam")
@@ -190,6 +224,115 @@ class WatcherTest(unittest.TestCase):
         for t in range(5):
             w.see(t, Sight(posture="standing", conf=0.9, heads=[(0.1, 0.1)]))
         self.assertEqual(w.status()["doing"], "drinking")
+
+
+class FakeBuffer:
+    def __init__(self, ready=True):
+        self.ready, self.cuts = ready, []
+
+    def cut(self, start, end, out):
+        if not self.ready:
+            return None
+        self.cuts.append((start, end, out.name))
+        return True
+
+
+class FakeApi:
+    def __init__(self, missing=()):
+        self.missing, self.attached = set(missing), []
+
+    def attach(self, clips):
+        self.attached += clips
+        return {"attached": [c["externalId"] for c in clips if c["externalId"] not in self.missing],
+                "missing": [c["externalId"] for c in clips if c["externalId"] in self.missing]}
+
+
+class ClipperTest(unittest.TestCase):
+    def round(self, clipper, now=None):
+        clipper.step(time.time() if now is None else now)
+
+    def test_a_long_spell_keeps_its_start_and_waits_to_be_closed(self):
+        buffer, api = FakeBuffer(), FakeApi()
+        c = worker.Clipper("cam", buffer, api)
+        c.begin("cam-0-away", 0)
+        self.round(c, now=60)
+        self.assertEqual(buffer.cuts, [])
+        self.round(c, now=worker.CLIP_MAX + 60)
+        self.assertEqual(buffer.cuts, [(-worker.CLIP_BEFORE, worker.CLIP_MAX + worker.CLIP_AFTER, "cam-0-away.mp4")])
+        self.assertEqual(api.attached, [])  # still out: not posted yet
+        c.finish("cam-0-away", 5000)
+        self.round(c, now=5010)
+        self.assertEqual(len(buffer.cuts), 1)
+        self.assertEqual(api.attached, [{"externalId": "cam-0-away", "clip": "cam-0-away.mp4"}])
+
+    def test_cuts_a_finished_spell_with_margins_and_attaches_it(self):
+        buffer, api = FakeBuffer(), FakeApi()
+        c = worker.Clipper("cam", buffer, api)
+        c.begin("cam-100-w1", 100)
+        c.finish("cam-100-w1", 160)
+        self.round(c)
+        self.assertEqual(buffer.cuts, [(100 - worker.CLIP_BEFORE, 160 + worker.CLIP_AFTER, "cam-100-w1.mp4")])
+        self.assertEqual(api.attached, [{"externalId": "cam-100-w1", "clip": "cam-100-w1.mp4"}])
+        self.assertEqual(c.clips, {})
+
+    def test_waits_for_the_video(self):
+        buffer, api = FakeBuffer(ready=False), FakeApi()
+        c = worker.Clipper("cam", buffer, api)
+        c.moment("cam-5-standing", 5, 30)
+        self.round(c)
+        self.assertEqual(api.attached, [])
+        self.assertIn("cam-5-standing", c.clips)
+
+    def test_gives_up_on_a_detection_the_api_never_stored(self):
+        c = worker.Clipper("cam", FakeBuffer(), FakeApi(missing={"cam-5-lying_down"}))
+        c.moment("cam-5-lying_down", 5, 30)
+        for _ in range(worker.Clipper.ATTACH_TRIES):
+            self.round(c)
+        self.assertEqual(c.clips, {})
+
+    def test_a_detection_the_api_turned_down_is_never_cut(self):
+        buffer = FakeBuffer()
+        c = worker.Clipper("cam", buffer, FakeApi())
+        c.moment("cam-5-lying_down", 5, 30)
+        c.forget("cam-5-lying_down")
+        self.round(c)
+        self.assertEqual((c.clips, buffer.cuts), ({}, []))
+
+    def test_a_dropped_spell_leaves_nothing(self):
+        c = worker.Clipper("cam", FakeBuffer(), FakeApi())
+        c.begin("cam-1-care", 1)
+        c.finish("cam-1-care", None)
+        self.assertEqual(c.clips, {})
+
+
+@unittest.skipUnless(shutil.which("ffmpeg"), "needs ffmpeg")
+class BufferTest(unittest.TestCase):
+    """Cuts a clip out of real pieces, as the camera's buffer writes them."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.recordings, worker.RECORDINGS = worker.RECORDINGS, self.tmp
+        self.buffer = worker.Buffer("cam 1", "unused")
+        self.buffer.dir.mkdir(parents=True)
+        # Three 10 s pieces starting at 1000, 1010, 1020, keyframe every second.
+        for start in (1000, 1010, 1020):
+            subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i",
+                            "testsrc=size=320x240:rate=10", "-t", "10", "-c:v", "libx264", "-g", "10",
+                            "-f", "mpegts", str(self.buffer.dir / f"{start}.ts")], check=True)
+
+    def tearDown(self):
+        worker.RECORDINGS = self.recordings
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_cuts_across_pieces(self):
+        out = self.tmp / "clip.mp4"
+        self.assertTrue(self.buffer.cut(1005, 1015, out))
+        length = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of",
+                                       "csv=p=0", str(out)], capture_output=True, text=True).stdout)
+        self.assertAlmostEqual(length, 10, delta=1.5)
+
+    def test_waits_until_the_end_is_written(self):
+        self.assertIsNone(self.buffer.cut(1015, 1025, self.tmp / "clip.mp4"))
 
 
 if __name__ == "__main__":
