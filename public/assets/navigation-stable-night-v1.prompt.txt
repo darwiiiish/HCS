@@ -1,0 +1,4 @@
+Mode: built-in image_gen; transparent_background: false
+Prompt: Premium photographic background for the HCS full-screen navigation menu. Historic limestone stable courtyard at night, amber lanterns, warm dark brown shadows, muted olive foliage, subtle oxblood roses at the edges. One calm dark bay Arabian horse in the right third, facing slightly left, no tack or people. Left half mostly empty low-detail dark stone for large ivory navigation links. Cinematic realistic photography with restrained warm colors. Suitable for landscape and vertical cropping. No text, logo, UI, watermark, or borders.
+Generated source: exec-1c41f3fe-6e11-4210-baf5-11fe0e4288fb.png.
+Original saved in design-work/navigation-stable-night-v1.png; web asset encoded as WebP at quality 88.

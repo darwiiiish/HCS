@@ -1,0 +1,6 @@
+Original generated loading-frame artwork, 2026-09-25.
+
+preloader-frame-wide-v2.webp: transparent 1915 x 821 rose-vine frame for desktop.
+preloader-frame-mobile-v2.webp: transparent 941 x 1672 companion frame for phones.
+
+Both were generated with ImageGen as distinct botanical cutouts. The hero photograph supplied only the oxblood rose and olive palette reference; neither frame reuses pixels from the hero image. The center remains transparent, and the loading screen supplies its own dark ground and hairline border.

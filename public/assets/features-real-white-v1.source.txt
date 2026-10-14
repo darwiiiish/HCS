@@ -1,0 +1,6 @@
+First image: tmp/cam01_frame_060.jpg, original camera footage, white horse standing.
+Second image: tmp/cam01_frame_000.jpg, original camera footage, white horse with head lowered.
+Both: crop left 155, top 85, width 720, height 530 to remove embedded camera text; WebP quality 92. No generative edits to either horse.
+Detection: local YOLO26s, COCO horse class 17, on a 1280 x 530 crop at top 85. Coordinates translated left by 155 for the final crop.
+Standing: original detection [234.8531, 6.5389, 798.2408, 327.8988], confidence 0.85865.
+Head lowered: original detection [267.2524, 6.6051, 752.1815, 364.8696], confidence 0.86437.

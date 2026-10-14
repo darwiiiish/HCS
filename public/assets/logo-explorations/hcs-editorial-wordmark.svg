@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 230" role="img" aria-labelledby="title">
+  <title id="title">HCS editorial wordmark concept</title>
+  <g fill="#f5efda">
+    <path d="M34 43h20v58h76V43h20v144h-20v-66H54v66H34z"/>
+    <path d="M22 38h44v5H22zm96 0h44v5h-44zM22 187h44v5H22zm96 0h44v5h-44z"/>
+    <path d="M82 43c-5-14-4-25 2-34 4 11 6 20 6 34zm22 0c6-16 13-25 23-32-2 12-7 23-14 32z"/>
+    <text x="176" y="190" font-family="Bodoni Moda, Didot, Times New Roman, serif" font-size="184" font-weight="400" letter-spacing="-6">CS</text>
+  </g>
+</svg>

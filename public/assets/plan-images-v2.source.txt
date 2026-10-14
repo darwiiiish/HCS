@@ -1,0 +1,7 @@
+Generated editorial illustrations for the HCS plan ledger, 2026-09-25.
+
+plan-watch-v2.webp: one horse in the stable at night, representing the current Watch focus.
+plan-care-v2.webp: a groom brushing a horse, representing the planned Care layer.
+plan-complete-v2.webp: a horse wearing an illustrative girth band concept, representing the planned Complete layer. The pictured band is not a product specification.
+
+All three are 1122 x 1402 portrait images generated with ImageGen using the HCS hero plate and the corresponding v1 plan image as style and subject references. Converted to WebP quality 88. They depict no customer, real deployment, or shipping hardware.

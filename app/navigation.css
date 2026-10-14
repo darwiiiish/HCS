@@ -1,0 +1,38 @@
+/* A quiet header opens into a photographic navigation room. */
+html.nav-locked { overflow: hidden; }
+.site-nav { display: flex; gap: 1rem; align-items: center; height: 7rem; min-height: 0; background: transparent; }
+.site-nav__brand, [dir="rtl"] .site-nav__brand { position: relative; z-index: 1; inset: auto; display: flex; width: auto; height: auto; margin-inline-end: auto; transform: none; }
+.site-nav__lang-quick { position: relative; display: inline-grid; min-width: 2.75rem; height: 2.75rem; place-items: center; color: var(--parchment); font-family: var(--font-display), serif; font-size: 0.95rem; letter-spacing: 0.08em; text-decoration: none; }
+.site-nav__toggle, .nav-overlay__close { position: relative; display: grid; flex: none; width: 3.2rem; height: 3.2rem; padding: 0; place-content: center; gap: 0.4rem; border: 1px solid color-mix(in srgb, var(--parchment) 38%, transparent); border-radius: 50%; color: var(--parchment); background: var(--night-deep); cursor: pointer; transition: background 200ms ease-out, border-color 200ms ease-out; }
+.site-nav__toggle i, .nav-overlay__close i { display: block; width: 1.15rem; height: 1px; background: currentColor; }
+.site-nav__toggle:hover, .nav-overlay__close:hover { border-color: var(--sand); background: var(--ember); }
+.site-nav__toggle:focus-visible, .nav-overlay a:focus-visible, .nav-overlay__close:focus-visible { outline: 2px solid var(--sand); outline-offset: 6px; }
+.nav-overlay { position: fixed; z-index: 80; inset: 0; display: grid; grid-template-rows: auto 1fr auto; min-height: 100svh; padding: 2rem var(--gutter); overflow-y: auto; isolation: isolate; color: var(--parchment); background: var(--night-deep); animation: nav-room-in 450ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.nav-overlay__image { z-index: -2; object-fit: contain; object-position: right bottom; }
+.nav-overlay__background { z-index: -3; object-fit: cover; object-position: center; opacity: 0.7; }
+.nav-overlay[dir="rtl"] .nav-overlay__background { transform: scaleX(-1); }
+.nav-overlay[dir="rtl"] .nav-overlay__image { transform: scaleX(-1); }
+.nav-overlay::before { position: absolute; z-index: -1; inset: 0; background: linear-gradient(0deg, var(--night-deep), transparent 24%); content: ""; }
+.nav-overlay__top { display: flex; align-items: center; justify-content: space-between; }
+.nav-overlay__logo { width: auto; height: 3.2rem; }
+.nav-overlay__close i { grid-area: 1 / 1; rotate: 45deg; }
+.nav-overlay__close i:last-child { rotate: -45deg; }
+.nav-overlay__links { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0.5rem; padding: 2rem 0; margin-inline-start: clamp(0rem, 10vw, 10rem); }
+.nav-overlay__link { display: block; width: fit-content; max-width: 100%; font-family: var(--font-display), serif; font-size: clamp(3rem, 7vw, 6rem); font-weight: 400; line-height: 1.12; letter-spacing: -0.03em; text-decoration: none; text-underline-offset: 0.1em; text-decoration-thickness: 1px; transition: color 200ms ease-out; }
+.nav-overlay__link:hover { color: var(--sand); text-decoration: underline; }
+.nav-overlay__bottom { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block-start: 1.2rem; border-block-start: 1px solid color-mix(in srgb, var(--sand) 24%, transparent); font-size: 0.95rem; }
+.nav-overlay__bottom > span { color: var(--sand); font-family: var(--font-display), serif; letter-spacing: 0.2em; }
+.nav-overlay__bottom a { text-decoration: none; }
+.nav-overlay__bottom a:hover { text-decoration: underline; }
+@keyframes nav-room-in { from { opacity: 0; clip-path: inset(0 0 100% 0); } to { opacity: 1; clip-path: inset(0); } }
+@media (max-width: 720px) {
+  .site-nav { gap: 0.5rem; height: 4.5rem; background: linear-gradient(180deg, rgb(11 8 5 / 72%), transparent); }
+  .site-nav__toggle, .nav-overlay__close { width: 2.75rem; height: 2.75rem; }
+  .nav-overlay { padding-block: 1rem 1.5rem; }
+  .nav-overlay__logo { height: 2.2rem; }
+  .nav-overlay__links { margin-inline-start: 0; gap: 1rem; }
+  .nav-overlay__link { font-size: clamp(2.75rem, 12vw, 4.5rem); }
+  .nav-overlay__image { object-fit: cover; object-position: 72% center; opacity: 0.38; }
+}
+@media (max-height: 560px) { .nav-overlay__link { font-size: clamp(2rem, 8vh, 3.5rem); } .nav-overlay__links { gap: 0.3rem; padding-block: 1rem; } }
+@media (prefers-reduced-motion: reduce) { .nav-overlay { animation: none; } }

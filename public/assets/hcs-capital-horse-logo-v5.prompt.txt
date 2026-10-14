@@ -1,0 +1,5 @@
+Mode: built-in image_gen; transparent_background: true
+Reference: hcs-capital-horse-logo-v4.png.
+Prompt: Precisely recolor the transparent HCS logo to harmonize with the warm dark brown landing page. Preserve artwork, horse face, uppercase serif HCS, floral placement, proportions, and transparency. Use subdued oxblood/burgundy roses (#6b111b) with warm rusty highlights, muted olive/moss foliage (#2b3b29), and warm parchment ivory (#e6dcc0 / #f5efda) with sand shading. Keep ivory readable and the horse face free of flowers. No background, extra text, or redesign.
+Generated source: exec-cceb4121-7e5f-4c2e-97c4-45360cba2b41.png.
+Saved as PNG and WebP for the landing page.

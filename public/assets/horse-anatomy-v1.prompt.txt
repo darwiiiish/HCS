@@ -1,0 +1,9 @@
+Use case: scientific-educational
+Asset type: premium landing-page section illustration on transparent background
+Primary request: Create a refined full-body side-profile illustration of a healthy dark bay horse standing calmly, facing right, for the HCS horse-monitoring website.
+Subject: one anatomically believable adult horse, entire body and hooves visible, elegant natural stance, clean silhouette.
+Style/medium: high-end editorial equestrian folio illustration combining finely rendered natural horse anatomy with restrained engraved linework and subtle painterly texture; humane, warm, sophisticated, not clinical.
+Composition/framing: landscape 3:2, horse centered with generous clear margin around ears, chest, barrel, legs, and tail; no crop; no labels or arrows because HTML overlays will provide callouts.
+Color palette: dark bay and warm umber horse, very restrained deep moss and oxblood tonal accents in the rendering, designed to sit on warm parchment (#f5efda).
+Lighting/mood: soft Mediterranean daylight, quiet and precise.
+Constraints: genuinely transparent background; no saddle, bridle, rider, stable, camera, wearable, device, text, labels, arrows, organs, bones, x-ray effect, glowing HUD, medical diagnosis imagery, logo, frame, or watermark. Preserve a clean readable silhouette and realistic equine proportions.

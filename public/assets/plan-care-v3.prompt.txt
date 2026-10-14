@@ -1,0 +1,6 @@
+Generated with the built-in ImageGen tool on 2026-10-14.
+Edit target: plan-care-v2.webp.
+
+Use case: precise-object-edit. Asset type: portrait photo for the HCS Care plan on an equestrian website. Replace only the woman grooming the horse with an adult male professional groom wearing practical muted olive equestrian work clothes and riding boots. Keep a natural, quiet grooming pose brushing the horse's shoulder, with realistic anatomy and hands. Preserve the same dark bay Arabian horse, its stance, size and position; preserve the limestone stable courtyard, wooden door, olive foliage, restrained red flowers, warm natural lighting, photographic style, portrait framing and aspect ratio. Change only the person. No text, logos, watermarks or added people or equipment.
+
+Converted to 1122 x 1402 WebP at quality 88 for the plan ledger.

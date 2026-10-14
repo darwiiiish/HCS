@@ -1,0 +1,5 @@
+Built-in image generation mode. Use case: photorealistic-natural.
+
+Premium equestrian website feature background, wide 16:9 photograph. One healthy dark bay Arabian horse stands calm in full-body side profile in center-right, clean silhouette against warm dark limestone stable courtyard wall at dusk. A single groom at extreme right gently places a hand on the horse's neck, mostly behind the horse. Left 42% stays dark, sparse and clear for website text. Amber overhead stable light, olive-brown Mediterranean atmosphere, very subtle red flowers near far edges, exquisite realistic coat texture, correct anatomy and four visible legs, cinematic editorial photography, gentle care moment. No overlaid words, graphics, logos, tack, extra horses, or overlapping people.
+
+The matching transparent horse layer and typographic light mask were derived from the generated photograph using the project's YOLO segmentation model.

@@ -1,0 +1,4 @@
+Mode: built-in image_gen; transparent_background: true
+Edit target: hcs-capital-horse-logo-v1.png
+
+Edit the supplied current main HCS website logo. Remove every rose, flower, bud, leaf and stem surrounding the horse head: the horse itself must stand alone as a clean ivory equestrian emblem like the original main logo. Preserve the horse face, upright ears, flowing mane contours, long tapered muzzle, ivory sculpted illustration style and the exact uppercase serif lettering "HCS". Keep the horse on the left and HCS to its right in the same compact horizontal lockup. Retain only the restrained botanical flourish above and around the HCS letters, away from the horse, similar to the original main lowercase logo. Keep the horse unobstructed with clear transparent space around it. Preserve the ivory, oxblood and muted olive palette and true transparent background. No extra text, background rectangle, frame, mockup or watermark. Entire logo comfortably within canvas.

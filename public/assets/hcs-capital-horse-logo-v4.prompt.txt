@@ -1,0 +1,4 @@
+Mode: built-in image_gen; transparent_background: true
+Source: approved uppercase HCS logo, exec-791e9fd5-c319-4d8f-922b-eec14afeef40.png.
+Prompt: Remove the dark background to actual transparent alpha. Preserve the ivory sculptural horse face, uppercase serif HCS lettering, and green foliage with red roses around the lettering. Keep the horse face free of flowers. Preserve artwork proportions and details; no redesign, extra text, or watermark. Deliver a tightly framed horizontal logo.
+Output: exec-e9d40a3b-e45c-46b1-8a80-4bff20d4c652.png, trimmed to transparent bounds and encoded as PNG and WebP for the landing page.

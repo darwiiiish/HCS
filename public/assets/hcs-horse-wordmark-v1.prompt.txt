@@ -1,0 +1,7 @@
+Use case: logo-brand
+Asset type: HCS wordmark concept
+Primary request: A single right-facing horse silhouette built from the exact uppercase letters HCS. The H forms the rear and hind legs, C the body/barrel, and S the arched neck and head.
+Style/medium: flat single-colour vector-style equestrian technology wordmark, with crisp, controlled curves and thick readable strokes.
+Color palette: deep oxblood mark on warm parchment.
+Constraints: H, C and S must remain immediately readable; no extra text, slogan, crest, border, shadow, gradient, photorealism, or watermark.
+Note: Generated brand concept. The supplied PNG includes a parchment background; redraw as SVG before production use if a transparent/recolourable mark is required.

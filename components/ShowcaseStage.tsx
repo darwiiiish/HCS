@@ -13,23 +13,14 @@ export default function ShowcaseStage({
 }) {
   return (
     <section className="watch-evidence" id="app" aria-labelledby="showcase-title">
-      <AppScreens dir={dir} />
-      <div className="watch-evidence__content">
+      <header className="watch-evidence__header">
         <p className="watch-evidence__brand">
-          <Image src="/assets/hcs-mark-v1.webp" alt="" aria-hidden="true" width={36} height={52} unoptimized />
+          <Image src="/assets/hcs-capital-horse-logo-v1.webp" alt="" aria-hidden="true" width={96} height={48} unoptimized />
           <span>{showcase.title}</span>
         </p>
-        <h2 id="showcase-title">{showcase.headline}</h2>
-        <p className="watch-evidence__promise">{showcase.promise}</p>
-        <p className="watch-evidence__description">{showcase.lede}</p>
-        <a className="watch-evidence__action" href="#contact">
-          <span>{showcase.action}</span>
-          <span aria-hidden="true">→</span>
-        </a>
-        <p className="watch-evidence__mobile-note">{showcase.mobileNote}</p>
-      </div>
-
-      <p className="watch-evidence__note">{showcase.note}</p>
+        <h2 id="showcase-title">{showcase.tagline}</h2>
+      </header>
+      <AppScreens dir={dir} />
     </section>
   );
 }

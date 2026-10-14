@@ -1,0 +1,3 @@
+Mode: built-in imagegen. Illustrative edit.
+Use case: lighting-weather
+Convert this exact normal photo of the white horse centered in the real plaster-walled stable into realistic monochrome infrared night vision. Preserve the white horse, its exact calm standing posture and centered position, all four grounded hooves, the exact worn plaster walls, hanging hay net, bedding, high corner camera perspective and framing. Neutral black and white CCTV tones, natural sensor grain, even infrared illumination, back doorway dark at night. Change lighting ONLY. No pawing or lifted leg, no brown horse, no new scenery, no words, no labels, no camera overlay, no watermark. Landscape 16:9.

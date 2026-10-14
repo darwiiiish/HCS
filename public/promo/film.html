@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HCS Film</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400;100,500;100,600;125,600&family=Bodoni+Moda:ital,wght@0,400;0,500;1,400&display=block" rel="stylesheet">
+<style>
+:root {
+  --night: #120d08; --night-deep: #0b0805; --parchment: #f5efda; --sand: #c8a679;
+  --honey: #d18b51; --oxblood: #6b111b; --cam: #b9d8b0; --alert: #ff5a4e;
+  --serif: "Bodoni Moda", serif; --sans: "Archivo", sans-serif; --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+body { color: var(--parchment); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+#stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--night-deep); }
+.scene { position: absolute; inset: 0; opacity: 0; overflow: hidden; }
+.fill { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.w { display: inline-block; white-space: pre; }
+.kicker { font: 600 15px/1 var(--sans); letter-spacing: .32em; text-transform: uppercase; color: var(--honey); }
+.serif { font-family: var(--serif); font-weight: 400; }
+.mono { font-family: var(--mono); }
+
+/* HUD */
+.hud { position: absolute; top: 56px; left: 72px; right: 72px; display: flex; justify-content: space-between; font: 500 18px/1 var(--mono); letter-spacing: .14em; color: var(--cam); text-transform: uppercase; }
+.rec { display: inline-flex; align-items: center; gap: 14px; }
+.rec i { width: 12px; height: 12px; border-radius: 50%; background: var(--alert); box-shadow: 0 0 14px var(--alert); }
+
+/* S1 */
+#s1 .bg { filter: brightness(.5) saturate(.8); }
+#s1 .shade { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 55%, transparent 20%, rgb(5 3 2 / 85%) 85%); }
+#s1 .line { position: absolute; left: 0; right: 0; top: 50%; translate: 0 -50%; text-align: center; font: 400 128px/1.05 var(--serif); letter-spacing: -.01em; }
+#s1 .line em { color: var(--sand); }
+
+/* S2 CCTV */
+#s2 .plate { position: absolute; top: 0; left: -300px; width: 2520px; height: 1080px; transform-origin: 50% 60%; }
+#s2 .plate img { position: absolute; inset: 0; width: 100%; height: 100%; }
+#s2 .box { position: absolute; border: 3px solid var(--c, var(--cam)); box-shadow: 0 0 0 1px rgb(0 0 0 / 40%), 0 0 30px color-mix(in srgb, var(--c, var(--cam)) 45%, transparent); }
+#s2 .box b { position: absolute; left: -3px; bottom: 100%; padding: 10px 14px; background: var(--c, var(--cam)); color: #0a0806; font: 700 22px/1 var(--mono); letter-spacing: .1em; white-space: nowrap; }
+#s2 .scan { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, rgb(0 0 0 / 18%) 0 2px, transparent 2px 4px); mix-blend-mode: multiply; }
+#s2 .tint { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, transparent 35%, rgb(0 0 0 / 75%)); }
+#s2 .alertframe { position: absolute; inset: 0; box-shadow: inset 0 0 0 6px var(--alert), inset 0 0 180px rgb(255 60 50 / 35%); opacity: 0; }
+#s2 .say { position: absolute; right: 120px; top: 150px; font: 400 120px/1 var(--serif); text-align: right; text-shadow: 0 6px 40px rgb(0 0 0 / 80%); }
+#s2 .say em { color: var(--alert); font-style: italic; }
+#s2 .track { position: absolute; left: 72px; right: 72px; bottom: 64px; height: 6px; background: rgb(185 216 176 / 18%); }
+#s2 .track span { position: absolute; top: 0; bottom: 0; }
+#s2 .tlabel { position: absolute; left: 72px; bottom: 90px; font: 500 18px/1 var(--mono); letter-spacing: .14em; color: var(--cam); }
+
+/* S3 Alert */
+#s3 .bg { filter: blur(26px) brightness(.32) saturate(.6); scale: 1.15; }
+#s3 .copy { position: absolute; left: 150px; top: 50%; translate: 0 -50%; width: 860px; }
+#s3 .copy h2 { margin-top: 34px; font: 400 168px/.95 var(--serif); letter-spacing: -.02em; }
+#s3 .copy h2 em { color: var(--honey); }
+#s3 .copy p { margin-top: 40px; font: 400 30px/1.4 var(--sans); color: rgb(245 239 218 / 72%); max-width: 640px; }
+.phone { position: absolute; right: 230px; top: 90px; width: 452px; height: 920px; border-radius: 68px; background: #0a0907; border: 2px solid #3a3229; box-shadow: 0 0 0 10px #17130f, 0 60px 120px rgb(0 0 0 / 70%), 0 0 140px rgb(209 139 81 / 18%); overflow: hidden; }
+.phone .scr { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 0%, #2a2018, #0b0907 70%); }
+.phone .island { position: absolute; top: 18px; left: 50%; translate: -50% 0; width: 130px; height: 36px; border-radius: 20px; background: #000; }
+.phone .clock { position: absolute; top: 110px; left: 0; right: 0; text-align: center; font: 300 128px/1 var(--sans); font-stretch: 100%; letter-spacing: -.02em; }
+.phone .date { position: absolute; top: 88px; left: 0; right: 0; text-align: center; font: 500 22px/1 var(--sans); color: rgb(245 239 218 / 70%); }
+.notif { position: absolute; left: 18px; right: 18px; top: 300px; padding: 22px 22px 24px; border-radius: 30px; background: rgb(38 31 25 / 92%); border: 1px solid rgb(245 239 218 / 10%); box-shadow: 0 20px 50px rgb(0 0 0 / 50%); }
+.notif .hd { display: flex; align-items: center; gap: 12px; font: 600 17px/1 var(--sans); letter-spacing: .06em; color: rgb(245 239 218 / 70%); text-transform: uppercase; }
+.notif .hd img { width: 34px; height: 34px; border-radius: 9px; background: #1a120c; object-fit: contain; padding: 3px; }
+.notif .hd span:last-child { margin-left: auto; text-transform: none; letter-spacing: 0; font-weight: 400; }
+.notif h4 { margin-top: 16px; font: 600 27px/1.2 var(--sans); }
+.notif p { margin-top: 8px; font: 400 21px/1.38 var(--sans); color: rgb(245 239 218 / 78%); }
+.notif .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--alert); margin-right: 8px; }
+.clip { position: absolute; left: 18px; right: 18px; top: 590px; height: 238px; border-radius: 24px; overflow: hidden; border: 1px solid rgb(245 239 218 / 12%); }
+.clip img { width: 100%; height: 100%; object-fit: cover; object-position: 48% 70%; }
+.clip .cbox { position: absolute; border: 2px solid var(--alert); }
+.clip .play { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 74px; height: 74px; border-radius: 50%; background: rgb(245 239 218 / 92%); }
+.clip .play::after { content: ""; position: absolute; left: 30px; top: 23px; border-left: 22px solid #120d08; border-top: 14px solid transparent; border-bottom: 14px solid transparent; }
+.clip .cap { position: absolute; left: 16px; bottom: 14px; font: 600 15px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; }
+.btn { position: absolute; left: 18px; right: 18px; top: 846px; height: 50px; border-radius: 25px; background: var(--honey); color: #1d1912; font: 600 19px/50px var(--sans); text-align: center; }
+
+/* S4 brand */
+#s4 { background: radial-gradient(ellipse at 50% 46%, #2a1c12 0%, var(--night) 45%, #050302 100%); }
+#s4 .roses { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .55; }
+#s4 .mark { position: absolute; left: 50%; top: 150px; width: 300px; translate: -50% 0; filter: drop-shadow(0 0 60px rgb(255 220 170 / 40%)); }
+#s4 .word { position: absolute; left: 0; right: 0; top: 600px; text-align: center; font: 400 150px/1 var(--serif); color: var(--sand); }
+#s4 .rule { position: absolute; left: 50%; top: 800px; height: 1px; width: 520px; translate: -50% 0; background: linear-gradient(90deg, transparent, var(--sand), transparent); }
+#s4 .tag { position: absolute; left: 0; right: 0; top: 836px; text-align: center; font: italic 400 44px/1 var(--serif); color: var(--parchment); }
+
+/* Browser frame scenes */
+.persp { position: absolute; inset: 0; perspective: 2200px; }
+.browser { position: absolute; left: 50%; top: 50%; width: 1600px; height: 950px; margin: -475px 0 0 -800px; border-radius: 18px; overflow: hidden; background: #0e0b08; border: 1px solid rgb(245 239 218 / 14%); box-shadow: 0 80px 160px rgb(0 0 0 / 75%), 0 0 0 1px rgb(0 0 0 / 60%), 0 0 200px rgb(209 139 81 / 12%); transform-style: preserve-3d; }
+.browser .bar { height: 50px; display: flex; align-items: center; gap: 10px; padding: 0 20px; background: #1a1510; border-bottom: 1px solid rgb(245 239 218 / 8%); }
+.browser .bar i { width: 13px; height: 13px; border-radius: 50%; background: #3b3128; }
+.browser .bar .url { margin: 0 auto; width: 520px; height: 30px; border-radius: 15px; background: #0f0c09; color: rgb(245 239 218 / 55%); font: 500 15px/30px var(--sans); text-align: center; letter-spacing: .04em; }
+.browser video { display: block; width: 1600px; height: 900px; object-fit: cover; }
+.bg-night { background: radial-gradient(ellipse at 50% 30%, #2b1d12 0%, var(--night) 50%, #040302 100%); }
+.cap { position: absolute; font: 400 92px/1 var(--serif); letter-spacing: -.01em; }
+.cap em { color: var(--honey); }
+
+#s6 .steps { position: absolute; left: 120px; top: 50%; translate: 0 -50%; width: 640px; }
+#s6 .step { padding: 34px 0; border-top: 1px solid rgb(245 239 218 / 18%); }
+#s6 .step:last-child { border-bottom: 1px solid rgb(245 239 218 / 18%); }
+#s6 .step .n { font: italic 400 34px/1 var(--serif); color: var(--honey); }
+#s6 .step h3 { display: inline; margin-left: 18px; font: 400 64px/1 var(--serif); }
+#s6 .step p { margin-top: 14px; font: 400 25px/1.4 var(--sans); color: rgb(245 239 218 / 68%); }
+#s6 .step .bar2 { height: 2px; margin-top: 18px; background: var(--honey); transform-origin: 0 0; }
+
+#s8 .hw { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#s8 .ink { position: absolute; inset: 0; background: linear-gradient(90deg, rgb(5 4 3) 0 34%, transparent 58%); }
+
+/* S9 end */
+#s9 .bg { filter: brightness(.55); }
+#s9 .shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgb(8 6 4 / 92%) 0%, rgb(8 6 4 / 55%) 50%, rgb(8 6 4 / 20%) 100%); }
+#s9 .lines { position: absolute; left: 140px; top: 330px; font: 400 104px/1.05 var(--serif); letter-spacing: -.015em; }
+#s9 .lines .b { color: var(--sand); font-style: italic; }
+#s9 .lock { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+#s9 .lock img { position: absolute; left: 50%; top: 170px; width: 190px; translate: -50% 0; filter: drop-shadow(0 0 50px rgb(255 220 170 / 35%)); }
+#s9 .lock .nm { position: absolute; left: 0; right: 0; top: 500px; text-align: center; font: 400 112px/1 var(--serif); color: var(--sand); }
+#s9 .lock .tg { position: absolute; left: 0; right: 0; top: 650px; text-align: center; font: italic 400 46px/1 var(--serif); }
+#s9 .lock .cta { position: absolute; left: 50%; top: 760px; translate: -50% 0; padding: 0 46px; height: 72px; border-radius: 36px; background: var(--honey); color: #1d1912; font: 600 26px/72px var(--sans); letter-spacing: .02em; }
+#s9 .lock .fine { position: absolute; left: 0; right: 0; top: 900px; text-align: center; font: 600 16px/1 var(--sans); letter-spacing: .3em; text-transform: uppercase; color: rgb(245 239 218 / 55%); }
+
+/* global finish */
+#vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 50%, transparent 55%, rgb(0 0 0 / 55%) 100%); z-index: 50; }
+#grain { position: absolute; inset: -120px; pointer-events: none; z-index: 51; opacity: .09; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>"); }
+#black { position: absolute; inset: 0; background: #000; z-index: 60; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- S1: the night -->
+  <section class="scene" id="s1">
+    <video class="fill bg" id="v1" src="/assets/stall-night.mp4" muted preload="auto" playsinline></video>
+    <div class="shade"></div>
+    <div class="hud"><span class="rec"><i></i>Rec · Cam 01 · Stall 4</span><span id="clock1">02:14:00</span></div>
+    <div class="line" id="l1a">It’s 2:14 a.m.</div>
+    <div class="line" id="l1b">You’re <em>asleep.</em></div>
+  </section>
+
+  <!-- S2: the camera sees -->
+  <section class="scene" id="s2">
+    <div class="plate" id="plate">
+      <img id="im-stand" src="/assets/hero-cam-standing-cctv-v2.webp" alt="">
+      <img id="im-lie" src="/assets/hero-cam-lying-cctv-v2.webp" alt="">
+      <img id="im-roll" src="/assets/hero-cam-rolling-cctv-v2.webp" alt="">
+      <div class="box" id="box"><b id="boxl">STANDING 0.90</b></div>
+    </div>
+    <div class="scan"></div>
+    <div class="tint"></div>
+    <div class="alertframe" id="af"></div>
+    <div class="hud"><span class="rec"><i></i>Rec · Cam 01 · Stall 4</span><span id="clock2">02:14:05</span></div>
+    <div class="tlabel" id="tl">BEHAVIOUR · STANDING</div>
+    <div class="track" id="track"></div>
+    <div class="say" id="say2">Your horse<br><em>isn’t.</em></div>
+  </section>
+
+  <!-- S3: the alert -->
+  <section class="scene" id="s3">
+    <img class="fill bg" src="/assets/hero-cam-rolling-cctv-v2.webp" alt="">
+    <div class="copy">
+      <div class="kicker" id="k3">The first sign, not the morning after</div>
+      <h2 id="h3">HCS is <em>there.</em></h2>
+      <p id="p3">It watches your stable camera all night and tells you what matters, with the clip that shows it.</p>
+    </div>
+    <div class="phone" id="phone">
+      <div class="scr"></div>
+      <div class="island"></div>
+      <div class="date">Monday, 28 April</div>
+      <div class="clock" id="pclock">2:14</div>
+      <div class="notif" id="notif">
+        <div class="hd"><img src="/assets/hcs-mark-v1.png" alt=""><span>HCS · Stall 4</span><span>now</span></div>
+        <h4><span class="dot"></span>Rolling, again and again</h4>
+        <p>Your horse has gone down and rolled repeatedly since 02:09. Go and check on them.</p>
+      </div>
+      <div class="clip" id="clip">
+        <img src="/assets/hero-cam-rolling-cctv-v2.webp" alt="">
+        <div class="cbox" style="left:18%;top:34%;width:52%;height:58%"></div>
+        <div class="play"></div>
+        <div class="cap">Watch the clip</div>
+      </div>
+      <div class="btn" id="pbtn">View clip</div>
+    </div>
+  </section>
+
+  <!-- S4: brand -->
+  <section class="scene" id="s4">
+    <img class="roses" src="/assets/preloader-frame-wide-v2.webp" alt="">
+    <img class="mark" id="mark4" src="/assets/hcs-mark-v1.png" alt="">
+    <div class="word" id="word4"><span class="w">H</span><span class="w">C</span><span class="w">S</span></div>
+    <div class="rule" id="rule4"></div>
+    <div class="tag" id="tag4">Be there, even when you can’t.</div>
+  </section>
+
+  <!-- S5: landing hero -->
+  <section class="scene bg-night" id="s5">
+    <div class="persp"><div class="browser" id="br5"><div class="bar"><i></i><i></i><i></i><div class="url">hcs · horse care, watched</div></div><video id="v5" src="/promo/hero.mp4" muted preload="auto"></video></div></div>
+  </section>
+
+  <!-- S6: watch notice alert -->
+  <section class="scene bg-night" id="s6">
+    <div class="persp"><div class="browser" id="br6"><div class="bar"><i></i><i></i><i></i><div class="url">hcs · from the stable to you</div></div><video id="v6" src="/promo/flow.mp4" muted preload="auto"></video></div></div>
+    <div class="steps">
+      <div class="step"><span class="n">01</span><h3>Watch</h3><p>A stable camera watches your horse, day and night.</p><div class="bar2"></div></div>
+      <div class="step"><span class="n">02</span><h3>Notice</h3><p>HCS spots repeated patterns like pawing or rolling.</p><div class="bar2"></div></div>
+      <div class="step"><span class="n">03</span><h3>Alert</h3><p>You get the moment that needs you, with the clip.</p><div class="bar2"></div></div>
+    </div>
+  </section>
+
+  <!-- S7: evidence -->
+  <section class="scene bg-night" id="s7">
+    <div class="persp"><div class="browser" id="br7"><div class="bar"><i></i><i></i><i></i><div class="url">hcs · the night’s evidence</div></div><video id="v7" src="/promo/evidence.mp4" muted preload="auto"></video></div></div>
+    <div class="cap" id="cap7" style="left:0;right:0;bottom:44px;text-align:center;font-size:76px">Every alert carries <em>its clip.</em></div>
+  </section>
+
+  <!-- S8: hardware -->
+  <section class="scene" id="s8">
+    <video class="hw" id="v8" src="/promo/hardware.mp4" muted preload="auto"></video>
+    <div class="ink"></div>
+    <div class="cap" id="cap8" style="left:120px;bottom:150px;font-size:104px;line-height:1.02">One camera.<br><em>All night.</em></div>
+  </section>
+
+  <!-- S9: end -->
+  <section class="scene" id="s9">
+    <img class="fill bg" id="bg9" src="/assets/hero-arabian-ultrawide-21x9-v4-clean.png" alt="">
+    <div class="shade" id="shade9"></div>
+    <div class="lines" id="lines9"><div id="l9a">Everything that happens<br>to your horse,</div><div class="b" id="l9b">even when you’re not there.</div></div>
+    <div class="lock" id="lock9">
+      <img src="/assets/hcs-mark-v1.png" alt="">
+      <div class="nm">HCS</div>
+      <div class="tg">Be there, even when you can’t.</div>
+      <div class="cta">Talk to us</div>
+      <div class="fine">Stable camera monitoring · In development</div>
+    </div>
+  </section>
+
+  <div id="vig"></div>
+  <div id="grain"></div>
+  <div id="black"></div>
+</div>
+
+<script>
+const DURATION = 42;
+const $ = (s) => document.querySelector(s);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const eOut = (t) => 1 - Math.pow(1 - t, 3);
+const eOut5 = (t) => 1 - Math.pow(1 - t, 5);
+const eIO = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const eBack = (t) => { const c = 1.5; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+// scene visibility: fade in over fi, out over fo
+const vis = (t, a, b, fi = .35, fo = .35) => Math.min(prog(t, a, a + fi), 1 - prog(t, b - fo, b));
+const set = (el, o) => Object.assign(el.style, o);
+
+// split text into word spans for staggered reveals
+function words(el) {
+  const out = [];
+  const walk = (node) => {
+    [...node.childNodes].forEach((c) => {
+      if (c.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        c.textContent.split(/(\s+)/).forEach((p) => {
+          if (!p) return;
+          if (/^\s+$/.test(p)) { frag.appendChild(document.createTextNode(p)); return; }
+          const s = document.createElement("span"); s.className = "w"; s.textContent = p; frag.appendChild(s); out.push(s);
+        });
+        node.replaceChild(frag, c);
+      } else if (c.nodeType === 1 && c.tagName !== "BR") walk(c);
+    });
+  };
+  walk(el); return out;
+}
+function reveal(ws, t, start, step = .09, dur = .7, dy = 40) {
+  ws.forEach((w, i) => {
+    const p = eOut(prog(t, start + i * step, start + i * step + dur));
+    set(w, { opacity: p, transform: `translateY(${(1 - p) * dy}px)`, filter: `blur(${(1 - p) * 10}px)` });
+  });
+}
+const W = {
+  l1a: words($("#l1a")), l1b: words($("#l1b")), say2: words($("#say2")),
+  h3: words($("#h3")), p3: words($("#p3")), tag4: words($("#tag4")),
+  l9a: words($("#l9a")), l9b: words($("#l9b")), cap7: words($("#cap7")), cap8: words($("#cap8")),
+};
+
+// CCTV boxes in plate fractions (from the site's measured boxes)
+const BOX = { standing: [0.3457, 0.2225, 0.642, 0.8941], lying: [0.2382, 0.5465, 0.7473, 0.9287], rolling: [0.2945, 0.4146, 0.7324, 0.8933] };
+const PW = 2520, PH = 1080;
+const segs = [["standing", 0, .30], ["lying", .30, .52], ["rolling", .52, 1]];
+const COL = { standing: "#b9d8b0", lying: "#c8a679", rolling: "#ff5a4e" };
+$("#track").innerHTML = segs.map(([k, a, b]) => `<span data-k="${k}" style="left:${a * 100}%;width:0;background:${COL[k]}"></span>`).join("");
+
+const videos = [["#v1", 0, 1], ["#v5", 17.2, 1], ["#v6", 22, 1], ["#v7", 27, 1], ["#v8", 31, 1]].map(([s, at, rate]) => ({ el: $(s), at, rate }));
+
+function render(t) {
+  // ---------- S1 [0, 4.7] ----------
+  {
+    const s = $("#s1"); const o = vis(t, 0, 4.7, .8, .5); s.style.opacity = o;
+    $("#s1 .bg").style.transform = `scale(${lerp(1.12, 1.0, eOut(prog(t, 0, 4.7)))})`;
+    $("#clock1").textContent = `02:14:${String(Math.floor(t) % 60).padStart(2, "0")}`;
+    reveal(W.l1a, t, .7, .12, .9, 30);
+    $("#l1a").style.opacity = 1 - prog(t, 2.4, 2.8);
+    reveal(W.l1b, t, 2.75, .14, .9, 30);
+    $("#s1 .rec i").style.opacity = Math.floor(t * 1.6) % 2 ? .25 : 1;
+  }
+  // ---------- S2 [4.5, 9.2] CCTV ----------
+  {
+    const a = 4.5, u = t - a; const s = $("#s2"); s.style.opacity = vis(t, a, 9.2, .4, .45);
+    const zoom = lerp(1.0, 1.16, eIO(prog(u, 0, 4.7)));
+    $("#plate").style.transform = `scale(${zoom}) translateX(${lerp(0, -40, eIO(prog(u, 0, 4.7)))}px)`;
+    const xl = prog(u, 1.2, 1.5), xr = prog(u, 2.2, 2.45);
+    $("#im-lie").style.opacity = xl; $("#im-roll").style.opacity = xr;
+    let bx = BOX.standing.map((v, i) => lerp(v, BOX.lying[i], eIO(xl)));
+    bx = bx.map((v, i) => lerp(v, BOX.rolling[i], eIO(xr)));
+    const state = xr > .5 ? "rolling" : xl > .5 ? "lying" : "standing";
+    const conf = { standing: "0.90", lying: "0.84", rolling: "0.91" }[state];
+    const draw = eOut5(prog(u, .35, 1.0));
+    const box = $("#box");
+    const cx = (bx[0] + bx[2]) / 2 * PW, cy = (bx[1] + bx[3]) / 2 * PH, bw = (bx[2] - bx[0]) * PW, bh = (bx[3] - bx[1]) * PH;
+    const sc = lerp(1.25, 1, draw);
+    set(box, { left: cx - bw * sc / 2 + "px", top: cy - bh * sc / 2 + "px", width: bw * sc + "px", height: bh * sc + "px", opacity: draw }); box.style.setProperty("--c", COL[state]);
+    const pulse = state === "rolling" ? .5 + .5 * Math.sin(u * 14) : 0;
+    $("#boxl").textContent = `${state.toUpperCase()} ${conf}`;
+    $("#af").style.opacity = state === "rolling" ? (.35 + .5 * pulse) * (1 - prog(u, 4.2, 4.7)) : 0;
+    $("#clock2").textContent = `02:14:${String(5 + Math.floor(u * 2)).padStart(2, "0")}`;
+    $("#tl").textContent = `BEHAVIOUR · ${state.toUpperCase()}${state === "rolling" ? " · REPEATED" : ""}`;
+    $("#tl").style.color = COL[state];
+    const tp = prog(u, .2, 4.4);
+    $("#track").querySelectorAll("span").forEach((sp) => {
+      const [, s0, s1] = segs.find((x) => x[0] === sp.dataset.k);
+      sp.style.width = clamp(tp - s0, 0, s1 - s0) * 100 + "%";
+    });
+    reveal(W.say2, t, a + 2.75, .16, .8, 50);
+    $("#s2 .rec i").style.opacity = Math.floor(t * 1.6) % 2 ? .25 : 1;
+  }
+  // ---------- S3 [9.0, 13.6] Alert ----------
+  {
+    const a = 9.0, u = t - a; const s = $("#s3"); s.style.opacity = vis(t, a, 13.6, .4, .45);
+    const pr = eOut5(prog(u, 0, 1.0));
+    set($("#phone"), { transform: `translateY(${(1 - pr) * 260}px) rotate(${(1 - pr) * 6}deg)`, opacity: pr });
+    const n = eBack(prog(u, .75, 1.3));
+    set($("#notif"), { transform: `translateY(${(1 - n) * -160}px) scale(${lerp(.9, 1, n)})`, opacity: prog(u, .75, 1.0) });
+    $("#pclock").style.opacity = lerp(1, .35, prog(u, .8, 1.3));
+    const c = eOut5(prog(u, 1.7, 2.4));
+    set($("#clip"), { opacity: c, transform: `translateY(${(1 - c) * 40}px)` });
+    $("#pbtn").style.opacity = eOut(prog(u, 2.2, 2.7));
+    $("#k3").style.opacity = eOut(prog(u, 1.4, 2.0));
+    reveal(W.h3, t, a + 1.6, .18, .9, 60);
+    reveal(W.p3, t, a + 2.5, .025, .6, 16);
+  }
+  // ---------- S4 [13.4, 17.6] Brand ----------
+  {
+    const a = 13.4, u = t - a; const s = $("#s4"); s.style.opacity = vis(t, a, 17.6, .5, .5);
+    const m = eOut(prog(u, .2, 1.6));
+    set($("#mark4"), { opacity: m, transform: `scale(${lerp(1.25, 1, m)})`, filter: `blur(${(1 - m) * 18}px) drop-shadow(0 0 ${60 + 30 * Math.sin(u * 2)}px rgb(255 220 170 / 40%))` });
+    $("#s4 .roses").style.transform = `scale(${lerp(1.08, 1, eOut(prog(u, 0, 4.2)))})`;
+    [...$("#word4").children].forEach((w, i) => {
+      const p = eOut5(prog(u, .9 + i * .14, 1.9 + i * .14));
+      set(w, { opacity: p, transform: `translateY(${(1 - p) * 30}px)`, filter: `blur(${(1 - p) * 8}px)` });
+    });
+    $("#word4").style.letterSpacing = lerp(.5, .14, eOut(prog(u, .9, 2.6))) + "em";
+    $("#rule4").style.transform = `scaleX(${eOut(prog(u, 1.6, 2.5))})`;
+    reveal(W.tag4, t, a + 2.0, .1, .8, 20);
+  }
+  // ---------- S5 [17.4, 22.3] Landing hero ----------
+  {
+    const a = 17.4, u = t - a; $("#s5").style.opacity = vis(t, a, 22.3, .5, .4);
+    const p = eOut5(prog(u, 0, 2.2));
+    set($("#br5"), { transform: `translateY(${lerp(220, 0, p)}px) rotateX(${lerp(28, 0, p)}deg) rotateY(${lerp(-10, 0, p)}deg) scale(${lerp(.72, .9, p) + .06 * eIO(prog(u, 2.2, 4.9))})` });
+  }
+  // ---------- S6 [22.1, 27.3] Flow ----------
+  {
+    const a = 22.1, u = t - a; $("#s6").style.opacity = vis(t, a, 27.3, .4, .4);
+    const p = eOut5(prog(u, 0, 1.4));
+    set($("#br6"), { transform: `translateX(${lerp(0, 330, p)}px) rotateY(${lerp(0, -16, p)}deg) scale(${lerp(.9, .66, p)})` });
+    document.querySelectorAll("#s6 .step").forEach((st, i) => {
+      const q = eOut(prog(u, .7 + i * .7, 1.5 + i * .7));
+      set(st, { opacity: q, transform: `translateX(${(1 - q) * -50}px)` });
+      st.querySelector(".bar2").style.transform = `scaleX(${eIO(prog(u, 1.0 + i * .7, 2.2 + i * .7))})`;
+    });
+  }
+  // ---------- S7 [27.1, 31.3] Evidence ----------
+  {
+    const a = 27.1, u = t - a; $("#s7").style.opacity = vis(t, a, 31.3, .4, .45);
+    const p = eIO(prog(u, 0, 4.2));
+    set($("#br7"), { transform: `translateY(${lerp(-10, -60, p)}px) scale(${lerp(.82, .9, p)}) rotateX(${lerp(8, 0, eOut(prog(u, 0, 1.5)))}deg)` });
+    reveal(W.cap7, t, a + .8, .1, .8, 30);
+  }
+  // ---------- S8 [31.1, 35.6] Hardware ----------
+  {
+    const a = 31.1, u = t - a; $("#s8").style.opacity = vis(t, a, 35.6, .4, .5);
+    const r = eOut5(prog(u, 0, 1.2));
+    set($("#v8"), { clipPath: `circle(${lerp(8, 120, r)}% at 72% 55%)`, transform: `scale(${lerp(1.18, 1.05, eOut(prog(u, 0, 4.5)))}) translateX(${lerp(0, 120, eOut(prog(u, 0, 1)))}px)` });
+    reveal(W.cap8, t, a + .9, .14, .9, 40);
+  }
+  // ---------- S9 [35.4, 42] End ----------
+  {
+    const a = 35.4, u = t - a; $("#s9").style.opacity = vis(t, a, 99, .6, .1);
+    $("#bg9").style.transform = `scale(${lerp(1.04, 1.14, prog(u, 0, 6.6))})`;
+    reveal(W.l9a, t, a + .4, .08, .9, 30);
+    reveal(W.l9b, t, a + 1.3, .1, .9, 30);
+    const swap = eIO(prog(u, 3.0, 3.8));
+    set($("#lines9"), { opacity: 1 - swap, transform: `translateY(${-swap * 40}px)` });
+    set($("#shade9"), { background: `linear-gradient(90deg, rgb(8 6 4 / ${92}%) 0%, rgb(8 6 4 / ${55 + 35 * swap}%) 50%, rgb(8 6 4 / ${20 + 65 * swap}%) 100%)` });
+    const lk = $("#lock9"); lk.style.opacity = prog(u, 3.4, 3.9);
+    [...lk.children].forEach((el, i) => {
+      const q = eOut5(prog(u, 3.4 + i * .18, 4.3 + i * .18));
+      el.style.opacity = q;
+      el.style.transform = `translateY(${(1 - q) * 30}px)`;
+    });
+  }
+  // global
+  $("#black").style.opacity = 1 - prog(t, 0, .6) + prog(t, DURATION - .5, DURATION);
+  const g = Math.floor(t * 24);
+  $("#grain").style.transform = `translate(${(g * 37) % 100 - 50}px, ${(g * 53) % 100 - 50}px)`;
+}
+
+// deterministic seek for frame-by-frame capture
+window.seek = async (t) => {
+  render(t);
+  await Promise.all(videos.map(({ el, at, rate }) => {
+    const want = clamp((t - at) * rate, 0, (el.duration || 99) - .05);
+    if (Math.abs(el.currentTime - want) < 1e-3) return;
+    return new Promise((r) => { el.addEventListener("seeked", r, { once: true }); el.currentTime = want; });
+  }));
+};
+window.ready = (async () => {
+  await document.fonts.ready;
+  await Promise.all([...document.images].map((i) => i.complete ? 0 : new Promise((r) => (i.onload = i.onerror = r))));
+  await Promise.all(videos.map(({ el }) => el.readyState >= 2 ? 0 : new Promise((r) => el.addEventListener("loadeddata", r, { once: true }))));
+  return true;
+})();
+
+// live preview: ?t=12 to hold a frame, otherwise loop in real time
+const q = new URLSearchParams(location.search);
+if (!q.has("render")) {
+  window.ready.then(() => {
+    if (q.has("t")) { window.seek(+q.get("t")); return; }
+    const t0 = performance.now();
+    const tick = () => { render(((performance.now() - t0) / 1000) % DURATION); requestAnimationFrame(tick); };
+    videos.forEach(({ el }) => el.play());
+    tick();
+  });
+}
+</script>
+</body>
+</html>

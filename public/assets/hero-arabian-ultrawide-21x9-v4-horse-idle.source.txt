@@ -1,0 +1,10 @@
+Source: two kie.ai kling-3.0/video clips (mode std, sound off), played back to back as one 8s loop:
+  1. 5s idle, taskId 6552c9565897382ef65942c65e09007a
+  2. 3s head turn and return, taskId 1dc71967625a0611418e531d464f1611 (prompt: body/legs/tail still,
+     head turns to the side, ears swivel forward, head returns to the exact starting pose)
+Input: hero-arabian-ultrawide-21x9-v4.png cropped x=200..1660 (1460x821), used as both first and last frame.
+Prompt: locked-off tripod shot, bay Arabian stallion in relaxed idle; tail swish, ear flicks, slight head turn,
+        returns to starting pose for a seamless loop; lighting and background unchanged.
+Post: upscaled 1280x720 -> 1460x821, each clip's first/last 8 frames eased onto the shared frame 0, alpha = v4-horse.png cutout where static,
+      yolo11m-seg horse mask where moving (see .build.py). Placed on a 1916x822 transparent canvas (1 extra row).
+Clean plate (-clean.png): v4 plate with the horse pixels the clip reveals replaced by the clip's own background.

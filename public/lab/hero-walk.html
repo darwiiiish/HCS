@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HCS Hero Walk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;500&family=Archivo:wght@400;500&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<!--
+  Prototype. The hero horse walks off right, the wordmark stands alone, he walks back in from
+  the left and settles into the portrait pose. Layers match the live hero (HorseReveal):
+  horse-free plate, wordmark, VP9-alpha horse. Built by design-work/hero-walk/build.py from
+  a Hailuo 3 Max exit clip and a Seedance 2.0 Mini enter clip (OpenRouter).
+  ?v=idle compares the current breathing loop on the current plate.
+-->
+<style>
+:root{--night:#120d08;--honey:#d18b51;--parchment:#f5efda;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--night);color:var(--parchment);font-family:"Archivo",system-ui,sans-serif}
+.hero{position:relative;height:100vh;overflow:hidden;isolation:isolate}
+.layer{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.plate{z-index:1}
+.mark{position:absolute;z-index:2;inset:0;display:flex;align-items:center;justify-content:center;padding-inline-start:.08em;
+  font-family:"Bodoni Moda",serif;font-size:clamp(9rem,29vw,34rem);font-weight:400;line-height:1;letter-spacing:.08em;color:transparent;opacity:.9;transform:translateY(-4%);
+  background:radial-gradient(ellipse 48% 100% at 50% 6%,#f7dca6 0%,#e2a966 36%,#a86c36 72%,#6a4322 100%);-webkit-background-clip:text;background-clip:text;
+  -webkit-mask:url(/assets/hero-wall-texture-mask.png) center/cover no-repeat;mask:url(/assets/hero-wall-texture-mask.png) center/cover no-repeat;pointer-events:none;user-select:none}
+.horse{z-index:3;filter:drop-shadow(-1.2vw .6vw 1.4vw rgb(0 0 0/60%))}
+.hero::after{position:absolute;z-index:4;inset:0;background:linear-gradient(90deg,rgb(18 13 8/56%),transparent 32%,transparent 70%,rgb(18 13 8/48%));pointer-events:none;content:""}
+.bar{position:fixed;z-index:10;inset:auto 16px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-radius:10px;
+  background:rgb(18 13 8/72%);backdrop-filter:blur(8px);font:12px/1.2 var(--mono)}
+.bar button,.bar a{padding:6px 10px;border:1px solid rgb(245 239 218/25%);border-radius:6px;background:none;color:inherit;font:inherit;text-decoration:none;cursor:pointer}
+.bar button[aria-pressed=true]{border-color:var(--honey);color:var(--honey)}
+.bar input{flex:1;min-width:120px;accent-color:var(--honey)}
+.bar output{min-width:9ch;text-align:end}
+</style>
+</head>
+<body>
+<section class="hero">
+  <img class="layer plate" id="plate" src="/assets/hero-arabian-ultrawide-21x9-v4-walk-clean.png" alt="">
+  <span class="mark" aria-hidden="true"><span>H</span><span>C</span><span>S</span></span>
+  <video class="layer horse" id="v" src="/assets/hero-arabian-ultrawide-21x9-v4-horse-walk.webm"
+         poster="/assets/hero-arabian-ultrawide-21x9-v4-horse.png" muted loop playsinline autoplay></video>
+</section>
+<div class="bar">
+  <button id="play" aria-pressed="true">pause</button>
+  <button data-rate="1" aria-pressed="true">1×</button>
+  <button data-rate="0.5" aria-pressed="false">0.5×</button>
+  <button data-rate="0.25" aria-pressed="false">0.25×</button>
+  <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Scrub">
+  <output id="t">0.00s</output>
+  <a id="swap" href="?v=idle">compare: current idle</a>
+</div>
+<script>
+  const v = document.getElementById("v"), scrub = document.getElementById("scrub"), out = document.getElementById("t"), play = document.getElementById("play");
+  if (new URLSearchParams(location.search).get("v") === "idle") {
+    v.src = "/assets/hero-arabian-ultrawide-21x9-v4-horse-idle.webm";
+    document.getElementById("plate").src = "/assets/hero-arabian-ultrawide-21x9-v4-clean.png";
+    const swap = document.getElementById("swap"); swap.href = "?"; swap.textContent = "compare: new walk";
+  }
+  play.onclick = () => { v.paused ? v.play() : v.pause(); };
+  v.onplay = v.onpause = () => { play.textContent = v.paused ? "play" : "pause"; play.setAttribute("aria-pressed", !v.paused); };
+  document.querySelectorAll("[data-rate]").forEach(b => b.onclick = () => {
+    v.playbackRate = +b.dataset.rate;
+    document.querySelectorAll("[data-rate]").forEach(o => o.setAttribute("aria-pressed", o === b));
+  });
+  scrub.oninput = () => { v.pause(); v.currentTime = scrub.value / 1000 * (v.duration || 0); };
+  (function tick() {
+    if (v.duration) { out.textContent = v.currentTime.toFixed(2) + "s"; if (!v.paused) scrub.value = v.currentTime / v.duration * 1000; }
+    requestAnimationFrame(tick);
+  })();
+</script>
+</body>
+</html>

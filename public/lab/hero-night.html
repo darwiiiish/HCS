@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HCS Hero Night</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;1,400&family=Archivo:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<!--
+  Prototype. The hero horse, then the same horse through the stall camera across one night.
+  Camera frames are generated twins of the hero portrait (hero-ir-*.png, kie.ai gpt-image-2).
+  Every box and label is posture6-colic-yolo26s output run on those frames (hero-night-boxes.json).
+    ?mode=hover   hover the horse and the camera takes over (default)
+    ?mode=scroll  scroll scrubs through the night
+    ?mode=idle    stay still and the night plays by itself
+    ?mode=lens    the cursor is the camera
+-->
+<style>
+:root{--night:#0b0805;--parchment:#f5efda;--sand:#c8a679;--honey:#d18b51;--oxblood:#6b111b;--cam:#b9d8b0;--cam-dim:#6f8f6a;--alert:#ff5a4e;
+  --serif:"Bodoni Moda",Georgia,serif;--sans:"Archivo",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--night);color:var(--parchment);font-family:var(--sans)}
+body.mode-scroll{height:420vh}
+body:not(.mode-scroll){height:100vh;overflow:hidden}
+.hero{position:sticky;top:0;height:100vh;overflow:hidden;isolation:isolate}
+
+/* One stage, sized like background-size:cover, so every layer and every box shares coordinates. */
+.stage{position:absolute;left:50%;top:50%;translate:-50% -50%;aspect-ratio:1916/821;width:max(100vw,calc(100vh*1916/821))}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block}
+.cam{position:absolute;inset:0;clip-path:inset(0 calc((1 - var(--sweep,0))*100%) 0 0)}
+.cam img{opacity:0;transition:opacity .35s steps(3)}
+.cam img.on{opacity:1}
+.cam .fx{position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.7) 100%)}
+.cam .grain{position:absolute;inset:-20%;opacity:.12;pointer-events:none;animation:grain .45s steps(4) infinite;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}}
+.cut{position:absolute;inset:0;background:#cfe6c8;opacity:0;pointer-events:none}
+.cut.flash{animation:flash .28s ease-out}
+@keyframes flash{0%{opacity:.35}100%{opacity:0}}
+
+.box{position:absolute;left:calc(var(--x1)*100%);top:calc(var(--y1)*100%);width:calc((var(--x2) - var(--x1))*100%);height:calc((var(--y2) - var(--y1))*100%);
+  --c:var(--cam);opacity:0;scale:1.25;transition:opacity .3s,scale .6s cubic-bezier(.2,.9,.2,1),left .5s,top .5s,width .5s,height .5s}
+.box.on{opacity:1;scale:1}
+.box[data-s=lying]{--c:var(--sand)} .box[data-s=rolling]{--c:var(--alert)}
+.box::before{content:"";position:absolute;inset:0;--k:22%;
+  background:linear-gradient(var(--c),var(--c)) top left/var(--k) 2px,linear-gradient(var(--c),var(--c)) top left/2px var(--k),
+   linear-gradient(var(--c),var(--c)) top right/var(--k) 2px,linear-gradient(var(--c),var(--c)) top right/2px var(--k),
+   linear-gradient(var(--c),var(--c)) bottom left/var(--k) 2px,linear-gradient(var(--c),var(--c)) bottom left/2px var(--k),
+   linear-gradient(var(--c),var(--c)) bottom right/var(--k) 2px,linear-gradient(var(--c),var(--c)) bottom right/2px var(--k);background-repeat:no-repeat}
+.box[data-s=rolling]::after{content:"";position:absolute;inset:0;border:1px solid var(--c);opacity:.5;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:0}}
+.box b{position:absolute;left:0;bottom:calc(100% + 6px);white-space:nowrap;padding:5px 8px;background:var(--c);color:#0b0805;font:500 12px/1 var(--mono);letter-spacing:.06em}
+
+.edge{position:absolute;top:0;bottom:0;z-index:7;width:2px;left:calc(var(--sweep,0)*100%);translate:-1px 0;background:var(--cam);
+  box-shadow:0 0 18px 4px rgba(185,216,176,.55),0 0 90px 24px rgba(185,216,176,.16);opacity:calc(min(var(--sweep,0),1 - var(--sweep,0))*20);pointer-events:none}
+
+/* hover target: sits over the horse, above the shade and HUD */
+.zone{position:fixed;z-index:10;display:none;cursor:crosshair}
+body.mode-hover .zone{display:block}
+/* lens */
+body.mode-lens .cam{clip-path:circle(var(--lens-r,0px) at var(--lx,50%) var(--ly,50%))}
+body.mode-lens .edge{display:none}
+.ring{display:none;position:absolute;z-index:6;width:calc(var(--lens-r,0px)*2);height:calc(var(--lens-r,0px)*2);left:var(--vx);top:var(--vy);translate:-50% -50%;
+  border-radius:50%;border:1px solid rgba(185,216,176,.6);box-shadow:0 0 50px rgba(185,216,176,.15);pointer-events:none}
+body.mode-lens .ring{display:block}
+
+.shade{position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(90deg,rgba(11,8,5,.86) 0%,rgba(11,8,5,.45) 38%,rgba(11,8,5,0) 62%)}
+
+.hud{position:absolute;inset:0;z-index:5;pointer-events:none;font:500 11px/1.2 var(--mono);letter-spacing:.12em;color:var(--cam);text-transform:uppercase;opacity:var(--hud,0);transition:opacity .4s}
+.hud .tr{position:absolute;top:76px;right:28px;display:flex;gap:14px;align-items:center}
+.rec{display:inline-flex;align-items:center;gap:6px;color:var(--alert)}
+.rec i{width:7px;height:7px;border-radius:50%;background:var(--alert);animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.2}}
+.hud .bottom{position:absolute;left:28px;right:28px;bottom:26px;display:grid;gap:12px}
+.status{display:flex;align-items:baseline;gap:14px}
+.status b{font:500 26px/1 var(--sans);letter-spacing:.02em;color:var(--parchment);text-transform:none}
+.status b[data-s=rolling]{color:var(--alert)}
+.status .roll{margin-left:auto;color:var(--parchment)} .status .roll em{font-style:normal;color:var(--alert)}
+.night{position:relative;height:30px;border-top:1px solid rgba(185,216,176,.3)}
+.night .hours{display:flex;justify-content:space-between;color:var(--cam-dim);padding-top:10px}
+.night .fill{position:absolute;top:-1px;left:0;height:1px;background:var(--cam);width:calc(var(--np,0)*100%)}
+.night .tick{position:absolute;top:-7px;width:2px;height:13px;left:calc(var(--at)*100%);background:var(--c,var(--cam));opacity:0;transition:opacity .3s}
+.night .tick.on{opacity:1}
+
+.copy{position:absolute;z-index:11;left:clamp(20px,6vw,90px);top:50%;translate:0 -50%;max-width:min(520px,86vw)}
+.line{display:block;font:400 clamp(30px,4.2vw,58px)/1.05 var(--serif);opacity:var(--o,1);translate:0 calc((1 - var(--o,1))*18px);transition:opacity .5s,translate .5s}
+.answer{font:italic 400 clamp(36px,5.2vw,72px)/1 var(--serif);color:var(--honey);margin-top:.35em}
+.lede{margin-top:1.1em;font-size:16px;line-height:1.55;color:rgba(245,239,218,.82);max-width:40ch}
+.cta{display:inline-block;margin-top:1.4em;padding:.8em 1.3em;border:1px solid rgba(245,239,218,.4);color:var(--parchment);text-decoration:none;font-size:14px;letter-spacing:.06em}
+
+.alert{position:absolute;z-index:11;right:28px;top:112px;width:min(360px,calc(100vw - 40px));padding:14px;border-radius:18px;display:grid;grid-template-columns:auto 1fr;gap:12px;
+  background:rgba(28,24,20,.8);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.1);box-shadow:0 20px 60px rgba(0,0,0,.55);
+  translate:0 -24px;opacity:0;transition:translate .55s cubic-bezier(.2,.9,.25,1.15),opacity .35s}
+.alert.show{translate:0 0;opacity:1}
+.alert .icon{width:38px;height:38px;border-radius:10px;background:var(--oxblood);display:grid;place-items:center;font:600 11px/1 var(--sans);letter-spacing:.06em}
+.alert .meta{display:flex;justify-content:space-between;font-size:12px;color:rgba(245,239,218,.6);margin-bottom:3px}
+.alert h3{font:600 15px/1.3 var(--sans)} .alert p{font-size:13.5px;line-height:1.4;color:rgba(245,239,218,.85);margin-top:2px}
+.alert .clip{grid-column:1/-1;display:flex;gap:10px;align-items:center;padding:8px;border-radius:10px;background:rgba(255,255,255,.06);font-size:12px;color:rgba(245,239,218,.7)}
+.alert .clip img{width:92px;height:40px;object-fit:cover;border-radius:6px}
+.alert .fine{grid-column:1/-1;font-size:11px;color:rgba(245,239,218,.45)}
+
+.proto{position:fixed;z-index:20;top:16px;left:50%;translate:-50% 0;display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(0,0,0,.55);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);font:500 12px/1 var(--sans)}
+.proto a{color:rgba(245,239,218,.7);text-decoration:none;padding:8px 14px;border-radius:999px} .proto a.on{background:var(--parchment);color:#111}
+.hint{position:fixed;z-index:20;bottom:14px;left:50%;translate:-50% 0;font:500 11px/1 var(--mono);letter-spacing:.1em;color:rgba(245,239,218,.5);text-transform:uppercase;transition:opacity .4s}
+body.cam-on .hint{opacity:0}
+@media (max-width:700px){
+  .shade{background:linear-gradient(0deg,rgba(11,8,5,.9) 0%,rgba(11,8,5,.4) 45%,rgba(11,8,5,0) 70%)}
+  .copy{top:auto;bottom:130px;translate:none} .line{font-size:28px} .answer{font-size:36px} .lede{display:none}
+  .alert{left:16px;right:16px;width:auto;top:64px} .hud .tr{top:60px;right:16px} .hud .bottom{left:16px;right:16px}
+}
+@media (prefers-reduced-motion:reduce){.grain,.rec i,.box[data-s=rolling]::after{animation:none}}
+</style>
+</head>
+<body>
+<nav class="proto" aria-label="Prototype variant">
+  <a href="?mode=hover" data-m="hover">Hover</a>
+  <a href="?mode=scroll" data-m="scroll">A · Scroll the night</a>
+  <a href="?mode=idle" data-m="idle">B · Idle</a>
+  <a href="?mode=lens" data-m="lens">C · Lens</a>
+</nav>
+
+<section class="hero" id="hero">
+  <div class="stage" id="stage">
+    <img src="/assets/hero-arabian-ultrawide-21x9-v4.png" alt="">
+    <div class="cam" id="cam">
+      <img data-k="standing" src="hero-ir-twin-v1.png" alt="">
+      <img data-k="lying" src="hero-ir-lying-v2.png" alt="">
+      <img data-k="rolling" src="hero-ir-rolling-v1.png" alt="">
+      <div class="fx"></div><div class="grain"></div><div class="cut" id="cut"></div>
+      <div class="box" id="box"><b id="boxLabel"></b></div>
+    </div>
+  </div>
+  <div class="edge" aria-hidden="true"></div>
+  <div class="ring" aria-hidden="true"></div>
+  <div class="shade" aria-hidden="true"></div>
+
+  <div class="hud" aria-hidden="true">
+    <div class="tr"><span class="rec"><i></i>REC</span><span>CAM 01 · STALL 4</span><span id="clock">23:41</span></div>
+    <div class="bottom">
+      <div class="status"><span>Behaviour</span><b id="state" data-s="standing">Standing</b><span class="roll">Rolling <em id="rolls">0</em></span></div>
+      <div class="night" id="night">
+        <div class="fill"></div>
+        <div class="hours"><span>22:00</span><span>00:00</span><span>02:00</span><span>04:00</span><span>06:00</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="copy">
+    <h1>
+      <span class="line" data-at="0.04">At night, the barn goes quiet.</span>
+      <span class="line" data-at="0.12">Nobody is watching.</span>
+      <span class="line answer" data-at="0.22">HCS is.</span>
+    </h1>
+    <p class="lede line" data-at="0.3">HCS watches your horse on the stable camera through the unattended hours and alerts you when its behaviour shows signs of colic.</p>
+    <a class="cta line" data-at="0.3" href="#">Talk to us</a>
+  </div>
+
+  <div class="alert" id="alert" role="status" aria-live="polite">
+    <div class="icon">HCS</div>
+    <div>
+      <div class="meta"><span>HCS · Stall 4</span><span id="alertTime">02:14</span></div>
+      <h3>Rolling, again and again</h3>
+      <p>Your horse has gone down and rolled repeatedly since 02:09. Go and check on them.</p>
+    </div>
+    <div class="clip"><img src="hero-ir-rolling-v1.png" alt=""><span>▶ Watch the clip that triggered this</span></div>
+    <div class="fine">Example alert. A reason to check, not a diagnosis.</div>
+  </div>
+  <p class="hint" id="hint"></p>
+  <div class="zone" id="zone" aria-hidden="true"></div>
+</section>
+
+<script>
+(async () => {
+  const mode = new URLSearchParams(location.search).get("mode") || "hover";
+  document.body.classList.add("mode-" + mode);
+  document.querySelectorAll(".proto a").forEach(a => a.classList.toggle("on", a.dataset.m === mode));
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const $ = id => document.getElementById(id);
+  const hero = $("hero"), box = $("box"), set = (k, v) => hero.style.setProperty(k, v);
+  const lines = [...document.querySelectorAll(".line")];
+  const imgs = Object.fromEntries([...document.querySelectorAll(".cam img")].map(i => [i.dataset.k, i]));
+  const DET = await fetch("hero-night-boxes.json").then(r => r.json());
+
+  // The night, as beats. `frame` picks the camera frame; its box comes from the model run on that frame.
+  // n = position along 22:00 → 06:00.
+  const BEATS = [
+    {t:"23:41", n:.21, frame:"standing", rolls:0},
+    {t:"01:12", n:.40, frame:"standing", rolls:0},
+    {t:"01:52", n:.48, frame:"lying",    rolls:0},
+    {t:"02:09", n:.51, frame:"rolling",  rolls:1},
+    {t:"02:11", n:.515,frame:"lying",    rolls:1},
+    {t:"02:12", n:.52, frame:"rolling",  rolls:2},
+    {t:"02:14", n:.525,frame:"rolling",  rolls:3, alert:true},
+  ];
+  const NAMES = {standing:"Standing", lying:"Lying down", rolling:"Rolling"};
+  const night = $("night");
+  BEATS.forEach((b, i) => {
+    if (i && BEATS[i-1].frame === b.frame) return;
+    const tk = document.createElement("i"); tk.className = "tick"; tk.dataset.i = i;
+    tk.style.setProperty("--at", b.n); tk.style.setProperty("--c", b.frame === "rolling" ? "var(--alert)" : b.frame === "lying" ? "var(--sand)" : "var(--cam)");
+    night.appendChild(tk);
+  });
+
+  let shown = -1;
+  function showBeat(i) {
+    if (i === shown) return;
+    const prev = BEATS[shown]; shown = i;
+    Object.values(imgs).forEach(im => im.classList.remove("on"));
+    $("alert").classList.remove("show");
+    if (i < 0) { box.classList.remove("on"); return; }
+    const b = BEATS[i];
+    imgs[b.frame].classList.add("on");
+    if (prev && prev.frame !== b.frame && !reduced) { const c = $("cut"); c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash"); }
+    const d = DET[b.frame];
+    box.dataset.s = d.cls;
+    [["--x1",d.box[0]],["--y1",d.box[1]],["--x2",d.box[2]],["--y2",d.box[3]]].forEach(([k,v]) => box.style.setProperty(k, v));
+    $("boxLabel").textContent = `${d.cls.toUpperCase()}  ${d.conf.toFixed(2)}`;
+    box.classList.add("on");
+    $("state").textContent = NAMES[d.cls]; $("state").dataset.s = d.cls;
+    $("clock").textContent = b.t; $("rolls").textContent = b.rolls;
+    night.style.setProperty("--np", b.n);
+    night.querySelectorAll(".tick").forEach(tk => tk.classList.toggle("on", +tk.dataset.i <= i));
+    if (b.alert) { $("alertTime").textContent = b.t; $("alert").classList.add("show"); }
+  }
+  const camOn = on => { document.body.classList.toggle("cam-on", on); set("--hud", on ? 1 : 0); if (!on) showBeat(-1); };
+
+  // ---------- A: scroll scrubs the night ----------
+  if (mode === "scroll") {
+    $("hint").textContent = "Scroll";
+    const onScroll = () => {
+      const p = Math.min(1, scrollY / (document.body.scrollHeight - innerHeight));
+      lines.forEach(l => l.style.setProperty("--o", Math.min(1, Math.max(0, (p - +l.dataset.at) / .06))));
+      const sw = Math.min(1, Math.max(0, (p - .2) / .12));   // camera sweeps in on "HCS is."
+      set("--sweep", sw);
+      camOn(sw > .05);
+      if (sw > .05) {
+        const q = Math.min(1, Math.max(0, (p - .3) / .6));  // the rest of the scroll is the night
+        showBeat(Math.min(BEATS.length - 1, Math.floor(q * BEATS.length)));
+      }
+    };
+    addEventListener("scroll", onScroll, {passive:true}); onScroll();
+  }
+
+  // ---------- B: stay still and the night plays ----------
+  if (mode === "idle") {
+    lines.forEach(l => l.style.setProperty("--o", 1));
+    $("hint").textContent = "Stay still for a moment";
+    let timer, raf, running = false, steps = [];
+    const sweep = (to, ms, done) => {
+      const from = parseFloat(hero.style.getPropertyValue("--sweep")) || 0, t0 = performance.now();
+      cancelAnimationFrame(raf);
+      const f = now => { const k = Math.min(1, (now - t0) / ms), e = k < .5 ? 2*k*k : 1 - (-2*k + 2)**2/2;
+        set("--sweep", from + (to - from) * e); k < 1 ? raf = requestAnimationFrame(f) : done && done(); };
+      raf = requestAnimationFrame(f);
+    };
+    const later = (fn, ms) => steps.push(setTimeout(fn, ms));
+    const play = () => {
+      if (running) return; running = true;
+      camOn(true); showBeat(0);
+      if (reduced) { set("--sweep", 1); showBeat(BEATS.length - 1); return; }
+      sweep(1, 1400);
+      const gaps = [0, 2600, 2600, 2400, 1500, 1500, 1500];
+      let at = 1400; BEATS.forEach((_, i) => { if (i) later(() => showBeat(i), at += gaps[i]); });
+      later(() => sweep(0, 1100, () => { camOn(false); running = false; arm(); }), at + 6500);
+    };
+    const arm = () => { clearTimeout(timer); if (!running) timer = setTimeout(play, 2500); };
+    ["pointermove","keydown","wheel","touchstart"].forEach(e => addEventListener(e, arm, {passive:true}));
+    arm();
+  }
+
+  // ---------- H: hover the horse and the camera takes over ----------
+  if (mode === "hover") {
+    lines.forEach(l => l.style.setProperty("--o", 1));
+    $("hint").textContent = "Hover the horse";
+    const zone = $("zone"), stage = $("stage");
+    // The hit area is the model's own standing box on the twin frame, padded a little.
+    const [x1, y1, x2, y2] = DET.standing.box, pad = .03;
+    const placeZone = () => {
+      const s = stage.getBoundingClientRect();
+      Object.assign(zone.style, { left: s.left + (x1 - pad) * s.width + "px", top: s.top + (y1 - pad) * s.height + "px",
+        width: (x2 - x1 + pad * 2) * s.width + "px", height: (y2 - y1 + pad * 2) * s.height + "px" });
+    };
+    addEventListener("resize", placeZone); placeZone();
+
+    let raf, steps = [], active = false;
+    const sweep = (to, ms, done) => {
+      const from = parseFloat(hero.style.getPropertyValue("--sweep")) || 0, t0 = performance.now();
+      cancelAnimationFrame(raf);
+      const f = now => { const k = Math.min(1, (now - t0) / ms), e = k < .5 ? 2*k*k : 1 - (-2*k + 2)**2/2;
+        set("--sweep", from + (to - from) * e); k < 1 ? raf = requestAnimationFrame(f) : done && done(); };
+      raf = requestAnimationFrame(f);
+    };
+    const clear = () => { steps.forEach(clearTimeout); steps = []; };
+    const enter = () => {
+      if (active) return; active = true; clear();
+      camOn(true); showBeat(0);
+      if (reduced) { set("--sweep", 1); showBeat(BEATS.length - 1); return; }
+      sweep(1, 700);
+      // Faster than idle: someone hovering is asking to see it. The night holds on the alert until they leave.
+      const gaps = [0, 1300, 1300, 1200, 800, 800, 800];
+      let at = 700; BEATS.forEach((_, i) => { if (i) steps.push(setTimeout(() => showBeat(i), at += gaps[i])); });
+    };
+    const leave = () => {
+      if (!active) return; active = false; clear();
+      reduced ? (set("--sweep", 0), camOn(false)) : sweep(0, 600, () => { if (!active) camOn(false); });
+    };
+    // Moving from the horse onto the alert keeps the camera up; leaving both closes it.
+    const alertEl = $("alert"), keep = t => t && (zone.contains(t) || alertEl.contains(t));
+    [zone, alertEl].forEach(el => {
+      el.addEventListener("pointerenter", e => e.pointerType === "mouse" && el === zone && enter());
+      el.addEventListener("pointerleave", e => e.pointerType === "mouse" && !keep(e.relatedTarget) && leave());
+    });
+    // Touch has no hover: a tap on the horse toggles the camera.
+    zone.addEventListener("click", () => active ? leave() : enter());
+  }
+
+  // ---------- C: the cursor is the camera ----------
+  if (mode === "lens") {
+    lines.forEach(l => l.style.setProperty("--o", 1));
+    set("--sweep", 1); camOn(true); showBeat(0);
+    $("hint").textContent = "Move over the horse";
+    const stage = $("stage"), R = Math.min(200, innerWidth * .28);
+    let r = 0, target = 0;
+    const place = (x, y) => { const s = stage.getBoundingClientRect();
+      set("--lx", (x - s.left) + "px"); set("--ly", (y - s.top) + "px"); set("--vx", x + "px"); set("--vy", y + "px"); };
+    addEventListener("pointermove", e => { place(e.clientX, e.clientY); target = R; });
+    document.addEventListener("pointerleave", () => target = 0);
+    (function grow(){ r += (target - r) * .15; set("--lens-r", r.toFixed(1) + "px"); requestAnimationFrame(grow); })();
+    if (matchMedia("(hover: none)").matches) { target = R; const t0 = performance.now();
+      (function drift(now){ const k = ((now - t0) / 6000) % 1; place(innerWidth * (.3 + .4 * (.5 - .5*Math.cos(k*2*Math.PI))), innerHeight * .45); requestAnimationFrame(drift); })(t0); }
+  }
+})();
+</script>
+</body>
+</html>

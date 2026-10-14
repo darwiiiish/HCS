@@ -36,21 +36,27 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
               <a className="site-nav__brand" href={`/${active}`} aria-label={t.nav.home}>
                 <Image
                   className="site-nav__mark"
-                  src="/assets/hcs-mark-v1.webp"
+                  src="/assets/hcs-capital-horse-logo-v5.webp"
                   alt=""
                   aria-hidden="true"
-                  width={64}
-                  height={96}
+                  width={160}
+                  height={86}
                   priority
                   unoptimized
                 />
               </a>
               <a className="site-nav__lang-quick" href={`/${other}`} lang={other} hrefLang={other} aria-label={t.nav.language}>{other.toUpperCase()}</a>
-              <NavMenu openLabel={t.nav.menuOpen} closeLabel={t.nav.menuClose} />
-              <nav className="site-nav__links" id="site-nav-links" aria-label={t.nav.primaryLabel}>
-                {t.hero.navigation.map((item) => <a href={item.href} key={item.href}>{item.label}</a>)}
-                <a className="site-nav__language" href={`/${other}`} lang={other} hrefLang={other} aria-label={t.nav.language}>{other.toUpperCase()}</a>
-              </nav>
+              <NavMenu
+                openLabel={t.nav.menuOpen}
+                closeLabel={t.nav.menuClose}
+                navLabel={t.nav.primaryLabel}
+                homeLabel={active === "en" ? "Home" : "الرئيسية"}
+                homeHref={`/${active}`}
+                items={t.hero.navigation}
+                languageLabel={t.nav.language}
+                otherLang={other}
+                dir={t.dir}
+              />
             </header>
             <h1 className="hero-story__lines" id="hero-title">
               {t.hero.story.lines.map((line, i) => (
@@ -62,7 +68,6 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
               <p className="hero-story__lede" style={{ "--at": 0.66 } as React.CSSProperties}>{t.hero.story.lede}</p>
               <a className="hero-story__action" href="#contact" style={{ "--at": 0.72 } as React.CSSProperties}>{t.hero.primary}</a>
             </div>
-            <span className="hero-cue" aria-hidden="true">{t.hero.story.cue}</span>
             </div>
           </section>
           <FeaturesStory features={t.features} />

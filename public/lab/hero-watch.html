@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HCS Hero Watch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,500;1,400&family=Archivo:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<!--
+  Prototype only. Three ways for the hero to show the product:
+    ?mode=scroll  camera view takes over at the "HCS is." beat
+    ?mode=idle    after 2.5s of stillness the scan sweeps in and plays the full loop
+    ?mode=lens    the cursor is a camera lens over the portrait
+  Boxes and labels come from hero-watch-boxes.json: runs/posture6-colic-yolo26s at conf 0.50,
+  run over /assets/hcs-clinic-rolling.mp4 frame by frame. Nothing is drawn by hand.
+-->
+<style>
+:root{
+  --night:#0b0805; --parchment:#f5efda; --sand:#c8a679; --honey:#d18b51; --oxblood:#6b111b;
+  --cam:#b9d8b0; --cam-dim:#6f8f6a; --alert:#ff5a4e;
+  --serif:"Bodoni Moda",Georgia,serif; --sans:"Archivo",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0}
+html,body{background:var(--night);color:var(--parchment);font-family:var(--sans)}
+body.mode-scroll{height:340vh}
+body:not(.mode-scroll){height:100vh;overflow:hidden}
+
+.hero{position:sticky;top:0;height:100vh;overflow:hidden;isolation:isolate}
+.portrait{position:absolute;inset:0;background:url(/assets/hero-arabian-ultrawide-21x9-v4.png) center/cover no-repeat}
+.portrait::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,8,5,.82) 0%,rgba(11,8,5,.35) 42%,rgba(11,8,5,0) 70%)}
+
+/* camera layer: revealed by --sweep (0..1, left to right) or by the lens */
+.cam{position:absolute;inset:0;clip-path:inset(0 calc((1 - var(--sweep,0)) * 100%) 0 0);background:#050805}
+.cam canvas{position:absolute;inset:0;width:100%;height:100%}
+.cam::before{ /* scanlines */
+  content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
+.cam::after{ /* vignette */
+  content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.75) 100%)}
+.grain{position:absolute;inset:-50%;z-index:3;opacity:.13;pointer-events:none;animation:grain .5s steps(4) infinite;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@keyframes grain{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}}
+body.mode-lens .cam{clip-path:circle(var(--lens-r,0px) at var(--lx,50%) var(--ly,50%));transition:clip-path .08s linear}
+.lens-ring{position:absolute;z-index:6;width:calc(var(--lens-r,0px)*2);height:calc(var(--lens-r,0px)*2);left:var(--lx);top:var(--ly);
+  translate:-50% -50%;border-radius:50%;border:1px solid rgba(185,216,176,.55);box-shadow:0 0 0 1px rgba(0,0,0,.4),0 0 40px rgba(185,216,176,.15);pointer-events:none;display:none}
+body.mode-lens .lens-ring{display:block}
+.lens-ring span{position:absolute;top:-22px;left:50%;translate:-50% 0;font:500 10px/1 var(--mono);letter-spacing:.14em;color:var(--cam);white-space:nowrap}
+
+/* sweep edge */
+.edge{position:absolute;top:0;bottom:0;z-index:7;width:2px;left:calc(var(--sweep,0)*100%);translate:-1px 0;
+  background:var(--cam);box-shadow:0 0 18px 4px rgba(185,216,176,.55),0 0 80px 20px rgba(185,216,176,.18);
+  opacity:calc(min(var(--sweep,0),1 - var(--sweep,0)) * 20);pointer-events:none}
+body.mode-lens .edge{display:none}
+
+/* HUD */
+.hud{position:absolute;inset:0;z-index:5;pointer-events:none;font:500 11px/1.2 var(--mono);letter-spacing:.12em;color:var(--cam);text-transform:uppercase;
+  opacity:var(--hud,0);transition:opacity .4s}
+.hud .tl{position:absolute;top:88px;right:28px;display:flex;gap:14px;align-items:center}
+.rec{display:inline-flex;align-items:center;gap:6px;color:var(--alert)}
+.rec i{width:7px;height:7px;border-radius:50%;background:var(--alert);animation:blink 1.2s infinite}
+@keyframes blink{50%{opacity:.2}}
+.hud .bl{position:absolute;left:28px;bottom:28px;right:28px;display:grid;gap:10px}
+.state{display:flex;align-items:baseline;gap:12px}
+.state b{font:500 26px/1 var(--sans);letter-spacing:.04em;color:var(--parchment);text-transform:none}
+.state b[data-s=rolling]{color:var(--alert)}
+.track{position:relative;height:6px;display:flex;gap:2px}
+.track span{height:100%;border-radius:1px;opacity:.55}
+.track .standing{background:var(--cam)} .track .lying{background:var(--sand)} .track .rolling{background:var(--alert)}
+.playhead{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--parchment);left:0}
+.legend{display:flex;gap:18px;color:var(--cam-dim)}
+.legend i{display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:1px}
+.counter{margin-left:auto;color:var(--parchment)}
+.counter em{font-style:normal;color:var(--alert)}
+
+/* copy */
+.copy{position:absolute;z-index:8;left:clamp(20px,6vw,90px);top:50%;translate:0 -50%;max-width:min(520px,86vw)}
+.line{display:block;font:400 clamp(30px,4.2vw,58px)/1.05 var(--serif);opacity:var(--o,1);translate:0 calc((1 - var(--o,1))*18px);transition:opacity .5s,translate .5s}
+.answer{font:italic 400 clamp(36px,5.2vw,72px)/1 var(--serif);color:var(--honey);margin-top:.35em}
+.lede{margin-top:1.1em;font-size:16px;line-height:1.55;color:rgba(245,239,218,.82);max-width:40ch}
+.cta{display:inline-block;margin-top:1.4em;padding:.8em 1.3em;border:1px solid rgba(245,239,218,.4);color:var(--parchment);text-decoration:none;font-size:14px;letter-spacing:.06em}
+body.cam-on .copy{text-shadow:0 2px 20px rgba(0,0,0,.8)}
+
+/* alert */
+.alert{position:absolute;z-index:9;right:28px;top:128px;width:min(360px,calc(100vw - 40px));padding:14px 14px 14px 14px;border-radius:18px;
+  background:rgba(28,24,20,.78);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
+  border:1px solid rgba(255,255,255,.1);box-shadow:0 20px 60px rgba(0,0,0,.55);
+  translate:0 -24px;opacity:0;transition:translate .55s cubic-bezier(.2,.9,.25,1.15),opacity .35s;display:grid;grid-template-columns:auto 1fr;gap:12px}
+.alert.show{translate:0 0;opacity:1}
+.alert .icon{width:38px;height:38px;border-radius:10px;background:var(--oxblood);display:grid;place-items:center;font:600 11px/1 var(--sans);letter-spacing:.06em}
+.alert .meta{display:flex;justify-content:space-between;font-size:12px;color:rgba(245,239,218,.6);margin-bottom:3px}
+.alert h3{font:600 15px/1.3 var(--sans)}
+.alert p{font-size:13.5px;line-height:1.4;color:rgba(245,239,218,.85);margin-top:2px}
+.alert .clip{grid-column:1/-1;display:flex;gap:10px;align-items:center;margin-top:4px;padding:8px;border-radius:10px;background:rgba(255,255,255,.06);font-size:12px;color:rgba(245,239,218,.7)}
+.alert .clip canvas{width:88px;height:44px;border-radius:6px;background:#000}
+.alert .fine{grid-column:1/-1;font-size:11px;color:rgba(245,239,218,.45)}
+
+/* prototype chrome */
+.proto{position:fixed;z-index:20;top:18px;left:50%;translate:-50% 0;display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(0,0,0,.55);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);font:500 12px/1 var(--sans)}
+.proto a{color:rgba(245,239,218,.7);text-decoration:none;padding:8px 14px;border-radius:999px}
+.proto a.on{background:var(--parchment);color:#111}
+.hint{position:fixed;z-index:20;bottom:16px;left:50%;translate:-50% 0;font:500 11px/1 var(--mono);letter-spacing:.1em;color:rgba(245,239,218,.5);text-transform:uppercase;text-align:center}
+body.cam-on .hint{opacity:0}
+@media (max-width:700px){
+  .hud .tl{top:70px;right:16px} .alert{right:16px;left:16px;width:auto;top:auto;bottom:130px}
+  .copy{top:auto;bottom:150px;translate:none} .line{font-size:30px} .answer{font-size:38px} .lede{display:none}
+  .legend{display:none} .proto{top:10px}
+}
+@media (prefers-reduced-motion:reduce){.grain,.rec i{animation:none}}
+</style>
+</head>
+<body>
+<nav class="proto" aria-label="Prototype variant">
+  <a href="?mode=scroll" data-m="scroll">A · Scroll beat</a>
+  <a href="?mode=idle" data-m="idle">B · Idle loop</a>
+  <a href="?mode=lens" data-m="lens">C · Lens</a>
+</nav>
+
+<section class="hero" id="hero">
+  <div class="portrait" aria-hidden="true"></div>
+
+  <div class="cam" aria-hidden="true">
+    <canvas id="cam"></canvas>
+    <div class="grain"></div>
+  </div>
+  <div class="edge" aria-hidden="true"></div>
+  <div class="lens-ring" aria-hidden="true"><span>HCS · CAM 01</span></div>
+
+  <div class="hud" aria-hidden="true">
+    <div class="tl"><span class="rec"><i></i>REC</span><span>CAM 01 · STALL 4</span><span id="clock">02:14:07</span></div>
+    <div class="bl">
+      <div class="state"><span>Behaviour</span><b id="stateLabel" data-s="standing">Standing</b><span class="counter">Rolling episodes <em id="rollCount">0</em></span></div>
+      <div class="track" id="track"><i class="playhead" id="playhead"></i></div>
+      <div class="legend"><span><i style="background:var(--cam)"></i>Standing</span><span><i style="background:var(--sand)"></i>Lying</span><span><i style="background:var(--alert)"></i>Rolling</span><span style="margin-left:auto">posture6 · conf 0.50</span></div>
+    </div>
+  </div>
+
+  <div class="copy">
+    <h1>
+      <span class="line" data-at="0.08">At night, the barn goes quiet.</span>
+      <span class="line" data-at="0.2">Nobody is watching.</span>
+      <span class="line answer" data-at="0.38">HCS is.</span>
+    </h1>
+    <p class="lede line" data-at="0.5">HCS watches your horse on the stable camera through the unattended hours and alerts you when its behaviour shows signs of colic.</p>
+    <a class="cta line" data-at="0.5" href="#">Talk to us</a>
+  </div>
+
+  <div class="alert" id="alert" role="status" aria-live="polite">
+    <div class="icon">HCS</div>
+    <div>
+      <div class="meta"><span>HCS · Stall 4</span><span>now</span></div>
+      <h3>Repeated rolling, 3 times</h3>
+      <p>Your horse went down and rolled 3 times in the last 20 seconds. Go and check on them.</p>
+    </div>
+    <div class="clip"><canvas id="thumb" width="176" height="88"></canvas><span>▶ Watch the clip that triggered this</span></div>
+    <div class="fine">A reason to check, not a diagnosis.</div>
+  </div>
+
+  <p class="hint" id="hint"></p>
+</section>
+
+<video id="src" src="/assets/hcs-clinic-rolling.mp4" muted playsinline loop preload="auto" crossorigin="anonymous" style="display:none"></video>
+
+<script>
+(() => {
+  const mode = new URLSearchParams(location.search).get("mode") || "idle";
+  document.body.classList.add("mode-" + mode);
+  document.querySelectorAll(".proto a").forEach(a => a.classList.toggle("on", a.dataset.m === mode));
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const hero = document.getElementById("hero");
+  const video = document.getElementById("src");
+  const canvas = document.getElementById("cam");
+  const ctx = canvas.getContext("2d");
+  const thumb = document.getElementById("thumb").getContext("2d");
+  const alertEl = document.getElementById("alert");
+  const stateLabel = document.getElementById("stateLabel");
+  const rollCount = document.getElementById("rollCount");
+  const playhead = document.getElementById("playhead");
+  const clock = document.getElementById("clock");
+  const hint = document.getElementById("hint");
+  const lines = [...document.querySelectorAll(".line")];
+
+  // Segment timeline measured from the same model run (see hcs-clinic-rolling.source.txt).
+  const TL = [[0,"standing"],[3,"lying"],[6,"rolling"],[12,"lying"],[15,"rolling"],[17,"lying"],[19,"rolling"],[21,"lying"],[23,"standing"]];
+  const DUR = 26.04, NAMES = {standing:"Standing",lying:"Lying down",rolling:"Rolling"};
+  const track = document.getElementById("track");
+  TL.forEach(([at, s], i) => {
+    const end = i + 1 < TL.length ? TL[i+1][0] : DUR;
+    const el = document.createElement("span"); el.className = s; el.style.flex = String(end - at); track.appendChild(el);
+  });
+  const stateAt = t => { let s = TL[0][1]; for (const [at, n] of TL) if (t >= at) s = n; return s; };
+  const rollsBy = t => TL.filter(([at, s]) => s === "rolling" && t >= at).length;
+
+  let boxes = null;
+  fetch("hero-watch-boxes.json").then(r => r.json()).then(j => boxes = j);
+
+  const set = (k, v) => hero.style.setProperty(k, v);
+  let camOn = false;
+  const showCam = on => {
+    if (on === camOn) return; camOn = on;
+    document.body.classList.toggle("cam-on", on);
+    set("--hud", on ? 1 : 0);
+    if (on) { video.currentTime = 0; video.play().catch(() => {}); }
+    else { video.pause(); alertEl.classList.remove("show"); }
+  };
+
+  // ---------- drawing ----------
+  const COLORS = {standing:"#b9d8b0", lying:"#c8a679", rolling:"#ff5a4e", head:"rgba(185,216,176,.6)", flank_watch:"#d18b51"};
+  function fit() {
+    const r = canvas.getBoundingClientRect(), d = Math.min(devicePixelRatio, 2);
+    canvas.width = r.width * d; canvas.height = r.height * d; ctx.setTransform(d,0,0,d,0,0);
+  }
+  addEventListener("resize", fit); fit();
+
+  function bracket(x, y, w, h, c, lw) {
+    const k = Math.min(w, h) * .18;
+    ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.beginPath();
+    ctx.moveTo(x, y + k); ctx.lineTo(x, y); ctx.lineTo(x + k, y);
+    ctx.moveTo(x + w - k, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + k);
+    ctx.moveTo(x + w, y + h - k); ctx.lineTo(x + w, y + h); ctx.lineTo(x + w - k, y + h);
+    ctx.moveTo(x + k, y + h); ctx.lineTo(x, y + h); ctx.lineTo(x, y + h - k);
+    ctx.stroke();
+  }
+
+  let lockT = 0;
+  function draw() {
+    const W = canvas.clientWidth, H = canvas.clientHeight;
+    ctx.clearRect(0, 0, W, H);
+    if (video.readyState >= 2) {
+      const vw = video.videoWidth, vh = video.videoHeight;
+      // Camera sits right of the copy: cover the right ~64% on desktop, full width on phones.
+      const areaX = W > 700 ? W * .36 : 0, areaW = W - areaX;
+      const s = Math.max(areaW / vw, H / vh);
+      const dw = vw * s, dh = vh * s, dx = areaX + (areaW - dw) / 2, dy = (H - dh) / 2;
+      ctx.filter = "grayscale(1) contrast(1.25) brightness(1.05)";
+      ctx.drawImage(video, dx, dy, dw, dh);
+      ctx.filter = "none";
+      ctx.globalCompositeOperation = "multiply"; ctx.fillStyle = "#a9d19c"; ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = "source-over";
+      // fade the camera into the dark copy side
+      if (areaX) { const g = ctx.createLinearGradient(areaX - 40, 0, areaX + 220, 0); g.addColorStop(0, "#050805"); g.addColorStop(1, "rgba(5,8,5,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, areaX + 220, H); }
+
+      const t = video.currentTime;
+      if (boxes && camOn) {
+        const raw = boxes.frames[Math.min(boxes.frames.length - 1, Math.floor(t * boxes.fps))] || [];
+        // Posture boxes overlap on the same horse (lying + rolling); show the model's top pick only.
+        const posture = raw.filter(b => b[0] !== "head").sort((a, b) => b[1] - a[1]).slice(0, 1);
+        const f = posture.concat(raw.filter(b => b[0] === "head"));
+        const lock = Math.min(1, lockT += 1/40); // boxes draw in over ~0.6s the first time
+        ctx.save(); ctx.beginPath(); ctx.rect(areaX ? areaX + 60 : 0, 0, W, H); ctx.clip();
+        for (const [name, conf, x1, y1, x2, y2] of f) {
+          const x = dx + x1 * dw, y = dy + y1 * dh, w = (x2 - x1) * dw, h = (y2 - y1) * dh;
+          const c = COLORS[name] || "#fff", big = name !== "head";
+          const inflate = (1 - lock) * 60;
+          ctx.globalAlpha = lock;
+          bracket(x - inflate, y - inflate, w + inflate*2, h + inflate*2, c, big ? 2 : 1);
+          if (big) {
+            const label = `${name.replace("_"," ").toUpperCase()}  ${conf.toFixed(2)}`;
+            ctx.font = "500 12px 'JetBrains Mono', monospace";
+            const tw = ctx.measureText(label).width;
+            const ly = Math.max(y - 24, 70);
+            ctx.fillStyle = c; ctx.fillRect(x, ly, tw + 16, 20);
+            ctx.fillStyle = "#0b0805"; ctx.fillText(label, x + 8, ly + 14);
+          }
+          ctx.globalAlpha = 1;
+        }
+        ctx.restore();
+      }
+
+      // HUD
+      const s2 = stateAt(t);
+      stateLabel.textContent = NAMES[s2]; stateLabel.dataset.s = s2;
+      const n = rollsBy(t); rollCount.textContent = n;
+      playhead.style.left = (t / DUR * 100) + "%";
+      const sec = 7 + Math.floor(t); clock.textContent = `02:14:${String(sec).padStart(2,"0")}`;
+      if (camOn && n >= 3 && !alertEl.classList.contains("show")) {
+        alertEl.classList.add("show");
+        thumb.filter = "grayscale(1) contrast(1.2)"; thumb.drawImage(video, 0, 0, 176, 88);
+      }
+      if (t < 1) alertEl.classList.remove("show");
+    }
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+
+  // ---------- A: scroll beat ----------
+  if (mode === "scroll") {
+    hint.textContent = "Scroll";
+    const onScroll = () => {
+      const p = Math.min(1, scrollY / (document.body.scrollHeight - innerHeight));
+      lines.forEach(l => { const at = +l.dataset.at; l.style.setProperty("--o", Math.min(1, Math.max(0, (p - at) / .08))); });
+      // The camera sweeps in on the "HCS is." beat.
+      const sw = Math.min(1, Math.max(0, (p - .36) / .16));
+      set("--sweep", sw);
+      showCam(sw > .6);
+    };
+    addEventListener("scroll", onScroll, {passive:true}); onScroll();
+  }
+
+  // ---------- B: idle loop ----------
+  if (mode === "idle") {
+    lines.forEach(l => l.style.setProperty("--o", 1));
+    hint.textContent = "Stay still for a moment";
+    let idleTimer, raf, running = false;
+    const animateSweep = (to, ms, done) => {
+      const from = parseFloat(getComputedStyle(hero).getPropertyValue("--sweep")) || 0, t0 = performance.now();
+      cancelAnimationFrame(raf);
+      const step = now => {
+        const k = Math.min(1, (now - t0) / ms), e = k < .5 ? 2*k*k : 1 - (-2*k + 2)**2/2;
+        set("--sweep", from + (to - from) * e);
+        k < 1 ? raf = requestAnimationFrame(step) : done && done();
+      };
+      raf = requestAnimationFrame(step);
+    };
+    const start = () => {
+      if (running) return; running = true; lockT = 0;
+      if (reduced) { set("--sweep", 1); showCam(true); return; }
+      showCam(true);
+      animateSweep(1, 1400);
+    };
+    video.addEventListener("timeupdate", () => {
+      // After the alert has had its moment, hand the hero back to the portrait.
+      if (running && video.currentTime > 24.5) {
+        running = false;
+        animateSweep(0, 1100, () => { showCam(false); arm(); });
+      }
+    });
+    const arm = () => { clearTimeout(idleTimer); if (!running) idleTimer = setTimeout(start, 2500); };
+    ["pointermove","keydown","wheel","touchstart"].forEach(e => addEventListener(e, arm, {passive:true}));
+    arm();
+  }
+
+  // ---------- C: lens ----------
+  if (mode === "lens") {
+    lines.forEach(l => l.style.setProperty("--o", 1));
+    set("--sweep", 1);
+    hint.textContent = "Move your cursor over the horse";
+    showCam(true); lockT = 1;
+    let r = 0, target = 0;
+    const R = Math.min(190, innerWidth * .28);
+    addEventListener("pointermove", e => { set("--lx", e.clientX + "px"); set("--ly", e.clientY + "px"); target = R; });
+    document.addEventListener("pointerleave", () => target = 0);
+    (function grow(){ r += (target - r) * .15; set("--lens-r", r.toFixed(1) + "px"); requestAnimationFrame(grow); })();
+    // Touch devices: no hover, so the lens drifts across on its own.
+    if (matchMedia("(hover: none)").matches) {
+      target = R; let t0 = performance.now();
+      (function drift(now){ const k = ((now - t0) / 6000) % 1; set("--lx", (20 + 60 * (.5 - .5*Math.cos(k*2*Math.PI))) + "%"); set("--ly", "45%"); requestAnimationFrame(drift); })(t0);
+    }
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+Source: existing hero background plate public/assets/hero-arabian-ultrawide-21x9-v4-walk-clean.png.
+Encoded as WebP at quality 88 for the navigation background. Reuses the hero room without duplicating the hero horse; the navigation horse remains a separate transparent cutout.

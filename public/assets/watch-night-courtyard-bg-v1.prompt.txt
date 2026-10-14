@@ -1,0 +1,8 @@
+Generation mode: built-in image_gen
+
+Use case: ads-marketing
+Asset type: standalone background image for a premium equestrian monitoring website section, wide landscape 16:9.
+Primary request: cinematic, understated night-time atmosphere for HCS Watch. The foreground page will overlay a large cream headline across the upper center and five phone mockups across the middle and bottom, so preserve extremely dark quiet negative space across the central 80% and entire upper headline area.
+Scene/backdrop: an elegant Arabian horse stable courtyard at night, only faint architectural impressions at the far left and far right edges: weathered dark limestone, distant warm amber stable lights, graceful shadowed archways. Deep espresso-black central expanse, a delicate muted bronze pool of reflected light near the lower edge, sparse natural mist and very subtle film grain. Restrained photographic realism, calm watchful luxurious mood. Barely visible details, low contrast; rich near-black brown rather than blue-black. Ambient depth instead of a flat gradient.
+Composition: wide symmetrical peripheral architecture framing a spacious dark center; all details recede into darkness. No horse or other focal subject, since the phone screens contain the horses. No bright lighting behind headline. Keep top 35% nearly black, center unobstructed.
+Constraints: background asset ONLY, no words, no letters, no logo, no phones, no UI, no screenshot, no borders, no people, no watermark. Elegant photographic environment, not a fantasy palace, not neon, no glitter, no ornate decorative patterns.

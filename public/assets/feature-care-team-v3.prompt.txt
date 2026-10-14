@@ -1,0 +1,3 @@
+Built-in image generation mode, using the supplied identity photo as the reference for the left-hand groom and feature-care-team-v2.png as the edit target.
+
+Replace only the left-hand groom—the man brushing the horse's flank—with the man from the supplied photo. Preserve his identity: close-cropped hair, face shape, brows, skin tone, and natural build. Place him in matching practical charcoal stable-care clothing, retaining his gentle grooming pose. Keep the horse, the right-hand groom, their identities, the brush, courtyard, warm overhead lighting, foliage, left-side copy space, 16:9 composition, and all other scene details unchanged.

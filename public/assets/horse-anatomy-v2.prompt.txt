@@ -1,0 +1,8 @@
+Use case: scientific-educational
+Asset type: website anatomy feature image
+Primary request: Create a polished, medically credible equine anatomy cutaway based on the supplied anatomical diagram. Apply the anatomical treatment to the brown horse in the supplied project image: preserve its full side-profile standing pose, dark bay coat, proportions, silhouette, studio-dark background, and premium editorial quality.
+Input images: the supplied user diagram was the anatomy-placement reference; horse-anatomy-v1.png was the pose, coat, and background reference.
+Style/medium: refined veterinary medical illustration blended with realistic premium horse photography; clean and credible, not gory.
+Anatomy: layered cutaway with rib cage and spine, lungs, heart, liver, stomach, intestinal tract, and a subtle brain through a cranial cutaway. Organ scale and placement should be plausible for a horse.
+Constraints: retain the outer silhouette and pose. No wearable band, vital-sign UI, labels, leader lines, watermark, blood, surgical gore, extra legs, deformed hooves, human anatomy, text, icons, cartoon styling, or x-ray effect.
+Note: Generated illustration for product communication; not a clinical reference or diagnostic image.

@@ -1,0 +1,6 @@
+Production logo mark for HCS, generated September 2026.
+
+Prompt:
+Create one production-ready logo mark for a premium horse-behaviour monitoring brand named HCS. Asset only, no scene or UI: a centered, isolated, one-colour ivory/parchment (#f5efda) vector-like emblem on a fully transparent background. The mark is a tall, poised abstract Arabian horse head in frontal view: two refined upright ears, a slim tapering face, and an elegant single negative-space suggestion of watchful care. It should feel like a distinctive equestrian monogram / editorial seal at 32–48px high, but NOT a shield, crest, badge, or literal mascot. Geometry must be crisp and minimal with 1 solid silhouette; no lettering, no words, no initials, no decorative borders, no gradients, no shadows, no texture, no mockup, no background, no circles, no sensor/HUD dots. Quiet, precise, and proprietary; a refined Mediterranean equestrian editorial identity.
+
+The PNG has transparent pixels outside the mark. It is placed as a decorative image inside the labelled HCS home link.

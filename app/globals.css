@@ -1,4 +1,4 @@
-@import "./scaffold.css";
+@import "../.impeccable/build/scaffold/layout.css";
 @import "./features-flow.css";
 @import "./capabilities.css";
 @import "./showcase-mobile.css";
@@ -47,8 +47,8 @@ html[data-intro="done"] .preloader { display: none; }
 .preloader__frame { position: absolute; z-index: 1; inset: 0; display: block; pointer-events: none; }
 .preloader__frame img { width: 100%; height: 100%; object-fit: fill; filter: brightness(0.8) saturate(0.85); }
 .preloader__inner { position: relative; z-index: 2; display: grid; justify-items: center; gap: clamp(1.6rem, 4vh, 2.8rem); width: min(24rem, 70vw); }
-.preloader__signature { display: grid; justify-items: center; }
-.preloader__mark { width: auto; height: clamp(11rem, 29svh, 17rem); filter: brightness(0.86) saturate(0.75); animation: preloader-mark-in 900ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.preloader__signature { display: grid; width: 58%; justify-items: center; }
+.preloader__mark { width: 100%; height: auto; filter: brightness(0.86) saturate(0.75); animation: preloader-mark-in 900ms cubic-bezier(0.16, 1, 0.3, 1) both; }
 .preloader__brand { margin-top: -0.2rem; color: var(--parchment); font-family: var(--font-display), serif; font-size: clamp(1.4rem, 2vw, 2rem); letter-spacing: 0.36em; padding-inline-start: 0.36em; }
 .preloader__progress { display: flex; width: 100%; gap: 1.25rem; align-items: center; }
 .preloader__track { position: relative; display: block; flex: 1; height: 1px; overflow: hidden; background: color-mix(in srgb, var(--parchment) 24%, transparent); }
@@ -59,7 +59,7 @@ html[data-intro="done"] .preloader { display: none; }
 @media (max-width: 720px) {
   .preloader__inner { width: min(19rem, 68vw); }
   .preloader__frame img { filter: brightness(0.72) saturate(0.82); }
-  .preloader__mark { height: clamp(10rem, 27svh, 15rem); }
+  .preloader__mark { height: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .preloader__mark { animation: none; } }
 
@@ -89,10 +89,10 @@ html[data-intro="loading"] .hero-end-rule { opacity: 0; }
 .horse-reveal { z-index: 0; overflow: hidden; background: var(--night); }
 .horse-reveal__image { z-index: 1; object-fit: cover; object-position: center; }
 .horse-reveal__image--mobile { display: none; }
-.horse-reveal__wordmark { position: absolute; z-index: 2; inset: 0; direction: ltr; color: var(--honey); font-family: var(--font-display), serif; font-size: clamp(9rem, 29vw, 34rem); font-weight: 400; line-height: 1; letter-spacing: 0.08em; transform: translateY(-4%); pointer-events: none; user-select: none; -webkit-mask: url("/assets/hero-wall-texture-mask.png") center / cover no-repeat; mask: url("/assets/hero-wall-texture-mask.png") center / cover no-repeat; }
+.horse-reveal__wordmark { position: absolute; z-index: 2; inset: 0; direction: ltr; color: var(--honey); font-family: var(--font-display), serif; font-size: clamp(9rem, 29vw, 34rem); font-weight: 400; line-height: 1; letter-spacing: 0.08em; transform: translateY(-4%); pointer-events: none; user-select: none; -webkit-mask: url("/assets/hero-wall-texture-mask.webp") center / cover no-repeat; mask: url("/assets/hero-wall-texture-mask.webp") center / cover no-repeat; }
 /* The mask stays put on the outer box and only the ink drifts, so the parallax is a compositor move, not a repaint of the masked letters. */
 .horse-reveal__wordmark-ink { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding-inline-start: 0.08em; background: radial-gradient(ellipse 48% 100% at 50% 6%, #f7dca6 0%, #e2a966 36%, #a86c36 72%, #6a4322 100%); -webkit-background-clip: text; background-clip: text; translate: 0 var(--hero-parallax, 0px); will-change: translate, opacity; }
-[dir="rtl"] .horse-reveal__wordmark { -webkit-mask-image: url("/assets/hero-wall-texture-mask-rtl.png"); mask-image: url("/assets/hero-wall-texture-mask-rtl.png"); }
+[dir="rtl"] .horse-reveal__wordmark { -webkit-mask-image: url("/assets/hero-wall-texture-mask-rtl.webp"); mask-image: url("/assets/hero-wall-texture-mask-rtl.webp"); }
 .horse-reveal__wordmark-ink > span { color: transparent; }
 .horse-reveal__cutout { z-index: 3; filter: none; }
 /* The drop shadow the cutout used to carry as a live filter, baked into its own still (mirrors with the plate in Arabic). */
@@ -105,9 +105,9 @@ canvas.hero-walk { width: 100%; height: 100%; }
 .folio-hero__pin::after { position: absolute; z-index: 1; inset: 0; background: linear-gradient(90deg, rgb(18 13 8 / 56%), transparent 32%, transparent 70%, rgb(18 13 8 / 48%)); pointer-events: none; content: ""; }
 .site-nav { position: absolute; z-index: 7; inset-block-start: 0; inset-inline: 0; min-height: 7rem; padding-inline: var(--gutter); }
 .site-nav a { text-decoration: none; }
-.site-nav__brand { position: absolute; inset-block-start: 1rem; inset-inline-start: 50%; display: grid; width: 3.6rem; height: 5rem; place-items: center; transform: translateX(-50%); }
-.site-nav__mark { display: block; width: auto; height: 4.6rem; object-fit: contain; }
-.site-nav__links { position: absolute; inset-block-start: 1.9rem; inset-inline-end: var(--gutter); display: flex; gap: clamp(1.2rem, 2.2vw, 2.4rem); align-items: center; font-size: 0.9rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+.site-nav__brand { position: absolute; inset-block-start: 1rem; inset-inline-start: 50%; display: grid; width: 9.2rem; height: 5rem; place-items: center; transform: translateX(-50%); }
+.site-nav__mark { display: block; width: auto; height: 3.2rem; object-fit: contain; }
+.site-nav__links { position: absolute; inset-block-start: 1rem; inset-inline-end: var(--gutter); display: flex; height: 5rem; gap: clamp(1.2rem, 2.2vw, 2.4rem); align-items: center; font-size: 0.9rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
 .site-nav__links a { position: relative; padding-block: 0.75rem; }
 .site-nav__language { margin-inline-start: 0.6rem; padding-inline-start: 1rem; border-inline-start: 1px solid color-mix(in srgb, var(--parchment) 32%, transparent); font-family: var(--font-display), serif; }
 .site-nav__links a::after, .site-nav__language::after { position: absolute; inset-inline: 0; inset-block-end: 0.4rem; height: 1px; background: var(--honey); transform: scaleX(0); transform-origin: right; transition: transform 220ms ease-out; content: ""; }
@@ -594,8 +594,8 @@ html[data-intro="done"] .site-nav, html[data-intro="done"] .hero-end-rule { opac
 @media (max-width: 980px) {
   .site-nav { min-height: 7.5rem; background: rgb(18 13 8 / 86%); }
   .site-nav__brand { inset-block-start: 0.35rem; }
-  .site-nav__mark { height: 3.4rem; }
-  .site-nav__links { inset-block-start: 4.1rem; inset-inline: var(--gutter); width: calc(100vw - 2 * var(--gutter)); padding-block-end: 0.35rem; overflow-x: auto; scrollbar-width: none; }
+  .site-nav__mark { height: 2.4rem; }
+  .site-nav__links { inset-block-start: 4.1rem; inset-inline: var(--gutter); width: calc(100vw - 2 * var(--gutter)); height: auto; padding-block-end: 0.35rem; overflow-x: auto; scrollbar-width: none; }
   .site-nav__links::-webkit-scrollbar { display: none; }
   .site-nav__links a { flex: 0 0 auto; }
 }
@@ -631,7 +631,7 @@ html[data-intro="done"] .site-nav, html[data-intro="done"] .hero-end-rule { opac
   html.nav-locked { overflow: hidden; }
   .site-nav { display: flex; gap: 0.5rem; align-items: center; min-height: 0; height: 4.5rem; background: linear-gradient(180deg, rgb(11 8 5 / 72%), transparent); }
   .site-nav__brand, [dir="rtl"] .site-nav__brand { position: relative; z-index: 1; inset: auto; width: auto; height: auto; margin-inline-end: auto; transform: none; }
-  .site-nav__mark { height: 2.7rem; }
+  .site-nav__mark { height: 1.9rem; }
   .site-nav__lang-quick { position: relative; z-index: 1; display: inline-grid; min-width: 2.75rem; height: 2.75rem; place-items: center; color: var(--parchment); font-family: var(--font-display), serif; font-size: 0.95rem; letter-spacing: 0.08em; text-decoration: none; }
   .site-nav__toggle { position: relative; z-index: 1; display: grid; width: 2.75rem; height: 2.75rem; padding: 0; place-content: center; gap: 0.4rem; border: 1px solid color-mix(in srgb, var(--parchment) 30%, transparent); border-radius: 50%; color: var(--parchment); background: rgb(11 8 5 / 40%); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); cursor: pointer; }
   .site-nav__toggle i { display: block; width: 1.1rem; height: 1px; background: currentColor; transition: translate 280ms ease-out, rotate 280ms ease-out; }

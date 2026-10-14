@@ -1,0 +1,4 @@
+Mode: built-in image_gen; transparent_background: true
+Prompt: Only an elegant dark bay Arabian horse isolated on genuine transparent alpha. Three-quarter portrait from upright ear tips to chest, gently facing left, positioned on right of landscape canvas with transparent space at left for menu links. Premium realistic editorial equestrian photography, glossy espresso coat, restrained champagne/amber rim light, fine coat detail and natural shadows. No scenery, stable, stone, lanterns, flowers, foliage, floor, tack, person, text, logo, background rectangle, or watermark.
+Generated source: exec-ccd04587-e035-4c68-bb10-ca70ad3e5c15.png.
+Original saved in design-work/navigation-horse-cutout-v1.png; WebP encoded at quality 90 with alpha preserved.

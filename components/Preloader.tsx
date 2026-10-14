@@ -87,8 +87,7 @@ export default function Preloader({ label }: PreloaderProps) {
       </picture>
       <div className="preloader__inner">
         <div className="preloader__signature" aria-hidden="true">
-          <Image className="preloader__mark" src="/assets/hcs-mark-roses-v3.webp" alt="" width={512} height={768} priority unoptimized />
-          <span className="preloader__brand">HCS</span>
+          <Image className="preloader__mark" src="/assets/hcs-capital-horse-logo-v5.webp" alt="" width={512} height={274} priority unoptimized />
         </div>
         <div className="preloader__progress" aria-hidden="true">
           <span className="preloader__track"><span className="preloader__bar" ref={barRef} /></span>

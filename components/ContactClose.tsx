@@ -43,7 +43,7 @@ export default function ContactClose({ contact, footer, navLabel }: ContactClose
       <footer className="contact__footer" aria-label={navLabel}>
         <p className="contact__status">{footer.status}</p>
         <p className="contact__closing">{contact.closing}</p>
-        <Image className="contact__logo" src="/assets/hcs-floral-lockup-v2.webp" alt="HCS" width={160} height={80} unoptimized />
+        <Image className="contact__logo" src="/assets/hcs-capital-horse-logo-v5.webp" alt="HCS" width={160} height={86} unoptimized />
       </footer>
     </section>
   );

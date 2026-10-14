@@ -24,7 +24,7 @@ export default function PlatePanel({ id, plate, src, credits, footer }: PlatePan
     <section className="about" id={id} aria-labelledby={`${id}-title`} style={plateStyle}>
       <span className="about__rail-label" aria-hidden="true">{plate.eyebrow}</span>
       <div className="about__content">
-        <Image className="about__mark" src="/assets/hcs-mark-v1.webp" alt="" aria-hidden="true" width={96} height={144} unoptimized />
+        <Image className="about__mark" src="/assets/hcs-capital-horse-logo-v5.webp" alt="" aria-hidden="true" width={144} height={77} unoptimized />
         <h2 id={`${id}-title`}>{plate.title}</h2>
         <p>{plate.body}</p>
       </div>

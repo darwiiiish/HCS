@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title">
+  <title id="title">HCS stable arch concept</title>
+  <path fill="#f5efda" d="M26 224V116C26 59 71 22 128 22s102 37 102 94v108h-26V116c0-43-32-69-76-69s-76 26-76 69v108H26z"/>
+  <path fill="#f5efda" d="M84 224v-19h88v19H84z"/>
+  <path fill="#f5efda" d="M151 77c-8 9-12 19-12 32l-11-18c-4 11-3 22 1 31-16 6-27 21-33 43-4 16-10 27-19 35 25 0 40-8 50-24 6-10 9-23 15-32 9 12 22 17 36 13 10-3 20-11 24-20-14 2-23-4-27-15-4-11-12-20-23-25 3-7 4-14-1-20z"/>
+</svg>

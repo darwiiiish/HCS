@@ -1,0 +1,3 @@
+Built-in image generation mode. Use case: photorealistic-natural.
+
+Horizontal editorial photograph for the planned HCS Complete plan: one healthy dark bay Arabian horse in profile, wearing a discreet dark leather-and-brass external monitoring band in a shadowed Mediterranean stable courtyard. The image uses blue-hour ambient light and a narrow warm stable lamp. No text, screens, UI overlays, organs, X-ray or diagnostic imagery, people, extra horses, logos, or watermark.

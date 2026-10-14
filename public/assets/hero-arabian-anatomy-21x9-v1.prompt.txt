@@ -1,0 +1,8 @@
+Use case: compositing
+Asset type: landing-page hero anatomy scene
+Primary request: Recreate the supplied HCS hero scene with the exact same warm, dark stable-courtyard background, floor, spotlight, rose-covered walls, composition, and horse placement. On the existing horse only, add a refined, anatomically plausible veterinary cutaway based on the supplied anatomy image.
+Input images: hero-arabian-ultrawide-21x9-v4.png was the edit target; horse-anatomy-v2.png was the supporting anatomy-style reference.
+Scene/backdrop: preserve the existing hero background — no new setting, studio backdrop, or CCTV view.
+Anatomy: a clean lateral torso and subtle cranial cutaway with spine/ribs, lungs, heart, liver, stomach, and intestines plausibly arranged for a horse.
+Constraints: retain the full wide hero composition and the horse's scale and location. No labels, arrows, UI, wearable, text, watermark, blood, surgical gore, x-ray treatment, extra legs, distorted anatomy, or cartoon styling.
+Note: Generated illustration for product communication; not a clinical reference or diagnostic image.

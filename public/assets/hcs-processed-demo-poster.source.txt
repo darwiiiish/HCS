@@ -1,0 +1,2 @@
+Source: frame at 00:00:20 from hcs-processed-demo.mp4.
+Transformation: FFmpeg still extraction, scaled to 1600 pixels wide without content edits.

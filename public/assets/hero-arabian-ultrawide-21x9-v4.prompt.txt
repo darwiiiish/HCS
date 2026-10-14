@@ -1,0 +1,3 @@
+Built-in image generation mode.
+
+Create a photorealistic 21:9 premium HCS landing-page hero. Show one dark bay purebred Arabian horse, fully visible and smaller within the frame: its body in a calm near-side profile with all four legs and full tail visible, and its head turned to look directly at the viewer. Set it in a quiet dark Mediterranean courtyard with textured sandy earth and subtle oxblood-red roses and olive foliage only at the far edges. Leave 20% clear dark copy space on the left, 17% dark quote space on the right, and the upper 16% as clear navigation headroom. Use a warm overhead spotlight, natural coat texture, and editorial realism. No cropping, filler sidebars, UI, text, dots, logo, watermark, tack, rider, or malformed anatomy.

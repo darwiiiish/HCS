@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Archivo, Aref_Ruqaa, Almarai, Bodoni_Moda } from "next/font/google";
 import { copy, LANGS, type Lang } from "@/content/copy";
 import "../globals.css";
+import "../navigation.css";
 
 const archivo = Archivo({
   subsets: ["latin"],
@@ -109,7 +110,7 @@ export default async function RootLayout({
               name: "HCS",
               description: t.meta.description,
               url: `/${active}`,
-              logo: "/assets/hcs-mark-v1.png",
+              logo: "/assets/hcs-capital-horse-logo-v5.png",
               image: "/assets/og-hcs.jpg",
               }),
           }}

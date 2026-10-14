@@ -1,0 +1,1 @@
+Remove the complete background from the HCS horse layer, preserving the horse's pose, framing, coat, ears, mane, whiskers, muzzle, and neck unchanged. Return a genuine transparent PNG with clean smooth silhouette edges and no background pixels, shadows, objects, text, or devices.

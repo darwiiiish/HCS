@@ -3,6 +3,16 @@ import type { copy, Lang } from "@/content/copy";
 
 type Features = (typeof copy)[Lang]["features"];
 
+// YOLO26s horse detections on the real footage, translated to the 720 × 530 crops.
+function HorseDetection({ box }: { box: [number, number, number, number] }) {
+  const [x, y, width, height] = box;
+  return (
+    <svg className="features-flow__horse-detection" viewBox="0 0 720 530" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+      <rect x={x} y={y} width={width} height={height} vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
+}
+
 export default function FeaturesStory({ features }: { features: Features }) {
   const { flow } = features;
 
@@ -23,8 +33,8 @@ export default function FeaturesStory({ features }: { features: Features }) {
           </div>
           <p className="features-flow__description">{flow.steps[0].body}</p>
           <div className="features-flow__picture features-flow__picture--watch">
-            <Image src="/assets/features-watch-stall-v2.webp" alt={flow.steps[0].alt} fill sizes="(max-width: 760px) 100vw, 33vw" />
-            <span className="features-flow__watch-caption">{flow.watchCaption}</span>
+            <Image src="/assets/features-watch-real-white-v1.webp" alt={flow.steps[0].alt} fill sizes="(max-width: 760px) 100vw, 33vw" />
+            <HorseDetection box={[79.85, 6.54, 563.39, 321.36]} />
           </div>
         </li>
 
@@ -36,10 +46,8 @@ export default function FeaturesStory({ features }: { features: Features }) {
           </div>
           <p className="features-flow__description">{flow.steps[1].body}</p>
           <div className="features-flow__picture features-flow__picture--notice">
-            <Image src="/assets/features-notice-pawing-v1.webp" alt={flow.steps[1].alt} fill sizes="(max-width: 760px) 100vw, 33vw" />
-            <span className="features-flow__camera-label" aria-hidden="true">HCS <span /> {flow.cameraLabel}</span>
-            <span className="features-flow__camera-corners" aria-hidden="true" />
-            <span className="features-flow__detected">{flow.detectedLabel}</span>
+            <Image src="/assets/features-notice-real-white-v1.webp" alt={flow.steps[1].alt} fill sizes="(max-width: 760px) 100vw, 33vw" />
+            <HorseDetection box={[112.25, 6.61, 484.93, 358.26]} />
           </div>
         </li>
 
@@ -51,7 +59,7 @@ export default function FeaturesStory({ features }: { features: Features }) {
           </div>
           <p className="features-flow__description">{flow.steps[2].body}</p>
           <div className="features-flow__picture features-flow__picture--alert">
-            <Image src="/assets/features-alert-man-v1.webp" alt={flow.steps[2].alt} fill sizes="(max-width: 760px) 100vw, 33vw" />
+            <Image src="/assets/features-dashboard-home-v4.webp" alt={flow.steps[2].alt} fill sizes="(max-width: 760px) 100vw, 33vw" />
           </div>
         </li>
       </ol>

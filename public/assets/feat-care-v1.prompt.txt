@@ -1,0 +1,2 @@
+kie.ai gpt-image-2-text-to-image, 16:9 (first prompt returned a 500; this shorter one succeeded)
+A tidy empty horse stall at night seen from the aisle, deep golden straw bedding, a full hay net on the timber wall, a warm amber lantern glowing on a beam, dark moss-green shadows, crimson roses climbing the post beside the stall door, calm and cared for, cinematic photograph, film grain

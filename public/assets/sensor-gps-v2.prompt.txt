@@ -1,0 +1,2 @@
+kie.ai gpt-image-2-image-to-image, 16:9 — v2 = v1 edited to carry the hero's crimson rose motif.
+Base: sensor-gps-v1.png

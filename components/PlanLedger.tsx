@@ -24,7 +24,7 @@ export default function PlanLedger({ plans }: PlanLedgerProps) {
             <div className="plans__plate">
               <Image
                 className="plans__image"
-                src={`/assets/plan-${item.key}-v2.webp`}
+                src={`/assets/plan-${item.key}-${item.key === "care" ? "v3" : "v2"}.webp`}
                 alt=""
                 aria-hidden="true"
                 width={1122}
