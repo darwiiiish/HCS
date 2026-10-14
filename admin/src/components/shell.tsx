@@ -11,6 +11,7 @@ import { cx } from './ui';
 const NAV = [
   { href: '/users', label: 'Members' },
   { href: '/horses', label: 'Horses' },
+  { href: '/monitor', label: 'Live monitor' },
   { href: '/stalls', label: 'Stalls & cameras' },
 ];
 

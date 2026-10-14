@@ -30,23 +30,32 @@ export interface PostureData {
 export interface CareData {
   task: string;
   note: string;
-  /** The recording of the visit (a file in RECORDINGS_DIR), if any. */
-  clip?: string;
 }
 
 /** Out of the stall: the event's start and end say when. */
-export type AwayData = Record<string, never>;
+export type AwayData = Record<never, never>;
 
 /** A recording's file name, as the pipeline writes them. */
 export const CLIP_NAME = /^[\w-]+\.mp4$/;
 
-export type EventData =
+/**
+ * Any event may carry the stall camera's clip of it (a file in
+ * RECORDINGS_DIR): sent with the event, or attached afterwards
+ * (POST /ingest/clips) once the pipeline has cut it.
+ */
+export interface Clipped {
+  clip?: string;
+}
+
+export type EventData = (
   | DrinkData
   | FeedData
   | ActivityData
   | PostureData
   | CareData
-  | AwayData;
+  | AwayData
+) &
+  Clipped;
 
 const POSTURES: PostureKind[] = ['standing', 'rolling', 'lying_down'];
 const PLACES: ActivityPlace[] = ['paddock', 'stall'];
@@ -61,6 +70,17 @@ export function parseEventData(
   raw: unknown,
 ): { data: EventData } | { error: string } {
   const d = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const parsed = parseKindData(kind, d);
+  if ('error' in parsed) return parsed;
+  const clip = text(d.clip);
+  return { data: CLIP_NAME.test(clip) ? { ...parsed.data, clip } : parsed.data };
+}
+
+/** The fields particular to [kind]. */
+function parseKindData(
+  kind: EventKind,
+  d: Record<string, unknown>,
+): { data: EventData } | { error: string } {
   switch (kind) {
     case EventKind.drink: {
       const litres = positive(d.litres);
@@ -98,14 +118,7 @@ export function parseEventData(
     case EventKind.care: {
       const task = text(d.task);
       if (!task) return { error: 'care needs a task' };
-      const clip = text(d.clip);
-      return {
-        data: {
-          task,
-          note: text(d.note),
-          ...(CLIP_NAME.test(clip) ? { clip } : {}),
-        },
-      };
+      return { data: { task, note: text(d.note) } };
     }
     case EventKind.away:
       return { data: {} };

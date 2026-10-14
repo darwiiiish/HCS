@@ -148,12 +148,20 @@ export function ZoneEditorModal({ camera, onClose }: { camera: Camera; onClose: 
   );
 }
 
-function ZoneBox({ zone }: { zone: Zone }) {
+/** A feeder or waterer drawn over the picture; [active] while the horse is at it. */
+export function ZoneBox({ zone, active }: { zone: Zone; active?: boolean }) {
   return (
     <div
       className={cx(
         'pointer-events-none absolute border-2',
-        zone.kind === 'water' ? 'border-sky-400 bg-sky-400/15' : 'border-gold bg-gold/15',
+        zone.kind === 'water' ? 'border-sky-400' : 'border-gold',
+        active
+          ? zone.kind === 'water'
+            ? 'animate-pulse bg-sky-400/40'
+            : 'animate-pulse bg-gold/40'
+          : zone.kind === 'water'
+            ? 'bg-sky-400/15'
+            : 'bg-gold/15',
       )}
       style={{
         left: `${zone.x * 100}%`,

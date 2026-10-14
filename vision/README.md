@@ -5,8 +5,9 @@ Watches the stall cameras and tells the API what the horse is doing:
 - eating and drinking: its head in a feeder or waterer area an admin drew
   over the camera's picture (**Stalls & cameras → Feed & water areas**);
 - when it is out of its stall (`away`) and when it came back;
-- each visit of a person to the stall (`care`), with a **recording** of it
-  the admin website plays. It follows the contract in
+- each visit of a person to the stall (`care`);
+- and a short **video clip** of every one of these, which the app and the
+  admin website play. It follows the contract in
 [backend/docs/vision-ingest.md](../backend/docs/vision-ingest.md).
 
 ```
@@ -46,10 +47,16 @@ Each camera gets its own thread:
    API (`GET /ingest/config`) every minute.
 6. No horse in view for `AWAY_AFTER` (120 s) means it is out of its stall;
    back in view for `AWAY_BACK` (10 s) ends that, posted as `away`.
-7. While a person is in the stall, ffmpeg copies the stream to
-   `RECORDINGS_DIR` (shared with the API). A visit that counts keeps its
-   recording (the care event's `clip`); one that does not is deleted.
-   Recordings older than `RECORDINGS_KEEP_DAYS` (14) are deleted.
+7. ffmpeg copies the stream nonstop (no re-encoding, so little CPU) into
+   `SEGMENT_SECONDS` (10 s) pieces under `RECORDINGS_DIR/.buffer/<camera>/`,
+   keeping only the last ~15 minutes. When a detection is over, its clip is
+   cut from those pieces, from `CLIP_BEFORE` (5 s) before it to
+   `CLIP_AFTER` (5 s) after it (a posture change keeps `POSTURE_CLIP`, 30 s,
+   of what follows; a spell longer than `RECORD_MAX` keeps its first 10
+   minutes), saved to `RECORDINGS_DIR` (shared with the API), and attached
+   to the detection (`POST /ingest/clips`). A spell too short to count, or
+   a detection the API turned down, has its clip deleted. Clips older than
+   `RECORDINGS_KEEP_DAYS` (14) are deleted.
 8. Post detections as soon as there are any, and retry the queue every
    `BATCH_SECONDS` (15). A failed post is kept and
    retried, and `externalId` makes repeats safe. Send a heartbeat every
@@ -103,8 +110,12 @@ cd vision && python -m unittest test_worker
 | `VISIT_MIN` | `60` | shortest stall visit that counts as care |
 | `ZONE_CONFIRM` / `ZONE_GAP` / `ZONE_MIN` | `3` / `20` / `10` | eating/drinking spells |
 | `AWAY_AFTER` / `AWAY_BACK` | `120` / `10` | seconds unseen before out; seen before back |
-| `RECORD` | `1` | record people's visits |
-| `RECORD_MAX` | `900` | longest recording, seconds |
+| `RECORD` | `1` | keep a video clip of each detection (`0`: none) |
+| `CLIP_KINDS` | `posture,feed,drink,away,care` | which detections get one |
+| `CLIP_BEFORE` / `CLIP_AFTER` | `5` / `5` | seconds of video before and after a detection |
+| `POSTURE_CLIP` | `30` | seconds kept after a posture change |
+| `RECORD_MAX` | `600` | longest clip, seconds |
+| `SEGMENT_SECONDS` | `10` | length of the buffer's pieces |
 | `RECORDINGS_KEEP_DAYS` | `14` | |
 | `OV_THREADS` | `0` | CPU threads for OpenVINO (0 = it decides) |
 | `MODEL` | `models/posture4-overhead/posture4.xml` | |

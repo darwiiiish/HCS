@@ -5,7 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { EventFormModal } from '@/components/event-form';
 import { HorseFormModal } from '@/components/horse-form';
-import { coatLabel, statusLabel } from '@/components/horse-rows';
+import { coatLabel, describeEvent, statusLabel } from '@/components/horse-rows';
 import { RecordingModal } from '@/components/recording-player';
 import { ReportFormModal } from '@/components/report-form';
 import {
@@ -29,7 +29,7 @@ import {
   useHorseEvents,
   useHorseReports,
 } from '@/lib/queries';
-import type { DailyReport, HorseDay, HorseEvent } from '@/lib/types';
+import type { DailyReport, HorseDay } from '@/lib/types';
 
 export default function HorsePage() {
   const { id } = useParams<{ id: string }>();
@@ -194,7 +194,7 @@ export default function HorsePage() {
                   {event.endedAt && `–${time(event.endedAt)}`}
                 </td>
                 <td className="px-4 py-2 capitalize">{event.kind}</td>
-                <td className="px-4 py-2 text-muted">{describe(event)}</td>
+                <td className="px-4 py-2 text-muted">{describeEvent(event)}</td>
                 <td className="px-4 py-2">
                   <Badge tone={event.source === 'vision' ? 'neutral' : 'gold'}>
                     {event.source}
@@ -206,7 +206,10 @@ export default function HorsePage() {
                     <Button
                       variant="ghost"
                       onClick={() =>
-                        setWatching({ file: event.data.clip as string, title: `Visit at ${time(event.startedAt)}` })
+                        setWatching({
+                          file: event.data.clip as string,
+                          title: `${event.kind}: ${describeEvent(event)}, ${time(event.startedAt)}`,
+                        })
                       }
                     >
                       Watch recording
@@ -333,22 +336,4 @@ function Stat({ label, value }: { label: string; value: string }) {
       <p className="mt-1 text-lg font-semibold">{value}</p>
     </div>
   );
-}
-
-function describe(event: HorseEvent): string {
-  const d = event.data as Record<string, string | number>;
-  switch (event.kind) {
-    case 'drink':
-      return `${d.litres} L`;
-    case 'feed':
-      return `${d.name}, ${d.kilograms} kg`;
-    case 'activity':
-      return `${d.name} (${d.location ?? d.place})`;
-    case 'posture':
-      return String(d.posture).replace('_', ' ');
-    case 'care':
-      return d.note ? `${d.task}: ${d.note}` : String(d.task);
-    case 'away':
-      return 'Out of the stall';
-  }
 }

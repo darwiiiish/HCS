@@ -18,6 +18,22 @@ describe('checkEvent', () => {
     expect(checked).toMatchObject({ ok: true, data: { litres: 4 } });
   });
 
+  it('keeps a clip on any kind of event, if it is a plain file name', () => {
+    const drink = { kind: EventKind.drink, startedAt: at(-120_000), endedAt: at(-60_000) };
+    expect(checkEvent({ ...drink, data: { litres: 4, clip: 'cam-1-w1.mp4' } }, 0.5)).toMatchObject({
+      ok: true,
+      data: { litres: 4, clip: 'cam-1-w1.mp4' },
+    });
+    const sneaky = checkEvent({ ...drink, data: { litres: 4, clip: '../.env' } }, 0.5);
+    expect(sneaky).toMatchObject({ ok: true, data: { litres: 4 } });
+    expect('clip' in (sneaky as { data: object }).data).toBe(false);
+    const posture = checkEvent(
+      { kind: EventKind.posture, startedAt: at(-60_000), data: { posture: 'rolling', clip: 'p.mp4' } },
+      0.5,
+    );
+    expect(posture).toMatchObject({ ok: true, data: { posture: 'rolling', clip: 'p.mp4' } });
+  });
+
   it('refuses what the pipeline was unsure of, or what has not happened yet', () => {
     const drink = { kind: EventKind.drink, data: { litres: 4 } };
     expect(

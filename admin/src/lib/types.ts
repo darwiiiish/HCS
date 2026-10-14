@@ -79,6 +79,8 @@ export interface VisionStatus {
   person: boolean;
   /** The horse is in view; false once it has been gone a while. */
   horse?: boolean;
+  /** At a feeder or waterer zone; absent from older pipelines. */
+  doing?: 'eating' | 'drinking' | null;
   at: string;
 }
 

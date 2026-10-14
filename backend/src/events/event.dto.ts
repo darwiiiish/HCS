@@ -10,12 +10,14 @@ import {
   IsObject,
   IsOptional,
   IsString,
+  Matches,
   Max,
   MaxLength,
   Min,
   ValidateNested,
 } from 'class-validator';
 import { num } from '../core/number';
+import { CLIP_NAME } from '../days/event-data';
 
 /**
  * One detection from the YOLO pipeline watching a camera. The camera is the
@@ -63,6 +65,37 @@ export interface IngestResult {
   accepted: number;
   duplicates: number;
   skipped: { index: number; reason: string }[];
+}
+
+/** The clip the pipeline cut of one of its detections, named by its externalId. */
+export class AttachClipDto {
+  @IsString()
+  @MaxLength(200)
+  externalId: string;
+
+  /** A file the pipeline wrote to RECORDINGS_DIR. */
+  @Matches(CLIP_NAME)
+  @MaxLength(200)
+  clip: string;
+}
+
+export class AttachClipsDto {
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(100)
+  @ValidateNested({ each: true })
+  @Type(() => AttachClipDto)
+  clips: AttachClipDto[];
+}
+
+/**
+ * attached: the detections that now have their clip. missing: those not
+ * stored, from this camera, (yet): still in the pipeline's queue, or
+ * turned down when posted.
+ */
+export interface AttachClipsResult {
+  attached: string[];
+  missing: string[];
 }
 
 /** An admin recording or correcting an event by hand. */
