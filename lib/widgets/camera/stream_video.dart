@@ -37,6 +37,48 @@ class StreamVideo extends StatelessWidget {
   }
 }
 
+/// Over a real camera's picture while there is none to see: connecting,
+/// reconnecting, or catching up (buffering). A spinner on black, never the
+/// stall's still, which a member would take for the camera's own picture.
+class CameraWaiting extends StatelessWidget {
+  const CameraWaiting({super.key, required this.player});
+
+  final CameraPlayer player;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: player,
+      builder: (context, _) {
+        final controller = player.controller;
+        final spinner = Center(
+          child: SizedBox(
+            width: 26,
+            height: 26,
+            child: CircularProgressIndicator(
+              strokeWidth: 2.5,
+              color: Colors.white.withValues(alpha: 0.8),
+            ),
+          ),
+        );
+        if (controller == null) {
+          // Offline: the badge says so; nothing is coming to wait for.
+          return player.state == CameraPlayerState.offline
+              ? const SizedBox.shrink()
+              : spinner;
+        }
+        return ValueListenableBuilder(
+          valueListenable: controller,
+          builder: (context, value, _) =>
+              value.isBuffering || value.size.isEmpty
+                  ? spinner
+                  : const SizedBox.shrink(),
+        );
+      },
+    );
+  }
+}
+
 /// What the corner of a camera view says the member is looking at: LIVE
 /// only while the feed plays; otherwise why the still is showing.
 class CameraBadge extends StatelessWidget {

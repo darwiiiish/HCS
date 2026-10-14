@@ -1002,4 +1002,13 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get tourReportShareBody =>
       'שלח את הדוח הזה כ-PDF לווטרינר או למאמן, שמור אותו בטלפון, או הדפס אותו.';
+
+  @override
+  String get watchRecording => 'צפייה בהקלטה';
+
+  @override
+  String get playRecording => 'הפעלה';
+
+  @override
+  String get pauseRecording => 'השהיה';
 }

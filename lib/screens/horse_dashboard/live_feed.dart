@@ -115,24 +115,12 @@ class _LiveFeedState extends State<LiveFeed>
                 fit: StackFit.expand,
                 children: [
                   const ColoredBox(color: Colors.black),
-                  AnimatedBuilder(
-                    animation: _drift,
-                    builder: (context, child) => Transform.scale(
-                      scale:
-                          1.04 +
-                          0.05 * Curves.easeInOut.transform(_drift.value),
-                      alignment: const Alignment(0, -0.2),
-                      child: child,
-                    ),
-                    child: Image.asset(
-                      widget.frame,
-                      fit: BoxFit.cover,
-                      alignment: const Alignment(-0.1, 0),
-                      gaplessPlayback: true,
-                    ),
-                  ),
-                  if (widget.player case final player?)
+                  // A real camera shows only its own picture; the stall's
+                  // still stands in only where there is no camera at all.
+                  if (widget.player case final player?) ...[
                     StreamVideo(player: player),
+                    CameraWaiting(player: player),
+                  ],
                   // Just enough shade top and bottom to hold the chips.
                   const DecoratedBox(
                     decoration: BoxDecoration(

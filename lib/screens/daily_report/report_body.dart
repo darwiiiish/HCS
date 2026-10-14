@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../config/stall_camera.dart';
 import '../../models/horse.dart';
 import '../../models/horse_report.dart';
 import '../../services/app_tour.dart';
@@ -143,12 +142,7 @@ class ReportBody extends StatelessWidget {
           if (i > 0) const SizedBox(height: 16),
           _firstMoment(
             i,
-            MomentCard(
-              moment: moment,
-              // Stills of the bay until the cameras are connected; see
-              // tool/render_stall_cameras.py.
-              frame: i.isEven ? horse.clipFrame : horse.liveFrame,
-            ),
+            MomentCard(moment: moment),
           ),
         ],
       ],

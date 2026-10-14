@@ -31,4 +31,10 @@ class CameraStream {
 
   /// What every request to the relay for this stream must carry.
   Map<String, String> get headers => {'Authorization': 'Bearer $token'};
+
+  /// [url] carrying [token] itself, for players that cannot send headers
+  /// (a browser's video element). The relay passes it on to every playlist
+  /// and segment it links to.
+  Uri get urlWithToken =>
+      url.replace(queryParameters: {...url.queryParameters, 'token': token});
 }

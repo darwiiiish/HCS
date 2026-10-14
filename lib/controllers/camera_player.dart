@@ -49,10 +49,12 @@ class CameraPlayer extends ChangeNotifier {
   /// already playing or on its way.
   Future<void> start() async {
     if (_disposed || _controller != null) return;
+    // A browser's video element sends no headers, so on the web the ticket
+    // rides in the address instead.
     final controller = VideoPlayerController.networkUrl(
-      _stream.url,
+      kIsWeb ? _stream.urlWithToken : _stream.url,
       formatHint: VideoFormat.hls,
-      httpHeaders: _stream.headers,
+      httpHeaders: kIsWeb ? const {} : _stream.headers,
       videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
     );
     _controller = controller;

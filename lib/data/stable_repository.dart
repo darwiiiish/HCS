@@ -22,6 +22,10 @@ abstract interface class StableRepository {
   /// empty when its stall has none. Tickets expire: read again for new ones.
   Future<List<CameraStream>> camerasFor(Horse horse);
 
+  /// Where to play [clip], the recording of a visit to [horse]'s stall. The
+  /// address works for a few minutes and needs no sign-in.
+  Future<Uri> recordingFor(Horse horse, String clip);
+
   /// [horse]'s daily reports, newest first; today's, built live, leads.
   Future<List<DailyReport>> folioFor(Horse horse);
 

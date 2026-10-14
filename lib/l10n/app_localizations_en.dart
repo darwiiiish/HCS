@@ -1009,4 +1009,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tourReportShareBody =>
       'Send this report as a PDF to your vet or trainer, save it to your phone, or print it.';
+
+  @override
+  String get watchRecording => 'Watch recording';
+
+  @override
+  String get playRecording => 'Play';
+
+  @override
+  String get pauseRecording => 'Pause';
 }

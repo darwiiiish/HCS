@@ -298,5 +298,8 @@
   "reportPdfTitle": "التقرير اليومي",
   "reportPdfPrepared": "أعدّه HCS في {when}",
   "tourReportShareTitle": "مشاركة أو تنزيل",
-  "tourReportShareBody": "أرسل هذا التقرير كملف PDF إلى طبيبك البيطري أو مدرّبك، أو احفظه على هاتفك، أو اطبعه."
+  "tourReportShareBody": "أرسل هذا التقرير كملف PDF إلى طبيبك البيطري أو مدرّبك، أو احفظه على هاتفك، أو اطبعه.",
+  "watchRecording": "مشاهدة التسجيل",
+  "playRecording": "تشغيل",
+  "pauseRecording": "إيقاف مؤقت"
 }

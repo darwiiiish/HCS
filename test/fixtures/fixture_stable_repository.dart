@@ -36,6 +36,10 @@ class FixtureStableRepository implements StableRepository {
   void push(StableUpdate update) => _updates.add(update);
 
   @override
+  Future<Uri> recordingFor(Horse horse, String clip) async =>
+      Uri.parse('https://example.test/recordings/$clip');
+
+  @override
   Future<List<Horse>> horses() async {
     horseReads++;
     return roster;

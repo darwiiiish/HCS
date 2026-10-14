@@ -6,7 +6,6 @@ import '../../theme/app_colors.dart';
 import '../../l10n/labels.dart';
 import '../../theme/app_fonts.dart';
 import '../../theme/telemetry_text.dart';
-import '../../widgets/camera/no_feed_badge.dart';
 import '../../widgets/round_icon_button.dart';
 import '../../widgets/tint_dot.dart';
 import 'dashboard_chrome.dart';
@@ -246,12 +245,9 @@ class SummaryCard extends StatelessWidget {
   }
 }
 
-/// One recorded event in a sheet: a title line with its figure, and a
-/// picture of the stall under it.
-///
-/// Recorded clips are not kept yet, so the picture is the stall's sample
-/// still, and is badged as one: it must not pass for footage of the event.
-/// It is not a button, since there is nothing behind it to play.
+/// One recorded event in a sheet: a title line with its figure, the
+/// where-and-when chips, and, when the stall camera kept a clip of it, a
+/// button to watch it.
 class ClipCard extends StatelessWidget {
   const ClipCard({
     super.key,
@@ -259,11 +255,9 @@ class ClipCard extends StatelessWidget {
     this.duration,
     this.figure,
     required this.tint,
-    required this.frame,
-    required this.frameAlignment,
     required this.tags,
     this.note,
-    this.noteTrailing,
+    this.onWatch,
   });
 
   final String title;
@@ -274,16 +268,13 @@ class ClipCard extends StatelessWidget {
   /// What it came to — litres, kilograms, hours — on the right.
   final String? figure;
   final Color tint;
-  final String frame;
 
-  /// Which part of the still this clip's thumbnail is zoomed in on, so a
-  /// sheet of clips from the one camera does not repeat the same picture.
-  final Alignment frameAlignment;
-
-  /// The small chips in the thumbnail's corner: where, then when.
+  /// The small chips under the title: where, then when.
   final List<String> tags;
   final String? note;
-  final Widget? noteTrailing;
+
+  /// Plays the event's clip; null when there is none.
+  final VoidCallback? onWatch;
 
   @override
   Widget build(BuildContext context) {
@@ -342,71 +333,42 @@ class ClipCard extends StatelessWidget {
               ],
             ],
           ),
-          const SizedBox(height: 12),
-          Semantics(
-            label: context.l10n.sampleImageOf(title),
-            image: true,
-            excludeSemantics: true,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: AspectRatio(
-                aspectRatio: 16 / 8,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    // The still is already the thumbnail's shape, so a
-                    // crop only moves if it is zoomed in first.
-                    Transform.scale(
-                      scale: 1.35,
-                      alignment: frameAlignment,
-                      child: Image.asset(frame, fit: BoxFit.cover),
-                    ),
-                    const DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [Color(0x1A000000), Color(0x73000000)],
-                        ),
-                      ),
-                    ),
-                    PositionedDirectional(
-                      top: 10,
-                      end: 10,
-                      child: NoFeedBadge(label: context.l10n.badgeSample),
-                    ),
-                    PositionedDirectional(
-                      start: 10,
-                      bottom: 10,
-                      child: Row(
-                        children: [
-                          for (var i = 0; i < tags.length; i++) ...[
-                            if (i > 0) const SizedBox(width: 6),
-                            MonoChip(label: tags[i], dark: true),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+          if (tags.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [for (final tag in tags) MonoChip(label: tag)],
             ),
-          ),
-          if (note != null) ...[
+          ],
+          if (note != null || onWatch != null) ...[
             const SizedBox(height: 10),
             Row(
               children: [
                 Expanded(
-                  child: Text(
-                    note!,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TelemetryText.mono(10, spacing: 0.2),
-                  ),
+                  child: note == null
+                      ? const SizedBox.shrink()
+                      : Text(
+                          note!,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TelemetryText.mono(10, spacing: 0.2),
+                        ),
                 ),
-                if (noteTrailing != null) ...[
+                if (onWatch != null) ...[
                   const SizedBox(width: 10),
-                  noteTrailing!,
+                  TextButton.icon(
+                    onPressed: onWatch,
+                    icon: Icon(Icons.play_circle_outline, size: 16, color: tint),
+                    label: Text(
+                      context.l10n.watchRecording,
+                      style: TelemetryText.mono(
+                        10,
+                        color: tint,
+                        weight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
                 ],
               ],
             ),

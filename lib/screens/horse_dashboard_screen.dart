@@ -18,6 +18,7 @@ import '../theme/app_colors.dart';
 import '../utils/formatters.dart';
 import '../widgets/app_nav_bar.dart';
 import '../widgets/camera/footage_viewer.dart';
+import '../widgets/camera/recording_viewer.dart';
 import '../widgets/live_read.dart';
 import '../widgets/load_states.dart';
 import '../widgets/member_drawer.dart';
@@ -25,6 +26,7 @@ import '../widgets/motion.dart';
 import 'horse_dashboard/behaviour_timeline.dart';
 import 'horse_dashboard/dashboard_chrome.dart';
 import 'horse_dashboard/live_feed.dart';
+import 'horse_dashboard/notice_card.dart';
 import 'horse_dashboard/vital.dart';
 import 'horse_dashboard/vital_grid.dart';
 import 'horse_dashboard/vital_sheets.dart';
@@ -227,7 +229,9 @@ class _HorseDashboardScreenState extends State<HorseDashboardScreen>
   }
 
   /// What the camera says the horse is doing, before anything is seen today.
+  /// The server's words when it has any, so new detections need no update.
   String _liveStatus(HorseDay day) =>
+      day.presentation.live ??
       day.currentPosture?.kind.liveLabel(context.l10n) ??
       context.l10n.liveWatching;
 
@@ -246,7 +250,28 @@ class _HorseDashboardScreenState extends State<HorseDashboardScreen>
 
   void _openVital(HorseDay day, Vital vital) {
     HapticFeedback.selectionClick();
-    showVitalSheet(context, vital: vital, horse: _horse, day: day);
+    showVitalSheet(
+      context,
+      vital: vital,
+      horse: _horse,
+      day: day,
+      onPlayClip: _playClip,
+    );
+  }
+
+  /// Plays the stall camera's [clip] of an event.
+  Future<void> _playClip(String clip, String title) async {
+    final navigator = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final l = context.l10n;
+    try {
+      final url = await widget.repository.recordingFor(_horse, clip);
+      navigator.push(
+        RecordingViewer.route(url: url, title: title),
+      );
+    } catch (error) {
+      messenger.showSnackBar(SnackBar(content: Text(describeFailure(l, error))));
+    }
   }
 
   void _openReports() {
@@ -372,6 +397,10 @@ class _HorseDashboardScreenState extends State<HorseDashboardScreen>
                     ),
                   ),
                 ),
+                for (final notice in day.presentation.notices) ...[
+                  const SizedBox(height: 12),
+                  _rise(2, NoticeCard(notice: notice)),
+                ],
                 const SizedBox(height: 16),
                 _rise(
                   2,
@@ -401,7 +430,10 @@ class _HorseDashboardScreenState extends State<HorseDashboardScreen>
                   4,
                   TourTarget(
                     stop: TourStop.behaviour,
-                    child: BehaviourTimeline(postures: day.behaviour),
+                    child: BehaviourTimeline(
+                      postures: day.behaviour,
+                      onPlay: _playClip,
+                    ),
                   ),
                 ),
               ],
