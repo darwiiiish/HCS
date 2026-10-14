@@ -422,6 +422,13 @@ class Clipper(threading.Thread):
         with self.lock:
             self.clips.setdefault(external_id, Clip(external_id, at - CLIP_BEFORE, at + after, closed=True))
 
+    def forget(self, external_id: str):
+        """The API turned the detection down: it will never have a clip."""
+        with self.lock:
+            clip = self.clips.get(external_id)
+        if clip:
+            self._drop(clip)
+
     def run(self):
         while True:
             time.sleep(BATCH_SECONDS / 3)
@@ -495,6 +502,7 @@ class Api:
         self.name, self.key = name, key
         self.queue: deque = deque(maxlen=500)
         self.lock = threading.Lock()
+        self.on_skipped = None  # told the externalId of each detection the API turns down
 
     def add(self, event: dict):
         with self.lock:
@@ -523,7 +531,10 @@ class Api:
                 self.queue.popleft()
         log.info("%s: accepted %s, duplicates %s", self.name, result["accepted"], result["duplicates"])
         for s in result.get("skipped", []):
-            log.warning("%s: skipped %s: %s", self.name, events[s["index"]]["kind"], s["reason"])
+            event = events[s["index"]]
+            log.warning("%s: skipped %s: %s", self.name, event["kind"], s["reason"])
+            if self.on_skipped and event.get("externalId"):
+                self.on_skipped(event["externalId"])
 
     def heartbeat(self, status: dict):
         try:
@@ -674,6 +685,7 @@ def watch(model: PostureModel, cam: dict):
         buffer.start()
         clipper = Clipper(name, buffer, api)
         clipper.start()
+        api.on_skipped = clipper.forget
     watcher = Watcher(name, clipper)
     next_flush = next_beat = next_config = time.time()
     sent = None

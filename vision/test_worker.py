@@ -290,6 +290,14 @@ class ClipperTest(unittest.TestCase):
             self.round(c)
         self.assertEqual(c.clips, {})
 
+    def test_a_detection_the_api_turned_down_is_never_cut(self):
+        buffer = FakeBuffer()
+        c = worker.Clipper("cam", buffer, FakeApi())
+        c.moment("cam-5-lying_down", 5, 30)
+        c.forget("cam-5-lying_down")
+        self.round(c)
+        self.assertEqual((c.clips, buffer.cuts), ({}, []))
+
     def test_a_dropped_spell_leaves_nothing(self):
         c = worker.Clipper("cam", FakeBuffer(), FakeApi())
         c.begin("cam-1-care", 1)
