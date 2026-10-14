@@ -3,6 +3,7 @@ import { clamp01, num, round } from '../core/number';
 import {
   ActivityData,
   CareData,
+  Clipped,
   DrinkData,
   FeedData,
   PostureData,
@@ -64,12 +65,12 @@ export interface HorseDayDto {
   wellness: number;
   hydration: {
     target: number;
-    events: { at: string; seconds: number; litres: number }[];
+    events: { at: string; seconds: number; litres: number; clip: string | null }[];
   };
   nutrition: {
     consumed: number;
     ration: number;
-    feeds: { name: string; at: string; minutes: number; kilograms: number }[];
+    feeds: { name: string; at: string; minutes: number; kilograms: number; clip: string | null }[];
   };
   activity: {
     score: number;
@@ -80,18 +81,18 @@ export interface HorseDayDto {
       minutes: number;
       place: ActivityData['place'];
       location: string | null;
+      clip: string | null;
     }[];
   };
   care: {
     groom: string;
     scheduled: number;
-    /** clip: the visit's recording, played through /me/horses/:id/recordings. */
     entries: { task: string; note: string; at: string; minutes: number; clip: string | null }[];
   };
   /** Oldest first; the last entry is what the horse is doing now. */
-  behaviour: { kind: PostureKind; at: string; minutes: number | null }[];
+  behaviour: { kind: PostureKind; at: string; minutes: number | null; clip: string | null }[];
   /** When the horse was out of its stall, newest first: left at [at], back at [until]. */
-  away: { at: string; until: string; minutes: number }[];
+  away: { at: string; until: string; minutes: number; clip: string | null }[];
   /** Only while the day is running; empty once it is over. */
   alerts: DayAlert[];
   /** Today only, and only for a stall with a keyed camera; else null. */
@@ -187,6 +188,7 @@ export function summariseDay(
         at: e.startedAt.toISOString(),
         seconds: Math.round(secondsOf(e, now)),
         litres: round((e.data as unknown as DrinkData).litres),
+        clip: clipOf(e),
       })),
     },
     nutrition: {
@@ -199,6 +201,7 @@ export function summariseDay(
           at: e.startedAt.toISOString(),
           minutes: Math.round(minutesOf(e, now)),
           kilograms: round(d.kilograms),
+          clip: clipOf(e),
         };
       }),
     },
@@ -213,6 +216,7 @@ export function summariseDay(
           minutes: Math.round(minutesOf(e, now)),
           place: d.place,
           location: d.location ?? null,
+          clip: clipOf(e),
         };
       }),
     },
@@ -224,7 +228,7 @@ export function summariseDay(
         return {
           task: d.task,
           note: d.note,
-          clip: d.clip ?? null,
+          clip: clipOf(e),
           at: e.startedAt.toISOString(),
           minutes: Math.round(minutesOf(e, now)),
         };
@@ -234,11 +238,13 @@ export function summariseDay(
       kind: (e.data as unknown as PostureData).posture,
       at: e.startedAt.toISOString(),
       minutes: e.endedAt ? Math.round(minutesOf(e, now)) : null,
+      clip: clipOf(e),
     })),
     away: away.map((e) => ({
       at: e.startedAt.toISOString(),
       until: (e.endedAt ?? now).toISOString(),
       minutes: Math.round(minutesOf(e, now)),
+      clip: clipOf(e),
     })),
     alerts: now < window.end ? alertsOf(postures.at(-1), now, longLieMinutes) : [],
     vision: null,
@@ -317,6 +323,11 @@ function secondsOf(e: HorseEvent, now: Date): number {
 
 function minutesOf(e: HorseEvent, now: Date): number {
   return secondsOf(e, now) / 60;
+}
+
+/** The stall camera's clip of [e], played through /me/horses/:id/recordings. */
+function clipOf(e: HorseEvent): string | null {
+  return (e.data as unknown as Clipped).clip ?? null;
 }
 
 function sum<T>(items: T[], value: (item: T) => number): number {

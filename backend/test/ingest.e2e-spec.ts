@@ -104,8 +104,8 @@ describe('vision ingest', () => {
     expect(day.body.nutrition).toMatchObject({ consumed: 0.25, ration: 10 });
     // The standing spell was closed by the lie-down; the lie-down is current.
     expect(day.body.behaviour).toEqual([
-      { kind: 'standing', at: todayAt(0, 10), minutes: 40 },
-      { kind: 'lying_down', at: todayAt(0, 50), minutes: null },
+      { kind: 'standing', at: todayAt(0, 10), minutes: 40, clip: null },
+      { kind: 'lying_down', at: todayAt(0, 50), minutes: null, clip: null },
     ]);
   });
 
@@ -244,7 +244,7 @@ describe('vision ingest', () => {
       { kind: 'care', startedAt: todayAt(0, 2), endedAt: todayAt(0, 3), data: { task: 'Visit', clip: '../etc/passwd' }, externalId: 'c2' },
     ]).expect(200);
     const day = await h.http().get(`/me/horses/${horseId}/day`).set(bearer(member)).expect(200);
-    expect(day.body.away).toEqual([{ at: todayAt(0, 1), until: todayAt(0, 4), minutes: 3 }]);
+    expect(day.body.away).toEqual([{ at: todayAt(0, 1), until: todayAt(0, 4), minutes: 3, clip: null }]);
 
     const events = await h.http().get(`/admin/horses/${horseId}/events`).set(bearer(admin)).expect(200);
     const care = events.body.filter((e: { kind: string }) => e.kind === 'care');
@@ -280,6 +280,40 @@ describe('vision ingest', () => {
     expect(day.body.care.entries.find((e: { clip: string | null }) => e.clip)?.clip).toBe('cam-1.mp4');
     expect(day.body.presentation).toMatchObject({ notices: expect.any(Array) });
     await h.prisma.horseEvent.deleteMany({ where: { externalId: 'c3' } });
+  });
+
+  it('attaches the clips the pipeline cuts afterwards, to any detection', async () => {
+    await ingest([
+      { kind: 'drink', startedAt: todayAt(0, 12), endedAt: todayAt(0, 13), data: { litres: 4 }, externalId: 'cd1' },
+      { kind: 'posture', startedAt: todayAt(0, 14), data: { posture: 'standing' }, externalId: 'cp1' },
+    ]).expect(200);
+    const attach = (clips: object[], key = apiKey) =>
+      h.http().post('/ingest/clips').set('x-api-key', key).send({ clips });
+
+    await attach([{ externalId: 'cd1', clip: 'cam-1.mp4' }], 'hcs_wrong').expect(401);
+    await attach([{ externalId: 'cd1', clip: '../etc/passwd' }]).expect(400);
+    const res = await attach([
+      { externalId: 'cd1', clip: 'cd1.mp4' },
+      { externalId: 'cp1', clip: 'cp1.mp4' },
+      { externalId: 'not-posted-yet', clip: 'x.mp4' },
+    ]).expect(200);
+    expect(res.body).toEqual({ attached: expect.arrayContaining(['cd1', 'cp1']), missing: ['not-posted-yet'] });
+
+    const day = await h.http().get(`/me/horses/${horseId}/day`).set(bearer(member)).expect(200);
+    const drink = day.body.hydration.events.find((e: { at: string }) => e.at === todayAt(0, 12));
+    expect(drink).toMatchObject({ litres: 4, clip: 'cd1.mp4' });
+    expect(day.body.behaviour.find((p: { at: string }) => p.at === todayAt(0, 14))?.clip).toBe('cp1.mp4');
+
+    // Another stall's camera cannot touch this stall's detections.
+    const as = (path: string, body: object) =>
+      h.http().post(path).set(bearer(admin)).send(body).expect(201);
+    const other = await as('/admin/stalls', { code: 'C-9' });
+    const otherCam = (await as('/admin/cameras', { stallId: other.body.id, name: 'C-9 cam' })).body.id;
+    const otherKey = (await as(`/admin/cameras/${otherCam}/key`, {})).body.apiKey;
+    const theirs = await attach([{ externalId: 'cd1', clip: 'evil.mp4' }], otherKey).expect(200);
+    expect(theirs.body).toEqual({ attached: [], missing: ['cd1'] });
+
+    await h.prisma.horseEvent.deleteMany({ where: { externalId: { in: ['cd1', 'cp1'] } } });
   });
 
   it('lets an admin correct the record', async () => {

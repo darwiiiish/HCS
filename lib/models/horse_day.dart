@@ -127,17 +127,22 @@ class DrinkEvent {
     required this.at,
     required this.seconds,
     required this.litres,
+    this.clip,
   });
 
   factory DrinkEvent.fromJson(Map<String, dynamic> json) => DrinkEvent(
     at: _time(json['at']),
     seconds: (json['seconds'] as num).toInt(),
     litres: _double(json['litres']),
+    clip: json['clip'] as String?,
   );
 
   final DateTime at;
   final int seconds;
   final double litres;
+
+  /// The stall camera's clip of it, if it kept one.
+  final String? clip;
 
   /// When, on the phone's clock: `14:22`.
   String get time => clockLabel(at);
@@ -168,6 +173,7 @@ class FeedEvent {
     required this.at,
     required this.minutes,
     required this.kilograms,
+    this.clip,
   });
 
   factory FeedEvent.fromJson(Map<String, dynamic> json) => FeedEvent(
@@ -175,12 +181,16 @@ class FeedEvent {
     at: _time(json['at']),
     minutes: (json['minutes'] as num).toInt(),
     kilograms: _double(json['kilograms']),
+    clip: json['clip'] as String?,
   );
 
   final String name;
   final DateTime at;
   final int minutes;
   final double kilograms;
+
+  /// The stall camera's clip of it, if it kept one.
+  final String? clip;
 
   String get time => clockLabel(at);
 }
@@ -297,7 +307,7 @@ class CareEntry {
   final String task;
   final String note;
 
-  /// The stall camera's recording of the visit, if it made one.
+  /// The stall camera's clip of the visit, if it kept one.
   final String? clip;
   final DateTime at;
   final int minutes;
@@ -322,12 +332,18 @@ enum PostureKind {
 }
 
 class Posture {
-  const Posture({required this.kind, required this.at, this.minutes});
+  const Posture({
+    required this.kind,
+    required this.at,
+    this.minutes,
+    this.clip,
+  });
 
   factory Posture.fromJson(Map<String, dynamic> json) => Posture(
     kind: PostureKind.fromApi(json['kind'] as String?),
     at: _time(json['at']),
     minutes: (json['minutes'] as num?)?.toInt(),
+    clip: json['clip'] as String?,
   );
 
   final PostureKind kind;
@@ -335,6 +351,9 @@ class Posture {
 
   /// How long it lasted; null for the posture the horse is still in.
   final int? minutes;
+
+  /// The stall camera's clip of the horse settling into it, if it kept one.
+  final String? clip;
 
   String get time => clockLabel(at);
 }

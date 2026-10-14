@@ -245,12 +245,9 @@ class SummaryCard extends StatelessWidget {
   }
 }
 
-/// One recorded event in a sheet: a title line with its figure, and a
-/// picture of the stall under it.
-///
-/// Recorded clips are not kept yet, so the picture is the stall's sample
-/// still, and is badged as one: it must not pass for footage of the event.
-/// It is not a button, since there is nothing behind it to play.
+/// One recorded event in a sheet: a title line with its figure, the
+/// where-and-when chips, and, when the stall camera kept a clip of it, a
+/// button to watch it.
 class ClipCard extends StatelessWidget {
   const ClipCard({
     super.key,
@@ -260,7 +257,7 @@ class ClipCard extends StatelessWidget {
     required this.tint,
     required this.tags,
     this.note,
-    this.noteTrailing,
+    this.onWatch,
   });
 
   final String title;
@@ -275,7 +272,9 @@ class ClipCard extends StatelessWidget {
   /// The small chips under the title: where, then when.
   final List<String> tags;
   final String? note;
-  final Widget? noteTrailing;
+
+  /// Plays the event's clip; null when there is none.
+  final VoidCallback? onWatch;
 
   @override
   Widget build(BuildContext context) {
@@ -342,21 +341,34 @@ class ClipCard extends StatelessWidget {
               children: [for (final tag in tags) MonoChip(label: tag)],
             ),
           ],
-          if (note != null) ...[
+          if (note != null || onWatch != null) ...[
             const SizedBox(height: 10),
             Row(
               children: [
                 Expanded(
-                  child: Text(
-                    note!,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TelemetryText.mono(10, spacing: 0.2),
-                  ),
+                  child: note == null
+                      ? const SizedBox.shrink()
+                      : Text(
+                          note!,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TelemetryText.mono(10, spacing: 0.2),
+                        ),
                 ),
-                if (noteTrailing != null) ...[
+                if (onWatch != null) ...[
                   const SizedBox(width: 10),
-                  noteTrailing!,
+                  TextButton.icon(
+                    onPressed: onWatch,
+                    icon: Icon(Icons.play_circle_outline, size: 16, color: tint),
+                    label: Text(
+                      context.l10n.watchRecording,
+                      style: TelemetryText.mono(
+                        10,
+                        color: tint,
+                        weight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
                 ],
               ],
             ),

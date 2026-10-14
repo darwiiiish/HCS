@@ -9,7 +9,7 @@ import { CLIP_NAME } from '../days/event-data';
 export const LINK_TTL_SECONDS = 15 * 60;
 
 /**
- * The recordings the YOLO pipeline makes of people's visits to a stall
+ * The clips the YOLO pipeline cuts of what it detects in a stall
  * (RECORDINGS_DIR, shared with it), handed out as signed, short-lived links
  * a video player can stream and seek without sending a token.
  */

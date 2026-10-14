@@ -14,7 +14,7 @@ import { HeartbeatDto } from '../cameras/camera.dto';
 import { CAMERA_KEY_HEADER, CameraKeyGuard, cameraOf } from '../cameras/camera-key.guard';
 import { CamerasService } from '../cameras/cameras.service';
 import { Public } from '../core/decorators';
-import { IngestBatchDto, IngestResult } from './event.dto';
+import { AttachClipsDto, AttachClipsResult, IngestBatchDto, IngestResult } from './event.dto';
 import { EventsService } from './events.service';
 
 /**
@@ -39,6 +39,16 @@ export class IngestController {
   @HttpCode(200)
   ingest(@Req() request: Request, @Body() body: IngestBatchDto): Promise<IngestResult> {
     return this.events.ingest(cameraOf(request), body);
+  }
+
+  /**
+   * The video clips the pipeline has cut of detections it posted before
+   * (up to 100), each attached to its detection by externalId.
+   */
+  @Post('clips')
+  @HttpCode(200)
+  attachClips(@Req() request: Request, @Body() body: AttachClipsDto): Promise<AttachClipsResult> {
+    return this.events.attachClips(cameraOf(request), body);
   }
 
   /** What the pipeline needs to know about its camera: where the feeder and waterer are. */

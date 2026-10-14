@@ -6,7 +6,7 @@ import { Public, Roles } from '../core/decorators';
 import { LINK_TTL_SECONDS, RecordingsService } from './recordings.service';
 
 /**
- * Playing the recordings of people's visits: an admin (or, through
+ * Playing the clips of detections: an admin (or, through
  * /me/horses/:id/recordings, the horse's owner) asks for a signed link,
  * which the video player then streams without a token.
  */

@@ -69,7 +69,7 @@ export class MeController {
     return { ...day, presentation: present(day, horse.name, language, this.clock.zone) };
   }
 
-  /** A link to play the recording of a visit to the horse's stall. */
+  /** A link to play the stall camera's clip of one of the horse's events. */
   @Get('horses/:id/recordings/:file')
   async recording(
     @CurrentUser() user: AuthUser,
@@ -77,11 +77,11 @@ export class MeController {
     @Param('file') file: string,
   ) {
     const horse = await this.horses.readableBy(id, user);
-    const visit = await this.prisma.horseEvent.findFirst({
+    const event = await this.prisma.horseEvent.findFirst({
       where: { horseId: horse.id, data: { path: ['clip'], equals: file } },
       select: { id: true },
     });
-    if (!visit) throw new NotFoundException('Recording not found');
+    if (!event) throw new NotFoundException('Recording not found');
     return this.recordings.link(file);
   }
 

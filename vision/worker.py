@@ -7,8 +7,13 @@ model about once a second, and posts to the API
   - `feed` / `drink`: each spell of the horse's head in a feeder or waterer
     area an admin drew over the camera's picture (fetched from the API);
   - `away`: each spell of the horse out of its stall (no horse in view);
-  - `care`: each visit of a person to the stall, with a recording of it;
+  - `care`: each visit of a person to the stall;
   - a heartbeat with what the camera sees right now, for the admin website.
+
+Every detection also gets a short video clip, from a few seconds before it
+to a few seconds after: the camera is copied nonstop into a rolling buffer
+of short segments, the clip is cut from them once the detection is over,
+and attached to it afterwards (POST /ingest/clips).
 
     python worker.py                      # cameras from CAMERAS (see README.md)
     python worker.py --test clip.mp4      # one video file, prints what it sees, posts nothing
@@ -48,9 +53,17 @@ ZONE_MIN = float(os.environ.get("ZONE_MIN", "10"))       # shortest spell that c
 AWAY_AFTER = float(os.environ.get("AWAY_AFTER", "120"))  # seconds with no horse in view before it is out
 AWAY_BACK = float(os.environ.get("AWAY_BACK", "10"))     # seconds of horse in view that bring it back
 RECORDINGS = Path(os.environ.get("RECORDINGS_DIR", "/recordings"))
-RECORD = os.environ.get("RECORD", "1") == "1"            # record people's visits
-RECORD_MAX = int(os.environ.get("RECORD_MAX", "900"))    # longest recording, seconds
+RECORD = os.environ.get("RECORD", "1") == "1"            # keep a video clip of each detection
+CLIP_KINDS = set(os.environ.get("CLIP_KINDS", "posture,feed,drink,away,care").split(","))
+CLIP_BEFORE = float(os.environ.get("CLIP_BEFORE", "5"))  # seconds of video before a detection starts
+CLIP_AFTER = float(os.environ.get("CLIP_AFTER", "5"))    # and after it ends
+POSTURE_CLIP = float(os.environ.get("POSTURE_CLIP", "30"))  # seconds kept after a posture change
+CLIP_MAX = float(os.environ.get("RECORD_MAX", "600"))    # longest clip: a longer spell keeps its start
+SEGMENT = int(os.environ.get("SEGMENT_SECONDS", "10"))   # length of the buffer's pieces
 KEEP_DAYS = float(os.environ.get("RECORDINGS_KEEP_DAYS", "14"))
+# How far back the buffer reaches: the longest clip, with room to spare for
+# spells confirmed late (AWAY_AFTER) and pieces still being written.
+BUFFER_SECONDS = CLIP_MAX + CLIP_BEFORE + CLIP_AFTER + AWAY_AFTER + 4 * SEGMENT
 BATCH_SECONDS = float(os.environ.get("BATCH_SECONDS", "15"))
 HEARTBEAT_SECONDS = float(os.environ.get("HEARTBEAT_SECONDS", "60"))
 CONFIG_SECONDS = float(os.environ.get("CONFIG_SECONDS", "60"))
@@ -219,9 +232,16 @@ class Zone:
         amount = max(0.01, round((end - start) / 60 * self.rate, 2))
         data = ({"litres": amount} if self.kind == "water"
                 else {"name": self.label, "kilograms": amount})
-        return {"kind": "drink" if self.kind == "water" else "feed",
+        return {"kind": self.event_kind,
                 "startedAt": utc_iso(start), "endedAt": utc_iso(end),
-                "externalId": f"{name}-{int(start)}-{self.id}", "data": data}
+                "externalId": self.external_id(name, start), "data": data}
+
+    @property
+    def event_kind(self) -> str:
+        return "drink" if self.kind == "water" else "feed"
+
+    def external_id(self, name: str, start: float) -> str:
+        return f"{name}-{int(start)}-{self.id}"
 
 
 class Zones:
@@ -246,53 +266,213 @@ class Zones:
                 return "drinking" if zone.kind == "water" else "eating"
         return None
 
-    def update(self, ts: float, heads: list) -> list:
-        """(zone, start, end) for each spell that has just ended."""
-        ended = []
+    def update(self, ts: float, heads: list) -> tuple[list, list, list]:
+        """The spells that have just begun (zone, start), just ended (zone,
+        start, end), and just ended too short to count (zone, start)."""
+        begun, ended, dropped = [], [], []
         for zone, spells in self.zones.values():
+            was, start = spells.present, spells.start
             spell = spells.update(ts, any(zone.holds(h) for h in heads))
             if spell:
                 ended.append((zone, *spell))
-        return ended
+            elif was and not spells.present:
+                dropped.append((zone, start))
+            elif not was and spells.present:
+                begun.append((zone, spells.start))
+        return begun, ended, dropped
 
 
-class Recorder:
-    """Records the camera with ffmpeg (copying the stream, no re-encoding)
-    while a person is in the stall, into RECORDINGS."""
+def safe_name(text: str) -> str:
+    return re.sub(r"[^\w-]", "-", text)
+
+
+class Buffer(threading.Thread):
+    """Copies the camera nonstop (no re-encoding) into SEGMENT-second pieces,
+    RECORDINGS/.buffer/<camera>/<unix time>.ts, keeping BUFFER_SECONDS of them."""
 
     def __init__(self, name: str, url: str):
-        self.name, self.url = re.sub(r"[^\w-]", "-", name), url
-        self.proc, self.path = None, None
+        super().__init__(daemon=True, name=f"buffer-{name}")
+        self.cam, self.url = name, url
+        self.dir = RECORDINGS / ".buffer" / safe_name(name)
 
-    def start(self, ts: float):
-        if not RECORD or self.proc:
-            return
-        RECORDINGS.mkdir(parents=True, exist_ok=True)
-        self.path = RECORDINGS / f"{self.name}-{int(ts)}.mp4"
-        try:
-            self.proc = subprocess.Popen(
-                ["ffmpeg", "-hide_banner", "-loglevel", "error", "-rtsp_transport", "tcp", "-i", self.url,
-                 "-map", "0:v", "-c", "copy", "-t", str(RECORD_MAX), "-movflags", "+faststart", "-y",
-                 str(self.path)],
-                stdin=subprocess.PIPE, stdout=subprocess.DEVNULL)
-            log.info("%s: recording %s", self.name, self.path.name)
-        except OSError as e:
-            log.warning("%s: cannot record: %s", self.name, e)
-            self.proc = None
+    def run(self):
+        self.dir.mkdir(parents=True, exist_ok=True)
+        for old in self.dir.glob("*.ts"):  # from before a restart: their times may overlap the new ones
+            old.unlink(missing_ok=True)
+        threading.Thread(target=self._prune, daemon=True, name=f"prune-{self.cam}").start()
+        while True:
+            try:
+                proc = subprocess.run(
+                    ["ffmpeg", "-hide_banner", "-loglevel", "error", "-rtsp_transport", "tcp", "-i", self.url,
+                     "-map", "0:v", "-c", "copy", "-f", "segment", "-segment_time", str(SEGMENT),
+                     "-segment_format", "mpegts", "-reset_timestamps", "1", "-strftime", "1",
+                     str(self.dir / "%s.ts")],
+                    stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+                log.warning("%s: buffer stopped (%s), restarting", self.cam,
+                            proc.stderr.decode(errors="replace").strip()[-200:] or proc.returncode)
+            except OSError as e:
+                log.warning("%s: cannot buffer: %s", self.cam, e)
+            time.sleep(10)
 
-    def stop(self, keep: bool) -> str | None:
-        """Ends the recording; returns its file name if kept."""
-        proc, path, self.proc, self.path = self.proc, self.path, None, None
-        if not proc:
+    def _prune(self):
+        while True:
+            cutoff = time.time() - BUFFER_SECONDS
+            for piece in self.dir.glob("*.ts"):
+                if piece_time(piece) < cutoff:
+                    piece.unlink(missing_ok=True)
+            time.sleep(SEGMENT)
+
+    def pieces(self) -> list[tuple[int, Path]]:
+        """(start, path) of each piece, oldest first."""
+        return sorted((piece_time(p), p) for p in self.dir.glob("*.ts"))
+
+    def cut(self, start: float, end: float, out: Path) -> bool | None:
+        """Writes [start, end] to [out]: True once done, None while the video
+        up to [end] is not all written yet, False when it cannot be made."""
+        pieces = self.pieces()
+        # The piece holding [end] is finished once a later one has begun.
+        if not pieces or pieces[-1][0] <= end:
             return None
+        first = max((i for i, (t, _) in enumerate(pieces) if t <= start), default=0)
+        last = max(i for i, (t, _) in enumerate(pieces) if t <= end)
+        chosen = pieces[first:last + 1]
+        if not chosen:
+            return False
+        listing = out.with_suffix(".txt")
+        listing.write_text("".join(f"file '{p.as_posix()}'\n" for _, p in chosen))
+        offset = max(0.0, start - chosen[0][0])
         try:
-            proc.communicate(b"q", timeout=15)  # "q" lets ffmpeg finish the file properly
-        except (subprocess.TimeoutExpired, OSError, ValueError):
-            proc.kill()
-        if keep and path.exists() and path.stat().st_size > 10_000:
-            return path.name
-        path.unlink(missing_ok=True)
-        return None
+            subprocess.run(
+                ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0",
+                 "-ss", f"{offset:.2f}", "-i", str(listing), "-t", f"{end - start:.2f}",
+                 "-c", "copy", "-movflags", "+faststart", str(out)],
+                check=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+                timeout=120)
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError) as e:
+            log.warning("%s: cannot cut %s: %s", self.cam, out.name,
+                        getattr(e, "stderr", b"").decode(errors="replace").strip()[-200:] or e)
+            out.unlink(missing_ok=True)
+            return False
+        finally:
+            listing.unlink(missing_ok=True)
+        if out.exists() and out.stat().st_size > 10_000:
+            return True
+        out.unlink(missing_ok=True)
+        return False
+
+
+def piece_time(path: Path) -> int:
+    try:
+        return int(path.stem)
+    except ValueError:
+        return 0
+
+
+@dataclass
+class Clip:
+    """The video of one detection, from cutting it to attaching it."""
+    external_id: str
+    start: float                 # of the video, CLIP_BEFORE before the detection
+    end: float | None = None     # None while the detection is still going on
+    closed: bool = False         # the detection is over (and posted)
+    cut: bool = False
+    attempts: int = 0
+    opened: float = field(default_factory=time.time)
+
+    @property
+    def file(self) -> str:
+        return f"{safe_name(self.external_id)}.mp4"
+
+
+class Clipper(threading.Thread):
+    """Cuts each detection's clip from the camera's Buffer once the video is
+    there, and attaches it to the detection through the API."""
+
+    ATTACH_TRIES = 20           # every BATCH_SECONDS: covers a detection still waiting to be posted
+    OPEN_FOR = 24 * 3600        # a spell never closed (its zone was redrawn) is given up after this
+
+    def __init__(self, name: str, buffer: Buffer, api: "Api"):
+        super().__init__(daemon=True, name=f"clips-{name}")
+        self.cam, self.buffer, self.api = name, buffer, api
+        self.clips: dict[str, Clip] = {}
+        self.lock = threading.Lock()
+
+    # Called by the Watcher, from the camera's thread.
+    def begin(self, external_id: str, start: float):
+        """A spell has begun; its end is not known yet."""
+        with self.lock:
+            self.clips.setdefault(external_id, Clip(external_id, start - CLIP_BEFORE))
+
+    def finish(self, external_id: str, end: float | None):
+        """The spell is over: [end] when it counts, None when it does not."""
+        with self.lock:
+            clip = self.clips.get(external_id)
+            if clip is None:
+                return
+            if end is None:  # too short to be a detection
+                self.clips.pop(external_id)
+                (RECORDINGS / clip.file).unlink(missing_ok=True)
+                return
+            if not clip.cut:
+                clip.end = min(end + CLIP_AFTER, clip.start + CLIP_BEFORE + CLIP_MAX + CLIP_AFTER)
+            clip.closed = True
+
+    def moment(self, external_id: str, at: float, after: float):
+        """A detection at one instant (a posture change): [after] seconds of what follows."""
+        with self.lock:
+            self.clips.setdefault(external_id, Clip(external_id, at - CLIP_BEFORE, at + after, closed=True))
+
+    def run(self):
+        while True:
+            time.sleep(BATCH_SECONDS / 3)
+            self.step(time.time())
+
+    def step(self, now: float):
+        """Cuts every clip whose video is there, and attaches those whose detection is over."""
+        with self.lock:
+            clips = list(self.clips.values())
+        ready = []
+        for clip in clips:
+            if not clip.cut:
+                if clip.end is None:
+                    longest = clip.start + CLIP_BEFORE + CLIP_MAX + CLIP_AFTER
+                    if now < longest:
+                        continue
+                    clip.end = longest  # still going on: keep its start
+                done = self.buffer.cut(clip.start, clip.end, RECORDINGS / clip.file)
+                if done is None:
+                    continue
+                if not done:
+                    self._drop(clip)
+                    continue
+                clip.cut = True
+                log.info("%s: clip %s, %.0f s", self.cam, clip.file, clip.end - clip.start)
+            if clip.closed:
+                ready.append(clip)
+            elif now - clip.opened > self.OPEN_FOR:
+                self._drop(clip)
+        if ready:
+            self._attach(ready)
+
+    def _attach(self, clips: list[Clip]):
+        result = self.api.attach([{"externalId": c.external_id, "clip": c.file} for c in clips])
+        if result is None:
+            return  # API unreachable: try again next round
+        missing = set(result.get("missing", []))
+        for clip in clips:
+            if clip.external_id not in missing:
+                with self.lock:
+                    self.clips.pop(clip.external_id, None)
+                continue
+            # Not stored (yet): still queued, or the API turned it down (e.g. too unsure).
+            clip.attempts += 1
+            if clip.attempts >= self.ATTACH_TRIES:
+                self._drop(clip)
+
+    def _drop(self, clip: Clip):
+        with self.lock:
+            self.clips.pop(clip.external_id, None)
+        (RECORDINGS / clip.file).unlink(missing_ok=True)
 
 
 def prune_recordings():
@@ -351,6 +531,14 @@ class Api:
         except (urllib.error.URLError, OSError) as e:
             log.warning("%s: heartbeat failed: %s", self.name, e)
 
+    def attach(self, clips: list[dict]) -> dict | None:
+        """Hands the API each detection's clip; None when it cannot be reached."""
+        try:
+            return self._call("POST", "/ingest/clips", {"clips": clips})
+        except (urllib.error.URLError, OSError) as e:
+            log.warning("%s: attaching %d clip(s) failed: %s", self.name, len(clips), e)
+            return None
+
     def zones(self) -> list | None:
         try:
             return self._call("GET", "/ingest/config")["zones"]
@@ -404,8 +592,8 @@ class Watcher:
     detections to post; holds no network or video of its own, so a recorded
     file can be run through it as well (--test)."""
 
-    def __init__(self, name: str, recorder: Recorder | None = None):
-        self.name, self.recorder = name, recorder
+    def __init__(self, name: str, clipper: Clipper | None = None):
+        self.name, self.clipper = name, clipper
         self.debounce, self.visits, self.away, self.zones = Debounce(), Visits(), Away(), Zones()
 
     def status(self) -> dict:
@@ -423,36 +611,55 @@ class Watcher:
         if change:
             label, started, c = change
             log.info("%s: %s (%.2f)", name, label, c)
+            external_id = f"{name}-{int(started)}-{label}"
             events.append({"kind": "posture", "startedAt": utc_iso(started), "confidence": round(c, 3),
-                           "externalId": f"{name}-{int(started)}-{label}", "data": {"posture": label}})
+                           "externalId": external_id, "data": {"posture": label}})
+            if self._clips("posture"):
+                self.clipper.moment(external_id, started, POSTURE_CLIP)
 
-        out = self.away.update(ts, not sight.horse)
+        out = self._spell(self.away, ts, not sight.horse, "away", lambda start: f"{name}-{int(start)}-away")
         if out:
             log.info("%s: out of the stall for %.0f min", name, (out[1] - out[0]) / 60)
             events.append({"kind": "away", "startedAt": utc_iso(out[0]), "endedAt": utc_iso(out[1]),
                            "externalId": f"{name}-{int(out[0])}-away", "data": {}})
 
-        for zone, start, end in self.zones.update(ts, sight.heads):
+        begun, ended, dropped = self.zones.update(ts, sight.heads)
+        for zone, start in begun:
+            if self._clips(zone.event_kind):
+                self.clipper.begin(zone.external_id(name, start), start)
+        for zone, start in dropped:
+            if self._clips(zone.event_kind):
+                self.clipper.finish(zone.external_id(name, start), None)
+        for zone, start, end in ended:
             event = zone.event(name, start, end)
             log.info("%s: %s at %s, %.0f s", name, event["kind"], zone.label, end - start)
             events.append(event)
+            if self._clips(zone.event_kind):
+                self.clipper.finish(event["externalId"], end)
 
-        was_here = self.visits.present
-        visit = self.visits.update(ts, sight.person)
-        if not was_here and self.visits.present and self.recorder:
-            self.recorder.start(self.visits.start)
+        visit = self._spell(self.visits, ts, sight.person, "care", lambda start: f"{name}-{int(start)}-care")
         if visit:
             start, end = visit
-            clip = self.recorder.stop(keep=True) if self.recorder else None
-            log.info("%s: stall visit, %.0f s%s", name, end - start, f", recorded {clip}" if clip else "")
-            data = {"task": VISIT_TASK, "note": "Seen by the stall camera"}
-            if clip:
-                data["clip"] = clip
+            log.info("%s: stall visit, %.0f s", name, end - start)
             events.append({"kind": "care", "startedAt": utc_iso(start), "endedAt": utc_iso(end),
-                           "externalId": f"{name}-{int(start)}-care", "data": data})
-        elif was_here and not self.visits.present and self.recorder:
-            self.recorder.stop(keep=False)  # too short to count
+                           "externalId": f"{name}-{int(start)}-care",
+                           "data": {"task": VISIT_TASK, "note": "Seen by the stall camera"}})
         return events
+
+    def _clips(self, kind: str) -> bool:
+        return self.clipper is not None and kind in CLIP_KINDS
+
+    def _spell(self, spells: Sessions, ts: float, yes: bool, kind: str, external_id):
+        """Updates [spells] like Sessions.update, telling the clipper when a
+        spell begins and ends."""
+        was, start = spells.present, spells.start
+        spell = spells.update(ts, yes)
+        if self._clips(kind):
+            if not was and spells.present:
+                self.clipper.begin(external_id(spells.start), spells.start)
+            elif was and not spells.present:
+                self.clipper.finish(external_id(start), spell[1] if spell else None)
+        return spell
 
 
 def watch(model: PostureModel, cam: dict):
@@ -461,7 +668,13 @@ def watch(model: PostureModel, cam: dict):
     reader = LatestFrame(name, url)
     reader.start()
     api, request = Api(name, cam["key"]), model.request()
-    watcher = Watcher(name, Recorder(name, url))
+    clipper = None
+    if RECORD:
+        buffer = Buffer(name, url)
+        buffer.start()
+        clipper = Clipper(name, buffer, api)
+        clipper.start()
+    watcher = Watcher(name, clipper)
     next_flush = next_beat = next_config = time.time()
     sent = None
     while True:

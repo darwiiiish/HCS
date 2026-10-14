@@ -9,6 +9,9 @@ import '../../utils/formatters.dart';
 import 'sheet_parts.dart';
 import 'vital.dart';
 
+/// Plays the stall camera's [clip] of an event, under [title].
+typedef PlayClip = void Function(String clip, String title);
+
 /// Opens [vital]'s sheet for [horse] over the dashboard, breaking [day] down
 /// event by event.
 void showVitalSheet(
@@ -16,22 +19,27 @@ void showVitalSheet(
   required Vital vital,
   required Horse horse,
   required HorseDay day,
-  void Function(CareEntry entry)? onPlayRecording,
+  PlayClip? onPlayClip,
 }) {
   final sheet = switch (vital) {
-    Vital.hydration => _HydrationSheet(horse: horse, day: day),
-    Vital.nutrition => _NutritionSheet(horse: horse, day: day),
+    Vital.hydration => _HydrationSheet(horse: horse, day: day, onPlay: onPlayClip),
+    Vital.nutrition => _NutritionSheet(horse: horse, day: day, onPlay: onPlayClip),
     Vital.activity => _ActivitySheet(horse: horse, day: day),
-    Vital.care => _CareSheet(horse: horse, day: day, onPlay: onPlayRecording),
+    Vital.care => _CareSheet(horse: horse, day: day, onPlay: onPlayClip),
   };
   showDashboardSheet(context, sheet);
 }
 
+/// What a card's watch button does: plays [clip], if there is one to play.
+VoidCallback? _watch(PlayClip? play, String? clip, String title) =>
+    play == null || clip == null ? null : () => play(clip, title);
+
 class _HydrationSheet extends StatelessWidget {
-  const _HydrationSheet({required this.horse, required this.day});
+  const _HydrationSheet({required this.horse, required this.day, this.onPlay});
 
   final Horse horse;
   final HorseDay day;
+  final PlayClip? onPlay;
 
   @override
   Widget build(BuildContext context) {
@@ -61,6 +69,7 @@ class _HydrationSheet extends StatelessWidget {
               drink.seconds,
               (drink.litres / drink.seconds * 60).toStringAsFixed(1),
             ),
+            onWatch: _watch(onPlay, drink.clip, '${l.hydrationTitle} · ${drink.time}'),
           ),
       ],
     );
@@ -68,10 +77,11 @@ class _HydrationSheet extends StatelessWidget {
 }
 
 class _NutritionSheet extends StatelessWidget {
-  const _NutritionSheet({required this.horse, required this.day});
+  const _NutritionSheet({required this.horse, required this.day, this.onPlay});
 
   final Horse horse;
   final HorseDay day;
+  final PlayClip? onPlay;
 
   @override
   Widget build(BuildContext context) {
@@ -97,6 +107,7 @@ class _NutritionSheet extends StatelessWidget {
             figure: l.kilogramsValue(feed.kilograms.toStringAsFixed(1)),
             tint: tint,
             tags: [l.tagManger, feed.time],
+            onWatch: _watch(onPlay, feed.clip, '${feed.name} · ${feed.time}'),
           ),
       ],
     );
@@ -229,8 +240,8 @@ class _CareSheet extends StatelessWidget {
   final Horse horse;
   final HorseDay day;
 
-  /// Plays a visit's recording; the button shows only for visits that have one.
-  final void Function(CareEntry entry)? onPlay;
+  /// Plays a visit's clip; the button shows only for visits that have one.
+  final PlayClip? onPlay;
 
   @override
   Widget build(BuildContext context) {
@@ -260,16 +271,7 @@ class _CareSheet extends StatelessWidget {
               entry.time,
             ],
             note: entry.note,
-            noteTrailing: entry.clip != null && onPlay != null
-                ? TextButton.icon(
-                    onPressed: () => onPlay!(entry),
-                    icon: Icon(Icons.play_circle_outline, size: 16, color: tint),
-                    label: Text(
-                      l.watchRecording,
-                      style: TelemetryText.mono(10, color: tint, weight: FontWeight.w700),
-                    ),
-                  )
-                : null,
+            onWatch: _watch(onPlay, entry.clip, '${entry.task} · ${entry.time}'),
           ),
       ],
     );

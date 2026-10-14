@@ -206,7 +206,10 @@ export default function HorsePage() {
                     <Button
                       variant="ghost"
                       onClick={() =>
-                        setWatching({ file: event.data.clip as string, title: `Visit at ${time(event.startedAt)}` })
+                        setWatching({
+                          file: event.data.clip as string,
+                          title: `${event.kind}: ${describeEvent(event)}, ${time(event.startedAt)}`,
+                        })
                       }
                     >
                       Watch recording

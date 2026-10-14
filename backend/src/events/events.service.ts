@@ -4,13 +4,15 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
-import { Camera, EventKind, EventSource, Prisma } from '@prisma/client';
+import { Camera, EventKind, EventSource, HorseEvent, Prisma } from '@prisma/client';
 import { AppConfig } from '../core/app-config';
 import { ClubClock } from '../core/club-clock';
 import { PrismaService } from '../core/prisma.service';
 import { RealtimeService } from '../realtime/realtime.service';
 import { ReportsService } from '../reports/reports.service';
 import {
+  AttachClipsDto,
+  AttachClipsResult,
   CreateEventDto,
   HorseEventDto,
   IngestBatchDto,
@@ -79,6 +81,39 @@ export class EventsService {
     });
     await this.announce(rows);
     return { accepted, duplicates: rows.length - accepted, skipped };
+  }
+
+  /**
+   * Attaches the clips the pipeline watching [camera] has cut to its own
+   * detections, found by externalId among the events of the camera's stall.
+   */
+  async attachClips(camera: Camera, body: AttachClipsDto): Promise<AttachClipsResult> {
+    const wanted = new Map(body.clips.map((c) => [c.externalId, c.clip]));
+    const found = await this.prisma.horseEvent.findMany({
+      where: {
+        externalId: { in: [...wanted.keys()] },
+        stallId: camera.stallId,
+        source: EventSource.vision,
+      },
+    });
+    const changed: HorseEvent[] = [];
+    for (const event of found) {
+      const clip = wanted.get(event.externalId!)!;
+      const data = event.data as Prisma.JsonObject;
+      if (data.clip === clip) continue;
+      changed.push(
+        await this.prisma.horseEvent.update({
+          where: { id: event.id },
+          data: { data: { ...data, clip } },
+        }),
+      );
+    }
+    await this.announce(changed);
+    const attached = new Set(found.map((e) => e.externalId!));
+    return {
+      attached: [...attached],
+      missing: [...wanted.keys()].filter((id) => !attached.has(id)),
+    };
   }
 
   /** The horse's events on [date] (club calendar), oldest first. */

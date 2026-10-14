@@ -10,14 +10,18 @@ import '../../theme/telemetry_text.dart';
 import 'vital.dart';
 
 /// The horse's last few postures left to right, the one it is in now lit.
+/// A posture the stall camera kept a clip of plays it when tapped.
 class BehaviourTimeline extends StatelessWidget {
-  const BehaviourTimeline({super.key, required this.postures});
+  const BehaviourTimeline({super.key, required this.postures, this.onPlay});
 
   /// How many postures fit across the panel.
   static const maxShown = 4;
 
   /// The day's postures, oldest first; only the last [maxShown] are shown.
   final List<Posture> postures;
+
+  /// Plays a posture's clip, under a title.
+  final void Function(String clip, String title)? onPlay;
 
   @override
   Widget build(BuildContext context) {
@@ -63,6 +67,7 @@ class BehaviourTimeline extends StatelessWidget {
           child: _PostureNode(
             posture: shown[i],
             current: i == shown.length - 1,
+            onPlay: onPlay,
           ),
         ),
       );
@@ -78,10 +83,15 @@ class BehaviourTimeline extends StatelessWidget {
 }
 
 class _PostureNode extends StatelessWidget {
-  const _PostureNode({required this.posture, required this.current});
+  const _PostureNode({
+    required this.posture,
+    required this.current,
+    this.onPlay,
+  });
 
   final Posture posture;
   final bool current;
+  final void Function(String clip, String title)? onPlay;
 
   @override
   Widget build(BuildContext context) {
@@ -96,7 +106,12 @@ class _PostureNode extends StatelessWidget {
         ? l.behaviourNow(posture.time)
         : '${posture.time} · ${minutesLabel(l, minutes)}';
 
-    return Column(
+    final clip = posture.clip;
+    final play = clip == null || onPlay == null
+        ? null
+        : () => onPlay!(clip, '${posture.kind.label(l)} · ${posture.time}');
+
+    final node = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
@@ -123,7 +138,7 @@ class _PostureNode extends StatelessWidget {
                 : null,
           ),
           child: Icon(
-            icon,
+            play != null ? Icons.play_arrow_rounded : icon,
             size: 20,
             color: current
                 ? AppColors.onPrimary
@@ -155,6 +170,16 @@ class _PostureNode extends StatelessWidget {
           ),
         ),
       ],
+    );
+    if (play == null) return node;
+    return Semantics(
+      button: true,
+      label: l.watchRecording,
+      child: InkWell(
+        onTap: play,
+        borderRadius: BorderRadius.circular(16),
+        child: node,
+      ),
     );
   }
 }

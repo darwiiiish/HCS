@@ -255,21 +255,19 @@ class _HorseDashboardScreenState extends State<HorseDashboardScreen>
       vital: vital,
       horse: _horse,
       day: day,
-      onPlayRecording: _playRecording,
+      onPlayClip: _playClip,
     );
   }
 
-  /// Plays the stall camera's recording of a visit.
-  Future<void> _playRecording(CareEntry entry) async {
-    final clip = entry.clip;
-    if (clip == null) return;
+  /// Plays the stall camera's [clip] of an event.
+  Future<void> _playClip(String clip, String title) async {
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final l = context.l10n;
     try {
       final url = await widget.repository.recordingFor(_horse, clip);
       navigator.push(
-        RecordingViewer.route(url: url, title: '${entry.task} · ${entry.time}'),
+        RecordingViewer.route(url: url, title: title),
       );
     } catch (error) {
       messenger.showSnackBar(SnackBar(content: Text(describeFailure(l, error))));
@@ -432,7 +430,10 @@ class _HorseDashboardScreenState extends State<HorseDashboardScreen>
                   4,
                   TourTarget(
                     stop: TourStop.behaviour,
-                    child: BehaviourTimeline(postures: day.behaviour),
+                    child: BehaviourTimeline(
+                      postures: day.behaviour,
+                      onPlay: _playClip,
+                    ),
                   ),
                 ),
               ],
