@@ -1,0 +1,14 @@
+Source: stall_rec2.mp4 (phone screen recording of the HCS stall camera, 720x1584, 22.92fps, 591 frames).
+Crop: rows 590-992 only (the camera feed; the black bars above and below removed), scaled to 1280x714.
+
+stall-dual-raw.mp4  the crop, no other edits.
+stall-dual-hcs.mp4  the same frames with the overlay burned in. Same frame count and rate as the raw
+                    file, so DualView can keep the two in lockstep.
+
+Overlay:
+  box       yolo11m (COCO) at conf 0.15; the highest-scoring animal box per frame (the head is out of
+            frame so the class flips between horse/cow/dog), gaps interpolated, 9-frame rolling mean.
+  skeleton  DeepLabCut 3.0.2 SuperAnimal-Quadruped (hrnet_w32 + fasterrcnn_resnet50_fpn_v2), 1 animal.
+            Spine, tail and four legs only; joints under likelihood 0.4 are hidden, 5-frame smoothing.
+  labels    "Posture standing" throughout. "Tail swishing" at 17.8-21.2s and 24.0-26.0s, measured from
+            frame-difference motion energy in the tail region; "Tail at rest" otherwise.

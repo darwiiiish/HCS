@@ -2,7 +2,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import Capabilities from "@/components/Capabilities";
 import ContactClose from "@/components/ContactClose";
-import FeaturesStory from "@/components/FeaturesStory";
+import DualView from "@/components/DualView";
 import HardwareStage from "@/components/HardwareStage";
 import HeroParallax from "@/components/HeroParallax";
 import HorseReveal from "@/components/HorseReveal";
@@ -11,6 +11,7 @@ import PlanLedger from "@/components/PlanLedger";
 import Preloader from "@/components/Preloader";
 import ProcessedDemo from "@/components/ProcessedDemo";
 import ShowcaseStage from "@/components/ShowcaseStage";
+import VisionStory from "@/components/VisionStory";
 import { copy, LANGS, type Lang } from "@/content/copy";
 
 export default async function Page({ params }: PageProps<"/[lang]">) {
@@ -60,7 +61,9 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
             </header>
             <h1 className="hero-story__lines" id="hero-title">
               {t.hero.story.lines.map((line, i) => (
-                <span className="hero-story__line" key={line} style={{ "--at": 0.2 + i * 0.17 } as React.CSSProperties}>{line}</span>
+                <span className="hero-story__line" key={line} style={{ "--at": 0.2 + i * 0.17 } as React.CSSProperties}>
+                  {line.split(/\{(.+?)\}/).map((part, j) => (j % 2 ? <em className="hero-story__danger" key={j}>{part}</em> : part))}
+                </span>
               ))}
             </h1>
             <div className="hero-story__answer">
@@ -70,14 +73,15 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
             </div>
             </div>
           </section>
-          <FeaturesStory features={t.features} />
+          <DualView dualView={t.dualView} />
+          <VisionStory vision={t.vision} />
         </div>
-
-        <ShowcaseStage showcase={t.showcase} dir={t.dir} />
 
         <ProcessedDemo demo={t.demo} />
 
         <Capabilities capabilities={t.capabilities} />
+
+        <ShowcaseStage showcase={t.showcase} dir={t.dir} />
 
         <HardwareStage hardware={t.hardware} />
 

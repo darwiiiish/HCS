@@ -1,5 +1,6 @@
 @import "../.impeccable/build/scaffold/layout.css";
-@import "./features-flow.css";
+@import "./dual-view.css";
+@import "./vision.css";
 @import "./capabilities.css";
 @import "./showcase-mobile.css";
 
@@ -89,6 +90,16 @@ html[data-intro="loading"] .hero-end-rule { opacity: 0; }
 .horse-reveal { z-index: 0; overflow: hidden; background: var(--night); }
 .horse-reveal__image { z-index: 1; object-fit: cover; object-position: center; }
 .horse-reveal__image--mobile { display: none; }
+/* Desktop screens narrower than the 21:9 plate: show the whole plate edge to edge instead of
+   cropping its sides. The box takes the plate's shape, sits on the floor line and fades its top
+   into the night above, so every layer inside (cutout, shadow, wordmark, lens) stays registered. */
+@media (min-width: 981px) and (min-aspect-ratio: 8/5) and (max-aspect-ratio: 1916/821) {
+  .horse-reveal { inset: auto 0 0; aspect-ratio: 1916 / 821; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%); mask-image: linear-gradient(to bottom, transparent, #000 14%); }
+  /* The same wall, screen-filling, carries on above the plate so its top is wall, not a dark bar. */
+  .folio-hero__pin::before { position: absolute; z-index: 0; inset: 0; background: url("/assets/hero-background-room-v1.webp") center top / cover no-repeat; transition: filter 1800ms ease-out 450ms; content: ""; }
+  [dir="rtl"] .folio-hero__pin::before { transform: scaleX(-1); }
+  html[data-intro="loading"] .folio-hero__pin::before { filter: brightness(0.15); }
+}
 .horse-reveal__wordmark { position: absolute; z-index: 2; inset: 0; direction: ltr; color: var(--honey); font-family: var(--font-display), serif; font-size: clamp(9rem, 29vw, 34rem); font-weight: 400; line-height: 1; letter-spacing: 0.08em; transform: translateY(-4%); pointer-events: none; user-select: none; -webkit-mask: url("/assets/hero-wall-texture-mask.webp") center / cover no-repeat; mask: url("/assets/hero-wall-texture-mask.webp") center / cover no-repeat; }
 /* The mask stays put on the outer box and only the ink drifts, so the parallax is a compositor move, not a repaint of the masked letters. */
 .horse-reveal__wordmark-ink { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding-inline-start: 0.08em; background: radial-gradient(ellipse 48% 100% at 50% 6%, #f7dca6 0%, #e2a966 36%, #a86c36 72%, #6a4322 100%); -webkit-background-clip: text; background-clip: text; translate: 0 var(--hero-parallax, 0px); will-change: translate, opacity; }
@@ -133,8 +144,15 @@ canvas.hero-walk { width: 100%; height: 100%; }
 .hero-story__lines { position: absolute; z-index: 6; inset-block-start: clamp(7.5rem, 17svh, 11rem); inset-inline-start: var(--gutter); max-width: min(50rem, 58vw); margin: 0; font-family: var(--font-display), serif; font-size: clamp(2.3rem, 4.3vw, 4.6rem); font-weight: 400; line-height: 1.04; letter-spacing: -0.025em; }
 .hero-story__line { display: block; }
 .hero-story__line + .hero-story__line { margin-top: 0.12em; color: color-mix(in srgb, var(--parchment) 70%, transparent); }
-.hero-story__answer { position: absolute; z-index: 6; inset-block-end: clamp(3rem, 11svh, 7rem); inset-inline-end: var(--gutter); display: grid; justify-items: start; width: min(24rem, 28vw); gap: 1.2rem; }
-.hero-story__reply { margin: 0; color: var(--honey); font-family: var(--font-display), serif; font-size: clamp(2.3rem, 4.3vw, 4.6rem); line-height: 1; letter-spacing: -0.025em; }
+/* The danger word: large and blood red, with a slow pulse like a warning light left on. */
+.hero-story__danger { display: block; margin-bottom: 0.08em; color: #d4372b; font-size: 1.7em; font-style: normal; line-height: 0.9; letter-spacing: -0.035em; text-shadow: 0 0 0.35em rgb(212 55 43 / 45%), 0 0 1.2em rgb(160 20 12 / 35%); vertical-align: -0.04em; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-story__danger { animation: hero-danger-pulse 2.8s ease-in-out infinite; }
+  @keyframes hero-danger-pulse { 50% { text-shadow: 0 0 0.6em rgb(230 60 45 / 70%), 0 0 1.8em rgb(180 25 15 / 50%); } }
+}
+[dir="rtl"] .hero-story__danger { letter-spacing: 0; }
+.hero-story__answer { position: absolute; z-index: 6; inset-block-end: clamp(3rem, 11svh, 7rem); inset-inline-end: var(--gutter); display: grid; justify-items: start; width: min(28rem, 30vw); gap: 1.2rem; }
+.hero-story__reply { margin: 0; white-space: pre-line; color: var(--honey); font-family: var(--font-display), serif; font-size: clamp(2.1rem, 3.5vw, 3.8rem); line-height: 1; letter-spacing: -0.025em; }
 .hero-story__lede { margin: 0; color: color-mix(in srgb, var(--parchment) 78%, transparent); font-size: clamp(0.95rem, 1.1vw, 1.1rem); line-height: 1.6; }
 .hero-story__action { display: inline-flex; min-height: 3rem; margin-top: 0.4rem; padding: 0.8rem 1.6rem; align-items: center; border: 1px solid var(--honey); color: var(--night); background: var(--honey); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.12em; text-decoration: none; text-transform: uppercase; transition: color 180ms ease-out, background 180ms ease-out; }
 .hero-story__action:hover, .hero-story__action:focus-visible { --r: 1; color: var(--honey); background: transparent; }
@@ -235,6 +253,28 @@ html[data-intro="loading"] .hero-cue { visibility: hidden; }
 [dir="rtl"] .plans__status, [dir="rtl"] .plans__price span, [dir="rtl"] .plans__action { letter-spacing: normal; text-transform: none; }
 [dir="rtl"] .plans__numeral, [dir="rtl"] .plans__name { font-style: normal; }
 [dir="rtl"] .plans__body { font-family: var(--font-body), sans-serif; font-size: 1rem; line-height: 1.75; }
+/* Side by side, the heading and all three plates fit in one screen: the arch, type and spacing
+   follow the viewport height rather than its width. */
+@media (min-width: 981px) {
+  .plans { padding-block: clamp(1.5rem, 4vh, 3rem); }
+  .plans__intro { gap: clamp(0.6rem, 1.6vh, 1.2rem); }
+  .plans__intro h2 { font-size: clamp(2.6rem, 7vh, 5.5rem); }
+  .plans__ledger { margin-top: clamp(1rem, 2.4vh, 2rem); }
+  .plans__item { padding: clamp(0.9rem, 2.2vh, 1.8rem) clamp(1rem, 1.8vw, 1.8rem) clamp(1rem, 2.4vh, 2rem); }
+  .plans__numeral { margin-bottom: clamp(0.4rem, 1.2vh, 0.9rem); font-size: 0.95rem; }
+  .plans__plate { width: min(100%, 16rem, 19vh); }
+  .plans__item h3 { gap: 0.2rem; margin-top: clamp(0.7rem, 1.8vh, 1.3rem); }
+  .plans__name { font-size: clamp(1.7rem, 3.6vh, 2.7rem); }
+  .plans__status { margin-top: clamp(0.4rem, 1vh, 0.8rem); }
+  .plans__body { margin-top: clamp(0.5rem, 1.3vh, 1rem); font-size: clamp(0.92rem, 1.9vh, 1.1rem); line-height: 1.4; }
+  .plans__includes { margin-top: clamp(0.6rem, 1.5vh, 1.2rem); font-size: clamp(0.76rem, 1.5vh, 0.86rem); line-height: 1.35; }
+  .plans__includes li { padding-block: clamp(0.3rem, 0.85vh, 0.6rem); }
+  /* The price and button sit on the plate's floor, so they line up across all three. */
+  .plans__item { display: flex; flex-direction: column; align-items: center; }
+  .plans__price { margin-top: auto; padding-top: clamp(0.6rem, 1.4vh, 1.1rem); }
+  .plans__action { min-height: clamp(2.3rem, 4.6vh, 2.8rem); margin-top: clamp(0.6rem, 1.4vh, 1.1rem); }
+  [dir="rtl"] .plans__body { font-size: clamp(0.88rem, 1.8vh, 1rem); line-height: 1.6; }
+}
 
 /* Contact: the page's darkest field, so the close reads as the night it has been
    describing. One column of type against the photograph — nothing else in the frame. */

@@ -3,7 +3,7 @@
   z-index: 6;
   isolation: isolate;
   overflow: hidden;
-  padding: clamp(4rem, 9vh, 7rem) 0 clamp(3.5rem, 7vh, 5rem);
+  padding: clamp(2rem, 5vh, 4rem) 0 clamp(1.5rem, 4vh, 3rem);
   color: #f1e9de;
   background: #140e0b;
 }
@@ -23,8 +23,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1.25rem;
-  margin: 0 auto clamp(2rem, 5vh, 3.5rem);
+  gap: clamp(0.6rem, 1.6vh, 1.25rem);
+  margin: 0 auto clamp(1rem, 3vh, 2rem);
   padding-inline: var(--gutter);
   text-align: center;
 }
@@ -39,11 +39,11 @@
   letter-spacing: 0.28em;
   text-transform: uppercase;
 }
-.watch-evidence__brand img { width: auto; height: 2.6rem; }
+.watch-evidence__brand img { width: auto; height: clamp(1.8rem, 4vh, 2.6rem); }
 .watch-evidence h2 {
   margin: 0;
   font-family: var(--font-display), serif;
-  font-size: clamp(2.4rem, 5vw, 4.6rem);
+  font-size: clamp(2rem, min(5vw, 7vh), 4.2rem);
   font-weight: 400;
   letter-spacing: -0.03em;
   line-height: 1;
@@ -53,8 +53,11 @@
 
 /* Five-phone ring. Each phone gets --shift (in phone widths) and --scale from AppScreens. */
 .app-screens {
-  /* iPhone 17 body: 71.5 x 149.6 mm. Width is capped by both viewport width and height. */
-  --w: min(28vw, 30rem, calc((100svh - 4rem) / 2.1));
+  /* iPhone 17 body: 71.5 x 149.6 mm. Sized so the whole section — heading, all five phones and
+     their captions — fits in one screen: the outer phones reach 1.78 phone widths either side of
+     centre, and about 21rem of the height goes to the heading, captions and padding. */
+  --fit-h: calc((100svh - 21rem) * 71.5 / 149.6);
+  --w: min(25vw, 24rem, var(--fit-h));
   --h: calc(var(--w) * 149.6 / 71.5);
 }
 .app-screens__stage {
@@ -167,13 +170,13 @@
 .app-screens__phone[data-active] .app-screens__caption { color: #eab667; }
 
 @media (max-width: 980px) {
-  .app-screens { --w: min(36vw, calc((100svh - 4rem) / 2.1)); }
+  .app-screens { --w: min(26vw, var(--fit-h)); }
 }
 @media (max-width: 600px) {
   .watch-evidence { padding-top: 3rem; }
   .watch-evidence::before { background-position: 18% center; }
   /* One phone centred, neighbours peek in from the edges. */
-  .app-screens { --w: min(74vw, calc((100svh - 4rem) / 2.1)); }
+  .app-screens { --w: min(74vw, var(--fit-h)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .app-screens__phone { transition: none; }
