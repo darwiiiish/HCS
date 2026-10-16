@@ -5,10 +5,14 @@ stall-dual-raw.mp4  the crop, no other edits.
 stall-dual-hcs.mp4  the same frames with the overlay burned in. Same frame count and rate as the raw
                     file, so DualView can keep the two in lockstep.
 
-Overlay:
-  box       yolo11m (COCO) at conf 0.15; the highest-scoring animal box per frame (the head is out of
-            frame so the class flips between horse/cow/dog), gaps interpolated, 9-frame rolling mean.
+Overlay (stall-dual-pose.build.py, then stall-dual-hcs.build.py <h5> <raw.mp4> <out>, frames
+encoded with libx264 high, crf 22, at the raw file's 679659/29654 fps):
   skeleton  DeepLabCut 3.0.2 SuperAnimal-Quadruped (hrnet_w32 + fasterrcnn_resnet50_fpn_v2), 1 animal.
-            Spine, tail and four legs only; joints under likelihood 0.4 are hidden, 5-frame smoothing.
+            Fixed joint set: only joints seen at likelihood > 0.35 in at least 60% of frames (spine,
+            neck, tail, four legs), drawn on every frame so nothing blinks in and out. Per joint,
+            low-confidence and outlier samples (> 25px off a 15-frame rolling median) are dropped and
+            interpolated, then 7-frame median + gaussian (sigma 2.2) smoothing.
+  box       Bounds of the smoothed body joints (tail tip excluded, so a swish cannot stretch it),
+            padded and gaussian-smoothed (sigma 8 frames).
   labels    "Posture standing" throughout. "Tail swishing" at 17.8-21.2s and 24.0-26.0s, measured from
             frame-difference motion energy in the tail region; "Tail at rest" otherwise.
