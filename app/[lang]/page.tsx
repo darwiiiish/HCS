@@ -87,7 +87,7 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
 
         <PlanLedger plans={t.plans} />
 
-        <ContactClose contact={t.contact} footer={t.footer} navLabel={t.nav.footerLabel} />
+        <ContactClose contact={t.contact} navLabel={t.nav.footerLabel} />
 
       </main>
     </>

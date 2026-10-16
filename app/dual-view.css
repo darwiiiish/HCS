@@ -1,6 +1,6 @@
 /* What you see / what HCS sees: one stall clip played twice, side by side, in lockstep.
    The two screens share one bezel language with the demo monitor; only the HCS side is lit
-   in the detector's green so the eye goes there second. */
+   in the overlay's gold so the eye goes there second. */
 .dual-view { position: relative; z-index: 5; display: grid; align-content: center; justify-items: center; gap: clamp(1.2rem, 3vh, 2.4rem); min-height: 100svh; padding: clamp(2.5rem, 6vh, 4.5rem) var(--gutter); background: radial-gradient(ellipse 50% 35% at 50% 0%, rgb(117 84 57 / 14%), transparent 85%), var(--night); }
 .dual-view__intro { max-width: 48rem; text-align: center; }
 .dual-view__eyebrow { margin: 0; color: var(--honey); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; }
@@ -13,10 +13,10 @@
 .dual-view__panel { min-width: 0; margin: 0; }
 .dual-view__panel figcaption { display: flex; align-items: center; gap: 0.55rem; margin-block-end: 0.8rem; color: var(--parchment-deep); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; }
 .dual-view__panel figcaption i { width: 0.42rem; height: 0.42rem; border-radius: 50%; background: color-mix(in srgb, var(--parchment) 55%, transparent); }
-.dual-view__panel--hcs figcaption { color: #76d693; }
-.dual-view__panel--hcs figcaption i { background: #76d693; box-shadow: 0 0 0.6rem rgb(118 214 147 / 70%); }
+.dual-view__panel--hcs figcaption { color: #e0a35c; }
+.dual-view__panel--hcs figcaption i { background: #e0a35c; box-shadow: 0 0 0.6rem rgb(224 163 92 / 70%); }
 .dual-view__screen { position: relative; aspect-ratio: 720 / 402; overflow: hidden; padding: clamp(0.4rem, 0.8vw, 0.7rem); border-radius: 0.45rem; background: linear-gradient(180deg, #2a241d, #14100b); box-shadow: 0 0 0 1px rgb(245 239 218 / 8%) inset, 0 1.6rem 3.5rem rgb(0 0 0 / 55%); }
-.dual-view__panel--hcs .dual-view__screen { box-shadow: 0 0 0 1px rgb(118 214 147 / 28%) inset, 0 1.6rem 3.5rem rgb(0 0 0 / 55%), 0 0 3rem rgb(118 214 147 / 8%); }
+.dual-view__panel--hcs .dual-view__screen { box-shadow: 0 0 0 1px rgb(224 163 92 / 28%) inset, 0 1.6rem 3.5rem rgb(0 0 0 / 55%), 0 0 3rem rgb(224 163 92 / 8%); }
 .dual-view__screen video { width: 100%; height: 100%; border-radius: 0.2rem; object-fit: cover; background: #000; }
 .dual-view__note { max-width: 46rem; margin: 0; color: color-mix(in srgb, var(--parchment) 48%, transparent); font-size: 0.78rem; line-height: 1.7; text-align: center; }
 

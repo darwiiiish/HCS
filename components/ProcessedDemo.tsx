@@ -89,31 +89,15 @@ export default function ProcessedDemo({ demo }: ProcessedDemoProps) {
   return (
     <section className="demo" id="demo" aria-labelledby="demo-title">
       <header className="demo__intro">
-        <p className="demo__eyebrow">{demo.eyebrow}</p>
-        <h2 id="demo-title">{demo.title}</h2>
-        <div className="demo__clips" role="tablist" aria-label={demo.clipsLabel}>
-          {demo.clips.map((c, i) => (
-            <button
-              key={c.key}
-              type="button"
-              role="tab"
-              id={`demo-tab-${c.key}`}
-              aria-selected={i === active}
-              aria-controls="demo-panel"
-              className="demo__clip"
-              onClick={() => setActive(i)}
-            >
-              {c.tab}
-            </button>
-          ))}
+        <div className="demo__heading">
+          <p className="demo__eyebrow">{demo.eyebrow}</p>
+          <h2 id="demo-title">{demo.title.replace(". ", ".\n")}</h2>
         </div>
-        <p className="demo__lede" id="demo-panel" role="tabpanel" aria-labelledby={`demo-tab-${clipCopy.key}`}>
-          {clipCopy.lede}
-        </p>
+        <p className="demo__lede" aria-live="polite">{clipCopy.lede}</p>
       </header>
 
-      <figure className="demo__monitor">
-        <div className="demo__bezel">
+      <div className="demo__stage">
+        <figure className="demo__monitor" id="demo-panel" role="tabpanel" aria-labelledby={`demo-tab-${clipCopy.key}`} tabIndex={0}>
           <div className="demo__screen">
             <video
               key={clipCopy.key}
@@ -123,6 +107,7 @@ export default function ProcessedDemo({ demo }: ProcessedDemoProps) {
               poster={clip.poster}
               autoPlay
               muted
+              controls
               onEnded={() => setActive((current) => (current + 1) % demo.clips.length)}
               playsInline
               preload="metadata"
@@ -130,20 +115,44 @@ export default function ProcessedDemo({ demo }: ProcessedDemoProps) {
             />
             {/* Top-left of the screen, where a stall monitor puts its channel readout. */}
             <div className="demo__status" data-state={state}>
-              <span className="demo__live">
-                <i aria-hidden="true" />
-                {demo.liveLabel}
-              </span>
+              <span className="demo__live">{demo.outputLabel}</span>
               <strong aria-live="polite">{demo.states[state]}</strong>
             </div>
           </div>
-          <span className="demo__stand" aria-hidden="true" />
+        </figure>
+        <div className="demo__selector">
+          <div className="demo__clips" role="tablist" aria-orientation="vertical" aria-label={demo.clipsLabel}>
+            {demo.clips.map((c, i) => (
+              <button
+                key={c.key}
+                type="button"
+                role="tab"
+                id={`demo-tab-${c.key}`}
+                aria-selected={i === active}
+                aria-controls="demo-panel"
+                tabIndex={i === active ? 0 : -1}
+                className="demo__clip"
+                onClick={() => setActive(i)}
+                onKeyDown={(event) => {
+                  const next = event.key === "ArrowDown" ? (i + 1) % demo.clips.length
+                    : event.key === "ArrowUp" ? (i - 1 + demo.clips.length) % demo.clips.length
+                    : event.key === "Home" ? 0
+                    : event.key === "End" ? demo.clips.length - 1 : null;
+                  if (next === null) return;
+                  event.preventDefault();
+                  setActive(next);
+                  document.getElementById(`demo-tab-${demo.clips[next].key}`)?.focus();
+                }}
+              >
+                <span className="demo__clip-index" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                <span className="demo__clip-name">{c.tab}</span>
+              </button>
+            ))}
+          </div>
         </div>
-        <figcaption>{demo.caption}</figcaption>
-      </figure>
+      </div>
 
       <div className="demo__note">
-        <p>{demo.note}</p>
         <p className="demo__credit">
           {demo.credit.before}
           <a href={demo.credit.workHref} target="_blank" rel="noopener">

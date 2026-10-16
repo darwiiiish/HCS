@@ -124,7 +124,6 @@ export default function Capabilities({ capabilities }: { capabilities: Capabilit
             </li>
           ))}
         </ul>
-        <div className="capabilities__footer"><p>{capabilities.note}</p></div>
       </div>
     </section>
   );

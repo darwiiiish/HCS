@@ -308,6 +308,7 @@ export const copy = {
       caption: "Model labels · clips switch automatically",
       states: { standing: "Standing", lying: "Lying down", rolling: "Rolling", flank_watch: "Watching flank", uncertain: "Unsure" },
       liveLabel: "Live",
+      outputLabel: "Model output",
       note: "Model output, not a diagnosis or vet-reviewed assessment. Repeated rolling or restless lying warrants a call to your vet.",
       credit: {
         before: "Footage: ",
@@ -649,6 +650,7 @@ export const copy = {
       caption: "تسميات النموذج · تتبدّل المقاطع تلقائيًا",
       states: { standing: "وقوف", lying: "استلقاء", rolling: "تمرّغ", flank_watch: "نظر إلى الخاصرة", uncertain: "غير متأكد" },
       liveLabel: "مباشر",
+      outputLabel: "مخرجات النموذج",
       note: "ناتج النموذج ليس تشخيصًا ولم يراجعه طبيب بيطري. تكرار التمرّغ أو الرقود القلق يستدعي الاتصال بالطبيب.",
       credit: {
         before: "اللقطات: ",

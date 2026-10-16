@@ -20,7 +20,7 @@ const Case = ({ title, children }: { title: string; children: React.ReactNode })
 );
 
 export default function VisionStory({ vision }: { vision: Vision }) {
-  const { cases, time } = vision;
+  const { cases } = vision;
 
   return (
     <section className="vision" id="features" aria-labelledby="vision-title">
@@ -54,24 +54,6 @@ export default function VisionStory({ vision }: { vision: Vision }) {
         </Case>
       </div>
 
-      <figure className="vision__time">
-        <figcaption>
-          <h3>{time.title}</h3>
-          <p><strong><bdi>{time.gain}</bdi></strong> {time.caption}</p>
-        </figcaption>
-        <div className="vision__comparison">
-          <div className="vision__moment vision__moment--alert">
-            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M22 5A12 12 0 1 0 27 22 11 11 0 0 1 22 5Z" /></svg>
-            <span>{time.alert}</span><time dateTime="01:42">01:42</time>
-          </div>
-          <span className="vision__interval" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /><i /><i /></span>
-          <div className="vision__moment vision__moment--check">
-            <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 24h26 M8 20a8 8 0 0 1 16 0 M16 4v4 M5 10l3 3 M27 10l-3 3 M2 19h3 M27 19h3" /></svg>
-            <span>{time.check}</span><time dateTime="06:00">06:00</time>
-          </div>
-          <p className="vision__note">{time.note}</p>
-        </div>
-      </figure>
     </section>
   );
 }

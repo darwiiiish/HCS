@@ -73,7 +73,6 @@ export default function DualView({ dualView }: { dualView: DualViewCopy }) {
         </figure>
       </div>
 
-      <p className="dual-view__note">{dualView.note}</p>
     </section>
   );
 }

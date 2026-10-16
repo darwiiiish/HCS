@@ -203,7 +203,8 @@ bx0 = np.clip(bx0, 4, W - 4); bx1 = np.clip(bx1, 4, W - 4)
 by0 = np.clip(by0, 40, H - 4); by1 = np.clip(by1, 4, H - 4)
 
 SWISH = [(17.8, 21.2), (24.0, 26.0)]
-GREEN = (118, 214, 147); GREEN_DIM = (92, 190, 122); AMBER = (228, 160, 82); INK = (16, 22, 18)
+# Page palette: gold accent, parchment joints, night ink; the tail-swish alert in the page's rust.
+GOLD = (224, 163, 92); GOLD_LINE = (224, 163, 92); RUST = (214, 96, 72); INK = (18, 13, 8)
 S = 2
 font = ImageFont.truetype("C:/Windows/Fonts/consolab.ttf", 18 * S)
 
@@ -227,20 +228,20 @@ while True:
     base = Image.fromarray(cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)).convert("RGBA")
     ov = Image.new("RGBA", (W * S, H * S), (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
     x0, y0, x1, y1 = bx0[i] * S, by0[i] * S, bx1[i] * S, by1[i] * S
-    d.rectangle([x0, y0, x1, y1], outline=GREEN + (200,), width=2 * S)
-    chip(d, (x0, y0 - S), "HORSE ID 01", GREEN, anchor="lb")
+    d.rectangle([x0, y0, x1, y1], outline=GOLD + (200,), width=2 * S)
+    chip(d, (x0, y0 - S), "HORSE ID 01", GOLD, anchor="lb")
     for a, b in edges:
-        d.line([(pts[a][0][i] * S, pts[a][1][i] * S), (pts[b][0][i] * S, pts[b][1][i] * S)], fill=GREEN_DIM + (235,), width=int(3.5 * S))
+        d.line([(pts[a][0][i] * S, pts[a][1][i] * S), (pts[b][0][i] * S, pts[b][1][i] * S)], fill=GOLD_LINE + (235,), width=int(3.5 * S))
     for j in joints:
         r = (5.6 if j in ("eye", "muzzle") else 4.8) * S
         cx, cy = pts[j][0][i] * S, pts[j][1][i] * S
         d.ellipse([cx - r - S, cy - r - S, cx + r + S, cy + r + S], fill=INK + (230,))
-        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(245, 245, 240, 255))
-    chip(d, (W * S - 16 * S, 14 * S), "HCS ANALYSING", GREEN, anchor="rt")
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(245, 239, 218, 255))
+    chip(d, (W * S - 16 * S, 14 * S), "HCS ANALYSING", GOLD, anchor="rt")
     swish = any(a <= t < b for a, b in SWISH)
     yb = H * S - 16 * S
-    chip(d, (16 * S, yb), "TAIL SWISHING" if swish else "TAIL AT REST", AMBER if swish else GREEN, anchor="lb")
-    chip(d, (16 * S, yb - 40 * S), "POSTURE STANDING", GREEN, anchor="lb")
+    chip(d, (16 * S, yb), "TAIL SWISHING" if swish else "TAIL AT REST", RUST if swish else GOLD, anchor="lb")
+    chip(d, (16 * S, yb - 40 * S), "POSTURE STANDING", GOLD, anchor="lb")
     img = Image.alpha_composite(base, ov.resize((W, H), Image.LANCZOS)).convert("RGB")
     if preview_only:
         img.save(f"{out}/p{i:04d}.jpg", quality=88)
