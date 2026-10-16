@@ -123,7 +123,7 @@ export default function HeroAnatomy() {
       const x = event.clientX - rect.left;
       const y = event.clientY - rect.top;
       const loading = document.documentElement.dataset.intro === "loading";
-      const next = !loading && !scrolled() && onHorse(x, y, rect);
+      const next = !host.hasAttribute("data-horse-sequence") && !loading && !scrolled() && onHorse(x, y, rect);
       // Open from the pointer rather than sliding in from wherever the lens last closed.
       if (next && !on && shown.r === 0) { shown.x = x; shown.y = y; }
       target.x = x;

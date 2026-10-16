@@ -7,12 +7,18 @@ stall-dual-hcs.mp4  the same frames with the overlay burned in. Same frame count
 
 Overlay (stall-dual-pose.build.py, then stall-dual-hcs.build.py <h5> <raw.mp4> <out>, frames
 encoded with libx264 high, crf 22, at the raw file's 679659/29654 fps):
-  skeleton  DeepLabCut 3.0.2 SuperAnimal-Quadruped (hrnet_w32 + fasterrcnn_resnet50_fpn_v2), 1 animal.
-            Fixed joint set: only joints seen at likelihood > 0.35 in at least 60% of frames (spine,
-            neck, tail, four legs), drawn on every frame so nothing blinks in and out. Per joint,
-            low-confidence and outlier samples (> 25px off a 15-frame rolling median) are dropped and
-            interpolated, then 7-frame median + gaussian (sigma 2.2) smoothing.
+  skeleton  DeepLabCut 3.0.2 SuperAnimal-Quadruped (hrnet_w32 + fasterrcnn_resnet50_fpn_v2), 1 animal,
+            with DLC's self-supervised video adaptation on this clip (1000 iterations, batch 2). Adaptation
+            lifted median likelihood on the head from ~0.3 to ~0.7-0.8 and halved raw frame-to-frame jitter.
+            Drawn joints (2026-10-16, v2): tail head, tail tip, mid-back, withers, neck, eye (both eyes
+            fused), muzzle (nose + upper jaw fused), and knee + hoof on all four legs, plus the front
+            elbows. "hip" and "shoulder" are not model points: they are fixed blends of tail head/mid-back
+            and withers/mid-back that the legs hang from, because the model's hind thigh lands on the
+            stifle and its withers sits up the lowered neck, which made the legs cross. Per joint:
+            likelihood gate (0.30 body, 0.15 head), left/right swap check, outliers > 40px (30px head)
+            off a 21-frame rolling median dropped and interpolated, then 9-frame median + gaussian
+            (sigma 3-4.5 frames) smoothing. Median drawn movement is under 1px per frame.
   box       Bounds of the smoothed body joints (tail tip excluded, so a swish cannot stretch it),
-            padded and gaussian-smoothed (sigma 8 frames).
+            padded and gaussian-smoothed (sigma 10 frames).
   labels    "Posture standing" throughout. "Tail swishing" at 17.8-21.2s and 24.0-26.0s, measured from
             frame-difference motion energy in the tail region; "Tail at rest" otherwise.

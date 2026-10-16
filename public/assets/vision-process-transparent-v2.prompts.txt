@@ -1,0 +1,5 @@
+Edited with the built-in image_gen tool, one call per source icon (see, understand, alert).
+
+Remove the entire dark brown background from this icon and output genuine transparent alpha. Preserve exactly the existing gold object, its original shape, proportions, fine gold details and dark interior shading. Do not redraw, add objects, add a shadow, or add a background. Clean precise silhouette edges. Keep original centered square canvas. The phone screen / camera lens / horse internal dark shading is part of object and must remain intact; remove only background outside object.
+
+Outputs: vision-process-see-transparent-v2.webp, vision-process-understand-transparent-v2.webp, vision-process-alert-transparent-v2.webp

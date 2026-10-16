@@ -1,0 +1,18 @@
+Source: S16_VIDEO 1n Difficulty Rising.mp4 (1280x720, 17s)
+        https://doi.org/10.5281/zenodo.4539120 (Zenodo record 4539120)
+Origin: Torcivia C, McDonnell S. Equine Discomfort Ethogram. Animals 2021;11(2):580.
+        https://doi.org/10.3390/ani11020580 — supplementary Video S16, sign 1n.
+License: Creative Commons Attribution 4.0 International (CC BY 4.0), as stated on the Zenodo record
+         (checked 2026-10-16). Attribution is given on the page (copy.ts demo.credit).
+
+Clip: the whole original, audio removed, resampled to 25fps. Cropped to the top 640 rows to remove the
+      source's own burned-in caption. Changes made: cropped, re-encoded, label overlay.
+Poster: hcs-clinic-rising-poster.jpg, first frame, same crop.
+
+Status labels: runs/posture6-colic-yolo26s at conf 0.50, measured on THIS file, per-second majority:
+  0-1    standing   peak 0.87  (horse half up, sitting back)
+  1-7    lying      peak 0.93
+  7-8    rolling    peak 0.90  (thrashing on its side trying to rise)
+  8-10   no posture clears 0.50: lying and rolling trade places at ~0.45-0.55 -> shown as "Unsure"
+  10-12  lying      peak 0.88
+  12-17  standing   peak 0.92  (up)

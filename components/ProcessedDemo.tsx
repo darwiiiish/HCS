@@ -5,31 +5,61 @@ import type { copy, Lang } from "@/content/copy";
 
 type Demo = (typeof copy)[Lang]["demo"];
 type StateKey = keyof Demo["states"];
+type Timeline = { at: number; state: StateKey }[];
 
 type ProcessedDemoProps = {
   demo: Demo;
 };
 
 /**
- * Measured by running runs/posture6-colic-yolo26s at conf 0.50 over the source file, in
- * seconds of this clip. Provenance and the original timings live in
- * public/assets/hcs-clinic-rolling.source.txt — keep the two in step.
+ * Timelines are measured by running runs/posture6-colic-yolo26s at conf 0.50 over each clip, in
+ * seconds of that clip. Provenance, licence and the measurements live in the matching
+ * public/assets/hcs-clinic-*.source.txt — keep the two in step.
  */
-const TIMELINE: { at: number; state: StateKey }[] = [
-  { at: 0, state: "standing" },
-  { at: 3, state: "lying" },
-  { at: 6, state: "rolling" },
-  { at: 12, state: "lying" },
-  { at: 15, state: "rolling" },
-  { at: 17, state: "lying" },
-  { at: 19, state: "rolling" },
-  { at: 21, state: "lying" },
-  { at: 23, state: "standing" },
-];
+const CLIPS: Record<string, { src: string; poster: string; timeline: Timeline }> = {
+  rolling: {
+    src: "/assets/hcs-clinic-rolling.mp4",
+    poster: "/assets/hcs-clinic-rolling-poster.jpg",
+    timeline: [
+      { at: 0, state: "standing" },
+      { at: 3, state: "lying" },
+      { at: 6, state: "rolling" },
+      { at: 12, state: "lying" },
+      { at: 15, state: "rolling" },
+      { at: 17, state: "lying" },
+      { at: 19, state: "rolling" },
+      { at: 21, state: "lying" },
+      { at: 23, state: "standing" },
+    ],
+  },
+  repositioning: {
+    src: "/assets/hcs-clinic-repositioning.mp4",
+    poster: "/assets/hcs-clinic-repositioning-poster.jpg",
+    timeline: [{ at: 0, state: "lying" }],
+  },
+  rising: {
+    src: "/assets/hcs-clinic-rising.mp4",
+    poster: "/assets/hcs-clinic-rising-poster.jpg",
+    timeline: [
+      { at: 0, state: "standing" },
+      { at: 1, state: "lying" },
+      { at: 7, state: "rolling" },
+      // 8-10s: no posture clears 0.50 (lying and rolling trade places around 0.45-0.55)
+      { at: 8, state: "uncertain" },
+      { at: 10, state: "lying" },
+      { at: 12, state: "standing" },
+    ],
+  },
+  recumbency: {
+    src: "/assets/hcs-clinic-recumbency.mp4",
+    poster: "/assets/hcs-clinic-recumbency-poster.jpg",
+    timeline: [{ at: 0, state: "lying" }],
+  },
+};
 
-const stateAt = (time: number): StateKey => {
-  let current: StateKey = TIMELINE[0].state;
-  for (const entry of TIMELINE) {
+const stateAt = (timeline: Timeline, time: number): StateKey => {
+  let current: StateKey = timeline[0].state;
+  for (const entry of timeline) {
     if (time >= entry.at) current = entry.state;
   }
   return current;
@@ -37,43 +67,66 @@ const stateAt = (time: number): StateKey => {
 
 export default function ProcessedDemo({ demo }: ProcessedDemoProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [state, setState] = useState<StateKey>(TIMELINE[0].state);
+  const [active, setActive] = useState(0);
+  const clipCopy = demo.clips[active];
+  const clip = CLIPS[clipCopy.key];
+  const [state, setState] = useState<StateKey>(clip.timeline[0].state);
 
   // The label is driven off playback time rather than a timer, so scrubbing stays honest.
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    const sync = () => setState(stateAt(video.currentTime));
+    const sync = () => setState(stateAt(clip.timeline, video.currentTime));
+    sync();
     video.addEventListener("timeupdate", sync);
     video.addEventListener("seeked", sync);
     return () => {
       video.removeEventListener("timeupdate", sync);
       video.removeEventListener("seeked", sync);
     };
-  }, []);
+  }, [clip]);
 
   return (
     <section className="demo" id="demo" aria-labelledby="demo-title">
       <header className="demo__intro">
         <p className="demo__eyebrow">{demo.eyebrow}</p>
         <h2 id="demo-title">{demo.title}</h2>
-        <p className="demo__lede">{demo.lede}</p>
+        <div className="demo__clips" role="tablist" aria-label={demo.clipsLabel}>
+          {demo.clips.map((c, i) => (
+            <button
+              key={c.key}
+              type="button"
+              role="tab"
+              id={`demo-tab-${c.key}`}
+              aria-selected={i === active}
+              aria-controls="demo-panel"
+              className="demo__clip"
+              onClick={() => setActive(i)}
+            >
+              {c.tab}
+            </button>
+          ))}
+        </div>
+        <p className="demo__lede" id="demo-panel" role="tabpanel" aria-labelledby={`demo-tab-${clipCopy.key}`}>
+          {clipCopy.lede}
+        </p>
       </header>
 
       <figure className="demo__monitor">
         <div className="demo__bezel">
           <div className="demo__screen">
             <video
+              key={clipCopy.key}
               ref={videoRef}
               className="demo__video"
-              src="/assets/hcs-clinic-rolling.mp4"
-              poster="/assets/hcs-clinic-rolling-poster.jpg"
+              src={clip.src}
+              poster={clip.poster}
               autoPlay
               muted
-              loop
+              onEnded={() => setActive((current) => (current + 1) % demo.clips.length)}
               playsInline
               preload="metadata"
-              aria-label={demo.title}
+              aria-label={`${demo.title} ${clipCopy.tab}`}
             />
             {/* Top-left of the screen, where a stall monitor puts its channel readout. */}
             <div className="demo__status" data-state={state}>
@@ -89,7 +142,20 @@ export default function ProcessedDemo({ demo }: ProcessedDemoProps) {
         <figcaption>{demo.caption}</figcaption>
       </figure>
 
-      <p className="demo__note">{demo.note}</p>
+      <div className="demo__note">
+        <p>{demo.note}</p>
+        <p className="demo__credit">
+          {demo.credit.before}
+          <a href={demo.credit.workHref} target="_blank" rel="noopener">
+            {demo.credit.work}
+          </a>
+          {demo.credit.middle}
+          <a href={demo.credit.licenseHref} target="_blank" rel="noopener license">
+            {demo.credit.license}
+          </a>
+          {demo.credit.after}
+        </p>
+      </div>
     </section>
   );
 }

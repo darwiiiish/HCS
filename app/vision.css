@@ -1,79 +1,70 @@
 /* See → understand → alert. Picks up from the dual view: the same camera, now as what HCS does with it.
    One picture per situation, a word or two each. Gold line horses screened onto dark tiles. */
-.vision { --gold: #e0a35c; --gold-soft: rgb(224 163 92 / 34%); --alarm: #d0463c; --water: #8cc5d4; --seen: #76d693;
+.vision { --gold: #e0a35c; --gold-soft: rgb(224 163 92 / 34%); 
   position: relative; z-index: 5; display: grid; justify-items: center; gap: clamp(2.4rem, 6vh, 4rem); padding: clamp(4rem, 9vh, 6.5rem) var(--gutter);
   background: radial-gradient(ellipse 55% 30% at 50% 0%, rgb(117 84 57 / 16%), transparent 85%), var(--night); }
 
-/* Pipeline: three words, three icons, one line between them. */
-.vision__pipeline { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(100%, 56rem); margin: 0; padding: 0; list-style: none; }
-.vision__pipeline::before { position: absolute; inset: 2.75rem 16.6% auto; height: 1px; background: repeating-linear-gradient(90deg, var(--gold-soft) 0 6px, transparent 6px 12px); content: ""; }
-.vision__pipeline::after { position: absolute; inset-block-start: calc(2.75rem - 3px); inset-inline-start: 16.6%; width: 7px; height: 7px; border-radius: 50%; background: var(--seen); box-shadow: 0 0 12px 3px rgb(118 214 147 / 60%); content: ""; }
-.vision__pipeline li { position: relative; display: grid; justify-items: center; gap: 1rem; font-family: var(--font-display), serif; font-size: clamp(1.5rem, 3vw, 2.6rem); letter-spacing: 0.04em; text-transform: uppercase; }
-.vision__node { display: grid; place-items: center; width: 5.5rem; height: 5.5rem; border: 1px solid var(--gold-soft); border-radius: 50%; color: var(--gold); background: radial-gradient(circle, #21180f, var(--night) 70%); box-shadow: 0 0 0 8px var(--night); }
-.vision__pipeline li:nth-child(2) .vision__node { color: var(--seen); border-color: rgb(118 214 147 / 40%); }
-.vision__pipeline li:nth-child(3) .vision__node { color: var(--alarm); border-color: rgb(208 70 60 / 45%); }
-.vision__node svg { width: 2.8rem; height: 2.8rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.vision__node .vision__fill { fill: currentColor; stroke: none; }
+/* An open editorial strip, with generated engravings and readable explanations. */
+.vision__pipeline { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5rem; width: min(100%, 66rem); margin: 0; padding: 0 0 1rem; list-style: none; }
+.vision__pipeline li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1rem; min-width: 0; text-align: center; }
+.vision__pipeline li:not(:last-child)::after { position: absolute; inset-block-start: 36px; inset-inline-start: calc(50% + 52px); width: calc(100% + 5rem - 104px); height: 1px; background: var(--gold-soft); content: ""; }
+.vision__pipeline li:not(:last-child)::before { position: absolute; inset-block-start: 33px; inset-inline-start: calc(150% + 5rem - 58px); width: 6px; height: 6px; border-block-start: 1px solid var(--gold); border-inline-end: 1px solid var(--gold); transform: rotate(45deg); content: ""; }
+[dir="rtl"] .vision__pipeline li:not(:last-child)::before { transform: rotate(-45deg); }
+.vision__process-art { flex: 0 0 auto; width: 72px; height: 72px; object-fit: contain; }
+.vision__process-copy h3 { margin: 0 0 0.45rem; color: var(--parchment); font-family: var(--font-display), serif; font-size: clamp(1.6rem, 2vw, 2rem); font-weight: 400; }
+.vision__process-copy p { margin: 0; max-width: 25ch; color: #c6b99f; font-size: 0.9rem; line-height: 1.65; text-wrap: pretty; }
 
 /* Situations */
 .vision__cases { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 1.75rem); width: min(100%, 100rem); }
 .vision__case { display: grid; gap: 1rem; justify-items: center; }
 .vision__frame { position: relative; width: 100%; border: 1px solid rgb(224 163 92 / 18%); border-radius: 0.5rem; background: radial-gradient(ellipse 75% 65% at 50% 62%, #1d150c, #0b0805); }
-.vision__art { display: block; width: 100%; aspect-ratio: 400 / 300; }
-.vision__horse { mix-blend-mode: screen; }
-.vision__line { fill: none; stroke: var(--gold); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.vision__line--faint { stroke: var(--gold-soft); stroke-width: 1.4; }
-.vision__door { fill: rgb(224 163 92 / 8%); }
-.vision__pulse { fill: none; stroke: var(--alarm); stroke-width: 2.4; transform-box: fill-box; transform-origin: center; }
-.vision__water { fill: rgb(140 197 212 / 45%); }
-.vision__usual { stroke: var(--water); stroke-width: 1.6; stroke-dasharray: 6 6; }
-.vision__low { fill: none; stroke: var(--alarm); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.vision__hay { stroke: rgb(224 163 92 / 45%); stroke-width: 1.4; }
-.vision__ok { fill: none; stroke: var(--seen); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
-.vision__tag { fill: color-mix(in srgb, var(--parchment) 70%, transparent); font-family: var(--font-body), sans-serif; font-size: 15px; font-weight: 600; text-anchor: middle; }
+.vision__art { position: relative; overflow: hidden; width: 100%; aspect-ratio: 4 / 3; border-radius: inherit; }
+.vision__scene { display: block; width: 100%; height: 100%; object-fit: contain; }
 
-.vision__chip { position: absolute; inset-block-start: 0.8rem; inset-inline-start: 0.8rem; display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.45rem 0.8rem; border: 1px solid rgb(208 70 60 / 40%); border-radius: 999px; color: var(--parchment); background: rgb(14 10 6 / 88%); font-size: 0.78rem; font-weight: 600; }
-.vision__chip[data-tone="honey"] { border-color: rgb(224 163 92 / 45%); }
-.vision__chip i { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--alarm); box-shadow: 0 0 8px var(--alarm); }
-.vision__chip[data-tone="honey"] i { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
 .vision__case h3 { margin: 0; font-family: var(--font-display), serif; font-size: clamp(1.4rem, 2vw, 1.9rem); font-weight: 400; text-align: center; }
 
-/* Night timeline: the alert, the morning check, and the gap between them lit. */
-.vision__time { width: min(100%, 52rem); margin: 0; }
-.vision__time figcaption { display: grid; justify-items: center; gap: 0.3rem; margin-bottom: 3.6rem; text-align: center; }
-.vision__time figcaption strong { color: var(--honey); font-family: var(--font-display), serif; font-size: clamp(3rem, 7vw, 5.6rem); font-weight: 400; line-height: 1; text-shadow: 0 0 2rem rgb(209 139 81 / 30%); }
-.vision__time figcaption span { color: color-mix(in srgb, var(--parchment) 70%, transparent); font-size: clamp(1rem, 1.4vw, 1.2rem); }
-.vision__night { position: relative; height: 4px; margin-inline: 3rem; border-radius: 4px; background: rgb(245 239 218 / 12%); --alert: 46.25%; }
-.vision__gain { position: absolute; inset-block: -3px; inset-inline-start: var(--alert); inset-inline-end: 0; border-radius: 6px; background: linear-gradient(90deg, var(--seen), var(--honey)); box-shadow: 0 0 1.2rem rgb(209 139 81 / 35%); }
-.vision__mark { position: absolute; inset-block-end: 1.2rem; display: grid; justify-items: center; font-size: 0.78rem; white-space: nowrap; translate: -50% 0; }
-.vision__mark b { color: var(--parchment); font-size: 0.95rem; font-variant-numeric: tabular-nums; }
-.vision__mark::after { position: absolute; inset-block-start: calc(100% + 0.45rem); inset-inline-start: calc(50% - 7px); width: 14px; height: 14px; border: 2px solid var(--night); border-radius: 50%; background: currentColor; content: ""; }
-.vision__mark--alert { inset-inline-start: var(--alert); color: var(--seen); }
-.vision__mark--check { inset-inline-start: 100%; color: var(--honey); }
-.vision__note { margin: 1.6rem 0 0; color: color-mix(in srgb, var(--parchment) 38%, transparent); font-size: 0.7rem; text-align: center; }
+/* A night-to-morning comparison, with the time gained kept in the sentence. */
+.vision__time { display: grid; grid-template-columns: 1fr 1.2fr; align-items: center; gap: clamp(2rem, 6vw, 6rem); width: min(100%, 78rem); margin: 1rem 0 0; padding-block: 2.5rem 0; border-top: 1px solid var(--gold-soft); }
+.vision__time figcaption h3 { margin: 0 0 1rem; max-width: 16ch; color: var(--parchment); font-family: var(--font-display), serif; font-size: clamp(2rem, 3.6vw, 3.5rem); font-weight: 400; line-height: 1.13; text-wrap: balance; }
+.vision__time figcaption p { margin: 0; color: #c6b99f; font-size: 1rem; line-height: 1.7; }
+.vision__time figcaption strong { color: var(--gold); font-weight: 500; white-space: nowrap; }
+.vision__comparison { display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 1.8rem; }
+.vision__moment { display: grid; justify-items: start; gap: 0.5rem; }
+.vision__moment svg { width: 2rem; height: 2rem; margin-bottom: 0.5rem; fill: none; stroke: var(--gold); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.vision__moment span { color: #c6b99f; font-size: 0.8rem; }
+.vision__moment time { color: var(--parchment); font-family: var(--font-display), serif; font-size: clamp(2rem, 3vw, 3rem); font-variant-numeric: tabular-nums; line-height: 1; direction: ltr; }
+.vision__moment--alert time { color: var(--gold); }
+.vision__interval { display: flex; align-items: center; justify-content: space-between; gap: 0.25rem; height: 3rem; }
+.vision__interval i { display: block; width: 1px; height: 0.55rem; background: var(--gold-soft); }
+.vision__interval i:nth-child(3n) { height: 1.1rem; }
+.vision__interval i:first-child, .vision__interval i:last-child { height: 2rem; background: var(--gold); }
+.vision__note { grid-column: 1 / -1; margin: 1.5rem 0 0; color: #ac9c81; font-size: 0.75rem; }
 
-[dir="rtl"] .vision__pipeline li { letter-spacing: normal; text-transform: none; }
-[dir="rtl"] .vision__chip { font-size: 0.85rem; }
-[dir="rtl"] .vision__mark { font-size: 0.85rem; }
 
-@media (prefers-reduced-motion: no-preference) {
-  .vision__pipeline::after { animation: vision-travel 3.6s ease-in-out infinite; }
-  @keyframes vision-travel { 0% { inset-inline-start: 16.6%; opacity: 0; } 10%, 90% { opacity: 1; } 100% { inset-inline-start: 83.4%; opacity: 0; } }
-  .vision__pulse { animation: vision-pulse 2.4s ease-out infinite; }
-  .vision__pulse--late { animation-delay: 1.2s; }
-  @keyframes vision-pulse { 0% { scale: 0.55; opacity: 0.9; } 100% { scale: 1.3; opacity: 0; } }
-  .vision__chip i { animation: vision-blink 1.6s ease-in-out infinite; }
-  @keyframes vision-blink { 50% { opacity: 0.3; } }
-}
+
+
+
 
 @media (max-width: 1100px) {
   .vision__cases { grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(100%, 52rem); }
 }
 @media (max-width: 600px) {
   .vision__cases { grid-template-columns: 1fr; }
-  .vision__pipeline li { gap: 0.7rem; font-size: 1.05rem; letter-spacing: 0.02em; }
-  .vision__node { width: 4rem; height: 4rem; }
-  .vision__node svg { width: 2rem; height: 2rem; }
-  .vision__pipeline::before, .vision__pipeline::after { inset-block-start: 2rem; }
-  .vision__night { margin-inline: 2.5rem; }
+}
+
+@media (max-width: 900px) {
+  .vision__time { gap: 2rem; }
+}
+@media (max-width: 700px) {
+  .vision__pipeline { grid-template-columns: 1fr; gap: 2.5rem; width: min(100%, 25rem); }
+  .vision__pipeline li { flex-direction: row; align-items: center; gap: 1.25rem; min-height: 92px; text-align: start; }
+  .vision__pipeline li:not(:last-child)::after { inset-block-start: calc(50% + 44px); inset-inline-start: 35px; width: 1px; height: calc(50% + 2.5rem - 88px); min-height: 26px; }
+  .vision__pipeline li:not(:last-child)::before { inset-block-start: calc(100% + 1.25rem); inset-inline-start: 32px; transform: rotate(135deg); }
+  [dir="rtl"] .vision__pipeline li:not(:last-child)::before { transform: rotate(-135deg); }
+  .vision__process-copy h3 { font-size: 1.8rem; }
+  .vision__process-copy p { max-width: 25ch; }
+  .vision__time { grid-template-columns: 1fr; gap: 2.25rem; padding-top: 2rem; }
+  .vision__time figcaption h3 { max-width: none; font-size: 2.2rem; }
+  .vision__comparison { column-gap: 1.5rem; }
+  .vision__moment time { font-size: 2.6rem; }
 }

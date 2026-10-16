@@ -1,0 +1,20 @@
+Source: S61_VIDEO 6fiv Frequent Repositioning During Recumbency.mp4 (1280x720, 29.97fps, 105s)
+        https://doi.org/10.5281/zenodo.4543448 (Zenodo record 4543448)
+Origin: Torcivia C, McDonnell S. Equine Discomfort Ethogram. Animals 2021;11(2):580.
+        https://doi.org/10.3390/ani11020580 — supplementary Video S61, sign 6f-iv.
+License: Creative Commons Attribution 4.0 International (CC BY 4.0), as stated on the Zenodo record.
+         Attribution is given on the page (components/ProcessedDemo.tsx, copy.ts demo.credit).
+
+Clip: seconds 56-86 of the original, audio removed, resampled to 25fps. Cropped to the top 640 rows to
+      remove the source's own burned-in caption. Changes made: trimmed, cropped, re-encoded, label overlay.
+
+What happens: the horse lies flat on its side, then at ~14s of the clip heaves up onto its chest
+(sternal recumbency) and stays there. It does not stand up.
+
+Status labels come from runs/posture6-colic-yolo26s at conf 0.50, measured frame by frame on THIS file:
+  0-30   lying   peak 0.92   (only break: 28.2-28.6s, no box / rolling 0.53 for ~10 frames; the page
+                              holds the label per second, so it stays "lying")
+Measured on the uncropped original instead, the model reads "standing" (0.69-0.79) for ~2s around the
+sternal shift (original 69.9-72.0s). That is a misread; the page uses the measurement on the published file.
+
+Poster: hcs-clinic-repositioning-poster.jpg, first frame of the clip (original 56s), same crop.

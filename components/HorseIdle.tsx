@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import HorseSequence from "@/components/HorseSequence";
 
 const POSTER = "/assets/hero-arabian-ultrawide-21x9-v4-horse.webp";
 // The cutout's drop shadow, baked: same offset and softness, so no filter runs per frame.
@@ -30,7 +31,7 @@ export default function HorseIdle() {
     // rejects play(), so retry when it comes forward.
     let inView = false;
     const sync = () => {
-      if (inView && !document.hidden) v.play().catch(() => {});
+      if (inView && !document.hidden && !v.parentElement?.hasAttribute("data-horse-sequence")) v.play().catch(() => {});
       else v.pause();
     };
     const io = new IntersectionObserver(([entry]) => {
@@ -61,6 +62,7 @@ export default function HorseIdle() {
         playsInline
         preload="none"
       />
+      <HorseSequence />
     </>
   );
 }

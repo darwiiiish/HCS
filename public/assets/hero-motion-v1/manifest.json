@@ -1,0 +1,8 @@
+{
+  "frames": 202,
+  "fps": 24,
+  "duration": 8.416666666666666,
+  "sourcePoses": 16,
+  "interpolation": "FFmpeg motion compensated optical flow",
+  "preview": true
+}

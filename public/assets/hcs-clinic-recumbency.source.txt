@@ -1,0 +1,13 @@
+Source: S15_VIDEO 1m Atypical Recumbency Example2.mp4 (480x272, 15fps, 7.5s)
+        https://doi.org/10.5281/zenodo.4539094 (Zenodo record 4539094)
+Origin: Torcivia C, McDonnell S. Equine Discomfort Ethogram. Animals 2021;11(2):580.
+        https://doi.org/10.3390/ani11020580 — supplementary Video S15, sign 1m.
+License: Creative Commons Attribution 4.0 International (CC BY 4.0), as stated on the Zenodo record
+         (checked 2026-10-16). Attribution is given on the page (copy.ts demo.credit).
+
+Clip: the whole original, audio removed. Cropped to the top 240 rows to remove the burned-in caption,
+      upscaled 2x (lanczos) to 960x480, resampled to 25fps. The source is low resolution; it will look soft.
+Poster: hcs-clinic-recumbency-poster.jpg, first frame, same crop and scale.
+
+Status labels: runs/posture6-colic-yolo26s at conf 0.50, measured on THIS file:
+  0-7.5  lying   peak 0.90 on every frame

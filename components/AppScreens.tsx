@@ -84,7 +84,7 @@ export default function AppScreens({ dir }: { dir: "ltr" | "rtl" }) {
                     src={`/assets/app-screens/${screen.file}`}
                     alt=""
                     fill
-                    sizes="(max-width: 600px) 64vw, (max-width: 980px) 30vw, 20vw"
+                    sizes="(max-width: 450px) 64vw, (max-width: 600px) 288px, (max-width: 800px) 208px, (max-width: 980px) 26vw, (max-width: 1120px) 224px, (max-width: 1600px) 20vw, 320px"
                     className="app-screens__image"
                     priority={shown}
                   />

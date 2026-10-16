@@ -77,24 +77,88 @@ export const copy = {
     vision: {
       title: "What HCS does with what it sees",
       steps: ["See", "Understand", "Alert"],
+      stepDetails: ["Your stable camera keeps watch.", "Posture and movement become patterns.", "An alert, with the clip that shows why."],
       cases: {
         out: { title: "Left the stall", chip: "Alone outside" },
         cast: { title: "Stuck", chip: "Can’t get up" },
         intake: { title: "Water & feed", chip: "Drinking low", water: "Water", feed: "Feed" },
         colic: { title: "Colic signs", chip: "Early warning" },
       },
-      time: { gain: "+4h 18m", caption: "before the morning check", alert: "HCS alert", check: "Morning check", note: "Illustrative night." },
+      time: { title: "While the stable sleeps.", gain: "4h 18m", caption: "before the morning check", alert: "HCS alert", check: "Morning check", note: "Illustrative night." },
     },
     capabilities: {
-      eyebrow: "HCS CAPABILITIES",
-      title: "What the system can do",
-      intro: "A quick look at the moments HCS helps you understand—and what we are building next.",
-      items: [
-        { status: "CURRENT FOCUS", title: "Spot behavior that needs attention", body: "HCS watches for repeated colic-related behavior, such as pawing or rolling, and alerts you to check your horse.", visualLabel: "BEHAVIOR ALERT", alt: "Night-vision view of a horse pawing inside its stall." },
-        { status: "PLANNED", title: "Review groom visits", body: "See when a groom came to the stall and review a short clip of the care visit.", visualLabel: "CARE VISIT", alt: "A male groom brushing a bay horse in its stable." },
-        { status: "PLANNED", title: "Know when your horse is in or out", body: "See when your horse leaves and returns to the stable, and how long it was away.", outLabel: "OUT", returnLabel: "BACK", outAlt: "A groom leading a horse out of the stable.", returnAlt: "A groom leading a horse back into the stable." },
+      "title": "What the system can do",
+      "intro": "From the quiet hours to the moments that need you. Explore HCS monitoring and the capabilities we are building next.",
+      "pause": "Pause",
+      "resume": "Resume",
+      "galleryLabel": "Explore HCS capabilities",
+      "items": [
+        {
+          "key": "behavior",
+          "current": true,
+          "status": "CURRENT FOCUS",
+          "title": "Notice concerning behaviour",
+          "body": "Watch for repeated pawing, rolling and other colic-related behaviour that needs your attention.",
+          "alt": "Charcoal-and-gold drawing of a horse lifting a hoof and looking toward its flank."
+        },
+        {
+          "key": "visits",
+          "current": false,
+          "status": "PLANNED",
+          "title": "Review care visits",
+          "body": "See when a groom visited and review a short clip of the care your horse received.",
+          "alt": "Charcoal-and-gold drawing of a groom brushing a calm horse."
+        },
+        {
+          "key": "movement",
+          "current": false,
+          "status": "PLANNED",
+          "title": "Know when they come and go",
+          "body": "Record departures, returns and time spent outside the stable.",
+          "alt": "Charcoal-and-gold drawing of a horse walking through an open stable door."
+        },
+        {
+          "key": "activity",
+          "current": true,
+          "status": "CURRENT FOCUS",
+          "title": "Follow rest and activity",
+          "body": "Review each horse’s rest and activity history across the night.",
+          "alt": "Charcoal-and-gold drawing of a resting horse between a moon and a sun."
+        },
+        {
+          "key": "clips",
+          "current": true,
+          "status": "CURRENT FOCUS",
+          "title": "See why you were alerted",
+          "body": "Open the clip behind a behaviour alert and review the moment for yourself.",
+          "alt": "Charcoal-and-gold drawing of a horse in a video frame with a play symbol."
+        },
+        {
+          "key": "security",
+          "current": false,
+          "status": "PLANNED",
+          "title": "Review unexpected visits",
+          "body": "Flag a person entering the stall outside visit hours, with a clip to review.",
+          "alt": "Charcoal-and-gold drawing of a person entering a stable doorway beside a shield."
+        },
+        {
+          "key": "vitals",
+          "current": false,
+          "status": "PLANNED · WEARABLE",
+          "title": "Follow heart rate and breathing",
+          "body": "The planned girth band adds heart rate and breathing alongside camera observations.",
+          "alt": "Charcoal-and-gold drawing of a horse wearing a girth band with heart and breath symbols."
+        },
+        {
+          "key": "location",
+          "current": false,
+          "status": "PLANNED · WEARABLE",
+          "title": "Keep track of location",
+          "body": "The planned wearable adds location tracking to help keep the horse’s movements in view.",
+          "alt": "Charcoal-and-gold drawing of a horse on a path beside a location pin."
+        }
       ],
-      note: "Groom-visit clips would require staff notice and consent, with restricted access and configurable retention. HCS would record presence without facial recognition or staff scoring.",
+      "note": "Current focus and planned features are shown separately. Visit recording requires staff notice and consent, restricted access and configurable retention. Wearable capabilities are in development."
     },
     about: {
       eyebrow: "Company",
@@ -217,12 +281,43 @@ export const copy = {
     },
     demo: {
       eyebrow: "Proof",
-      title: "A horse going down, and the model saying so.",
-      lede: "Twenty-six seconds of a horse in real discomfort: it stands, goes down, rolls three times, and gets back up. The label in the corner is what our model reported, second by second.",
-      caption: "Stall monitor · status from runs/posture6-colic-yolo26s at conf 0.50",
-      states: { standing: "Standing", lying: "Lying down", rolling: "Rolling", flank_watch: "Watching flank" },
+      title: "See the behaviour. Follow the model.",
+      clipsLabel: "Choose a recording",
+      clips: [
+        {
+          key: "rolling",
+          tab: "Rolling",
+          lede: "From standing to rolling and back. Follow the model’s labels as it happens.",
+        },
+        {
+          key: "repositioning",
+          tab: "Can’t settle",
+          lede: "A restless horse changes position. The model continues to report “lying down”.",
+        },
+        {
+          key: "rising",
+          tab: "Can’t get up",
+          lede: "A horse struggles to rise. Where the model can’t decide, it says so.",
+        },
+        {
+          key: "recumbency",
+          tab: "Flat out",
+          lede: "Down flat, head pressed into the bedding. The model holds “lying down”.",
+        },
+      ],
+      caption: "Model labels · clips switch automatically",
+      states: { standing: "Standing", lying: "Lying down", rolling: "Rolling", flank_watch: "Watching flank", uncertain: "Unsure" },
       liveLabel: "Live",
-      note: "Clinical reference footage of equine discomfort behaviour, used with the model run over it unedited. The labels are the model's own output, reviewed by no veterinarian, and repeated rolling is a reason to call a vet — not a diagnosis.",
+      note: "Model output, not a diagnosis or vet-reviewed assessment. Repeated rolling or restless lying warrants a call to your vet.",
+      credit: {
+        before: "Footage: ",
+        work: "Torcivia & McDonnell (2021)",
+        workHref: "https://doi.org/10.3390/ani11020580",
+        middle: ", videos S28, S61, S16 and S15, ",
+        license: "CC BY 4.0",
+        licenseHref: "https://creativecommons.org/licenses/by/4.0/",
+        after: ". Edited with model labels.",
+      },
     },
     plans: {
       title: "Plans",
@@ -323,24 +418,88 @@ export const copy = {
     vision: {
       title: "ماذا يفعل ساهر بما يراه",
       steps: ["يرى", "يفهم", "ينبّه"],
+      stepDetails: ["كاميرا الإسطبل تتابع حصانك.", "يفهم أنماط الوقفة والحركة.", "تنبيه ومعه المقطع الذي يوضح السبب."],
       cases: {
         out: { title: "خرج من البوكس", chip: "وحده بالخارج" },
         cast: { title: "عالق", chip: "لا يستطيع النهوض" },
         intake: { title: "الماء والعلف", chip: "شرب قليل", water: "ماء", feed: "علف" },
         colic: { title: "علامات المغص", chip: "تنبيه مبكر" },
       },
-      time: { gain: "+٤ س ١٨ د", caption: "قبل جولة الصباح", alert: "تنبيه ساهر", check: "جولة الصباح", note: "ليلة توضيحية." },
+      time: { title: "بينما ينام الإسطبل.", gain: "٤ س ١٨ د", caption: "قبل جولة الصباح", alert: "تنبيه ساهر", check: "جولة الصباح", note: "ليلة توضيحية." },
     },
     capabilities: {
-      eyebrow: "قدرات HCS",
-      title: "ماذا يفعل النظام؟",
-      intro: "نظرة سريعة على ما يساعدك HCS على معرفته، وما نعمل على إضافته.",
-      items: [
-        { status: "التركيز الحالي", title: "يرصد السلوك الذي يستدعي الانتباه", body: "يراقب HCS تكرار سلوكيات مرتبطة بالمغص، مثل الخبط بالحافر أو التقلّب، وينبهك لتطمئن على حصانك.", visualLabel: "تنبيه سلوكي", alt: "حصان يخبط بحافره داخل البوكس في تصوير ليلي." },
-        { status: "مخطط له", title: "يوثق زيارات السائس", body: "اعرف متى زار السائس البوكس وشاهد مقطعًا قصيرًا من زيارة الرعاية.", visualLabel: "زيارة رعاية", alt: "سائس يعتني بحصان بني داخل الإسطبل." },
-        { status: "مخطط له", title: "يعرض وقت الخروج والعودة", body: "اعرف متى غادر حصانك الإسطبل ومتى عاد، وكم أمضى خارجه.", outLabel: "خروج", returnLabel: "عودة", outAlt: "سائس يقود حصانًا إلى خارج الإسطبل.", returnAlt: "سائس يعيد حصانًا إلى الإسطبل." },
+      "title": "ماذا يفعل النظام؟",
+      "intro": "من ساعات الهدوء إلى اللحظات التي تحتاجك. استكشف مراقبة HCS والقدرات التي نعمل على إضافتها.",
+      "pause": "إيقاف مؤقت",
+      "resume": "متابعة",
+      "galleryLabel": "استكشف قدرات HCS",
+      "items": [
+        {
+          "key": "behavior",
+          "current": true,
+          "status": "التركيز الحالي",
+          "title": "يرصد السلوك المقلق",
+          "body": "يتابع تكرار الخبط بالحافر والتقلّب وغيرها من السلوكيات المرتبطة بالمغص التي تستدعي انتباهك.",
+          "alt": "رسم بالفحم ولمسات ذهبية لحصان يرفع حافره وينظر نحو خاصرته."
+        },
+        {
+          "key": "visits",
+          "current": false,
+          "status": "مخطط له",
+          "title": "يراجع زيارات الرعاية",
+          "body": "اعرف متى زار السائس حصانك وشاهد مقطعًا قصيرًا من الرعاية التي تلقاها.",
+          "alt": "رسم بالفحم ولمسات ذهبية لسائس يعتني بحصان هادئ."
+        },
+        {
+          "key": "movement",
+          "current": false,
+          "status": "مخطط له",
+          "title": "يسجّل الخروج والعودة",
+          "body": "يسجّل مواعيد المغادرة والعودة والوقت الذي أمضاه حصانك خارج الإسطبل.",
+          "alt": "رسم بالفحم ولمسات ذهبية لحصان يعبر باب إسطبل مفتوحًا."
+        },
+        {
+          "key": "activity",
+          "current": true,
+          "status": "التركيز الحالي",
+          "title": "يتابع الراحة والنشاط",
+          "body": "راجع سجل راحة كل حصان ونشاطه خلال الليل.",
+          "alt": "رسم بالفحم ولمسات ذهبية لحصان مستريح بين قمر وشمس."
+        },
+        {
+          "key": "clips",
+          "current": true,
+          "status": "التركيز الحالي",
+          "title": "يوضح سبب التنبيه",
+          "body": "افتح المقطع المرتبط بتنبيه السلوك وراجع ما حدث بنفسك.",
+          "alt": "رسم بالفحم ولمسات ذهبية لحصان داخل إطار فيديو مع رمز تشغيل."
+        },
+        {
+          "key": "security",
+          "current": false,
+          "status": "مخطط له",
+          "title": "يراجع الزيارات غير المتوقعة",
+          "body": "ينبّه إلى دخول شخص إلى البوكس خارج ساعات الزيارة، مع مقطع للمراجعة.",
+          "alt": "رسم بالفحم ولمسات ذهبية لشخص يدخل الإسطبل بجوار رمز درع."
+        },
+        {
+          "key": "vitals",
+          "current": false,
+          "status": "مخطط له · الحزام",
+          "title": "يتابع النبض والتنفس",
+          "body": "يضيف حزام القياس المخطط له معدل ضربات القلب والتنفس إلى ملاحظات الكاميرا.",
+          "alt": "رسم بالفحم ولمسات ذهبية لحصان يرتدي حزام قياس مع رمزي قلب وتنفس."
+        },
+        {
+          "key": "location",
+          "current": false,
+          "status": "مخطط له · الحزام",
+          "title": "يتابع موقع الحصان",
+          "body": "يضيف الجهاز القابل للارتداء والمخطط له تتبّع الموقع لمتابعة حركة الحصان.",
+          "alt": "رسم بالفحم ولمسات ذهبية لحصان على مسار بجوار علامة موقع."
+        }
       ],
-      note: "تتطلب مقاطع زيارات السائس إخطار العاملين وموافقتهم، مع تقييد الوصول وإمكانية ضبط مدة الحفظ. يسجّل HCS الوجود دون التعرّف على الوجوه أو تقييم العاملين.",
+      "note": "نوضّح ما نركّز عليه حاليًا وما هو مخطط له. يتطلب تسجيل الزيارات إخطار العاملين وموافقتهم، وتقييد الوصول وإمكانية ضبط مدة الحفظ. قدرات الحزام قيد التطوير."
     },
     about: {
       eyebrow: "الشركة",
@@ -463,12 +622,43 @@ export const copy = {
     },
     demo: {
       eyebrow: "الدليل",
-      title: "حصان يقع، والنموذج يقولها.",
-      lede: "ست وعشرون ثانية لحصان في ألم حقيقي: يقف، ثم يستلقي، ثم يتمرّغ ثلاث مرات، ثم ينهض. ما تراه في الزاوية هو ما أبلغ عنه نموذجنا، ثانية بثانية.",
-      caption: "شاشة مراقبة البوكس · الحالة من runs/posture6-colic-yolo26s عند ثقة ٠٫٥٠",
-      states: { standing: "وقوف", lying: "استلقاء", rolling: "تمرّغ", flank_watch: "نظر إلى الخاصرة" },
+      title: "شاهد السلوك. تابع النموذج.",
+      clipsLabel: "اختر تسجيلًا",
+      clips: [
+        {
+          key: "rolling",
+          tab: "تمرّغ",
+          lede: "من الوقوف إلى التمرّغ ثم النهوض. تابع تسميات النموذج مع كل حركة.",
+        },
+        {
+          key: "repositioning",
+          tab: "لا يهدأ",
+          lede: "حصان قلق يغيّر وضعيته. يواصل النموذج عرض «استلقاء».",
+        },
+        {
+          key: "rising",
+          tab: "لا ينهض",
+          lede: "حصان يكافح للنهوض. وحين لا يحسم النموذج، يقول ذلك.",
+        },
+        {
+          key: "recumbency",
+          tab: "ممدّد",
+          lede: "ممدّد على الأرض، ورأسه مضغوط في الفرشة. يثبت النموذج على «استلقاء».",
+        },
+      ],
+      caption: "تسميات النموذج · تتبدّل المقاطع تلقائيًا",
+      states: { standing: "وقوف", lying: "استلقاء", rolling: "تمرّغ", flank_watch: "نظر إلى الخاصرة", uncertain: "غير متأكد" },
       liveLabel: "مباشر",
-      note: "لقطات مرجعية إكلينيكية لسلوك الألم عند الخيل، شُغّل عليها النموذج دون تعديل. التسميات ناتج النموذج نفسه ولم يراجعها طبيب بيطري، وتكرار التمرّغ سبب لاستدعاء الطبيب لا تشخيصًا.",
+      note: "ناتج النموذج ليس تشخيصًا ولم يراجعه طبيب بيطري. تكرار التمرّغ أو الرقود القلق يستدعي الاتصال بالطبيب.",
+      credit: {
+        before: "اللقطات: ",
+        work: "Torcivia & McDonnell (2021)",
+        workHref: "https://doi.org/10.3390/ani11020580",
+        middle: "، الفيديوهات S28 وS61 وS16 وS15، ",
+        license: "CC BY 4.0",
+        licenseHref: "https://creativecommons.org/licenses/by/4.0/",
+        after: ". عُدّلت وأُضيفت تسميات النموذج.",
+      },
     },
     plans: {
       title: "الخطط",

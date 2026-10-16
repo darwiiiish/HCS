@@ -81,6 +81,6 @@ STATIC_EXPORT=1 npm run build
 
 ## Notes
 
-- Every file in `public/assets/` is used by the page. `hcs-clinic-rolling.source.txt` records where the demo clip came from — keep it next to the clip.
-- `ProcessedDemo.tsx` timings are measured from the clip in `hcs-clinic-rolling.mp4`; if you replace the clip, update the timings (see the comment at the top of the file).
+- Every file in `public/assets/` is used by the page. `hcs-clinic-*.source.txt` records where each demo clip came from and its licence (CC BY 4.0, credited on the page) — keep it next to the clip.
+- `ProcessedDemo.tsx` timings are measured from the clips `hcs-clinic-rolling.mp4` and `hcs-clinic-repositioning.mp4`; if you replace a clip, update its timings (see the comment at the top of the file).
 - There is no backend — the site is fully static.
