@@ -4,14 +4,14 @@ import Image from "next/image";
 import { useEffect, useState, type CSSProperties, type KeyboardEvent } from "react";
 
 const screens = [
-  { file: "1-login.png", en: "Login", ar: "تسجيل الدخول" },
-  { file: "2-dashboard.png", en: "Dashboard", ar: "لوحة المتابعة" },
-  { file: "3-daily-report.png", en: "Daily report", ar: "التقرير اليومي" },
-  { file: "4-hydration.png", en: "Hydration", ar: "الترطيب" },
-  { file: "5-groom-log.png", en: "Groom log", ar: "سجل الرعاية" },
-  { file: "6-reports.png", en: "Reports", ar: "التقارير" },
-  { file: "7-nutrition.png", en: "Nutrition", ar: "التغذية" },
-  { file: "8-activity.png", en: "Activity", ar: "النشاط" },
+  { file: "1-login.webp", en: "Login", ar: "تسجيل الدخول" },
+  { file: "2-dashboard.webp", en: "Dashboard", ar: "لوحة المتابعة" },
+  { file: "3-daily-report.webp", en: "Daily report", ar: "التقرير اليومي" },
+  { file: "4-hydration.webp", en: "Hydration", ar: "الترطيب" },
+  { file: "5-groom-log.webp", en: "Groom log", ar: "سجل الرعاية" },
+  { file: "6-reports.webp", en: "Reports", ar: "التقارير" },
+  { file: "7-nutrition.webp", en: "Nutrition", ar: "التغذية" },
+  { file: "8-activity.webp", en: "Activity", ar: "النشاط" },
 ];
 
 const count = screens.length;
