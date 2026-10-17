@@ -70,7 +70,9 @@ html[data-intro="open"] .preloader__inner { opacity: 0; transform: translateY(-1
 html[data-intro="loading"] .horse-reveal__image { scale: 1.14; filter: brightness(0.15); }
 html[data-intro="loading"] .horse-reveal__cutout { filter: brightness(0.15); }
 html[data-intro="loading"] .horse-reveal__shadow { opacity: 0; filter: none; }
-.horse-reveal__image { transition: scale 2400ms cubic-bezier(0.16, 1, 0.3, 1) 450ms, filter 1800ms ease-out 450ms; }
+/* The intro's push-in, carried by the horse on top of his own enlargement so he stays on his mark. */
+html[data-intro="loading"] :is(.horse-reveal__cutout, .horse-reveal__shadow, .hero-lens__plate) { scale: calc(1.14 * var(--horse-scale)); translate: 0 calc(1.14 * (1 - var(--horse-scale)) * var(--horse-hoof)); }
+.horse-reveal__image { transition: scale 2400ms cubic-bezier(0.16, 1, 0.3, 1) 450ms, translate 2400ms cubic-bezier(0.16, 1, 0.3, 1) 450ms, filter 1800ms ease-out 450ms; }
 .horse-reveal__wordmark-ink > span { display: inline-block; transition: transform 1300ms cubic-bezier(0.16, 1, 0.3, 1), opacity 900ms ease-out, clip-path 1300ms cubic-bezier(0.16, 1, 0.3, 1); }
 html[data-intro="loading"] .horse-reveal__wordmark-ink > span { opacity: 0; transform: translateY(35%); clip-path: inset(0 0 100% 0); }
 .horse-reveal__wordmark-ink > span:nth-child(1) { transition-delay: 1000ms; }
@@ -87,14 +89,21 @@ html[data-intro="loading"] .hero-end-rule { opacity: 0; }
 .folio-hero { position: relative; height: 320svh; background: var(--night); }
 .folio-hero__pin { position: sticky; inset-block-start: 0; height: 100svh; overflow: hidden; }
 .horse-reveal, .horse-reveal__image { position: absolute; inset: 0; }
-.horse-reveal { z-index: 0; overflow: hidden; background: var(--night); }
+/* The horse is drawn bigger than the plate painted him, over a plate with no horse in it, so the
+   room and the wordmark keep their size. He grows from his hooves (the scale is about the centre,
+   and the translate walks that back to the hoof line, 86.1% down the plate) so he stays on the floor.
+   HeroAnatomy reads both to keep the lens on him. */
+.horse-reveal { --horse-scale: 1.25; --horse-hoof: 36.1%; z-index: 0; overflow: hidden; background: var(--night); }
+.horse-reveal__cutout, .horse-reveal__shadow, .hero-lens__plate { scale: var(--horse-scale); translate: 0 calc((1 - var(--horse-scale)) * var(--horse-hoof)); }
 .horse-reveal__image { z-index: 1; object-fit: cover; object-position: center; }
 .horse-reveal__image--mobile { display: none; }
 /* Desktop screens narrower than the 21:9 plate: show the whole plate edge to edge instead of
    cropping its sides. The box takes the plate's shape, sits on the floor line and fades its top
    into the night above, so every layer inside (cutout, shadow, wordmark, lens) stays registered. */
 @media (min-width: 981px) and (min-aspect-ratio: 8/5) and (max-aspect-ratio: 1916/821) {
-  .horse-reveal { inset: auto 0 0; aspect-ratio: 1916 / 821; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%); mask-image: linear-gradient(to bottom, transparent, #000 14%); }
+  /* The fade is on the room, not the box, so the bigger horse's head is not faded with it. */
+  .horse-reveal { inset: auto 0 0; aspect-ratio: 1916 / 821; background: transparent; }
+  .horse-reveal__image--wide, .horse-reveal::after { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%); mask-image: linear-gradient(to bottom, transparent, #000 14%); }
   /* The same wall, screen-filling, carries on above the plate so its top is wall, not a dark bar. */
   .folio-hero__pin::before { position: absolute; z-index: 0; inset: 0; background: url("/assets/hero-background-room-v1.webp") center top / cover no-repeat; transition: filter 1800ms ease-out 450ms; content: ""; }
   [dir="rtl"] .folio-hero__pin::before { transform: scaleX(-1); }
@@ -107,7 +116,7 @@ html[data-intro="loading"] .hero-end-rule { opacity: 0; }
 .horse-reveal__wordmark-ink > span { color: transparent; }
 .horse-reveal__cutout { z-index: 3; filter: none; }
 /* The drop shadow the cutout used to carry as a live filter, baked into its own still (mirrors with the plate in Arabic). */
-.horse-reveal__shadow { z-index: 3; filter: none; transition: scale 2400ms cubic-bezier(0.16, 1, 0.3, 1) 450ms, opacity 1800ms ease-out 450ms; }
+.horse-reveal__shadow { z-index: 3; filter: none; transition: scale 2400ms cubic-bezier(0.16, 1, 0.3, 1) 450ms, translate 2400ms cubic-bezier(0.16, 1, 0.3, 1) 450ms, opacity 1800ms ease-out 450ms; }
 [dir="rtl"] .horse-reveal__wordmark-ink { padding-inline-start: 0; }
 video.horse-reveal__cutout, img.horse-reveal__shadow { width: 100%; height: 100%; }
 .horse-sequence, .horse-sequence-scene { display: none; width: 100%; height: 100%; }

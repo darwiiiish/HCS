@@ -15,8 +15,7 @@ export default function ShowcaseStage({
     <section className="watch-evidence" id="app" aria-labelledby="showcase-title">
       <header className="watch-evidence__header">
         <p className="watch-evidence__brand">
-          <Image src="/assets/hcs-capital-horse-logo-v1.webp" alt="" aria-hidden="true" width={96} height={48} unoptimized />
-          <span>{showcase.title}</span>
+          <Image src="/assets/hcs-capital-horse-logo-v1.webp" alt={showcase.title} width={96} height={48} unoptimized />
         </p>
         <h2 id="showcase-title">{showcase.tagline}</h2>
       </header>

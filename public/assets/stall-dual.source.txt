@@ -22,3 +22,8 @@ encoded with libx264 high, crf 22, at the raw file's 679659/29654 fps):
             padded and gaussian-smoothed (sigma 10 frames).
   labels    "Posture standing" throughout. "Tail swishing" at 17.8-21.2s and 24.0-26.0s, measured from
             frame-difference motion energy in the tail region; "Tail at rest" otherwise.
+
+Cleanup (stall-dual-clean.build.py <assets_dir> <out_dir>, run last, on both files): the DVR's burned-in
+timestamp (top left) and "Camera 01" label (bottom right) are masked from the raw clip and inpainted
+(OpenCV Telea). The HCS clip takes the cleaned raw pixels under that mask, keeping only its orange overlay.
+Frame count and rate unchanged; posters are frame 0 of the cleaned clips.

@@ -44,8 +44,6 @@
   text-transform: uppercase;
 }
 .watch-evidence__brand img {
-  position: absolute;
-  left: 0;
   width: auto;
   height: clamp(1.8rem, 4vh, 2.6rem);
 }

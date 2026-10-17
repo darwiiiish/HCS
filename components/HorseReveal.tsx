@@ -12,7 +12,7 @@ export default function HorseReveal({ alt, mark }: HorseRevealProps) {
     <div className="horse-reveal" role="img" aria-label={alt}>
       <Image
         className="horse-reveal__image horse-reveal__image--wide r-hero-scene"
-        src="/assets/hero-arabian-ultrawide-21x9-v4-clean.webp"
+        src="/assets/hero-background-room-v1.webp"
         alt=""
         aria-hidden="true"
         fill
