@@ -1,23 +1,23 @@
 /* See → understand → alert. Picks up from the dual view: the same camera, now as what HCS does with it.
-   One picture per situation, a word or two each. Gold line horses screened onto dark tiles. */
+   Ivory and sepia charcoal studies continue the capability gallery's art direction. */
 .vision { --gold: #e0a35c; --gold-soft: rgb(224 163 92 / 34%); 
   position: relative; z-index: 5; display: grid; justify-items: center; gap: clamp(2.4rem, 6vh, 4rem); padding: clamp(4rem, 9vh, 6.5rem) var(--gutter);
-  background: radial-gradient(ellipse 55% 30% at 50% 0%, rgb(117 84 57 / 16%), transparent 85%), var(--night); }
+  background: #100c07; }
 
-/* An open editorial strip, with generated engravings and readable explanations. */
+/* An open editorial strip, with generated charcoal studies and readable explanations. */
 .vision__pipeline { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5rem; width: min(100%, 66rem); margin: 0; padding: 0 0 1rem; list-style: none; }
 .vision__pipeline li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1rem; min-width: 0; text-align: center; }
-.vision__pipeline li:not(:last-child)::after { position: absolute; inset-block-start: 36px; inset-inline-start: calc(50% + 52px); width: calc(100% + 5rem - 104px); height: 1px; background: var(--gold-soft); content: ""; }
-.vision__pipeline li:not(:last-child)::before { position: absolute; inset-block-start: 33px; inset-inline-start: calc(150% + 5rem - 58px); width: 6px; height: 6px; border-block-start: 1px solid var(--gold); border-inline-end: 1px solid var(--gold); transform: rotate(45deg); content: ""; }
+.vision__pipeline li:not(:last-child)::after { position: absolute; inset-block-start: 44px; inset-inline-start: calc(50% + 52px); width: calc(100% + 5rem - 104px); height: 1px; background: var(--gold-soft); content: ""; }
+.vision__pipeline li:not(:last-child)::before { position: absolute; inset-block-start: 41px; inset-inline-start: calc(150% + 5rem - 58px); width: 6px; height: 6px; border-block-start: 1px solid var(--gold); border-inline-end: 1px solid var(--gold); transform: rotate(45deg); content: ""; }
 [dir="rtl"] .vision__pipeline li:not(:last-child)::before { transform: rotate(-45deg); }
-.vision__process-art { flex: 0 0 auto; width: 72px; height: 72px; object-fit: contain; }
+.vision__process-art { flex: 0 0 auto; width: 88px; height: 88px; object-fit: contain; }
 .vision__process-copy h3 { margin: 0 0 0.45rem; color: var(--parchment); font-family: var(--font-display), serif; font-size: clamp(1.6rem, 2vw, 2rem); font-weight: 400; }
 .vision__process-copy p { margin: 0; max-width: 25ch; color: #c6b99f; font-size: 0.9rem; line-height: 1.65; text-wrap: pretty; }
 
 /* Situations */
 .vision__cases { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 1.75rem); width: min(100%, 100rem); }
 .vision__case { display: grid; gap: 1rem; justify-items: center; }
-.vision__frame { position: relative; width: 100%; border: 1px solid rgb(224 163 92 / 18%); border-radius: 0.5rem; background: radial-gradient(ellipse 75% 65% at 50% 62%, #1d150c, #0b0805); }
+.vision__frame { position: relative; width: 100%; background: #100c07; }
 .vision__art { position: relative; overflow: hidden; width: 100%; aspect-ratio: 4 / 3; border-radius: inherit; }
 .vision__scene { display: block; width: 100%; height: 100%; object-fit: contain; }
 
@@ -58,8 +58,8 @@
 @media (max-width: 700px) {
   .vision__pipeline { grid-template-columns: 1fr; gap: 2.5rem; width: min(100%, 25rem); }
   .vision__pipeline li { flex-direction: row; align-items: center; gap: 1.25rem; min-height: 92px; text-align: start; }
-  .vision__pipeline li:not(:last-child)::after { inset-block-start: calc(50% + 44px); inset-inline-start: 35px; width: 1px; height: calc(50% + 2.5rem - 88px); min-height: 26px; }
-  .vision__pipeline li:not(:last-child)::before { inset-block-start: calc(100% + 1.25rem); inset-inline-start: 32px; transform: rotate(135deg); }
+  .vision__pipeline li:not(:last-child)::after { inset-block-start: calc(50% + 44px); inset-inline-start: 43px; width: 1px; height: calc(50% + 2.5rem - 88px); min-height: 26px; }
+  .vision__pipeline li:not(:last-child)::before { inset-block-start: calc(100% + 1.25rem); inset-inline-start: 40px; transform: rotate(135deg); }
   [dir="rtl"] .vision__pipeline li:not(:last-child)::before { transform: rotate(-135deg); }
   .vision__process-copy h3 { font-size: 1.8rem; }
   .vision__process-copy p { max-width: 25ch; }

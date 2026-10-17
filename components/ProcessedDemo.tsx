@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { copy, Lang } from "@/content/copy";
+import type { CompanyReview } from "@/content/company-review";
 
 type Demo = (typeof copy)[Lang]["demo"];
 type StateKey = keyof Demo["states"];
@@ -9,6 +10,7 @@ type Timeline = { at: number; state: StateKey }[];
 
 type ProcessedDemoProps = {
   demo: Demo;
+  evidence: CompanyReview["demo"];
 };
 
 /**
@@ -31,11 +33,6 @@ const CLIPS: Record<string, { src: string; poster: string; timeline: Timeline }>
       { at: 21, state: "lying" },
       { at: 23, state: "standing" },
     ],
-  },
-  repositioning: {
-    src: "/assets/hcs-clinic-repositioning.mp4",
-    poster: "/assets/hcs-clinic-repositioning-poster.jpg",
-    timeline: [{ at: 0, state: "lying" }],
   },
   rising: {
     src: "/assets/hcs-clinic-rising.mp4",
@@ -65,7 +62,7 @@ const stateAt = (timeline: Timeline, time: number): StateKey => {
   return current;
 };
 
-export default function ProcessedDemo({ demo }: ProcessedDemoProps) {
+export default function ProcessedDemo({ demo, evidence }: ProcessedDemoProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [active, setActive] = useState(0);
   const clipCopy = demo.clips[active];
@@ -115,7 +112,7 @@ export default function ProcessedDemo({ demo }: ProcessedDemoProps) {
             />
             {/* Top-left of the screen, where a stall monitor puts its channel readout. */}
             <div className="demo__status" data-state={state}>
-              <span className="demo__live">{demo.outputLabel}</span>
+              <span className="demo__live">{evidence.recorded}</span>
               <strong aria-live="polite">{demo.states[state]}</strong>
             </div>
           </div>

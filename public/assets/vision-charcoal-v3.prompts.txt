@@ -1,0 +1,25 @@
+Generated using the built-in image_gen tool, with capability-location-charcoal-v4.webp as the style reference.
+
+SCENES — shared prompt:
+Use case: stylized-concept
+Asset type: individual 4:3 landscape illustration for the HCS equine monitoring landing page.
+Input image 1: STYLE REFERENCE ONLY. Match its richly shaded, realistic sepia charcoal and cream chalk horse illustration on near-black warm brown (#100c07). Soft ivory highlights, warm umber shadows, finely drawn hair, dimensional anatomy, subtle sketch texture. The horse is pale champagne/cream, not metallic gold. A hand-rendered old-master equestrian study, not a photo, not flat gold outlines.
+Composition: one complete scene, full horse visible, centered with 8% breathing room around ears, hooves and tail, understated ground shadow fading into dark background. No border, no typography, no labels, no UI, no watermark. Maintain reference horse identity and illustration style.
+Subject:
+
+out: A cream horse walking leftwards out of an open wooden stall doorway at the right. One front leg lifted naturally, the doorway is secondary and softly sketched.
+
+cast: A cream horse cast on its side/back beside a wooden stall wall at the right, legs bent upward, head resting sideways on the bedding at left. Non-graphic, calm educational illustration of a horse unable to get up. Correct equine anatomy, exactly four legs.
+
+intake: A cream horse standing in side view facing right, head lowered to eat hay from a hanging rope hay net at the right, a small wooden water bucket on the ground at left. Full body and hooves visible.
+
+colic: A cream horse standing in three-quarter side view, head turned back toward its own flank/abdomen, illustrating a subtle colic warning sign. Anatomically natural neck bend, full body, exactly four legs, no medical overlays.
+
+PROCESS ILLUSTRATIONS — shared direction:
+Use case: stylized-concept. Small square process illustration with a true transparent background. Match the reference's hand-rendered sepia charcoal and warm ivory chalk texture, rich shading and soft lighting. Avoid shiny gold metal and flat outlines. Center the object with 12% clear space, fully visible; no words, letters, frame or additional UI.
+
+see: a single stable security camera, three-quarter view, a simple wall bracket, drawn with sepia charcoal and cream chalk, subtly dimensional with ivory highlights and aged brown details
+
+understand: a single beautiful cream horse head and neck in profile, finely drawn mane, realistically shaded anatomy
+
+alert: a single upright smartphone with a small simple notification bell on its otherwise dark screen, understated aged brass rim and chalk highlights

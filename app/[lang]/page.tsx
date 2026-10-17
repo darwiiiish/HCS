@@ -7,12 +7,12 @@ import HardwareStage from "@/components/HardwareStage";
 import HeroParallax from "@/components/HeroParallax";
 import HorseReveal from "@/components/HorseReveal";
 import NavMenu from "@/components/NavMenu";
-import PlanLedger from "@/components/PlanLedger";
 import Preloader from "@/components/Preloader";
 import ProcessedDemo from "@/components/ProcessedDemo";
 import ShowcaseStage from "@/components/ShowcaseStage";
 import VisionStory from "@/components/VisionStory";
 import { copy, LANGS, type Lang } from "@/content/copy";
+import { companyReview } from "@/content/company-review";
 
 export default async function Page({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
@@ -21,6 +21,7 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
   const active = lang as Lang;
   const other = active === "en" ? "ar" : "en";
   const t = copy[active];
+  const review = companyReview[active];
 
   return (
     <>
@@ -53,7 +54,7 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
                 navLabel={t.nav.primaryLabel}
                 homeLabel={active === "en" ? "Home" : "الرئيسية"}
                 homeHref={`/${active}`}
-                items={t.hero.navigation}
+                items={review.navigation}
                 languageLabel={t.nav.language}
                 otherLang={other}
                 dir={t.dir}
@@ -69,23 +70,24 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
             <div className="hero-story__answer">
               <p className="hero-story__reply" style={{ "--at": 0.56 } as React.CSSProperties}>{t.hero.story.answer}</p>
               <p className="hero-story__lede" style={{ "--at": 0.66 } as React.CSSProperties}>{t.hero.story.lede}</p>
-              <a className="hero-story__action" href="#contact" style={{ "--at": 0.72 } as React.CSSProperties}>{t.hero.primary}</a>
+              <a className="hero-story__action" href="#demo" style={{ "--at": 0.72 } as React.CSSProperties}>{review.heroAction}</a>
             </div>
             </div>
           </section>
           <DualView dualView={t.dualView} />
+          <p className="review-disclosure">{t.dualView.note}</p>
           <VisionStory vision={t.vision} />
         </div>
 
-        <ProcessedDemo demo={t.demo} />
+        <ProcessedDemo demo={t.demo} evidence={review.demo} />
 
         <Capabilities capabilities={t.capabilities} />
 
         <ShowcaseStage showcase={t.showcase} dir={t.dir} />
+        <p className="review-disclosure">{review.demo.preview}</p>
 
         <HardwareStage hardware={t.hardware} />
-
-        <PlanLedger plans={t.plans} />
+        <p className="review-disclosure">{review.demo.hardware}</p>
 
         <ContactClose contact={t.contact} navLabel={t.nav.footerLabel} />
 

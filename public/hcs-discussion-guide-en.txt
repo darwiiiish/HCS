@@ -1,0 +1,50 @@
+HORSE CARE SOLUTIONS — FIRST DISCUSSION GUIDE
+
+Contact: hello@horsecaresolutions.com
+
+THE PRODUCT
+HCS is developing camera-based monitoring to help owners notice behaviour
+that warrants checking a horse, with a supporting clip and activity history.
+HCS is monitoring support, not veterinary diagnosis.
+
+CURRENT EVIDENCE
+- Selected recorded examples of horse detection, pose tracking and posture labels.
+- The same stall recording with and without a processed overlay.
+- Behaviour labels replayed from recorded model results, including uncertainty.
+- Illustrative app screens and concept hardware, rather than proof of live delivery.
+
+Selected clips do not establish overnight reliability, a clinical outcome,
+an accuracy percentage or a guaranteed warning time.
+
+FOR A STABLE OR COMMERCIAL CUSTOMER
+- Your organisation and location:
+- Number of horses and stalls under consideration:
+- Camera make, feed access, mounting angle and night visibility:
+- Power and internet arrangements:
+- Your overnight care routine and main monitoring need:
+- Who should receive alerts and who can check a horse:
+- What would make an evaluation useful to your team:
+
+FOR AN INVESTOR
+- Your investment focus and interest in HCS:
+- Product and commercial questions you would like to explore:
+- Development milestones and evidence you would want to review:
+- Information you need from the founders before a next meeting:
+
+FOR A DEVELOPMENT PARTNER
+- Your expertise: computer vision, equine care, hardware or product:
+- Proposed contribution and scope:
+- Available facilities, data or technical resources:
+- Responsibilities, milestones and review process to discuss:
+
+BEFORE ANY WORKING-STABLE EVALUATION
+Agree scope and success criteria, independently reviewed behaviour annotations,
+false alerts and missed events, delivery latency, connection-loss behaviour,
+camera compatibility, processing location, footage access, retention and deletion.
+Agree appropriate permissions before recording people or using their footage.
+Keep existing care routines in place during evaluation.
+
+NEXT STEP
+Email the HCS team with your area of interest and the questions above that
+apply to you. Availability, pricing, support and any pilot or collaboration
+terms must be agreed directly. Wearable capabilities remain planned.

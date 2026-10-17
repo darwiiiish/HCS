@@ -290,11 +290,6 @@ export const copy = {
           lede: "From standing to rolling and back. Follow the model’s labels as it happens.",
         },
         {
-          key: "repositioning",
-          tab: "Can’t settle",
-          lede: "A restless horse changes position. The model continues to report “lying down”.",
-        },
-        {
           key: "rising",
           tab: "Can’t get up",
           lede: "A horse struggles to rise. Where the model can’t decide, it says so.",
@@ -308,13 +303,13 @@ export const copy = {
       caption: "Model labels · clips switch automatically",
       states: { standing: "Standing", lying: "Lying down", rolling: "Rolling", flank_watch: "Watching flank", uncertain: "Unsure" },
       liveLabel: "Live",
-      outputLabel: "Model output",
+      outputLabel: "HCS AI output",
       note: "Model output, not a diagnosis or vet-reviewed assessment. Repeated rolling or restless lying warrants a call to your vet.",
       credit: {
         before: "Footage: ",
         work: "Torcivia & McDonnell (2021)",
         workHref: "https://doi.org/10.3390/ani11020580",
-        middle: ", videos S28, S61, S16 and S15, ",
+        middle: ", videos S28, S16 and S15, ",
         license: "CC BY 4.0",
         licenseHref: "https://creativecommons.org/licenses/by/4.0/",
         after: ". Edited with model labels.",
@@ -339,7 +334,7 @@ export const copy = {
       alt: "Three horses in business suits and headsets answer customer calls at a support desk.",
       action: "Write to us",
       channels: [
-        { key: "email", label: "Email", value: "hello@example.com", href: "mailto:hello@example.com", placeholder: true },
+        { key: "email", label: "Email", value: "hello@horsecaresolutions.com", href: "mailto:hello@horsecaresolutions.com", placeholder: false },
         { key: "phone", label: "Phone", value: "+00 000 000 0000", href: "tel:+000000000000", placeholder: true },
       ],
       note: "These contact details are placeholders and do not reach anyone yet.",
@@ -632,11 +627,6 @@ export const copy = {
           lede: "من الوقوف إلى التمرّغ ثم النهوض. تابع تسميات النموذج مع كل حركة.",
         },
         {
-          key: "repositioning",
-          tab: "لا يهدأ",
-          lede: "حصان قلق يغيّر وضعيته. يواصل النموذج عرض «استلقاء».",
-        },
-        {
           key: "rising",
           tab: "لا ينهض",
           lede: "حصان يكافح للنهوض. وحين لا يحسم النموذج، يقول ذلك.",
@@ -650,13 +640,13 @@ export const copy = {
       caption: "تسميات النموذج · تتبدّل المقاطع تلقائيًا",
       states: { standing: "وقوف", lying: "استلقاء", rolling: "تمرّغ", flank_watch: "نظر إلى الخاصرة", uncertain: "غير متأكد" },
       liveLabel: "مباشر",
-      outputLabel: "مخرجات النموذج",
+      outputLabel: "مخرجات HCS AI",
       note: "ناتج النموذج ليس تشخيصًا ولم يراجعه طبيب بيطري. تكرار التمرّغ أو الرقود القلق يستدعي الاتصال بالطبيب.",
       credit: {
         before: "اللقطات: ",
         work: "Torcivia & McDonnell (2021)",
         workHref: "https://doi.org/10.3390/ani11020580",
-        middle: "، الفيديوهات S28 وS61 وS16 وS15، ",
+        middle: "، الفيديوهات S28 وS16 وS15، ",
         license: "CC BY 4.0",
         licenseHref: "https://creativecommons.org/licenses/by/4.0/",
         after: ". عُدّلت وأُضيفت تسميات النموذج.",
@@ -681,7 +671,7 @@ export const copy = {
       alt: "ثلاثة خيول ترتدي بدلات وسماعات رأس وترد على مكالمات العملاء في مكتب خدمة.",
       action: "راسلنا",
       channels: [
-        { key: "email", label: "البريد", value: "hello@example.com", href: "mailto:hello@example.com", placeholder: true },
+        { key: "email", label: "البريد", value: "hello@horsecaresolutions.com", href: "mailto:hello@horsecaresolutions.com", placeholder: false },
         { key: "phone", label: "الهاتف", value: "+00 000 000 0000", href: "tel:+000000000000", placeholder: true },
       ],
       note: "بيانات التواصل هذه مؤقتة ولا تصل إلى أحد بعد.",
