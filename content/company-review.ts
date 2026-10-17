@@ -69,7 +69,7 @@ export const companyReview = {
       ],
     },
     contact: { title: "Let’s talk about what comes next.", body: "Tell us about your stable, your investment interest or the expertise you would bring to a collaboration. We’ll start with the right conversation.", action: "Write to the HCS team", subject: "HCS — let’s talk", footer: "Horse Care Solutions · In development", disclosure: "Monitoring support. Not veterinary diagnosis.", back: "Back to top" },
-    demo: { recorded: "Recorded model output", timeline: "Inspect the recorded sequence", jump: "Jump to", note: "Labels follow recorded model results as you play or seek. This is not live inference or a delivered alert.", source: "Model output is not a diagnosis or a vet-reviewed assessment.", preview: "Illustrative app screens. This is a product preview, not a recorded alert-delivery test.", hardware: "Hardware concepts. Final form, specifications and availability are not announced." },
+    demo: { recorded: "Recorded model output", timeline: "Inspect the recorded sequence", jump: "Jump to", note: "Labels follow recorded model results as you play or seek. This is not live inference or a delivered alert.", source: "Model output is not a diagnosis or a vet-reviewed assessment.", hardware: "Hardware concepts. Final form, specifications and availability are not announced." },
   },
   ar: {
     navigation: [{ label: "شاهد التجربة", href: "#demo" }, { label: "المنتج", href: "#features" }, { label: "تواصل معنا", href: "#contact" }],
@@ -137,7 +137,7 @@ export const companyReview = {
       ],
     },
     contact: { title: "لنتحدث عن الخطوة التالية.", body: "حدّثنا عن إسطبلك أو اهتمامك بالاستثمار أو الخبرة التي تضيفها إلى التعاون. نبدأ بالحوار المناسب.", action: "راسل فريق HCS", subject: "HCS — let’s talk", footer: "Horse Care Solutions · قيد التطوير", disclosure: "دعم للمراقبة، وليس تشخيصًا بيطريًا.", back: "العودة إلى البداية" },
-    demo: { recorded: "نتائج مسجلة للنموذج", timeline: "افحص تسلسل التسجيل", jump: "انتقل إلى", note: "تتبع التسميات نتائج مسجلة عند التشغيل أو الانتقال داخل الفيديو. ليس هذا تحليلًا مباشرًا أو تنبيهًا وصل فعليًا.", source: "مخرجات النموذج ليست تشخيصًا أو تقييمًا راجعه طبيب بيطري.", preview: "شاشات تطبيق توضيحية. هذا تصوّر للمنتج، وليس تسجيلًا لاختبار وصول التنبيه.", hardware: "تصاميم أجهزة مبدئية. لم يُعلن الشكل النهائي أو المواصفات أو مواعيد التوفر." },
+    demo: { recorded: "نتائج مسجلة للنموذج", timeline: "افحص تسلسل التسجيل", jump: "انتقل إلى", note: "تتبع التسميات نتائج مسجلة عند التشغيل أو الانتقال داخل الفيديو. ليس هذا تحليلًا مباشرًا أو تنبيهًا وصل فعليًا.", source: "مخرجات النموذج ليست تشخيصًا أو تقييمًا راجعه طبيب بيطري.", hardware: "تصاميم أجهزة مبدئية. لم يُعلن الشكل النهائي أو المواصفات أو مواعيد التوفر." },
   },
 } as const satisfies Record<Lang, unknown>;
 

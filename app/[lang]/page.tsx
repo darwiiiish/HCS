@@ -84,7 +84,6 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
         <Capabilities capabilities={t.capabilities} />
 
         <ShowcaseStage showcase={t.showcase} dir={t.dir} />
-        <p className="review-disclosure">{review.demo.preview}</p>
 
         <HardwareStage hardware={t.hardware} />
         <p className="review-disclosure">{review.demo.hardware}</p>
