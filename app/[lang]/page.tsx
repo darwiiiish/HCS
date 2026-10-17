@@ -75,7 +75,6 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
             </div>
           </section>
           <DualView dualView={t.dualView} />
-          <p className="review-disclosure">{t.dualView.note}</p>
           <VisionStory vision={t.vision} />
         </div>
 
@@ -86,7 +85,6 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
         <ShowcaseStage showcase={t.showcase} dir={t.dir} />
 
         <HardwareStage hardware={t.hardware} />
-        <p className="review-disclosure">{review.demo.hardware}</p>
 
         <ContactClose contact={t.contact} navLabel={t.nav.footerLabel} />
 

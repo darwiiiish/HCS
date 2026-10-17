@@ -72,7 +72,6 @@ export const copy = {
       hcsLabel: "What HCS sees",
       youAlt: "Night stall camera: a white horse standing in its stall, swishing its tail.",
       hcsAlt: "The same stall footage with the HCS overlay: a detection box around the horse, a tracked skeleton and live behaviour labels.",
-      note: "Real stall footage. The overlay is drawn from a horse detector and a quadruped pose model run over these frames.",
     },
     vision: {
       title: "What HCS does with what it sees",
@@ -287,7 +286,7 @@ export const copy = {
         {
           key: "rolling",
           tab: "Rolling",
-          lede: "From standing to rolling and back. Follow the model’s labels as it happens.",
+          lede: "",
         },
         {
           key: "rising",
@@ -409,7 +408,6 @@ export const copy = {
       hcsLabel: "ما يراه ساهر",
       youAlt: "كاميرا البوكس الليلية: حصان أبيض واقف في البوكس يحرّك ذيله.",
       hcsAlt: "لقطات البوكس نفسها مع طبقة ساهر: إطار تحديد حول الحصان، وهيكل متتبَّع، وتسميات للسلوك لحظة بلحظة.",
-      note: "لقطات حقيقية من البوكس. الطبقة مرسومة من نموذج لكشف الخيل ونموذج لوضعية ذوات الأربع شُغّلا على هذه اللقطات.",
     },
     vision: {
       title: "ماذا يفعل ساهر بما يراه",
@@ -624,7 +622,7 @@ export const copy = {
         {
           key: "rolling",
           tab: "تمرّغ",
-          lede: "من الوقوف إلى التمرّغ ثم النهوض. تابع تسميات النموذج مع كل حركة.",
+          lede: "",
         },
         {
           key: "rising",

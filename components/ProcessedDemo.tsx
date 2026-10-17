@@ -90,7 +90,7 @@ export default function ProcessedDemo({ demo, evidence }: ProcessedDemoProps) {
           <p className="demo__eyebrow">{demo.eyebrow}</p>
           <h2 id="demo-title">{demo.title.replace(". ", ".\n")}</h2>
         </div>
-        <p className="demo__lede" aria-live="polite">{clipCopy.lede}</p>
+        {clipCopy.lede && <p className="demo__lede" aria-live="polite">{clipCopy.lede}</p>}
       </header>
 
       <div className="demo__stage">
