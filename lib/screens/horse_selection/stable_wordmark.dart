@@ -26,7 +26,7 @@ class StableWordmark extends StatelessWidget {
               'HCS',
               style: TextStyle(
                 fontFamily: AppFonts.serif,
-                fontSize: compact ? 54 : 62,
+                fontSize: compact ? 66 : 76,
                 height: 1,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 10,

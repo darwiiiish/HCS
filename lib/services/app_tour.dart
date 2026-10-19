@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
+import '../models/horse_tap_streak.dart';
 import 'app_preferences.dart';
 
 /// The page of the app a stop of the tour is on; [menu] is the member menu
@@ -64,7 +67,9 @@ enum TourStop {
   /// of the app.
   final bool action;
 
-  /// What is lit can be played with while the stop is up.
+  /// What is lit can be played with while the stop is up. At [stage] that
+  /// is the member's own horse, which they are set to tap once and then
+  /// twice, quickly, to see both ways it answers; see [AppTour.practised].
   final bool tryIt;
 
   /// Whether the stop lights up part of a page, rather than standing in the
@@ -92,7 +97,23 @@ class AppTour extends ChangeNotifier {
   String get memberName => _memberName;
   final Map<TourStop, List<TourTargetState>> _targets = {};
 
+  /// How long the tour stays at the stage once the horse has answered both
+  /// ways, so the rear-up plays out and the member sees they have done it.
+  static const practiceDoneHold = Duration(milliseconds: 2600);
+
+  final Set<HorseTapReaction> _practised = {};
+
+  /// Moves the tour on from the stage once the practice there is done.
+  Timer? _moveOn;
+
   bool get running => _index != null;
+
+  /// The ways the horse has answered the member's taps at [TourStop.stage]:
+  /// a nudge for one tap, a rear-up for two quick ones.
+  Set<HorseTapReaction> get practised => Set.unmodifiable(_practised);
+
+  /// Whether the horse has answered both ways at [TourStop.stage].
+  bool get practiceDone => _practised.length == HorseTapReaction.values.length;
 
   /// The stop the tour is on; null when it is not running.
   TourStop? get stop => switch (_index) {
@@ -113,12 +134,34 @@ class AppTour extends ChangeNotifier {
     _memberName = name;
     _first = (chooseLanguage ? TourStop.language : TourStop.welcome).index;
     _index = _first;
+    _practised.clear();
+    _holdOn();
     notifyListeners();
+  }
+
+  /// The horse at the front answered a tap of the member's with [reaction].
+  /// At [TourStop.stage] that ticks it off; once the horse has answered both
+  /// ways, the tour carries on by itself after [practiceDoneHold].
+  void horseAnswered(HorseTapReaction reaction) {
+    if (stop != TourStop.stage || !_practised.add(reaction)) return;
+    notifyListeners();
+    if (!practiceDone) return;
+    _moveOn = Timer(practiceDoneHold, () {
+      _moveOn = null;
+      if (stop == TourStop.stage) next();
+    });
+  }
+
+  /// Calls off the stage's moving on by itself: the member has moved first.
+  void _holdOn() {
+    _moveOn?.cancel();
+    _moveOn = null;
   }
 
   void next() {
     final index = _index;
     if (index == null) return;
+    _holdOn();
     if (index == TourStop.values.length - 1) return finish();
     _index = index + 1;
     notifyListeners();
@@ -137,6 +180,7 @@ class AppTour extends ChangeNotifier {
 
   void back() {
     if (!canGoBack) return;
+    _holdOn();
     _index = _index! - 1;
     notifyListeners();
   }
@@ -144,6 +188,7 @@ class AppTour extends ChangeNotifier {
   /// Moves on to [stop], skipping those in between.
   void jumpTo(TourStop stop) {
     if (!running) return;
+    _holdOn();
     _index = stop.index;
     notifyListeners();
   }
@@ -152,6 +197,7 @@ class AppTour extends ChangeNotifier {
   /// it.
   void finish() {
     if (!running) return;
+    _holdOn();
     _index = null;
     if (_memberId.isNotEmpty) AppPreferences.markAcademySeen(_memberId);
     notifyListeners();
@@ -161,8 +207,15 @@ class AppTour extends ChangeNotifier {
   /// ended.
   void cancel() {
     if (!running) return;
+    _holdOn();
     _index = null;
     notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _holdOn();
+    super.dispose();
   }
 
   void _register(TourStop stop, TourTargetState target) =>
@@ -213,10 +266,15 @@ class TourTarget extends StatefulWidget {
     required this.stop,
     required this.child,
     this.onActivate,
+    this.ready = true,
   });
 
   final TourStop stop;
   final Widget child;
+
+  /// For a [TourStop.tryIt] stop, whether what is lit can be tried yet: the
+  /// stage only once there is a horse standing in it to tap.
+  final bool ready;
 
   /// What tapping [child] does, for an [TourStop.action] stop whose card
   /// offers to do it for the member.

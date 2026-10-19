@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:hcs_app/main.dart';
 import 'package:hcs_app/models/app_language.dart';
+import 'package:hcs_app/models/horse_tap_streak.dart';
 import 'package:hcs_app/models/member.dart';
 import 'package:hcs_app/screens/daily_report_screen.dart';
 import 'package:hcs_app/screens/horse_dashboard_screen.dart';
@@ -75,6 +76,17 @@ Finder _target(TourStop stop) =>
     find.byWidgetPredicate((w) => w is TourTarget && w.stop == stop);
 
 final _next = find.byKey(const ValueKey('tour-next'));
+final _locked = find.byKey(const ValueKey('tour-next-locked'));
+
+/// Has the horse answer a tap and a double tap, as the stage asks — what
+/// the stable does when the member taps it (the stand-in stage cannot be
+/// tapped itself).
+Future<void> _practise(WidgetTester tester, AppTour tour) async {
+  tour
+    ..horseAnswered(HorseTapReaction.nudge)
+    ..horseAnswered(HorseTapReaction.rearUp);
+  await _wait(tester, const Duration(milliseconds: 300));
+}
 
 /// Presses NEXT until the tour is at [stop], checking it only ever moves
 /// forward.
@@ -85,6 +97,8 @@ Future<void> _nextUntil(
 ) async {
   while (tour.stop != stop) {
     final before = tour.stop!;
+    // The stage holds the way on until the horse has answered both taps.
+    if (_locked.evaluate().isNotEmpty) await _practise(tester, tour);
     await tester.tap(_next);
     await _wait(tester);
     expect(tour.stop!.index, greaterThan(before.index), reason: '$before');
@@ -227,6 +241,108 @@ void main() {
 
     expect(find.byType(HorseDashboardScreen), findsOneWidget);
     expect(tour.stop, TourStop.camera);
+  });
+
+  group('at the stage, the horse to try', () {
+    final once = find.byKey(const ValueKey('tour-practice-once'));
+    final twice = find.byKey(const ValueKey('tour-practice-twice'));
+
+    testWidgets('ticks off a tap and a double tap, then carries on', (
+      tester,
+    ) async {
+      final tour = await _pumpApp(tester, seen: false);
+      await _nextUntil(tester, tour, TourStop.stage);
+      expect(once, findsOneWidget);
+      expect(twice, findsOneWidget);
+      expect(find.byIcon(Icons.check_circle), findsNothing);
+      expect(find.byKey(const ValueKey('tour-hint-once')), findsOneWidget);
+
+      tour.horseAnswered(HorseTapReaction.nudge);
+      await _wait(tester, const Duration(milliseconds: 300));
+      // On to the double tap, which the finger on the horse now shows.
+      expect(find.byKey(const ValueKey('tour-hint-once')), findsNothing);
+      expect(find.byKey(const ValueKey('tour-hint-twice')), findsOneWidget);
+      expect(
+        find.descendant(of: once, matching: find.byIcon(Icons.check_circle)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: twice, matching: find.byIcon(Icons.check_circle)),
+        findsNothing,
+      );
+      expect(
+        find.text("Well done! That's how your horse answers you."),
+        findsNothing,
+      );
+
+      tour.horseAnswered(HorseTapReaction.rearUp);
+      await _wait(tester, const Duration(milliseconds: 300));
+      expect(find.byIcon(Icons.check_circle), findsNWidgets(2));
+      expect(find.byKey(const ValueKey('tour-hint-twice')), findsNothing);
+      expect(
+        find.text("Well done! That's how your horse answers you."),
+        findsOneWidget,
+      );
+      // Long enough for the rear-up to play before moving on.
+      expect(tour.stop, TourStop.stage);
+
+      await _wait(tester, AppTour.practiceDoneHold);
+      expect(tour.stop, TourStop.card);
+    });
+
+    testWidgets('NEXT stays locked until the horse has done both', (
+      tester,
+    ) async {
+      final tour = await _pumpApp(tester, seen: false);
+      await _nextUntil(tester, tour, TourStop.stage);
+      expect(_next, findsNothing);
+      expect(_locked, findsOneWidget);
+      expect(find.text('Make your horse do both to carry on'), findsOneWidget);
+      await tester.tap(_locked);
+      await _wait(tester);
+      expect(tour.stop, TourStop.stage);
+
+      tour.horseAnswered(HorseTapReaction.nudge);
+      await _wait(tester, const Duration(milliseconds: 300));
+      expect(_next, findsNothing);
+      expect(_locked, findsOneWidget);
+
+      tour.horseAnswered(HorseTapReaction.rearUp);
+      await _wait(tester, const Duration(milliseconds: 300));
+      expect(_locked, findsNothing);
+      await tester.tap(_next);
+      await _wait(tester);
+      expect(tour.stop, TourStop.card);
+
+      // The stage's own moving on is called off, not stacked on top.
+      await _wait(tester, AppTour.practiceDoneHold);
+      expect(tour.stop, TourStop.card);
+    });
+
+    testWidgets('counts only taps made at the stage', (tester) async {
+      final tour = await _pumpApp(tester, seen: false);
+      tour.horseAnswered(HorseTapReaction.nudge);
+      expect(tour.practised, isEmpty);
+
+      tour.jumpTo(TourStop.card);
+      await _wait(tester);
+      tour.horseAnswered(HorseTapReaction.rearUp);
+      expect(tour.practised, isEmpty);
+    });
+
+    testWidgets('with no horse, asks for no taps', (tester) async {
+      final tour = await _pumpApp(
+        tester,
+        seen: false,
+        repository: FixtureStableRepository(roster: const []),
+      );
+      await _nextUntil(tester, tour, TourStop.stage);
+      expect(once, findsNothing);
+      expect(twice, findsNothing);
+      // Nothing to tap, so nothing to hold the member back.
+      expect(_locked, findsNothing);
+      expect(_next, findsOneWidget);
+    });
   });
 
   testWidgets('ends at the cross, and does not come back', (tester) async {
