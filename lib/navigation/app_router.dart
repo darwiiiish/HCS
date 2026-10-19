@@ -6,6 +6,7 @@ import '../screens/horse_dashboard_screen.dart';
 import '../screens/horse_reports_screen.dart';
 import '../screens/horse_selection_screen.dart';
 import '../screens/login_screen.dart';
+import '../screens/messages_screen.dart';
 import '../screens/session_gate.dart';
 import '../services/auth_service.dart';
 import 'app_routes.dart';
@@ -87,6 +88,12 @@ class AppRouter {
           clock: args.clock,
         );
       },
+      AppRoutes.messages => (_) => MessagesScreen(repository: repository),
+      AppRoutes.conversation => (_) {
+        final args = settings.arguments! as ConversationRouteArgs;
+        return ConversationScreen(id: args.id, repository: repository);
+      },
+      AppRoutes.newMessage => (_) => NewMessageScreen(repository: repository),
       _ => null,
     };
     if (builder == null) return null;

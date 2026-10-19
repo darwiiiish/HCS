@@ -1,4 +1,5 @@
 import '../../models/camera_stream.dart';
+import '../../models/club_conversation.dart';
 import '../../models/horse.dart';
 import '../../models/horse_day.dart';
 import '../../models/horse_report.dart';
@@ -61,6 +62,41 @@ class ApiStableRepository implements StableRepository {
       for (final r in body) DailyReport.fromJson(r as Map<String, dynamic>),
     ];
   }
+
+  @override
+  Future<List<ClubConversation>> conversations() async {
+    final body = await _api.get<List<dynamic>>('/me/messages');
+    return [
+      for (final c in body)
+        ClubConversation.fromJson(c as Map<String, dynamic>),
+    ];
+  }
+
+  @override
+  Future<ClubConversation> conversation(String id) async =>
+      ClubConversation.fromJson(
+        await _api.get<Map<String, dynamic>>('/me/messages/$id'),
+      );
+
+  @override
+  Future<ClubConversation> startConversation({
+    required String subject,
+    required String message,
+  }) async => ClubConversation.fromJson(
+    (await _api.post<Map<String, dynamic>>(
+      '/me/messages',
+      data: {'subject': subject, 'message': message},
+    ))!,
+  );
+
+  @override
+  Future<ClubConversation> reply(String id, String message) async =>
+      ClubConversation.fromJson(
+        (await _api.post<Map<String, dynamic>>(
+          '/me/messages/$id',
+          data: {'message': message},
+        ))!,
+      );
 
   @override
   Stream<StableUpdate> get updates => _realtime.updates;

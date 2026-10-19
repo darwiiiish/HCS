@@ -1011,4 +1011,63 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get pauseRecording => 'השהיה';
+
+  @override
+  String get drawerMessages => 'הודעות';
+
+  @override
+  String get messagesTitle => 'הודעות';
+
+  @override
+  String get messagesEmpty =>
+      'אין עדיין הודעות. כתבו למשרד המועדון על הסוסים, על החברות או על האפליקציה; התשובה תגיע לכאן ובדוא\"ל.';
+
+  @override
+  String get newMessage => 'הודעה חדשה';
+
+  @override
+  String get newMessageIntro =>
+      'משרד המועדון משיב כאן באפליקציה, ובדוא\"ל לכתובת שבחשבון שלך.';
+
+  @override
+  String get messageSubject => 'נושא';
+
+  @override
+  String get messageBody => 'ההודעה שלך';
+
+  @override
+  String get messageSend => 'שליחה';
+
+  @override
+  String get messageSending => 'שולח…';
+
+  @override
+  String get messageSendFailed => 'לא ניתן היה לשלוח את ההודעה. נסו שוב.';
+
+  @override
+  String get messageRequired => 'כתבו כאן משהו';
+
+  @override
+  String get messageReplyHint => 'כתבו למשרד המועדון';
+
+  @override
+  String get messageFromClub => 'משרד המועדון';
+
+  @override
+  String get messageFromYou => 'את/ה';
+
+  @override
+  String get messageClosed =>
+      'משרד המועדון סימן שהטיפול בזה הסתיים. כתבו שוב כדי לפתוח מחדש.';
+
+  @override
+  String messageNewAnswer(String preview) {
+    return 'תשובה חדשה: $preview';
+  }
+
+  @override
+  String get writeToClub => 'שליחת הודעה למועדון';
+
+  @override
+  String get writeToClubDetail => 'התשובה תגיע כאן באפליקציה ובדוא\"ל';
 }

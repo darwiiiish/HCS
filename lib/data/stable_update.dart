@@ -30,6 +30,12 @@ class ProfileChanged extends StableUpdate {
   const ProfileChanged();
 }
 
+/// The club office answered one of the member's messages, or one changed.
+/// Read [StableRepository.conversations] again.
+class MessagesChanged extends StableUpdate {
+  const MessagesChanged();
+}
+
 /// The connection to the club came back after a gap in which updates may
 /// have been missed: read everything on screen again.
 class Resynced extends StableUpdate {
@@ -39,6 +45,9 @@ class Resynced extends StableUpdate {
 extension StableUpdateConcerns on StableUpdate {
   /// Whether this means the signed-in member should be read again.
   bool get touchesProfile => this is ProfileChanged || this is Resynced;
+
+  /// Whether this means the member's conversations should be read again.
+  bool get touchesMessages => this is MessagesChanged || this is Resynced;
 
   /// Whether this means the horse list should be read again.
   bool get touchesHorses => this is HorsesChanged || this is Resynced;
