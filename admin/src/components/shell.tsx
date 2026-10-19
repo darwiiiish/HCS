@@ -4,11 +4,13 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { ReactNode, useEffect } from 'react';
 import { signOut } from '@/lib/api';
+import { useUnreadCount } from '@/lib/queries';
 import { RealtimeSync } from '@/lib/realtime';
 import { useSession } from '@/lib/session';
 import { cx } from './ui';
 
 const NAV = [
+  { href: '/inbox', label: 'Inbox' },
   { href: '/users', label: 'Members' },
   { href: '/horses', label: 'Horses' },
   { href: '/monitor', label: 'Live monitor' },
@@ -47,13 +49,14 @@ export function Shell({ children }: { children: ReactNode }) {
               key={item.href}
               href={item.href}
               className={cx(
-                'whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold',
+                'flex items-center justify-between gap-2 whitespace-nowrap rounded-xl px-3 py-2 text-sm font-semibold',
                 path.startsWith(item.href)
                   ? 'bg-gold/15 text-gold'
                   : 'text-muted hover:bg-surface-high hover:text-on-surface',
               )}
             >
               {item.label}
+              {item.href === '/inbox' && <UnreadBadge />}
             </Link>
           ))}
           <button
@@ -66,5 +69,20 @@ export function Shell({ children }: { children: ReactNode }) {
       </aside>
       <main className="min-w-0 flex-1 p-4 sm:p-8">{children}</main>
     </div>
+  );
+}
+
+/** How many open conversations have something no admin has read yet. */
+function UnreadBadge() {
+  const unread = useUnreadCount();
+  const count = unread.data?.count ?? 0;
+  if (!count) return null;
+  return (
+    <span
+      aria-label={`${count} unread`}
+      className="rounded-full bg-gold px-2 py-0.5 text-[11px] font-bold text-surface"
+    >
+      {count > 99 ? '99+' : count}
+    </span>
   );
 }

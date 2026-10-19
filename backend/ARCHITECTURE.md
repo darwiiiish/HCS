@@ -202,6 +202,11 @@ backend/src/
 
   me/                  the mobile app's reads        /me/...
 
+  messages/            the admin Inbox: the contact  /contact, /me/messages,
+                       form, members' messages and   /admin/conversations,
+                       email to MAIL_FROM, answered  /mail/* (from Amazon SNS)
+                       through Amazon SES (EMAIL_SETUP.md)
+
   cli/create-admin.ts  creates the first admin on a server (node dist/cli/create-admin.js)
 ```
 
@@ -333,6 +338,7 @@ reports) is followed by realtime events:
 | `report.updated {horseId, date}` | owner, admins | refetch reports |
 | `ingest.event` | admins | a detection arrived |
 | `session.revoked` | that user | sign out |
+| `messages.changed` | that member | the club answered, or a conversation was read: refetch messages |
 
 The names are defined once in `realtime/realtime.events.ts`. The Flutter
 app and the admin website listen for these exact strings.
@@ -343,8 +349,9 @@ app and the admin website listen for these exact strings.
 |---|---|---|
 | Sync cameras to the relay | at startup (retried until the relay answers), then every 30 s | `media/media-relay.service.ts` |
 | File yesterday's reports | 00:15 in `CLUB_TIMEZONE` | `reports/reports.scheduler.ts` |
+| Email queued answers through SES, retrying failures | right after each answer, and every 15 s | `messages/outbox.service.ts` |
 
-Both run through `JobLock` (a Postgres advisory lock), so with several
+All three run through `JobLock` (a Postgres advisory lock), so with several
 copies of the API each job runs on one copy only.
 
 ## 6. Scaling

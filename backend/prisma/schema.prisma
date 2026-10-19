@@ -73,6 +73,9 @@ model User {
 
   horses        Horse[]
   refreshTokens RefreshToken[]
+  conversations Conversation[] @relation("ConversationMember")
+  assigned      Conversation[] @relation("ConversationAssignee")
+  messages      Message[]
 
   @@map("users")
 }
@@ -243,4 +246,136 @@ model DailyReport {
 
   @@unique([horseId, date])
   @@map("daily_reports")
+}
+
+/// Where a conversation with the club began.
+enum ConversationSource {
+  form // the landing page's contact form
+  app // a member, from the mobile app
+  email // an email to the club's address
+}
+
+enum ConversationStatus {
+  open
+  closed
+}
+
+enum MessageDirection {
+  inbound // from the person to the club
+  outbound // from the club to the person
+}
+
+/// Where a message stands. Inbound ones are [received]; outbound ones go
+/// queued -> sent -> delivered, or end bounced, complained or failed.
+enum DeliveryStatus {
+  received
+  queued
+  sent
+  delivered
+  bounced
+  complained
+  failed
+}
+
+enum OutboxStatus {
+  pending
+  sent
+  failed
+}
+
+/// One thread with someone who contacted the club, however they did: the
+/// admin website's Inbox. [contactEmail] is stored normalised (lower case);
+/// [userId] is set when that person is a member.
+model Conversation {
+  id             String             @id @default(uuid()) @db.Uuid
+  contactEmail   String             @map("contact_email")
+  contactName    String             @default("") @map("contact_name")
+  subject        String
+  source         ConversationSource
+  status         ConversationStatus @default(open)
+  userId         String?            @map("user_id") @db.Uuid
+  /// The admin looking after it; not used by the admin website yet.
+  assigneeId     String?            @map("assignee_id") @db.Uuid
+  unreadByAdmin  Boolean            @default(true) @map("unread_by_admin")
+  /// The club has replied and the member has not opened it in the app yet.
+  unreadByMember Boolean            @default(false) @map("unread_by_member")
+  lastMessageAt  DateTime           @default(now()) @map("last_message_at") @db.Timestamptz
+  createdAt      DateTime           @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime           @updatedAt @map("updated_at") @db.Timestamptz
+
+  user     User?     @relation("ConversationMember", fields: [userId], references: [id], onDelete: SetNull)
+  assignee User?     @relation("ConversationAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  messages Message[]
+
+  @@index([status, lastMessageAt])
+  @@index([contactEmail])
+  @@index([userId])
+  @@map("conversations")
+}
+
+/// One message in a conversation. [bodyText] is what the Inbox shows (an
+/// email reply without the quoted history below it); [fullText] keeps the
+/// whole thing. [smtpMessageId] is the email's Message-ID header, which
+/// replies point back at; [sesMessageId] is SES's id for the same email,
+/// which its receipt and delivery notifications carry.
+model Message {
+  id             String           @id @default(uuid()) @db.Uuid
+  conversationId String           @map("conversation_id") @db.Uuid
+  direction      MessageDirection
+  bodyText       String           @map("body_text")
+  fullText       String?          @map("full_text")
+  bodyHtml       String?          @map("body_html")
+  /// [{ filename, contentType, size }]: listed, not kept.
+  attachments    Json             @default("[]")
+  rawSize        Int?             @map("raw_size")
+  smtpMessageId  String?          @unique @map("smtp_message_id")
+  sesMessageId   String?          @unique @map("ses_message_id")
+  inReplyTo      String?          @map("in_reply_to")
+  references     String?
+  authorAdminId  String?          @map("author_admin_id") @db.Uuid
+  deliveryStatus DeliveryStatus   @map("delivery_status")
+  spamVerdict    String?          @map("spam_verdict")
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  author       User?        @relation(fields: [authorAdminId], references: [id], onDelete: SetNull)
+  outbox       OutboxJob?
+
+  @@index([conversationId, createdAt])
+  @@map("messages")
+}
+
+/// An outbound message waiting to be emailed. Written in the same
+/// transaction as the message, then sent by the outbox timer, so nothing is
+/// lost if SES is down or the API restarts mid-send.
+model OutboxJob {
+  id            String       @id @default(uuid()) @db.Uuid
+  messageId     String       @unique @map("message_id") @db.Uuid
+  /// Who it goes to: the person, or the member's account address.
+  toAddress     String       @map("to_address")
+  status        OutboxStatus @default(pending)
+  attempts      Int          @default(0)
+  nextAttemptAt DateTime     @default(now()) @map("next_attempt_at") @db.Timestamptz
+  lastError     String?      @map("last_error")
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@index([status, nextAttemptAt])
+  @@map("outbox_jobs")
+}
+
+/// What SES reported about an email it sent (delivery, bounce, complaint,
+/// reject). Notifications can arrive twice; the unique key drops repeats.
+model EmailEvent {
+  id           String   @id @default(uuid()) @db.Uuid
+  sesMessageId String   @map("ses_message_id")
+  type         String
+  occurredAt   DateTime @map("occurred_at") @db.Timestamptz
+  payload      Json
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@unique([sesMessageId, type, occurredAt])
+  @@map("email_events")
 }

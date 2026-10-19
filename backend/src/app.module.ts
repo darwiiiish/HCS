@@ -11,6 +11,7 @@ import { HealthController } from './health.controller';
 import { HorsesModule } from './horses/horses.module';
 import { MediaModule } from './media/media.module';
 import { MeModule } from './me/me.module';
+import { MessagesModule } from './messages/messages.module';
 import { RealtimeModule } from './realtime/realtime.module';
 import { RecordingsModule } from './recordings/recordings.module';
 import { ReportsModule } from './reports/reports.module';
@@ -52,6 +53,9 @@ import { UsersModule } from './users/users.module';
 
     // The mobile app's reads.
     MeModule,
+
+    // Whoever contacts the club, and the club's replies: the admin Inbox.
+    MessagesModule,
   ],
   controllers: [HealthController],
 })

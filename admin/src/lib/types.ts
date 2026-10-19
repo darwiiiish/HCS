@@ -178,3 +178,58 @@ export const HORSE_STATUSES: { value: HorseStatus; label: string }[] = [
   { value: 'turned_out', label: 'Turned out' },
   { value: 'veterinary', label: 'Veterinary' },
 ];
+
+// ── The Inbox ────────────────────────────────────────────────────────────────
+
+/** Where a conversation began: the landing page, the app, or an email. */
+export type ConversationSource = 'form' | 'app' | 'email';
+export type ConversationStatus = 'open' | 'closed';
+export type DeliveryStatus =
+  | 'received'
+  | 'queued'
+  | 'sent'
+  | 'delivered'
+  | 'bounced'
+  | 'complained'
+  | 'failed';
+
+export interface ConversationSummary {
+  id: string;
+  contactEmail: string;
+  contactName: string;
+  subject: string;
+  source: ConversationSource;
+  status: ConversationStatus;
+  unread: boolean;
+  lastMessageAt: string;
+  createdAt: string;
+  /** Set when the person is a member of the club. */
+  member: { id: string; fullName: string } | null;
+  preview: string;
+}
+
+export interface InboxMessage {
+  id: string;
+  direction: 'inbound' | 'outbound';
+  bodyText: string;
+  /** The whole email, quoted history included, when it differs. */
+  fullText: string | null;
+  bodyHtml: string | null;
+  attachments: { filename: string; contentType: string; size: number }[];
+  deliveryStatus: DeliveryStatus;
+  error: string | null;
+  spam: boolean;
+  /** The admin who wrote it; null for the club's automatic emails. */
+  author: { id: string; fullName: string } | null;
+  createdAt: string;
+}
+
+export interface Conversation extends ConversationSummary {
+  messages: InboxMessage[];
+}
+
+export const SOURCE_LABELS: Record<ConversationSource, string> = {
+  form: 'Form',
+  app: 'App',
+  email: 'Email',
+};
