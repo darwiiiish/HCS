@@ -27,7 +27,7 @@ export function retryDelayMs(attempts: number): number {
 
 /**
  * Emails the messages ConversationsService queued. Each job was written
- * with its message, so a reply survives SES being down or the API
+ * with its message, so a reply survives the mail relay being down or the API
  * restarting; a send that fails for a passing reason is retried with a
  * growing wait. With several copies of the API, one sends at a time
  * (JobLock), so nothing is emailed twice.
@@ -121,7 +121,7 @@ export class OutboxService implements OnApplicationBootstrap {
           where: { id: message.id },
           data: {
             deliveryStatus: DeliveryStatus.sent,
-            sesMessageId: sent.sesMessageId,
+            providerMessageId: sent.providerMessageId,
             smtpMessageId: sent.smtpMessageId,
           },
         }),

@@ -1,18 +1,12 @@
 import { Role } from '@prisma/client';
 import { OutgoingEmail, MailTransport, PermanentSendError, SentEmail } from '../src/messages/mail-transport';
-import { SnsVerifier } from '../src/messages/sns';
 import { bearer, createUser, Harness, login, startApp } from './harness';
-import { signedSnsMessage, testSnsVerifier } from './sns-signing';
 
-const INBOUND_TOPIC = 'arn:aws:sns:eu-west-1:123:hcs-inbound';
-const EVENTS_TOPIC = 'arn:aws:sns:eu-west-1:123:hcs-ses-events';
-const BUCKET = 'hcs-inbound-mail';
+const TOKEN = 'test-webhook-token-0123456789abcdef';
 
-/** SES and S3, in memory. */
+/** The SMTP relay, in memory. */
 class FakeTransport extends MailTransport {
   sent: (OutgoingEmail & SentEmail)[] = [];
-  objects = new Map<string, Buffer>();
-  deleted: string[] = [];
   /** Thrown by the next send, if set. */
   failNext: Error | null = null;
 
@@ -22,49 +16,41 @@ class FakeTransport extends MailTransport {
       this.failNext = null;
       throw error;
     }
-    const sesMessageId = `0102-ses-${this.sent.length + 1}`;
-    const result = { sesMessageId, smtpMessageId: `<${sesMessageId}@eu-west-1.amazonses.com>` };
+    const n = this.sent.length + 1;
+    const result = { providerMessageId: `<relay-${n}@smtp-relay.mailin.fr>`, smtpMessageId: `<hcs-${n}@horsecaresolutions.com>` };
     this.sent.push({ ...email, ...result });
     return result;
   }
-
-  async readInbound(bucket: string, key: string): Promise<Buffer> {
-    const object = this.objects.get(`${bucket}/${key}`);
-    if (!object) throw new Error('NoSuchKey');
-    return object;
-  }
-
-  async deleteInbound(bucket: string, key: string): Promise<void> {
-    this.deleted.push(`${bucket}/${key}`);
-    this.objects.delete(`${bucket}/${key}`);
-  }
 }
 
-/** A raw email as SES would store it in S3. */
-function rawEmail(fields: {
+/** An email as Brevo's inbound webhook describes it. */
+function inboundEmail(fields: {
   from: string;
+  name?: string;
   subject: string;
   text: string;
   messageId: string;
   inReplyTo?: string;
-  headers?: string[];
-}): Buffer {
-  return Buffer.from(
-    [
-      `From: ${fields.from}`,
-      'To: HCS@horsecaresolutions.com',
-      `Subject: ${fields.subject}`,
-      `Message-ID: ${fields.messageId}`,
-      ...(fields.inReplyTo ? [`In-Reply-To: ${fields.inReplyTo}`, `References: ${fields.inReplyTo}`] : []),
-      ...(fields.headers ?? []),
-      'Date: Sat, 18 Oct 2026 10:00:00 +0000',
-      'MIME-Version: 1.0',
-      'Content-Type: text/plain; charset=utf-8',
-      'Content-Transfer-Encoding: 8bit',
-      '',
-      fields.text,
-    ].join('\r\n'),
-  );
+  headers?: Record<string, string>;
+  spamScore?: number;
+}): Record<string, unknown> {
+  return {
+    Uuid: [`uuid-${fields.messageId}`],
+    MessageId: fields.messageId.replace(/[<>]/g, ''),
+    InReplyTo: fields.inReplyTo ?? null,
+    From: { Address: fields.from, Name: fields.name ?? null },
+    To: [{ Address: 'HCS@reply.horsecaresolutions.com', Name: null }],
+    Subject: fields.subject,
+    RawTextBody: fields.text,
+    RawHtmlBody: null,
+    Spam: { Score: fields.spamScore ?? 0.5 },
+    Attachments: [],
+    Headers: {
+      'Message-ID': fields.messageId,
+      ...(fields.inReplyTo ? { 'In-Reply-To': fields.inReplyTo, References: fields.inReplyTo } : {}),
+      ...(fields.headers ?? {}),
+    },
+  };
 }
 
 describe('the Inbox', () => {
@@ -74,23 +60,16 @@ describe('the Inbox', () => {
   let alice: { id: string; token: string };
   let bob: string;
   const saved = { ...process.env };
-  let received = 0;
 
   beforeAll(async () => {
     Object.assign(process.env, {
-      AWS_REGION: 'eu-west-1',
       MAIL_FROM: 'HCS@horsecaresolutions.com',
-      MAIL_INBOUND_BUCKET: BUCKET,
-      MAIL_INBOUND_TOPIC_ARN: INBOUND_TOPIC,
-      MAIL_EVENTS_TOPIC_ARN: EVENTS_TOPIC,
+      MAIL_REPLY_TO: 'HCS@reply.horsecaresolutions.com',
+      SMTP_USER: 'relay-login',
+      SMTP_PASSWORD: 'relay-key',
+      MAIL_WEBHOOK_TOKEN: TOKEN,
     });
-    h = await startApp((builder) =>
-      builder
-        .overrideProvider(MailTransport)
-        .useValue(mail)
-        .overrideProvider(SnsVerifier)
-        .useValue(testSnsVerifier()),
-    );
+    h = await startApp((builder) => builder.overrideProvider(MailTransport).useValue(mail));
     await createUser(h.prisma, 'admin@club.test', Role.admin);
     const a = await createUser(h.prisma, 'alice@club.test');
     await createUser(h.prisma, 'bob@club.test');
@@ -123,32 +102,13 @@ describe('the Inbox', () => {
     throw new Error('the outbox did not send in time');
   }
 
-  /** SES receiving [raw]: stored in S3, then announced over SNS. */
-  function deliver(raw: Buffer, receipt: Record<string, unknown> = {}) {
-    const id = `ses-in-${++received}`;
-    mail.objects.set(`${BUCKET}/inbound/${id}`, raw);
-    return postInbound(id, receipt);
-  }
-
-  function postInbound(id: string, receipt: Record<string, unknown> = {}) {
-    const notification = {
-      notificationType: 'Received',
-      mail: { messageId: id },
-      receipt: {
-        spamVerdict: { status: 'PASS' },
-        virusVerdict: { status: 'PASS' },
-        action: { type: 'S3', bucketName: BUCKET, objectKey: `inbound/${id}` },
-        ...receipt,
-      },
-    };
-    const message = signedSnsMessage({ TopicArn: INBOUND_TOPIC, Message: JSON.stringify(notification) });
-    // As SNS sends it: JSON, labelled text/plain.
-    return h.http().post('/mail/inbound').set('Content-Type', 'text/plain; charset=UTF-8').send(JSON.stringify(message));
+  /** Brevo posting the emails it received. */
+  function deliver(...emails: Record<string, unknown>[]) {
+    return h.http().post('/mail/inbound').set('X-HCS-Webhook-Token', TOKEN).send({ items: emails });
   }
 
   function postEvent(event: object) {
-    const message = signedSnsMessage({ TopicArn: EVENTS_TOPIC, Message: JSON.stringify(event) });
-    return h.http().post('/mail/events').set('Content-Type', 'text/plain; charset=UTF-8').send(JSON.stringify(message));
+    return h.http().post('/mail/events').set('X-HCS-Webhook-Token', TOKEN).send(event);
   }
 
   describe('the contact form', () => {
@@ -207,17 +167,17 @@ describe('the Inbox', () => {
   describe('email to the club', () => {
     let conversationId: string;
 
-    it('starts a conversation, and removes the email from S3', async () => {
+    it('starts a conversation', async () => {
       const res = await deliver(
-        rawEmail({
-          from: 'Omar Haddad <omar@gmail.test>',
+        inboundEmail({
+          from: 'omar@gmail.test',
+          name: 'Omar Haddad',
           subject: 'Visiting on Friday',
           text: 'Can I visit my horse on Friday?',
           messageId: '<omar-1@gmail.test>',
         }),
       ).expect(200);
-      expect(res.body).toEqual({ outcome: 'added' });
-      expect(mail.deleted).toContain(`${BUCKET}/inbound/ses-in-${received}`);
+      expect(res.body).toEqual({ outcomes: ['added'] });
 
       const list = await asAdmin.get('/admin/conversations?source=email').expect(200);
       expect(list.body).toHaveLength(1);
@@ -233,9 +193,14 @@ describe('the Inbox', () => {
       expect(count.body.count).toBeGreaterThanOrEqual(1);
     });
 
-    it('takes each email once, however often SNS announces it', async () => {
-      const res = await postInbound(`ses-in-${received}`).expect(200);
-      expect(res.body).toEqual({ outcome: 'duplicate' });
+    it('takes each email once, however often Brevo posts it', async () => {
+      const again = inboundEmail({
+        from: 'omar@gmail.test',
+        subject: 'Visiting on Friday',
+        text: 'Can I visit my horse on Friday?',
+        messageId: '<omar-1@gmail.test>',
+      });
+      expect((await deliver(again).expect(200)).body).toEqual({ outcomes: ['duplicate'] });
     });
 
     it('emails the reply in the same thread, and threads the answer back', async () => {
@@ -260,8 +225,9 @@ describe('the Inbox', () => {
 
       // Omar answers from Gmail, quoting the club.
       await deliver(
-        rawEmail({
-          from: 'Omar Haddad <omar@gmail.test>',
+        inboundEmail({
+          from: 'omar@gmail.test',
+          name: 'Omar Haddad',
           subject: 'Re: Visiting on Friday',
           text: `Great, see you then.\r\n\r\nOn Sat, 18 Oct 2026, HCS <HCS@horsecaresolutions.com> wrote:\r\n> Yes, any time after 10.`,
           messageId: '<omar-2@gmail.test>',
@@ -276,9 +242,23 @@ describe('the Inbox', () => {
       expect(await h.prisma.conversation.count({ where: { contactEmail: 'omar@gmail.test' } })).toBe(1);
     });
 
+    it("threads a reply that names the relay's own Message-ID", async () => {
+      const sent = mail.sent.at(-1)!;
+      await deliver(
+        inboundEmail({
+          from: 'omar@gmail.test',
+          subject: 'Something else entirely',
+          text: 'Also, the farrier?',
+          messageId: '<omar-2b@gmail.test>',
+          inReplyTo: sent.providerMessageId,
+        }),
+      ).expect(200);
+      expect(await h.prisma.conversation.count({ where: { contactEmail: 'omar@gmail.test' } })).toBe(1);
+    });
+
     it('joins a reply without threading headers to the same subject', async () => {
       await deliver(
-        rawEmail({
+        inboundEmail({
           from: 'omar@gmail.test',
           subject: 'RE: Visiting on Friday',
           text: 'One more thing.',
@@ -288,63 +268,55 @@ describe('the Inbox', () => {
       expect(await h.prisma.conversation.count({ where: { contactEmail: 'omar@gmail.test' } })).toBe(1);
     });
 
-    it('records delivery and bounces SES reports, once each', async () => {
+    it('records delivery and bounces Brevo reports, once each', async () => {
       const sent = mail.sent.at(-1)!;
-      const event = {
-        eventType: 'Delivery',
-        mail: { messageId: sent.sesMessageId, timestamp: '2026-10-18T10:00:00Z' },
-        delivery: { timestamp: '2026-10-18T10:00:02Z' },
-      };
-      expect((await postEvent(event).expect(200)).body).toEqual({ outcome: 'recorded' });
-      expect((await postEvent(event).expect(200)).body).toEqual({ outcome: 'duplicate' });
-      const message = await h.prisma.message.findUniqueOrThrow({ where: { sesMessageId: sent.sesMessageId } });
+      const event = { event: 'delivered', email: 'omar@gmail.test', 'message-id': sent.smtpMessageId, ts_epoch: 1792317602000 };
+      expect((await postEvent(event).expect(200)).body).toEqual({ recorded: 1 });
+      expect((await postEvent(event).expect(200)).body).toEqual({ recorded: 0 });
+      const message = await h.prisma.message.findUniqueOrThrow({ where: { smtpMessageId: sent.smtpMessageId } });
       expect(message.deliveryStatus).toBe('delivered');
 
-      await postEvent({
-        eventType: 'Bounce',
-        mail: { messageId: sent.sesMessageId, timestamp: '2026-10-18T10:00:00Z' },
-        bounce: { timestamp: '2026-10-18T10:05:00Z', bounceType: 'Permanent' },
-      }).expect(200);
-      expect(
-        (await h.prisma.message.findUniqueOrThrow({ where: { sesMessageId: sent.sesMessageId } })).deliveryStatus,
-      ).toBe('bounced');
+      await postEvent({ event: 'hard_bounce', 'message-id': sent.providerMessageId, ts_epoch: 1792317900000, reason: 'unknown user' })
+        .expect(200);
+      const bounced = await h.prisma.message.findUniqueOrThrow({ where: { smtpMessageId: sent.smtpMessageId } });
+      expect(bounced.deliveryStatus).toBe('bounced');
+
+      // A delivery reported late changes nothing after a bounce.
+      await postEvent({ ...event, ts_epoch: 1792318000000 }).expect(200);
+      const still = await h.prisma.message.findUniqueOrThrow({ where: { smtpMessageId: sent.smtpMessageId } });
+      expect(still.deliveryStatus).toBe('bounced');
     });
 
-    it('drops spam, viruses and automatic replies, but still removes them', async () => {
+    it("drops spam, automatic replies and the club's own email", async () => {
       const spam = await deliver(
-        rawEmail({ from: 'x@spam.test', subject: 'Win', text: 'money', messageId: '<s@spam.test>' }),
-        { spamVerdict: { status: 'FAIL' } },
+        inboundEmail({ from: 'x@spam.test', subject: 'Win', text: 'money', messageId: '<s@spam.test>', spamScore: 22 }),
       ).expect(200);
-      expect(spam.body.outcome).toBe('spam');
-      expect(mail.deleted).toContain(`${BUCKET}/inbound/ses-in-${received}`);
-
-      const virus = await deliver(
-        rawEmail({ from: 'x@spam.test', subject: 'Invoice', text: 'open me', messageId: '<v@spam.test>' }),
-        { virusVerdict: { status: 'FAIL' } },
-      ).expect(200);
-      expect(virus.body.outcome).toBe('virus');
+      expect(spam.body.outcomes).toEqual(['spam']);
 
       const away = await deliver(
-        rawEmail({
+        inboundEmail({
           from: 'omar@gmail.test',
           subject: 'Out of office',
           text: 'I am away.',
           messageId: '<ooo@gmail.test>',
-          headers: ['Auto-Submitted: auto-replied'],
+          headers: { 'Auto-Submitted': 'auto-replied' },
         }),
       ).expect(200);
-      expect(away.body.outcome).toBe('automatic');
+      expect(away.body.outcomes).toEqual(['automatic']);
+
+      const own = await deliver(
+        inboundEmail({ from: 'hcs@horsecaresolutions.com', subject: 'Loop', text: 'x', messageId: '<own@hcs.test>' }),
+      ).expect(200);
+      expect(own.body.outcomes).toEqual(['own']);
       expect(await h.prisma.conversation.count({ where: { contactEmail: 'x@spam.test' } })).toBe(0);
     });
 
-    it('refuses messages SNS did not sign, or from another topic', async () => {
-      const notification = JSON.stringify({ notificationType: 'Received', mail: { messageId: 'x' }, receipt: {} });
-      const forged = { ...signedSnsMessage({ TopicArn: INBOUND_TOPIC, Message: notification }), Message: '{}' };
-      await h.http().post('/mail/inbound').set('Content-Type', 'text/plain').send(JSON.stringify(forged)).expect(403);
-
-      const otherTopic = signedSnsMessage({ TopicArn: 'arn:aws:sns:eu-west-1:666:other', Message: notification });
-      await h.http().post('/mail/inbound').set('Content-Type', 'text/plain').send(JSON.stringify(otherTopic)).expect(403);
-      await h.http().post('/mail/events').set('Content-Type', 'text/plain').send('not json').expect(403);
+    it('refuses webhooks without the right token', async () => {
+      const email = inboundEmail({ from: 'eve@evil.test', subject: 'x', text: 'x', messageId: '<eve@evil.test>' });
+      await h.http().post('/mail/inbound').send({ items: [email] }).expect(403);
+      await h.http().post('/mail/inbound').set('X-HCS-Webhook-Token', 'wrong').send({ items: [email] }).expect(403);
+      await h.http().post('/mail/events').set('X-HCS-Webhook-Token', `${TOKEN}x`).send({ event: 'delivered' }).expect(403);
+      expect(await h.prisma.conversation.count({ where: { contactEmail: 'eve@evil.test' } })).toBe(0);
     });
   });
 
@@ -405,7 +377,7 @@ describe('the Inbox', () => {
   });
 
   describe('sending', () => {
-    it('retries when SES is briefly unavailable, and gives up on a refused address', async () => {
+    it('retries when the relay is briefly unavailable, and gives up on a refused address', async () => {
       await h
         .http()
         .post('/contact')
@@ -419,20 +391,20 @@ describe('the Inbox', () => {
       expect(ack.status).toBe('sent');
       const conversation = ack.message.conversationId;
 
-      mail.failNext = Object.assign(new Error('Throttled'), { name: 'TooManyRequestsException' });
+      mail.failNext = Object.assign(new Error('Throttled'), { responseCode: 421 });
       await asAdmin.post(`/admin/conversations/${conversation}/reply`, { message: 'First try' }).expect(201);
       await waitFor(async () => (await h.prisma.outboxJob.findFirst({ where: { attempts: 1, status: 'pending' } })) !== null);
       const retried = await h.prisma.outboxJob.findFirstOrThrow({ where: { attempts: 1, status: 'pending' } });
       expect(retried.nextAttemptAt.getTime()).toBeGreaterThan(Date.now());
       expect(retried.lastError).toBe('Throttled');
 
-      mail.failNext = new PermanentSendError('MessageRejected: Email address is not verified.');
+      mail.failNext = new PermanentSendError('550 Recipient address rejected');
       await asAdmin.post(`/admin/conversations/${conversation}/reply`, { message: 'Second' }).expect(201);
       await waitFor(async () => (await h.prisma.outboxJob.count({ where: { status: 'failed' } })) === 1);
       const thread = await asAdmin.get(`/admin/conversations/${conversation}`).expect(200);
       expect(thread.body.messages.at(-1)).toMatchObject({
         deliveryStatus: 'failed',
-        error: 'MessageRejected: Email address is not verified.',
+        error: '550 Recipient address rejected',
       });
     });
   });

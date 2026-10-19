@@ -1,7 +1,7 @@
 import sanitizeHtml from 'sanitize-html';
 
 /**
- * Plain helpers for reading and writing email, kept apart from SES and the
+ * Plain helpers for reading and writing email, kept apart from the mail service and the
  * database so they are easy to test.
  */
 
@@ -71,16 +71,6 @@ export function sanitizeEmailHtml(html: string): string {
 export function messageIdsIn(header: string | string[] | undefined): string[] {
   const text = Array.isArray(header) ? header.join(' ') : header ?? '';
   return text.match(/<[^<>\s]+>/g) ?? [];
-}
-
-/**
- * The Message-ID header SES gave an email it sent, from the id SendEmail
- * returned. SES writes its own Message-ID, so ours cannot be chosen; this is
- * what a reply's In-Reply-To will name.
- */
-export function sesMessageIdHeader(sesMessageId: string, region: string): string {
-  const host = region === 'us-east-1' ? 'email' : region;
-  return `<${sesMessageId}@${host}.amazonses.com>`;
 }
 
 /** Longest a reference chain gets before the oldest ids are dropped. */

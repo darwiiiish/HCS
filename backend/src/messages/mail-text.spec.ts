@@ -5,7 +5,6 @@ import {
   referencesHeader,
   replySubject,
   sanitizeEmailHtml,
-  sesMessageIdHeader,
   stripQuotedReply,
 } from './mail-text';
 import { retryDelayMs } from './outbox.service';
@@ -75,10 +74,6 @@ describe('threading headers', () => {
     expect(messageIdsIn(undefined)).toEqual([]);
   });
 
-  it("names SES's Message-ID by region, us-east-1 being the odd one", () => {
-    expect(sesMessageIdHeader('0102abc', 'eu-west-1')).toBe('<0102abc@eu-west-1.amazonses.com>');
-    expect(sesMessageIdHeader('0100abc', 'us-east-1')).toBe('<0100abc@email.amazonses.com>');
-  });
 
   it('keeps References short and without repeats', () => {
     expect(referencesHeader([])).toBeUndefined();

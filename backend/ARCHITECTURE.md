@@ -204,8 +204,8 @@ backend/src/
 
   messages/            the admin Inbox: the contact  /contact, /me/messages,
                        form, members' messages and   /admin/conversations,
-                       email to MAIL_FROM, answered  /mail/* (from Amazon SNS)
-                       through Amazon SES (EMAIL_SETUP.md)
+                       email to the club, answered   /mail/* (Brevo webhooks)
+                       through Brevo (EMAIL_SETUP.md)
 
   cli/create-admin.ts  creates the first admin on a server (node dist/cli/create-admin.js)
 ```
@@ -349,7 +349,7 @@ app and the admin website listen for these exact strings.
 |---|---|---|
 | Sync cameras to the relay | at startup (retried until the relay answers), then every 30 s | `media/media-relay.service.ts` |
 | File yesterday's reports | 00:15 in `CLUB_TIMEZONE` | `reports/reports.scheduler.ts` |
-| Email queued answers through SES, retrying failures | right after each answer, and every 15 s | `messages/outbox.service.ts` |
+| Email queued answers through Brevo's SMTP relay, retrying failures | right after each answer, and every 15 s | `messages/outbox.service.ts` |
 
 All three run through `JobLock` (a Postgres advisory lock), so with several
 copies of the API each job runs on one copy only.

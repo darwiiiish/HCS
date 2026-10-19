@@ -24,7 +24,7 @@ live-video relay, the admin website and everything needed to run them.
 | `start_backend.ps1` | Starts the whole stack on your machine | PowerShell |
 | `.env.example` | The stack's settings; copy to `.env` | |
 | `DEPLOYMENT.md` | Putting it on a real server, step by step | |
-| `EMAIL_SETUP.md` | Switching on email (Amazon SES): the contact form, the Inbox, HCS@horsecaresolutions.com | |
+| `EMAIL_SETUP.md` | Switching on email (Brevo): the contact form, the Inbox, HCS@horsecaresolutions.com | |
 
 ```
  OUTSIDE                         GATEWAY (Caddy)            INSIDE (Docker)
@@ -186,5 +186,5 @@ If a server fix lands on `main` directly, copy it here with
 |---|---|
 | [backend/ARCHITECTURE.md](backend/ARCHITECTURE.md) | Containers, networks, code layout, each flow, scaling, operations |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | A cloud server, the tunnel to the club's cameras, HTTPS, backups, updates |
-| [EMAIL_SETUP.md](EMAIL_SETUP.md) | Amazon SES step by step: sending and receiving HCS@horsecaresolutions.com, the Inbox, the contact form |
+| [EMAIL_SETUP.md](EMAIL_SETUP.md) | Brevo step by step: sending and receiving HCS@horsecaresolutions.com, the Inbox, the contact form |
 | [backend/docs/vision-ingest.md](backend/docs/vision-ingest.md) | What a YOLO pipeline sends |

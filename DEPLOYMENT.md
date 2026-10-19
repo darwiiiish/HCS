@@ -275,8 +275,8 @@ landing page's contact form, members writing from the app (menu →
 **Messages**), and anyone emailing **HCS@horsecaresolutions.com**. Admins
 answer there, and each answer is emailed from that address.
 
-Amazon SES sends and receives the email. Until it is set up nothing breaks:
+Brevo sends and receives the email. Until it is set up nothing breaks:
 the form and the app still reach the Inbox, and the API logs who it would
 have emailed. To switch it on, follow **[EMAIL_SETUP.md](EMAIL_SETUP.md)**
-step by step (DNS records, S3, SNS, the receiving rule, the server's
-access, `.env`, and the checks to run).
+step by step (the Brevo account, DNS records, the two webhooks, `.env`,
+and the checks to run).

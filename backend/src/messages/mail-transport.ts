@@ -1,9 +1,8 @@
-import { DeleteObjectCommand, GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
-import { SendEmailCommand, SESv2Client } from '@aws-sdk/client-sesv2';
+import { randomUUID } from 'node:crypto';
 import { Logger } from '@nestjs/common';
-import MailComposer from 'nodemailer/lib/mail-composer';
+import { createTransport, Transporter } from 'nodemailer';
 import { AppConfig } from '../core/app-config';
-import { sesMessageIdHeader } from './mail-text';
+import { messageIdsIn } from './mail-text';
 
 /** An email the club sends. */
 export interface OutgoingEmail {
@@ -14,103 +13,84 @@ export interface OutgoingEmail {
   references?: string;
 }
 
-/** What SES calls a sent email, and the Message-ID header it gave it. */
+/** The ids a sent email goes by. */
 export interface SentEmail {
-  sesMessageId: string;
+  /** The relay's id for it, which its delivery reports carry. */
+  providerMessageId: string;
+  /** Its Message-ID header, which a reply's In-Reply-To names. */
   smtpMessageId: string;
 }
 
-/**
- * Everything the Inbox needs from AWS: sending through SES, and reading and
- * removing the emails SES received into S3. The e2e tests swap in a fake.
- */
+/** Sends the club's email. The e2e tests swap in a fake. */
 export abstract class MailTransport {
   abstract send(email: OutgoingEmail): Promise<SentEmail>;
-  abstract readInbound(bucket: string, key: string): Promise<Buffer>;
-  abstract deleteInbound(bucket: string, key: string): Promise<void>;
 }
 
 /**
- * A send that will not work however often it is tried (an address SES
- * refuses, a setting that is wrong), as opposed to SES being briefly busy
+ * A send that will not work however often it is tried (an address the
+ * relay refuses, a wrong login), as opposed to the relay being briefly busy
  * or out of reach.
  */
 export class PermanentSendError extends Error {}
 
-const PERMANENT_SES_ERRORS = new Set([
-  'MessageRejected',
-  'MailFromDomainNotVerifiedException',
-  'AccountSuspendedException',
-  'SendingPausedException',
-  'BadRequestException',
-  'NotFoundException',
-]);
+/** SMTP failures worth no retry: refused for good (5xx), or our own fault. */
+function isPermanent(error: unknown): boolean {
+  const { code, responseCode } = error as { code?: string; responseCode?: number };
+  if (code === 'EAUTH' || code === 'EENVELOPE' || code === 'EMESSAGE') return true;
+  return responseCode !== undefined && responseCode >= 500;
+}
 
-/** SES, credentials from the EC2 instance role (or AWS_ACCESS_KEY_ID...). */
-export class SesMailTransport extends MailTransport {
-  private readonly ses: SESv2Client;
-  private readonly s3: S3Client;
+/**
+ * An SMTP relay: Brevo's (smtp-relay.brevo.com) unless SMTP_HOST says
+ * otherwise. SMTP rather than Brevo's HTTP API, because only SMTP lets the
+ * club set In-Reply-To and References, which keep an answer in the same
+ * thread in the person's mailbox.
+ */
+export class SmtpMailTransport extends MailTransport {
+  private readonly smtp: Transporter;
 
   constructor(private readonly config: AppConfig) {
     super();
-    const region = config.awsRegion;
-    this.ses = new SESv2Client({ region });
-    this.s3 = new S3Client({ region });
+    const implicitTls = config.smtpPort === 465;
+    this.smtp = createTransport({
+      host: config.smtpHost,
+      port: config.smtpPort,
+      secure: implicitTls,
+      requireTLS: !implicitTls,
+      auth: { user: config.smtpUser!, pass: config.smtpPassword! },
+      connectionTimeout: 20_000,
+      greetingTimeout: 20_000,
+      socketTimeout: 60_000,
+    });
   }
 
   async send(email: OutgoingEmail): Promise<SentEmail> {
     const from = this.config.mailFrom!;
-    const raw = await new MailComposer({
-      from: { name: this.config.mailFromName, address: from },
-      to: email.to,
-      subject: email.subject,
-      text: email.text,
-      inReplyTo: email.inReplyTo,
-      references: email.references,
-    })
-      .compile()
-      .build();
+    const smtpMessageId = `<${randomUUID()}@${from.split('@')[1]}>`;
     try {
-      const result = await this.ses.send(
-        new SendEmailCommand({
-          FromEmailAddress: from,
-          Destination: { ToAddresses: [email.to] },
-          Content: { Raw: { Data: raw } },
-          ConfigurationSetName: this.config.sesConfigurationSet,
-        }),
-      );
-      const sesMessageId = result.MessageId!;
-      return {
-        sesMessageId,
-        smtpMessageId: sesMessageIdHeader(sesMessageId, this.config.awsRegion!),
-      };
+      const info = await this.smtp.sendMail({
+        from: { name: this.config.mailFromName, address: from },
+        replyTo: this.config.mailReplyTo,
+        to: email.to,
+        subject: email.subject,
+        text: email.text,
+        messageId: smtpMessageId,
+        inReplyTo: email.inReplyTo,
+        references: email.references,
+      });
+      // The relay names the email it queued in its reply ("250 ... <id>").
+      const relayId = messageIdsIn(String(info.response ?? ''))[0];
+      return { providerMessageId: relayId ?? smtpMessageId, smtpMessageId };
     } catch (error) {
-      const { name, $metadata } = error as { name?: string; $metadata?: { httpStatusCode?: number } };
-      const status = $metadata?.httpStatusCode ?? 0;
-      if (
-        PERMANENT_SES_ERRORS.has(name ?? '') ||
-        (status >= 400 && status < 500 && status !== 429 && name !== 'TooManyRequestsException')
-      ) {
-        throw new PermanentSendError(`${name}: ${(error as Error).message}`);
-      }
+      if (isPermanent(error)) throw new PermanentSendError((error as Error).message);
       throw error;
     }
-  }
-
-  async readInbound(bucket: string, key: string): Promise<Buffer> {
-    const object = await this.s3.send(new GetObjectCommand({ Bucket: bucket, Key: key }));
-    return Buffer.from(await object.Body!.transformToByteArray());
-  }
-
-  async deleteInbound(bucket: string, key: string): Promise<void> {
-    await this.s3.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
   }
 }
 
 /**
  * Without MAIL_FROM (development): sends nothing, and logs who would have
- * been emailed. Received email is never announced without AWS, so there is
- * nothing to read.
+ * been emailed.
  */
 export class LogMailTransport extends MailTransport {
   private readonly logger = new Logger('Mail');
@@ -118,15 +98,7 @@ export class LogMailTransport extends MailTransport {
 
   async send(email: OutgoingEmail): Promise<SentEmail> {
     this.logger.log(`Not sent (MAIL_FROM unset): to ${email.to}, "${email.subject}"`);
-    const id = `dev-${Date.now()}-${++this.sent}`;
-    return { sesMessageId: id, smtpMessageId: `<${id}@localhost>` };
-  }
-
-  readInbound(): Promise<Buffer> {
-    return Promise.reject(new Error('Receiving email needs AWS settings'));
-  }
-
-  deleteInbound(): Promise<void> {
-    return Promise.resolve();
+    const id = `<dev-${Date.now()}-${++this.sent}@localhost>`;
+    return { providerMessageId: id, smtpMessageId: id };
   }
 }

@@ -316,7 +316,7 @@ model Conversation {
 /// One message in a conversation. [bodyText] is what the Inbox shows (an
 /// email reply without the quoted history below it); [fullText] keeps the
 /// whole thing. [smtpMessageId] is the email's Message-ID header, which
-/// replies point back at; [sesMessageId] is SES's id for the same email,
+/// replies point back at; [providerMessageId] is the mail service's id for it
 /// which its receipt and delivery notifications carry.
 model Message {
   id             String           @id @default(uuid()) @db.Uuid
@@ -329,7 +329,7 @@ model Message {
   attachments    Json             @default("[]")
   rawSize        Int?             @map("raw_size")
   smtpMessageId  String?          @unique @map("smtp_message_id")
-  sesMessageId   String?          @unique @map("ses_message_id")
+  providerMessageId String?       @unique @map("ses_message_id")
   inReplyTo      String?          @map("in_reply_to")
   references     String?
   authorAdminId  String?          @map("author_admin_id") @db.Uuid
@@ -347,7 +347,7 @@ model Message {
 
 /// An outbound message waiting to be emailed. Written in the same
 /// transaction as the message, then sent by the outbox timer, so nothing is
-/// lost if SES is down or the API restarts mid-send.
+/// lost if the mail relay is down or the API restarts mid-send.
 model OutboxJob {
   id            String       @id @default(uuid()) @db.Uuid
   messageId     String       @unique @map("message_id") @db.Uuid
@@ -366,16 +366,16 @@ model OutboxJob {
   @@map("outbox_jobs")
 }
 
-/// What SES reported about an email it sent (delivery, bounce, complaint,
+/// What the mail service reported about an email it sent (delivery, bounce, complaint,
 /// reject). Notifications can arrive twice; the unique key drops repeats.
 model EmailEvent {
   id           String   @id @default(uuid()) @db.Uuid
-  sesMessageId String   @map("ses_message_id")
+  providerMessageId String @map("ses_message_id")
   type         String
   occurredAt   DateTime @map("occurred_at") @db.Timestamptz
   payload      Json
   createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
 
-  @@unique([sesMessageId, type, occurredAt])
+  @@unique([providerMessageId, type, occurredAt])
   @@map("email_events")
 }

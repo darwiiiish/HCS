@@ -3,32 +3,39 @@ import { DeliveryStatus, Prisma } from '@prisma/client';
 import { isUniqueViolation } from '../core/prisma-errors';
 import { PrismaService } from '../core/prisma.service';
 import { RealtimeService } from '../realtime/realtime.service';
+import { messageIdsIn } from './mail-text';
 
-/** An SES sending event, as its configuration set publishes it to SNS. */
-export interface SesEvent {
-  eventType?: string;
-  /** The older "notification" form of the same events. */
-  notificationType?: string;
-  mail: { messageId: string; timestamp: string };
-  delivery?: { timestamp: string };
-  bounce?: { timestamp: string; bounceType: string };
-  complaint?: { timestamp: string };
+/** A Brevo transactional webhook event about an email the club sent. */
+export interface BrevoEvent {
+  event?: string;
+  email?: string;
+  'message-id'?: string;
+  /** Milliseconds since the epoch. */
+  ts_epoch?: number;
+  /** Seconds since the epoch. */
+  ts_event?: number;
+  ts?: number;
+  reason?: string;
 }
 
 /**
- * The status each event gives a sent email. A temporary bounce changes
- * nothing (SES keeps trying), and nothing replaces a bounce or complaint.
+ * The status each event gives a sent email. A soft bounce or a deferral
+ * changes nothing (Brevo keeps trying), and nothing replaces a bounce or
+ * complaint.
  */
-function statusFor(event: SesEvent, type: string): DeliveryStatus | null {
-  switch (type) {
-    case 'Delivery':
+function statusFor(type: string): DeliveryStatus | null {
+  switch (type.replace(/_/g, '').toLowerCase()) {
+    case 'delivered':
       return DeliveryStatus.delivered;
-    case 'Bounce':
-      return event.bounce?.bounceType === 'Permanent' ? DeliveryStatus.bounced : null;
-    case 'Complaint':
+    case 'hardbounce':
+      return DeliveryStatus.bounced;
+    case 'spam':
+    case 'complaint':
       return DeliveryStatus.complained;
-    case 'Reject':
-    case 'Rendering Failure':
+    case 'blocked':
+    case 'invalid':
+    case 'invalidemail':
+    case 'error':
       return DeliveryStatus.failed;
     default:
       return null;
@@ -37,7 +44,7 @@ function statusFor(event: SesEvent, type: string): DeliveryStatus | null {
 
 const FINAL: DeliveryStatus[] = [DeliveryStatus.bounced, DeliveryStatus.complained];
 
-/** What SES reported about the emails it sent: kept, and shown in the Inbox. */
+/** What Brevo reported about the emails it sent: kept, and shown in the Inbox. */
 @Injectable()
 export class MailEventsService {
   constructor(
@@ -45,26 +52,32 @@ export class MailEventsService {
     private readonly realtime: RealtimeService,
   ) {}
 
-  /** Records [event]; false if it was a repeat. */
-  async record(event: SesEvent): Promise<boolean> {
-    const type = event.eventType ?? event.notificationType ?? 'Unknown';
-    const sesMessageId = event.mail.messageId;
+  /** Records [event]; false if it was a repeat or names no email. */
+  async record(event: BrevoEvent): Promise<boolean> {
+    const type = event.event ?? 'unknown';
+    const id = messageIdsIn(event['message-id'])[0];
+    if (!id) return false;
     const occurredAt = new Date(
-      event.delivery?.timestamp ?? event.bounce?.timestamp ?? event.complaint?.timestamp ?? event.mail.timestamp,
+      event.ts_epoch ?? (event.ts_event ?? event.ts ?? Date.now() / 1000) * 1000,
     );
     try {
       await this.prisma.emailEvent.create({
-        data: { sesMessageId, type, occurredAt, payload: event as unknown as Prisma.InputJsonValue },
+        data: { providerMessageId: id, type, occurredAt, payload: event as unknown as Prisma.InputJsonValue },
       });
     } catch (error) {
       if (isUniqueViolation(error)) return false;
       throw error;
     }
 
-    const status = statusFor(event, type);
+    const status = statusFor(type);
     if (status) {
+      // Brevo names the email by the Message-ID it went out with, which may
+      // be ours or the relay's own.
       const { count } = await this.prisma.message.updateMany({
-        where: { sesMessageId, deliveryStatus: { notIn: FINAL } },
+        where: {
+          OR: [{ providerMessageId: id }, { smtpMessageId: id }],
+          deliveryStatus: { notIn: FINAL },
+        },
         data: { deliveryStatus: status },
       });
       if (count) this.realtime.adminChanged('conversations');
