@@ -39,6 +39,9 @@ const MODELS: Record<string, Model> = {
   },
 };
 
+/** Devices not out yet: shown blacked out with a "Soon" stamp under them, still turnable. */
+const COMING_SOON = new Set(["band"]);
+
 const clamp = (value: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, value));
 const DEG = 180 / Math.PI;
 
@@ -94,7 +97,6 @@ export default function HardwareStage({ hardware }: HardwareStageProps) {
   };
   const current = products[active.product];
 
-
   return (
     <section className="hardware" id="hardware" aria-labelledby="hardware-title">
       <div className="hardware__track">
@@ -116,6 +118,7 @@ export default function HardwareStage({ hardware }: HardwareStageProps) {
                   key={product.key}
                   hidden={index !== active.product}
                   aria-hidden={index !== active.product}
+                  data-soon={COMING_SOON.has(product.key) || undefined}
                 >
                   <div className="hardware__body">
                     <model-viewer
@@ -139,6 +142,7 @@ export default function HardwareStage({ hardware }: HardwareStageProps) {
                       disable-tap=""
                       interaction-prompt="none"
                     />
+                    {COMING_SOON.has(product.key) && <p className="hardware__soon">{hardware.soonLabel}</p>}
                   </div>
                 </div>
               );
@@ -163,7 +167,21 @@ export default function HardwareStage({ hardware }: HardwareStageProps) {
             </p>
           </div>
 
-
+          {current.key === "camera" && (
+            <div className="hardware__setups">
+              <h4 className="hardware__setups-title">{hardware.setups.title}</h4>
+              <ul className="hardware__setups-list">
+                {hardware.setups.items.map((setup) => (
+                  <li className="hardware__setup" key={setup.key}>
+                    <h5 className="hardware__setup-situation">{setup.situation}</h5>
+                    <p className="hardware__setup-solution">{setup.solution}</p>
+                    <p className="hardware__setup-body">{setup.body}</p>
+                    <p className="hardware__setup-fits">{setup.fits}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </div>
       </div>
 

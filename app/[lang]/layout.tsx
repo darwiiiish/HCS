@@ -3,6 +3,7 @@ import { Archivo, Aref_Ruqaa, Almarai, Bodoni_Moda } from "next/font/google";
 import { copy, LANGS, type Lang } from "@/content/copy";
 import "../globals.css";
 import "../navigation.css";
+import "../contact-form.css";
 
 const archivo = Archivo({
   subsets: ["latin"],
@@ -47,7 +48,8 @@ export async function generateMetadata({
   return {
     // Set NEXT_PUBLIC_SITE_URL in the deploy environment so shared links resolve absolutely.
     metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://hcs.example.com"),
-    title: t.meta.title,
+    // The browser tab reads just the brand; shared-link previews keep the full title below.
+    title: "HCS",
     description: t.meta.description,
     alternates: {
       canonical: `/${active}`,

@@ -74,7 +74,8 @@ STATIC_EXPORT=1 npm run build
 ## Common tasks
 
 - **Change text** — edit `content/copy.ts`. Every string exists under `en` and `ar`; keep both in sync.
-- **Contact details** — `contact` block in `content/copy.ts`. ⚠️ Email and phone are **placeholders** (`hello@example.com`, `+00 000…`) — replace before launch and remove `placeholder: true`.
+- **Contact details** — `contact` block in `content/copy.ts`. The email is HCS's real address, `HCS@horsecaresolutions.com`. There is no phone number; add a `phone` channel there if one is wanted.
+- **Contact form** — `components/ContactForm.tsx` posts to the stable API's `POST /contact` (in `backend/`), which files the message in the admin website's Inbox and emails the sender a copy. Build with `NEXT_PUBLIC_API_URL=https://api.horsecaresolutions.com` (defaults to `http://localhost:3000`), and list this site's address in the API's `LANDING_ORIGINS` so browsers may call it. Until Amazon SES is set up the form still works (messages reach the Inbox) but no email is sent; the step-by-step SES guide is [`EMAIL_SETUP.md` on the `main` branch](https://github.com/darwiiiish/HCS/blob/main/EMAIL_SETUP.md) (step 11 covers this site).
 - **Colours / fonts** — CSS variables at the top of `app/globals.css`; fonts are loaded in `app/[lang]/layout.tsx`.
 - **Swap an image or video** — replace the file in `public/assets/` keeping the same name, or update the path in the component.
 - **Add a language** — add it to `LANGS` in `content/copy.ts`, `proxy.ts` and `_worker.js`, then add its copy block.
@@ -83,4 +84,4 @@ STATIC_EXPORT=1 npm run build
 
 - Every file in `public/assets/` is used by the page. `hcs-clinic-*.source.txt` records where each demo clip came from and its licence (CC BY 4.0, credited on the page) — keep it next to the clip.
 - `ProcessedDemo.tsx` timings are measured from the clips `hcs-clinic-rolling.mp4` and `hcs-clinic-repositioning.mp4`; if you replace a clip, update its timings (see the comment at the top of the file).
-- There is no backend — the site is fully static.
+- The site is fully static; only the contact form calls out, to the stable API.

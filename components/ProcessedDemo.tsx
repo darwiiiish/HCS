@@ -104,7 +104,8 @@ export default function ProcessedDemo({ demo, evidence }: ProcessedDemoProps) {
               poster={clip.poster}
               autoPlay
               muted
-              controls
+              // No player bar on the clip; a click pauses or resumes it instead.
+              onClick={(event) => (event.currentTarget.paused ? event.currentTarget.play() : event.currentTarget.pause())}
               onEnded={() => setActive((current) => (current + 1) % demo.clips.length)}
               playsInline
               preload="metadata"

@@ -1,0 +1,46 @@
+/* The contact form, on the night background of the closing section. */
+.contact-form { display: grid; gap: 1.1rem; max-width: 34rem; margin-block-start: 2rem; }
+.contact-form__row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem; }
+.contact-form__field { display: grid; gap: 0.4rem; }
+.contact-form__field span { color: color-mix(in srgb, var(--parchment) 62%, transparent); font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase; }
+[dir="rtl"] .contact-form__field span { letter-spacing: normal; }
+.contact-form__field input, .contact-form__field textarea { width: 100%; padding: 0.7rem 0.85rem; border: 1px solid color-mix(in srgb, var(--parchment) 22%, transparent); border-radius: 0; color: var(--parchment); background: color-mix(in srgb, var(--night-deep) 70%, transparent); font: inherit; font-size: 1rem; transition: border-color 160ms ease-out; }
+.contact-form__field textarea { min-height: 8rem; resize: vertical; }
+.contact-form__field input:focus-visible, .contact-form__field textarea:focus-visible { border-color: var(--honey); outline: 2px solid var(--honey); outline-offset: 2px; }
+.contact-form .contact__action { margin-block-start: 0.4rem; cursor: pointer; font: inherit; }
+.contact-form .contact__action:disabled { cursor: progress; opacity: 0.7; }
+.contact-form .contact__action:focus-visible { outline: 2px solid var(--honey); outline-offset: 5px; }
+.contact-form__error { margin: 0; padding: 0.75rem 0.9rem; border-inline-start: 2px solid var(--honey); color: var(--parchment); background: color-mix(in srgb, var(--oxblood) 45%, transparent); font-size: 0.92rem; line-height: 1.6; }
+.contact-form__done { max-width: 34rem; margin: 2rem 0 0; padding: 1.1rem 1.25rem; border-inline-start: 2px solid var(--honey); color: var(--parchment); background: color-mix(in srgb, var(--ember) 40%, transparent); line-height: 1.7; }
+/* Off-screen, not display:none, so simple bots still see and fill it. */
+.contact-form__trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* The section's button opens the form in a pop-up over the page. */
+.contact__ask > .contact__action { cursor: pointer; font: inherit; }
+html:has(.contact-dialog[open]) { overflow: hidden; }
+.contact-dialog { width: min(40rem, calc(100vw - 2rem)); max-height: calc(100svh - 2rem); margin: auto; padding: 0; overflow: auto; border: 1px solid color-mix(in srgb, var(--honey) 55%, transparent); color: var(--parchment); background: var(--night); box-shadow: 0 2rem 6rem rgb(0 0 0 / 0.6); }
+.contact-dialog[open] { animation: contact-dialog-in 320ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.contact-dialog::backdrop { background: color-mix(in srgb, var(--night-deep) 78%, transparent); backdrop-filter: blur(6px); }
+.contact-dialog[open]::backdrop { animation: contact-backdrop-in 320ms ease-out both; }
+.contact-dialog__panel { position: relative; padding: clamp(1.5rem, 4vw, 2.75rem); background: radial-gradient(120% 60% at 100% 0%, color-mix(in srgb, var(--ember) 45%, transparent), transparent 70%); }
+.contact-dialog__head { display: flex; gap: 1rem; align-items: flex-start; justify-content: space-between; }
+.contact-dialog__head h2 { margin: 0; font-family: var(--font-display), serif; font-size: clamp(2rem, 4vw, 2.75rem); font-weight: 400; line-height: 1.05; letter-spacing: -0.02em; }
+[dir="rtl"] .contact-dialog__head h2 { line-height: 1.3; letter-spacing: normal; }
+.contact-dialog__close { display: grid; flex: none; width: 2.75rem; height: 2.75rem; padding: 0; place-items: center; border: 1px solid color-mix(in srgb, var(--parchment) 30%, transparent); border-radius: 50%; color: var(--parchment); background: transparent; cursor: pointer; transition: border-color 160ms ease-out, color 160ms ease-out; }
+.contact-dialog__close:hover { border-color: var(--honey); color: var(--honey); }
+.contact-dialog__close:focus-visible { outline: 2px solid var(--honey); outline-offset: 3px; }
+.contact-dialog__lede { max-width: 42ch; margin: 0.9rem 0 0; color: color-mix(in srgb, var(--parchment) 72%, transparent); line-height: 1.7; }
+.contact-dialog .contact-form { max-width: none; margin-block-start: 1.75rem; }
+.contact-dialog .contact-form .contact__action { width: 100%; }
+.contact-dialog .contact-form__done { max-width: none; margin-block-start: 1.75rem; }
+
+@keyframes contact-dialog-in { from { opacity: 0; transform: translateY(1.5rem) scale(0.98); } }
+@keyframes contact-backdrop-in { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-dialog[open], .contact-dialog[open]::backdrop { animation: none; }
+}
+
+@media (max-width: 720px) {
+  .contact-form__row { grid-template-columns: minmax(0, 1fr); }
+}

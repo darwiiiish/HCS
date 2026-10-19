@@ -1,27 +1,31 @@
 import Image from "next/image";
 import type { copy, Lang } from "@/content/copy";
+import ContactDialog from "./ContactDialog";
 
 type Contact = (typeof copy)[Lang]["contact"];
+type Footer = (typeof copy)[Lang]["footer"];
 
 type ContactCloseProps = {
   contact: Contact;
+  footer: Footer;
   navLabel: string;
+  sections: readonly { label: string; href: string }[];
+  lang: Lang;
 };
 
-export default function ContactClose({ contact, navLabel }: ContactCloseProps) {
-  const primary = contact.channels[0];
+// The page's sections, grouped into the footer's two link columns; Contact gets a column of its own.
+const FOOTER_GROUPS = [
+  ["#dual-view", "#features", "#demo", "#activity"],
+  ["#app", "#hardware", "#plans"],
+];
 
+export default function ContactClose({ contact, footer, navLabel, sections, lang }: ContactCloseProps) {
   return (
     <section className="contact" id="contact" aria-labelledby="contact-title">
       <div className="contact__ask">
         <h2 id="contact-title">{contact.title}</h2>
         <p className="contact__lede">{contact.lede}</p>
-        <a className="contact__action" href={primary.href}>
-          {contact.action}
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-            <path d="M4 12h15M13 5l7 7-7 7" />
-          </svg>
-        </a>
+        <ContactDialog contact={contact} lang={lang} />
 
         <ul className="contact__channels">
           {contact.channels.map((channel) => (
@@ -43,8 +47,40 @@ export default function ContactClose({ contact, navLabel }: ContactCloseProps) {
         />
       </div>
 
-      <footer className="contact__footer" aria-label={navLabel}>
-        <Image className="contact__logo" src="/assets/hcs-capital-horse-logo-v5.webp" alt="HCS" width={160} height={86} unoptimized />
+      <footer className="contact__footer">
+        <div className="contact__footer-main">
+          <div className="contact__footer-brand">
+            <a href={`/${lang}`} aria-label="HCS">
+              <Image className="contact__logo" src="/assets/hcs-capital-horse-logo-v5.webp" alt="HCS" width={160} height={86} unoptimized />
+            </a>
+            <p>{footer.about}</p>
+          </div>
+          <nav className="contact__footer-nav" aria-label={navLabel}>
+            {FOOTER_GROUPS.map((hrefs, index) => (
+              <div className="contact__footer-column" key={footer.groups[index]}>
+                <p className="contact__footer-heading">{footer.groups[index]}</p>
+                <ul>
+                  {sections.filter((item) => hrefs.includes(item.href)).map((item) => (
+                    <li key={item.href}><a href={item.href}>{item.label}</a></li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+            <div className="contact__footer-column">
+              <p className="contact__footer-heading">{footer.contact}</p>
+              <ul>
+                {contact.channels.map((channel) => (
+                  <li key={channel.key}><a className="contact__footer-email" href={channel.href}>{channel.value}</a></li>
+                ))}
+                <li><a href="#contact">{footer.message}</a></li>
+              </ul>
+            </div>
+          </nav>
+        </div>
+        <div className="contact__footer-bottom">
+          <p>© {new Date().getFullYear()} HCS. {footer.rights}</p>
+          <p>{footer.disclosure}</p>
+        </div>
       </footer>
     </section>
   );

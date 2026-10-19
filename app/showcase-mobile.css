@@ -58,16 +58,16 @@
 }
 [dir="rtl"] .watch-evidence__brand { letter-spacing: 0; }
 
-/* Five-phone ring. Each phone gets --shift (in phone widths) and --scale from AppScreens. */
+/* Three-phone ring. Each phone gets --shift (in phone widths) and --scale from AppScreens. */
 .app-screens {
   /* Keep the app readable even on short viewports. The section can grow vertically;
-     all five phones fit across desktop, with neighbours peeking in on mobile. */
-  --w: clamp(14rem, 20vw, 20rem);
+     all three phones fit across desktop, with neighbours peeking in on mobile. */
+  --w: clamp(12rem, 16vw, 16rem);
   --h: calc(var(--w) * 149.6 / 71.5);
 }
 .app-screens__stage {
   position: relative;
-  height: calc(var(--h) + 3.5rem);
+  height: calc(var(--h) + 12rem); /* caption plus up to three lines of brief */
 }
 .app-screens__stage:focus-visible { outline: none; }
 .app-screens__phone {
@@ -98,6 +98,12 @@
 .app-screens__phone:hover { filter: brightness(0.72) saturate(0.9); }
 .app-screens__phone[data-active] { filter: none; cursor: default; }
 .app-screens__phone[data-hidden] { opacity: 0; pointer-events: none; }
+/* Wrapping from one end of the ring to the other: jump there and fade in rather than sweep across. */
+.app-screens__phone[data-wrapped] {
+  transition: filter 420ms ease-out, opacity 420ms ease-out;
+  animation: app-screens-wrap 520ms ease-out;
+}
+@keyframes app-screens-wrap { from { opacity: 0; } }
 .app-screens__phone:focus-visible { outline: none; }
 .app-screens__phone:focus-visible .app-screens__body { outline: 2px solid #eab667; outline-offset: 6px; }
 
@@ -168,20 +174,36 @@
 }
 .app-screens__caption {
   color: #d7c8b9;
-  font-size: 0.85rem;
+  font-size: 1.1rem;
   letter-spacing: 0.04em;
   transition: color 300ms ease-out;
 }
 .app-screens__phone[data-active] .app-screens__caption { color: #eab667; }
+/* Only the centred phone's brief is shown; the side phones keep just their caption.
+   It is wider than the phone and overflows it evenly, below the side phones' captions. */
+.app-screens__brief {
+  flex-shrink: 0;
+  width: min(32rem, calc(100vw - 2rem));
+  margin-top: -0.5rem;
+  color: #b9aa9b;
+  font-size: 1.4rem;
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: balance;
+  opacity: 0;
+  transition: opacity 300ms ease-out;
+}
+.app-screens__phone[data-active] .app-screens__brief { opacity: 1; }
 
 @media (max-width: 980px) {
-  .app-screens { --w: clamp(13rem, 26vw, 16rem); }
+  .app-screens { --w: clamp(11rem, 22vw, 13rem); }
 }
 @media (max-width: 600px) {
   .watch-evidence { padding-top: 3rem; }
   .watch-evidence::before { background-position: 18% center; }
   /* One phone centred, neighbours peek in from the edges. */
-  .app-screens { --w: min(64vw, 18rem); }
+  .app-screens { --w: min(54vw, 15rem); }
+  .app-screens__brief { font-size: 1.2rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .app-screens__phone { transition: none; }

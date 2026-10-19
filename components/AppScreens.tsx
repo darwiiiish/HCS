@@ -1,21 +1,49 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useEffect, useId, useState, type CSSProperties, type KeyboardEvent } from "react";
 
 const screens = [
-  { file: "1-login.webp", en: "Login", ar: "تسجيل الدخول" },
-  { file: "2-dashboard.webp", en: "Dashboard", ar: "لوحة المتابعة" },
-  { file: "3-daily-report.webp", en: "Daily report", ar: "التقرير اليومي" },
-  { file: "4-hydration.webp", en: "Hydration", ar: "الترطيب" },
-  { file: "5-groom-log.webp", en: "Groom log", ar: "سجل الرعاية" },
-  { file: "6-reports.webp", en: "Reports", ar: "التقارير" },
-  { file: "7-nutrition.webp", en: "Nutrition", ar: "التغذية" },
-  { file: "8-activity.webp", en: "Activity", ar: "النشاط" },
+  {
+    file: "1-login.webp",
+    en: "Login",
+    ar: "تسجيل الدخول",
+    brief: {
+      en: "Members sign in with their HCS account. New owners can request access to HCS.",
+      ar: "يسجّل الأعضاء الدخول بحساب HCS، ويمكن للملاك الجدد طلب الانضمام إلى HCS.",
+    },
+  },
+  {
+    file: "2-dashboard.webp",
+    en: "Dashboard",
+    ar: "لوحة المتابعة",
+    brief: {
+      en: "The live stall camera, today’s vitality score and the horse’s behaviour timeline on one screen.",
+      ar: "بث كاميرا الإسطبل المباشر، ودرجة الحيوية لليوم، وسجل سلوك الحصان في شاشة واحدة.",
+    },
+  },
+  {
+    file: "3-daily-report.webp",
+    en: "Daily report",
+    ar: "التقرير اليومي",
+    brief: {
+      en: "A summary of the day: hydration, nutrition, movement and care, with clips of its key moments.",
+      ar: "ملخص اليوم: الترطيب والتغذية والحركة والرعاية، مع مقاطع لأبرز لحظاته.",
+    },
+  },
+  {
+    file: "6-reports.webp",
+    en: "Reports",
+    ar: "التقارير",
+    brief: {
+      en: "Every day’s report in one list, with a 7-day average that shows how the horse is trending.",
+      ar: "تقارير كل يوم في قائمة واحدة، مع متوسط سبعة أيام يوضح اتجاه حالة الحصان.",
+    },
+  },
 ];
 
 const count = screens.length;
-const reach = 2; // phones shown on each side of the centred one (5 in total)
+const reach = 1; // phones shown on each side of the centred one (3 in total; the fourth waits off-stage)
 // Per distance from centre: horizontal shift (in phone widths) and scale.
 const autoplayMs = 3500;
 const shifts = [0, 0.78, 1.42, 1.9];
@@ -27,14 +55,20 @@ function offsetFrom(index: number, active: number) {
 }
 
 export default function AppScreens({ dir }: { dir: "ltr" | "rtl" }) {
-  const [active, setActive] = useState(1);
+  // The previous position lets a phone that wraps round the ring jump instead of sweeping across it.
+  const [{ active, previous }, setPosition] = useState({ active: 1, previous: 1 });
+  const setActive = (next: number) => setPosition((current) => ({ active: next, previous: current.active }));
   const [paused, setPaused] = useState(false);
   const language = dir === "rtl" ? "ar" : "en";
+  const briefId = useId();
 
   // Advance on a timer; restarts after every change so a click gets a full beat.
   useEffect(() => {
     if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = window.setTimeout(() => setActive((current) => (current + 1) % count), autoplayMs);
+    const timer = window.setTimeout(
+      () => setPosition((current) => ({ active: (current.active + 1) % count, previous: current.active })),
+      autoplayMs,
+    );
     return () => window.clearTimeout(timer);
   }, [active, paused]);
 
@@ -63,6 +97,7 @@ export default function AppScreens({ dir }: { dir: "ltr" | "rtl" }) {
           const offset = offsetFrom(index, active);
           const depth = Math.min(Math.abs(offset), shifts.length - 1);
           const shown = Math.abs(offset) <= reach;
+          const wrapped = Math.abs(offset - offsetFrom(index, previous)) > reach;
           const label = language === "ar" ? `شاشة ${screen.ar} في تطبيق HCS` : `HCS app ${screen.en.toLowerCase()} screen`;
           return (
             <button
@@ -72,10 +107,12 @@ export default function AppScreens({ dir }: { dir: "ltr" | "rtl" }) {
               style={{ "--shift": Math.sign(offset) * shifts[depth], "--scale": scales[depth], zIndex: 10 - depth } as CSSProperties}
               data-active={offset === 0 ? "" : undefined}
               data-hidden={shown ? undefined : ""}
+              data-wrapped={wrapped ? "" : undefined}
               tabIndex={shown ? 0 : -1}
               aria-hidden={shown ? undefined : true}
               aria-current={offset === 0 ? true : undefined}
               aria-label={label}
+              aria-describedby={`${briefId}-${index}`}
               onClick={() => setActive(index)}
             >
               <span className="app-screens__body">
@@ -84,7 +121,7 @@ export default function AppScreens({ dir }: { dir: "ltr" | "rtl" }) {
                     src={`/assets/app-screens/${screen.file}`}
                     alt=""
                     fill
-                    sizes="(max-width: 450px) 64vw, (max-width: 600px) 288px, (max-width: 800px) 208px, (max-width: 980px) 26vw, (max-width: 1120px) 224px, (max-width: 1600px) 20vw, 320px"
+                    sizes="(max-width: 450px) 54vw, (max-width: 600px) 240px, (max-width: 800px) 176px, (max-width: 980px) 22vw, (max-width: 1200px) 192px, (max-width: 1600px) 16vw, 256px"
                     className="app-screens__image"
                     priority={shown}
                   />
@@ -92,6 +129,7 @@ export default function AppScreens({ dir }: { dir: "ltr" | "rtl" }) {
                 </span>
               </span>
               <span className="app-screens__caption" dir={dir}>{screen[language]}</span>
+              <span className="app-screens__brief" id={`${briefId}-${index}`} dir={dir}>{screen.brief[language]}</span>
             </button>
           );
         })}

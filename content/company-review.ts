@@ -1,11 +1,11 @@
 import type { Lang } from "./copy";
 
-export const businessEmail = "hello@horsecaresolutions.com";
+export const businessEmail = "HCS@horsecaresolutions.com";
 
 export const companyReview = {
   en: {
-    navigation: [{ label: "See it work", href: "#demo" }, { label: "Product", href: "#features" }, { label: "Contact", href: "#contact" }],
-    heroAction: "Explore HCS",
+    navigation: [{ label: "What HCS sees", href: "#dual-view" }, { label: "Product", href: "#features" }, { label: "See it work", href: "#demo" }, { label: "Capabilities", href: "#activity" }, { label: "App", href: "#app" }, { label: "Hardware", href: "#hardware" }, { label: "Plans", href: "#plans" }, { label: "Contact", href: "#contact" }],
+    heroAction: "Contact us",
     readiness: {
       title: "A clear view of where we are.",
       intro: "HCS is in development. The recordings demonstrate our camera-based approach; the app and hardware show the experience we are working toward.",
@@ -72,8 +72,8 @@ export const companyReview = {
     demo: { recorded: "Recorded model output", timeline: "Inspect the recorded sequence", jump: "Jump to", note: "Labels follow recorded model results as you play or seek. This is not live inference or a delivered alert.", source: "Model output is not a diagnosis or a vet-reviewed assessment." },
   },
   ar: {
-    navigation: [{ label: "شاهد التجربة", href: "#demo" }, { label: "المنتج", href: "#features" }, { label: "تواصل معنا", href: "#contact" }],
-    heroAction: "استكشف HCS",
+    navigation: [{ label: "ما يراه ساهر", href: "#dual-view" }, { label: "المنتج", href: "#features" }, { label: "شاهد التجربة", href: "#demo" }, { label: "القدرات", href: "#activity" }, { label: "التطبيق", href: "#app" }, { label: "الأجهزة", href: "#hardware" }, { label: "الخطط", href: "#plans" }, { label: "تواصل معنا", href: "#contact" }],
+    heroAction: "تواصل معنا",
     readiness: {
       title: "صورة واضحة لما وصلنا إليه.",
       intro: "HCS قيد التطوير. توضح التسجيلات نهجنا في المراقبة بالكاميرا، ويعرض التطبيق والأجهزة التجربة التي نعمل على بنائها.",

@@ -7,6 +7,7 @@ import HardwareStage from "@/components/HardwareStage";
 import HeroParallax from "@/components/HeroParallax";
 import HorseReveal from "@/components/HorseReveal";
 import NavMenu from "@/components/NavMenu";
+import PlanLedger from "@/components/PlanLedger";
 import Preloader from "@/components/Preloader";
 import ProcessedDemo from "@/components/ProcessedDemo";
 import ShowcaseStage from "@/components/ShowcaseStage";
@@ -70,7 +71,7 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
             <div className="hero-story__answer">
               <p className="hero-story__reply" style={{ "--at": 0.56 } as React.CSSProperties}>{t.hero.story.answer}</p>
               <p className="hero-story__lede" style={{ "--at": 0.66 } as React.CSSProperties}>{t.hero.story.lede}</p>
-              <a className="hero-story__action" href="#demo" style={{ "--at": 0.72 } as React.CSSProperties}>{review.heroAction}</a>
+              <a className="hero-story__action" href="#contact" style={{ "--at": 0.72 } as React.CSSProperties}>{review.heroAction}</a>
             </div>
             </div>
           </section>
@@ -86,7 +87,15 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
 
         <HardwareStage hardware={t.hardware} />
 
-        <ContactClose contact={t.contact} navLabel={t.nav.footerLabel} />
+        <PlanLedger plans={t.plans} />
+
+        <ContactClose
+          contact={t.contact}
+          footer={t.footer}
+          navLabel={t.nav.footerLabel}
+          sections={review.navigation}
+          lang={active}
+        />
 
       </main>
     </>
