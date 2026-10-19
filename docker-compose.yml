@@ -84,6 +84,18 @@ services:
       TRUST_PROXY: "1"
       # The YOLO pipeline's recordings of visits, played to admins.
       RECORDINGS_DIR: /recordings
+      # Email through Amazon SES (EMAIL_SETUP.md). Without MAIL_FROM
+      # nothing is emailed; the Inbox still works.
+      MAIL_FROM: ${MAIL_FROM:-}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-HCS}
+      AWS_REGION: ${AWS_REGION:-}
+      SES_CONFIGURATION_SET: ${SES_CONFIGURATION_SET:-}
+      MAIL_INBOUND_BUCKET: ${MAIL_INBOUND_BUCKET:-}
+      MAIL_INBOUND_TOPIC_ARN: ${MAIL_INBOUND_TOPIC_ARN:-}
+      MAIL_EVENTS_TOPIC_ARN: ${MAIL_EVENTS_TOPIC_ARN:-}
+      # Only if the server has no instance role with SES and S3 access.
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
     volumes:
       - recordings:/recordings:ro
     networks: [edge, data]

@@ -34,6 +34,7 @@ export class AppConfig implements OnModuleInit {
     if (!(this.ingestMinConfidence >= 0 && this.ingestMinConfidence <= 1)) {
       problems.push('INGEST_MIN_CONFIDENCE must be between 0 and 1');
     }
+    problems.push(...this.mailProblems());
     if (!IANAZone.isValidZone(this.clubTimezone)) {
       problems.push(`CLUB_TIMEZONE "${this.clubTimezone}" is not an IANA timezone`);
     }
@@ -146,6 +147,69 @@ export class AppConfig implements OnModuleInit {
    */
   get longLieMinutes(): number {
     return this.number('LONG_LIE_MINUTES', DEFAULT_LONG_LIE_MINUTES);
+  }
+
+  /**
+   * The club's email address (e.g. HCS@horsecaresolutions.com): replies to
+   * whoever contacted the club are sent from it, and their emails to it
+   * reach the admin Inbox. Unset, nothing is emailed: messages still reach
+   * the Inbox, and what would have been sent is logged (development).
+   */
+  get mailFrom(): string | undefined {
+    return this.config.get<string>('MAIL_FROM') || undefined;
+  }
+
+  /** The name shown beside [mailFrom] in people's mailboxes. */
+  get mailFromName(): string {
+    return this.config.get<string>('MAIL_FROM_NAME') || 'HCS';
+  }
+
+  /** Whether email is actually sent through SES. */
+  get mailEnabled(): boolean {
+    return !!this.mailFrom;
+  }
+
+  /** The SES region, which must receive email too (e.g. eu-west-1). */
+  get awsRegion(): string | undefined {
+    return this.config.get<string>('AWS_REGION') || undefined;
+  }
+
+  /** The SES configuration set whose delivery events reach /mail/events. */
+  get sesConfigurationSet(): string | undefined {
+    return this.config.get<string>('SES_CONFIGURATION_SET') || undefined;
+  }
+
+  /**
+   * Where SES leaves each email it receives, until the API has read it.
+   * Unset (with the topic below), incoming email is not accepted.
+   */
+  get mailInboundBucket(): string | undefined {
+    return this.config.get<string>('MAIL_INBOUND_BUCKET') || undefined;
+  }
+
+  /** The SNS topic that announces each received email; others are refused. */
+  get mailInboundTopicArn(): string | undefined {
+    return this.config.get<string>('MAIL_INBOUND_TOPIC_ARN') || undefined;
+  }
+
+  /** The SNS topic SES reports deliveries, bounces and complaints on. */
+  get mailEventsTopicArn(): string | undefined {
+    return this.config.get<string>('MAIL_EVENTS_TOPIC_ARN') || undefined;
+  }
+
+  private mailProblems(): string[] {
+    const problems: string[] = [];
+    const from = this.mailFrom;
+    if (from && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(from)) {
+      problems.push('MAIL_FROM must be an email address, e.g. HCS@horsecaresolutions.com');
+    }
+    if ((from || this.mailInboundTopicArn) && !this.awsRegion) {
+      problems.push('AWS_REGION is required when MAIL_FROM or MAIL_INBOUND_TOPIC_ARN is set');
+    }
+    if (this.mailInboundTopicArn && !this.mailInboundBucket) {
+      problems.push('MAIL_INBOUND_BUCKET is required when MAIL_INBOUND_TOPIC_ARN is set');
+    }
+    return problems;
   }
 
   /** [key] as a number; [fallback] when unset (checked in onModuleInit). */

@@ -14,6 +14,8 @@ export const RealtimeEvent = {
   profileChanged: 'profile.changed',
   /** The member was deactivated or had their password reset: sign out. */
   sessionRevoked: 'session.revoked',
+  /** The club replied to one of the member's messages: refetch them. */
+  messagesChanged: 'messages.changed',
   /** Admins only: an entity changed; refetch lists of that kind. */
   adminChanged: 'admin.changed',
   /** Admins only: a detection was ingested. */
@@ -26,7 +28,8 @@ export type AdminEntity =
   | 'stalls'
   | 'cameras'
   | 'events'
-  | 'reports';
+  | 'reports'
+  | 'conversations';
 
 export const userRoom = (userId: string) => `user:${userId}`;
 export const ADMINS_ROOM = 'admins';

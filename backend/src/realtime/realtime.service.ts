@@ -46,6 +46,20 @@ export class RealtimeService {
     this.server?.in(userRoom(userId)).disconnectSockets(true);
   }
 
+  /**
+   * A conversation in the Inbox changed: every admin refetches it, and the
+   * member it belongs to (if any) refetches their messages.
+   */
+  conversationChanged(userId: string | null): void {
+    this.adminChanged('conversations');
+    if (userId) this.messagesChanged(userId);
+  }
+
+  /** Only the member's own view of their messages changed (e.g. read). */
+  messagesChanged(userId: string): void {
+    this.toUser(userId, RealtimeEvent.messagesChanged, {});
+  }
+
   adminChanged(entity: AdminEntity): void {
     this.toAdmins(RealtimeEvent.adminChanged, { entity });
   }

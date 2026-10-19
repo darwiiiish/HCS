@@ -3,6 +3,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from './api';
 import type {
+  Conversation,
+  ConversationSource,
+  ConversationStatus,
+  ConversationSummary,
   DailyReport,
   Horse,
   HorseDay,
@@ -50,6 +54,36 @@ export const useHorseReports = (id: string) =>
   useQuery({
     queryKey: ['horse', id, 'reports'],
     queryFn: () => api<DailyReport[]>(`/admin/horses/${id}/reports`),
+  });
+
+export interface InboxFilter {
+  status?: ConversationStatus;
+  source?: ConversationSource;
+  search?: string;
+}
+
+export const useConversations = (filter: InboxFilter = {}) =>
+  useQuery({
+    queryKey: ['conversations', filter],
+    queryFn: () => {
+      const params = new URLSearchParams(
+        Object.entries(filter).filter((entry): entry is [string, string] => !!entry[1]),
+      ).toString();
+      return api<ConversationSummary[]>(`/admin/conversations${params ? `?${params}` : ''}`);
+    },
+  });
+
+/** Reading a conversation marks it read, so the Inbox badge drops. */
+export const useConversation = (id: string) =>
+  useQuery({
+    queryKey: ['conversations', id],
+    queryFn: () => api<Conversation>(`/admin/conversations/${id}`),
+  });
+
+export const useUnreadCount = () =>
+  useQuery({
+    queryKey: ['conversations', 'unread-count'],
+    queryFn: () => api<{ count: number }>('/admin/conversations/unread-count'),
   });
 
 export const useStalls = () =>
