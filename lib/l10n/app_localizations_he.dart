@@ -795,7 +795,25 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get tourStageBody =>
-      'הסוס שלך, חי בתלת־ממד בתא משלו. גרור כדי להסתכל מסביב, צבוט כדי להתקרב, והקש על הסוס כדי להגיד שלום. קדימה, נסה עכשיו.';
+      'הסוס שלך, חי בתלת־ממד בתא משלו. גרור כדי להסתכל מסביב וצבוט כדי להתקרב. עכשיו תגיד שלום לסוס, ישר עליו:';
+
+  @override
+  String get tourTapOnce => 'הקש על הסוס פעם אחת';
+
+  @override
+  String get tourTapOnceResult => 'הוא מנענע את ראשו';
+
+  @override
+  String get tourTapTwice => 'הקש על הסוס פעמיים, מהר';
+
+  @override
+  String get tourTapTwiceResult => 'הוא מתרומם על רגליו האחוריות';
+
+  @override
+  String get tourPracticeDone => 'כל הכבוד! ככה הסוס שלך עונה לך.';
+
+  @override
+  String get tourPracticeLocked => 'תן לסוס לעשות את שתיהן כדי להמשיך';
 
   @override
   String get tourCardTitle => 'הכרטיס של הסוס';
@@ -951,8 +969,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'הסיור הזה. פתח אותו שוב בכל פעם שתרצה תזכורת.';
 
   @override
-  String get tourDrawerLanguageBody =>
-      'החלף את שפת האפליקציה בין השפות שהמועדון מציע לך, בכל עת.';
+  String get tourDrawerLanguageBody => 'החלף את שפת האפליקציה מתי שתרצה.';
 
   @override
   String get tourDrawerAppearanceBody => 'כהה, בהיר או לפי הטלפון.';

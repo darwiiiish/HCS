@@ -800,7 +800,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourStageBody =>
-      'Your horse, live in 3D in its own bay. Drag to look around, pinch to move closer, and tap your horse to say hello. Go on, try it now.';
+      'Your horse, live in 3D in its own bay. Drag to look around and pinch to move closer. Now say hello to your horse, right on it:';
+
+  @override
+  String get tourTapOnce => 'Tap your horse once';
+
+  @override
+  String get tourTapOnceResult => 'It tosses its head';
+
+  @override
+  String get tourTapTwice => 'Tap your horse twice, quickly';
+
+  @override
+  String get tourTapTwiceResult => 'It rears up on its hind legs';
+
+  @override
+  String get tourPracticeDone =>
+      'Well done! That\'s how your horse answers you.';
+
+  @override
+  String get tourPracticeLocked => 'Make your horse do both to carry on';
 
   @override
   String get tourCardTitle => 'Your horse\'s card';
@@ -958,7 +977,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourDrawerLanguageBody =>
-      'Switch the app between the languages your club offers you, at any time.';
+      'Switch the app\'s language whenever you like.';
 
   @override
   String get tourDrawerAppearanceBody => 'Dark, light, or match your phone.';

@@ -664,11 +664,15 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
   /// The only other horse a tap can reach is the one a turn is carrying away,
   /// until the turn ends; it is not animated, so a tap on it is left alone
   /// rather than waking a horse that is not the one being looked at.
+  ///
+  /// During the Academy's tour, each answer is passed on to it: at the stage
+  /// stop the member is set to see both.
   void _onHorseTap(int bay) {
     if (!mounted || !_modelReady) return;
     final front = _bay;
     if (_horse == null || bay != front.number) return;
-    switch (_taps.tap(DateTime.now())) {
+    final reaction = _taps.tap(DateTime.now());
+    switch (reaction) {
       case null:
         return;
       case HorseTapReaction.rearUp:
@@ -682,6 +686,7 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
         _sounds.play(HorseSound.nudge);
         _captionReaction(_dialogue.randomNudge(context.appLanguage));
     }
+    TourScope.find(context)?.horseAnswered(reaction);
   }
 
   /// The idle of the horse in bay [bay] (1-based) has just started, or come
@@ -840,13 +845,21 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
     );
   }
 
+  /// Whether there is a horse on the stage to tap: the yard is up and a
+  /// horse is standing in the bay at the front.
+  bool get _canTapHorse => _modelReady && _horse != null;
+
   /// Tall/narrow layout: the stage over the sheet, top to bottom.
   Widget _buildPortraitBody(bool compact) {
     return Column(
       children: [
         _buildTopBar(compact),
         Expanded(
-          child: TourTarget(stop: TourStop.stage, child: _buildStage(compact)),
+          child: TourTarget(
+            stop: TourStop.stage,
+            ready: _canTapHorse,
+            child: _buildStage(compact),
+          ),
         ),
         Padding(
           padding: EdgeInsets.fromLTRB(16, 4, 16, compact ? 12 : 22),
@@ -872,6 +885,7 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
                 flex: 6,
                 child: TourTarget(
                   stop: TourStop.stage,
+                  ready: _canTapHorse,
                   child: _buildStage(compact),
                 ),
               ),

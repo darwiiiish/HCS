@@ -813,7 +813,25 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tourStageBody =>
-      'حصانك، حيّاً ثلاثي الأبعاد في مربطه. اسحب للتجوّل، وباعِد إصبعيك للاقتراب، وانقر على حصانك لتحيّيه. هيا، جرّب الآن.';
+      'حصانك، حيّاً ثلاثي الأبعاد في مربطه. اسحب للتجوّل وباعِد إصبعيك للاقتراب. والآن حيِّ حصانك بلمسه مباشرة:';
+
+  @override
+  String get tourTapOnce => 'انقر على حصانك مرة واحدة';
+
+  @override
+  String get tourTapOnceResult => 'يهزّ رأسه';
+
+  @override
+  String get tourTapTwice => 'انقر على حصانك مرتين بسرعة';
+
+  @override
+  String get tourTapTwiceResult => 'ينتصب على قائمتيه الخلفيتين';
+
+  @override
+  String get tourPracticeDone => 'أحسنت! هكذا يجيبك حصانك.';
+
+  @override
+  String get tourPracticeLocked => 'اجعل حصانك يقوم بالحركتين لتتابع';
 
   @override
   String get tourCardTitle => 'بطاقة حصانك';
@@ -969,8 +987,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'هذه الجولة. افتحها مجدداً متى أردت تذكيراً.';
 
   @override
-  String get tourDrawerLanguageBody =>
-      'بدّل لغة التطبيق بين اللغات التي يتيحها لك ناديك، في أي وقت.';
+  String get tourDrawerLanguageBody => 'غيّر لغة التطبيق متى شئت.';
 
   @override
   String get tourDrawerAppearanceBody => 'داكن، أو فاتح، أو حسب هاتفك.';

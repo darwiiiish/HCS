@@ -1435,8 +1435,44 @@ abstract class AppLocalizations {
   /// No description provided for @tourStageBody.
   ///
   /// In en, this message translates to:
-  /// **'Your horse, live in 3D in its own bay. Drag to look around, pinch to move closer, and tap your horse to say hello. Go on, try it now.'**
+  /// **'Your horse, live in 3D in its own bay. Drag to look around and pinch to move closer. Now say hello to your horse, right on it:'**
   String get tourStageBody;
+
+  /// No description provided for @tourTapOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap your horse once'**
+  String get tourTapOnce;
+
+  /// No description provided for @tourTapOnceResult.
+  ///
+  /// In en, this message translates to:
+  /// **'It tosses its head'**
+  String get tourTapOnceResult;
+
+  /// No description provided for @tourTapTwice.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap your horse twice, quickly'**
+  String get tourTapTwice;
+
+  /// No description provided for @tourTapTwiceResult.
+  ///
+  /// In en, this message translates to:
+  /// **'It rears up on its hind legs'**
+  String get tourTapTwiceResult;
+
+  /// No description provided for @tourPracticeDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Well done! That\'s how your horse answers you.'**
+  String get tourPracticeDone;
+
+  /// No description provided for @tourPracticeLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Make your horse do both to carry on'**
+  String get tourPracticeLocked;
 
   /// No description provided for @tourCardTitle.
   ///
@@ -1705,7 +1741,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourDrawerLanguageBody.
   ///
   /// In en, this message translates to:
-  /// **'Switch the app between the languages your club offers you, at any time.'**
+  /// **'Switch the app\'s language whenever you like.'**
   String get tourDrawerLanguageBody;
 
   /// No description provided for @tourDrawerAppearanceBody.
