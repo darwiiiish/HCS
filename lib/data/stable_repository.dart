@@ -1,4 +1,5 @@
 import '../models/camera_stream.dart';
+import '../models/club_conversation.dart';
 import '../models/horse.dart';
 import '../models/horse_day.dart';
 import '../models/horse_report.dart';
@@ -28,6 +29,23 @@ abstract interface class StableRepository {
 
   /// [horse]'s daily reports, newest first; today's, built live, leads.
   Future<List<DailyReport>> folioFor(Horse horse);
+
+  /// The member's conversations with the club office, latest first, without
+  /// their messages.
+  Future<List<ClubConversation>> conversations();
+
+  /// One of the member's conversations, with its messages. Reading it marks
+  /// the club's answers read.
+  Future<ClubConversation> conversation(String id);
+
+  /// Writes to the club office about something new.
+  Future<ClubConversation> startConversation({
+    required String subject,
+    required String message,
+  });
+
+  /// Writes again in conversation [id].
+  Future<ClubConversation> reply(String id, String message);
 
   /// Tells the screens what changed at the club since they last read it, so
   /// they can read it again. Broadcast; never errors.

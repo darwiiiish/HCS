@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:hcs_app/data/stable_repository.dart';
 import 'package:hcs_app/data/stable_update.dart';
 import 'package:hcs_app/models/camera_stream.dart';
+import 'package:hcs_app/models/club_conversation.dart';
 import 'package:hcs_app/models/horse.dart';
 import 'package:hcs_app/models/horse_day.dart';
 import 'package:hcs_app/models/horse_report.dart';
@@ -65,6 +66,107 @@ class FixtureStableRepository implements StableRepository {
     folioReads++;
     return fixtureFolio(_today());
   }
+
+  /// The member's conversations with the club, newest first; tests add the
+  /// club's answers with [answer].
+  final List<ClubConversation> inbox = [];
+
+  @override
+  Future<List<ClubConversation>> conversations() async => [
+    for (final c in inbox)
+      ClubConversation(
+        id: c.id,
+        subject: c.subject,
+        closed: c.closed,
+        unread: c.unread,
+        lastMessageAt: c.lastMessageAt,
+        preview: c.preview,
+      ),
+  ];
+
+  @override
+  Future<ClubConversation> conversation(String id) async {
+    final index = inbox.indexWhere((c) => c.id == id);
+    final wasUnread = inbox[index].unread;
+    final read = _with(inbox[index], unread: false);
+    inbox[index] = read;
+    // As the API does, so lists of conversations catch up.
+    if (wasUnread) push(const MessagesChanged());
+    return read;
+  }
+
+  @override
+  Future<ClubConversation> startConversation({
+    required String subject,
+    required String message,
+  }) async {
+    final started = ClubConversation(
+      id: 'conversation-${inbox.length + 1}',
+      subject: subject,
+      closed: false,
+      unread: false,
+      lastMessageAt: _today(),
+      preview: message,
+      messages: [
+        ClubMessage(
+          id: 'm-1',
+          fromClub: false,
+          text: message,
+          createdAt: _today(),
+        ),
+      ],
+    );
+    inbox.insert(0, started);
+    return started;
+  }
+
+  @override
+  Future<ClubConversation> reply(String id, String message) async =>
+      _add(id, fromClub: false, text: message);
+
+  /// Acts as the club office answering conversation [id].
+  void answer(String id, String text) {
+    _add(id, fromClub: true, text: text);
+    push(const MessagesChanged());
+  }
+
+  ClubConversation _add(
+    String id, {
+    required bool fromClub,
+    required String text,
+  }) {
+    final index = inbox.indexWhere((c) => c.id == id);
+    final c = inbox[index];
+    final message = ClubMessage(
+      id: 'm-${c.messages.length + 1}',
+      fromClub: fromClub,
+      text: text,
+      createdAt: _today(),
+    );
+    final updated = _with(
+      c,
+      unread: fromClub,
+      preview: text,
+      messages: [...c.messages, message],
+    );
+    inbox[index] = updated;
+    return updated;
+  }
+
+  ClubConversation _with(
+    ClubConversation c, {
+    bool? unread,
+    String? preview,
+    List<ClubMessage>? messages,
+  }) => ClubConversation(
+    id: c.id,
+    subject: c.subject,
+    closed: false,
+    unread: unread ?? c.unread,
+    lastMessageAt: _today(),
+    preview: preview ?? c.preview,
+    messages: messages ?? c.messages,
+  );
 
   @override
   Stream<StableUpdate> get updates => _updates.stream;

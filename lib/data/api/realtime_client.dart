@@ -58,6 +58,7 @@ class RealtimeClient {
         if (id != null) _updates.add(ReportsChanged(id));
       })
       ..on('profile.changed', (_) => _updates.add(const ProfileChanged()))
+      ..on('messages.changed', (_) => _updates.add(const MessagesChanged()))
       ..on('session.revoked', (_) => session.end())
       ..onConnect((_) {
         // Anything pushed while the connection was down is lost: have the

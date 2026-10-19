@@ -1018,4 +1018,63 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pauseRecording => 'Pause';
+
+  @override
+  String get drawerMessages => 'Messages';
+
+  @override
+  String get messagesTitle => 'Messages';
+
+  @override
+  String get messagesEmpty =>
+      'No messages yet. Write to the club office about your horses, your membership or this app; their answer arrives here and by email.';
+
+  @override
+  String get newMessage => 'New message';
+
+  @override
+  String get newMessageIntro =>
+      'The club office answers here in the app, and by email to your account\'s address.';
+
+  @override
+  String get messageSubject => 'Subject';
+
+  @override
+  String get messageBody => 'Your message';
+
+  @override
+  String get messageSend => 'Send';
+
+  @override
+  String get messageSending => 'Sending…';
+
+  @override
+  String get messageSendFailed => 'Your message could not be sent. Try again.';
+
+  @override
+  String get messageRequired => 'Write something here';
+
+  @override
+  String get messageReplyHint => 'Write to the club office';
+
+  @override
+  String get messageFromClub => 'Club office';
+
+  @override
+  String get messageFromYou => 'You';
+
+  @override
+  String get messageClosed =>
+      'The club office has marked this as dealt with. Write again to reopen it.';
+
+  @override
+  String messageNewAnswer(String preview) {
+    return 'New answer: $preview';
+  }
+
+  @override
+  String get writeToClub => 'Send the club a message';
+
+  @override
+  String get writeToClubDetail => 'Answered here in the app and by email';
 }

@@ -1809,6 +1809,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pause'**
   String get pauseRecording;
+
+  /// No description provided for @drawerMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get drawerMessages;
+
+  /// No description provided for @messagesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get messagesTitle;
+
+  /// No description provided for @messagesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages yet. Write to the club office about your horses, your membership or this app; their answer arrives here and by email.'**
+  String get messagesEmpty;
+
+  /// No description provided for @newMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'New message'**
+  String get newMessage;
+
+  /// No description provided for @newMessageIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'The club office answers here in the app, and by email to your account\'s address.'**
+  String get newMessageIntro;
+
+  /// No description provided for @messageSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get messageSubject;
+
+  /// No description provided for @messageBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your message'**
+  String get messageBody;
+
+  /// No description provided for @messageSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get messageSend;
+
+  /// No description provided for @messageSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending…'**
+  String get messageSending;
+
+  /// No description provided for @messageSendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your message could not be sent. Try again.'**
+  String get messageSendFailed;
+
+  /// No description provided for @messageRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Write something here'**
+  String get messageRequired;
+
+  /// No description provided for @messageReplyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Write to the club office'**
+  String get messageReplyHint;
+
+  /// No description provided for @messageFromClub.
+  ///
+  /// In en, this message translates to:
+  /// **'Club office'**
+  String get messageFromClub;
+
+  /// No description provided for @messageFromYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get messageFromYou;
+
+  /// No description provided for @messageClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'The club office has marked this as dealt with. Write again to reopen it.'**
+  String get messageClosed;
+
+  /// No description provided for @messageNewAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'New answer: {preview}'**
+  String messageNewAnswer(String preview);
+
+  /// No description provided for @writeToClub.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the club a message'**
+  String get writeToClub;
+
+  /// No description provided for @writeToClubDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Answered here in the app and by email'**
+  String get writeToClubDetail;
 }
 
 class _AppLocalizationsDelegate
