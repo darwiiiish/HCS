@@ -227,7 +227,9 @@ export class AppConfig implements OnModuleInit {
 
   /** [key] as a number; [fallback] when unset (checked in onModuleInit). */
   private number(key: string, fallback: number): number {
-    return Number(this.config.get(key) ?? fallback);
+    // Compose passes an unset "${KEY:-}" through as "": that is unset too.
+    const value = this.config.get<string | number>(key);
+    return Number(value === undefined || value === '' ? fallback : value);
   }
 
   /** "true" or "false" when [key] is set; else on outside production. */
