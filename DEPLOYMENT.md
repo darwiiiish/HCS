@@ -205,11 +205,17 @@ Build it against the server's names:
 ```bash
 flutter build appbundle --release \
   --dart-define=API_BASE_URL=https://api.club.com \
-  --dart-define=MEDIA_BASE_URL=https://live.club.com
+  --dart-define=MEDIA_BASE_URL=https://live.club.com \
+  --dart-define=CLUB_EMAIL=HCS@horsecaresolutions.com
 flutter build ipa --release \
   --dart-define=API_BASE_URL=https://api.club.com \
-  --dart-define=MEDIA_BASE_URL=https://live.club.com
+  --dart-define=MEDIA_BASE_URL=https://live.club.com \
+  --dart-define=CLUB_EMAIL=HCS@horsecaresolutions.com
 ```
+
+`CLUB_EMAIL` is the address the app's "Email the club office" button
+opens. Members can also write from the app itself (menu → Messages); that
+works without it.
 
 Upload the `.aab` to Google Play and the `.ipa` to App Store Connect.
 Members sign in with the email and password from step 7.
@@ -261,3 +267,16 @@ first: `docker compose restart backup` writes one immediately.
 
 Worth adding: an outside uptime check (e.g. UptimeRobot, free) on
 `https://api.club.com/health`, so someone is told when the site is down.
+
+## 12. Email: HCS@horsecaresolutions.com and the Inbox
+
+The admin website's **Inbox** collects everyone who contacts HCS: the
+landing page's contact form, members writing from the app (menu →
+**Messages**), and anyone emailing **HCS@horsecaresolutions.com**. Admins
+answer there, and each answer is emailed from that address.
+
+Amazon SES sends and receives the email. Until it is set up nothing breaks:
+the form and the app still reach the Inbox, and the API logs who it would
+have emailed. To switch it on, follow **[EMAIL_SETUP.md](EMAIL_SETUP.md)**
+step by step (DNS records, S3, SNS, the receiving rule, the server's
+access, `.env`, and the checks to run).
