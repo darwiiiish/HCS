@@ -1,6 +1,6 @@
 import { Role } from '@prisma/client';
 import { OutgoingEmail, MailTransport, PermanentSendError, SentEmail } from '../src/messages/mail-transport';
-import { bearer, createUser, Harness, login, startApp } from './harness';
+import { bearer, connect, createUser, Harness, login, next, startApp } from './harness';
 
 const TOKEN = 'test-webhook-token-0123456789abcdef';
 
@@ -320,59 +320,92 @@ describe('the Inbox', () => {
     });
   });
 
-  describe('members, from the app', () => {
+  describe("members' support chat, from the app", () => {
     let conversationId: string;
+    const chat = (token: string) => h.http().get('/me/support').set(bearer(token));
+    const write = (token: string, message: string) =>
+      h.http().post('/me/support').set(bearer(token)).send({ message });
 
-    it('lets a member write to the club', async () => {
-      const res = await h
-        .http()
-        .post('/me/messages')
-        .set(bearer(alice.token))
-        .send({ subject: 'Farrier', message: 'When is the farrier coming?' })
-        .expect(201);
-      conversationId = res.body.id;
+    it('starts a conversation in the Inbox, answered at once that it arrived', async () => {
+      const res = await write(alice.token, 'When is the farrier coming?').expect(201);
       expect(res.body.messages).toEqual([
-        expect.objectContaining({ fromClub: false, text: 'When is the farrier coming?' }),
+        expect.objectContaining({ fromSupport: false, text: 'When is the farrier coming?' }),
+        expect.objectContaining({ fromSupport: true, text: expect.stringContaining('as soon as possible') }),
       ]);
 
       const list = await asAdmin.get('/admin/conversations?source=app').expect(200);
-      expect(list.body[0]).toMatchObject({ contactEmail: 'alice@club.test', member: { id: alice.id } });
+      expect(list.body[0]).toMatchObject({
+        subject: 'Support chat',
+        contactEmail: 'alice@club.test',
+        member: { id: alice.id },
+        unread: true,
+        preview: 'When is the farrier coming?',
+      });
+      conversationId = list.body[0].id;
     });
 
-    it('shows the reply in the app and emails it too', async () => {
+    it('adds what the member writes next to the same conversation, without answering again', async () => {
+      const res = await write(alice.token, 'In the morning, if possible.').expect(201);
+      expect(res.body.messages.map((m: { fromSupport: boolean }) => m.fromSupport)).toEqual([false, true, false]);
+      expect((await asAdmin.get('/admin/conversations?source=app').expect(200)).body).toHaveLength(1);
+    });
+
+    it('answers in the app and emails nothing', async () => {
+      const before = mail.sent.length;
       await asAdmin.post(`/admin/conversations/${conversationId}/reply`, { message: 'Thursday morning.' }).expect(201);
       await settled();
-      const sent = mail.sent.at(-1)!;
-      expect(sent).toMatchObject({ to: 'alice@club.test', subject: 'Re: Farrier' });
-      expect(sent.text).toContain('HCS app');
+      expect(mail.sent).toHaveLength(before);
+      expect(await h.prisma.outboxJob.count({ where: { message: { conversationId } } })).toBe(0);
 
-      const mine = await h.http().get('/me/messages').set(bearer(alice.token)).expect(200);
-      expect(mine.body[0]).toMatchObject({ id: conversationId, unread: true, preview: 'Thursday morning.' });
+      let thread = await asAdmin.get(`/admin/conversations/${conversationId}`).expect(200);
+      expect(thread.body).toMatchObject({ seenByMember: false });
+      expect(thread.body.messages.at(-1)).toMatchObject({ deliveryStatus: 'delivered', author: { fullName: expect.any(String) } });
 
-      const thread = await h.http().get(`/me/messages/${conversationId}`).set(bearer(alice.token)).expect(200);
-      expect(thread.body.messages.map((m: { fromClub: boolean }) => m.fromClub)).toEqual([false, true]);
-      const after = await h.http().get('/me/messages').set(bearer(alice.token)).expect(200);
-      expect(after.body[0].unread).toBe(false);
+      const mine = await chat(alice.token).expect(200);
+      expect(mine.body.messages.at(-1)).toMatchObject({ fromSupport: true, text: 'Thursday morning.' });
+      thread = await asAdmin.get(`/admin/conversations/${conversationId}`).expect(200);
+      expect(thread.body.seenByMember).toBe(true);
     });
 
-    it('reopens a closed conversation when the member writes again', async () => {
+    it('starts a new conversation once support has closed the last one, keeping one chat', async () => {
       await asAdmin.patch(`/admin/conversations/${conversationId}`, { status: 'closed' }).expect(200);
-      await h
-        .http()
-        .post(`/me/messages/${conversationId}`)
-        .set(bearer(alice.token))
-        .send({ message: 'Thanks!' })
-        .expect(201);
-      const thread = await asAdmin.get(`/admin/conversations/${conversationId}`).expect(200);
-      expect(thread.body.status).toBe('open');
+      const res = await write(alice.token, 'One more thing.').expect(201);
+      expect(res.body.messages.map((m: { text: string }) => m.text).slice(-2)).toEqual([
+        'One more thing.',
+        expect.stringContaining('received your message'),
+      ]);
+      expect(res.body.messages).toHaveLength(6);
+
+      const list = await asAdmin.get('/admin/conversations?source=app&status=open').expect(200);
+      expect(list.body).toHaveLength(1);
+      expect(list.body[0].id).not.toBe(conversationId);
     });
 
-    it("keeps each member to their own conversations, and out of the Inbox", async () => {
-      await h.http().get(`/me/messages/${conversationId}`).set(bearer(bob)).expect(404);
-      await h.http().post(`/me/messages/${conversationId}`).set(bearer(bob)).send({ message: 'hi' }).expect(404);
-      expect((await h.http().get('/me/messages').set(bearer(bob)).expect(200)).body).toEqual([]);
+    it('tells each side when the other is typing', async () => {
+      const member = await connect(h.url, alice.token);
+      const staff = await connect(h.url, admin);
+      try {
+        const open = (await asAdmin.get('/admin/conversations?source=app&status=open').expect(200)).body[0].id;
+        const seen = next(staff, 'conversation.typing');
+        await h.http().post('/me/support/typing').set(bearer(alice.token)).expect(204);
+        expect(await seen).toEqual({ conversationId: open });
+
+        const typing = next(member, 'support.typing');
+        await asAdmin.post(`/admin/conversations/${open}/typing`, {}).expect(204);
+        await typing;
+      } finally {
+        member.close();
+        staff.close();
+      }
+    });
+
+    it("keeps each member to their own chat, and out of the Inbox", async () => {
+      expect((await chat(bob).expect(200)).body).toEqual({ messages: [] });
+      await h.http().post('/me/support/typing').set(bearer(bob)).expect(204);
+      await h.http().post(`/admin/conversations/${conversationId}/typing`).set(bearer(alice.token)).expect(403);
       await h.http().get('/admin/conversations').set(bearer(alice.token)).expect(403);
-      await h.http().get('/me/messages').expect(401);
+      await h.http().get('/me/support').expect(401);
+      await write(alice.token, '   ').expect(400);
     });
   });
 

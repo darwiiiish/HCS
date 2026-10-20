@@ -1,9 +1,42 @@
 'use client';
 
 import { useQueryClient } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
 import { API_URL, tokens } from './api';
+
+/** `conversation.typing` from the socket: a CustomEvent per ping, detail the id. */
+const typing = new EventTarget();
+
+/** How long a member counts as typing after their last ping (sent every 3 s). */
+const TYPING_SHOWS_MS = 6_000;
+
+/**
+ * Whether the member is writing in conversation [id] right now. It clears
+ * a few seconds after they stop, or as soon as [lastMessageAt] moves (their
+ * message arrived).
+ */
+export function useMemberTyping(id: string, lastMessageAt: string | undefined): boolean {
+  const [until, setUntil] = useState(0);
+
+  useEffect(() => {
+    const onTyping = (event: Event) => {
+      if ((event as CustomEvent<string>).detail === id) setUntil(Date.now() + TYPING_SHOWS_MS);
+    };
+    typing.addEventListener('typing', onTyping);
+    return () => typing.removeEventListener('typing', onTyping);
+  }, [id]);
+
+  useEffect(() => setUntil(0), [lastMessageAt]);
+
+  useEffect(() => {
+    if (!until) return;
+    const timer = setTimeout(() => setUntil(0), until - Date.now());
+    return () => clearTimeout(timer);
+  }, [until]);
+
+  return until > 0;
+}
 
 /**
  * Keeps every open admin page current: the API tells admins over Socket.IO
@@ -37,6 +70,9 @@ export function RealtimeSync() {
     });
     socket.on('report.updated', ({ horseId }: { horseId: string }) =>
       refresh('horse', horseId, 'reports'),
+    );
+    socket.on('conversation.typing', ({ conversationId }: { conversationId: string }) =>
+      typing.dispatchEvent(new CustomEvent('typing', { detail: conversationId })),
     );
     // The server drops a socket whose token has expired; refresh and rejoin.
     socket.on('disconnect', async (reason) => {

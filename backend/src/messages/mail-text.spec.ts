@@ -1,4 +1,4 @@
-import { acknowledgement, replyEmail } from './mail-templates';
+import { acknowledgement, replyEmail, supportReceived } from './mail-templates';
 import {
   messageIdsIn,
   normaliseSubject,
@@ -92,12 +92,16 @@ describe('the club’s emails', () => {
     expect(acknowledgement('ar', 'سارة', 'حجز', 'هل يوجد مكان؟', 'HCS').text).toContain('مرحبًا سارة');
   });
 
-  it('quotes what a reply answers, and tells members about the app', () => {
-    const text = replyEmail('Yes, Tuesday.', 'HCS', { name: 'Sara', at: new Date(0), text: 'When?' }, true);
+  it('quotes what a reply answers', () => {
+    const text = replyEmail('Yes, Tuesday.', 'HCS', { name: 'Sara', at: new Date(0), text: 'When?' });
     expect(text).toMatch(/^Yes, Tuesday\.\n\n— HCS/);
-    expect(text).toContain('HCS app');
     expect(text).toContain('Sara wrote:\n> When?');
-    expect(replyEmail('Yes.', 'HCS', null, false)).toBe('Yes.\n\n— HCS');
+    expect(replyEmail('Yes.', 'HCS', null)).toBe('Yes.\n\n— HCS');
+  });
+
+  it('says in the member’s language that their support message arrived', () => {
+    expect(supportReceived('en')).toContain('as soon as possible');
+    expect(supportReceived('ar')).toContain('دعم HCS');
   });
 });
 

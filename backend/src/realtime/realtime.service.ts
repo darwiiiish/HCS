@@ -60,6 +60,16 @@ export class RealtimeService {
     this.toUser(userId, RealtimeEvent.messagesChanged, {});
   }
 
+  /** An admin is writing an answer in the member's support chat. */
+  supportTyping(userId: string): void {
+    this.toUser(userId, RealtimeEvent.supportTyping, {});
+  }
+
+  /** The member is writing in [conversationId], for every admin to see. */
+  conversationTyping(conversationId: string): void {
+    this.toAdmins(RealtimeEvent.conversationTyping, { conversationId });
+  }
+
   adminChanged(entity: AdminEntity): void {
     this.toAdmins(RealtimeEvent.adminChanged, { entity });
   }

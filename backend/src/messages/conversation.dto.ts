@@ -62,22 +62,7 @@ export class ContactDto {
   language?: Language;
 }
 
-/** A member starting a conversation from the app. */
-export class NewMemberMessageDto {
-  @Transform(trim)
-  @IsString()
-  @MinLength(1)
-  @MaxLength(200)
-  subject: string;
-
-  @Transform(trim)
-  @IsString()
-  @MinLength(1)
-  @MaxLength(MAX_MESSAGE_LENGTH)
-  message: string;
-}
-
-/** A member writing again in one of their conversations. */
+/** A member writing in their support chat. */
 export class MemberMessageDto {
   @Transform(trim)
   @IsString()
@@ -141,6 +126,11 @@ export interface ConversationSummaryDto {
   createdAt: Date;
   /** Set when the person is a member of the club. */
   member: { id: string; fullName: string } | null;
+  /**
+   * A member's support chat from the app: whether they have read the latest
+   * answer in it. Null for conversations answered by email.
+   */
+  seenByMember: boolean | null;
   /** The start of the latest message. */
   preview: string;
 }
@@ -166,16 +156,12 @@ export interface ConversationDto extends ConversationSummaryDto {
   messages: MessageDto[];
 }
 
-/** A member's own conversation, as the app shows it. */
-export interface MemberConversationDto {
-  id: string;
-  subject: string;
-  status: ConversationStatus;
-  /** The club has replied since the member last opened it. */
-  unread: boolean;
-  lastMessageAt: Date;
-  preview: string;
-  messages?: { id: string; fromClub: boolean; text: string; createdAt: Date }[];
+/**
+ * The member's chat with HCS support, as the app shows it: every
+ * conversation they started from the app, as one thread, oldest first.
+ */
+export interface SupportChatDto {
+  messages: { id: string; fromSupport: boolean; text: string; createdAt: Date }[];
 }
 
 const PREVIEW_LENGTH = 140;

@@ -1,39 +1,32 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Post } from '@nestjs/common';
 import { AuthUser } from '../core/auth-user';
 import { CurrentUser } from '../core/decorators';
-import { MemberMessageDto, NewMemberMessageDto } from './conversation.dto';
+import { MemberMessageDto } from './conversation.dto';
 import { ConversationsService } from './conversations.service';
 
 /**
- * The member's conversations with the club, from the app. Only ever the
- * caller's own; the club's replies are emailed to them too.
+ * The member's chat with HCS support, from the app: one thread, answered
+ * in the app by the admins in the Inbox. Never emailed.
  */
-@Controller('me/messages')
+@Controller('me/support')
 export class MeMessagesController {
   constructor(private readonly conversations: ConversationsService) {}
 
+  /** The whole chat; reading it marks support's answers read. */
   @Get()
-  list(@CurrentUser() user: AuthUser) {
-    return this.conversations.listForMember(user);
+  chat(@CurrentUser() user: AuthUser) {
+    return this.conversations.supportChat(user);
   }
 
   @Post()
-  start(@CurrentUser() user: AuthUser, @Body() body: NewMemberMessageDto) {
-    return this.conversations.startForMember(user, body);
+  write(@CurrentUser() user: AuthUser, @Body() body: MemberMessageDto) {
+    return this.conversations.writeToSupport(user, body.message);
   }
 
-  /** The whole conversation; reading it marks the club's replies read. */
-  @Get(':id')
-  get(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
-    return this.conversations.getForMember(user, id);
-  }
-
-  @Post(':id')
-  add(
-    @CurrentUser() user: AuthUser,
-    @Param('id', ParseUUIDPipe) id: string,
-    @Body() body: MemberMessageDto,
-  ) {
-    return this.conversations.addFromMember(user, id, body.message);
+  /** The member is writing: sent every few seconds while they type. */
+  @Post('typing')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  typing(@CurrentUser() user: AuthUser) {
+    return this.conversations.memberTyping(user);
   }
 }

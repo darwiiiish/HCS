@@ -1,7 +1,21 @@
 import { Language } from '@prisma/client';
 import { replySubject } from './mail-text';
 
-/** The words of the club's emails, in plain text. */
+/** The words of the club's emails, in plain text, and of its support chat. */
+
+const SUPPORT_RECEIVED: Record<Language, string> = {
+  en: 'Thank you for contacting HCS support. We have received your message and will respond to you as soon as possible.',
+  ar: 'شكرًا لتواصلك مع دعم HCS. لقد استلمنا رسالتك وسنرد عليك في أقرب وقت ممكن.',
+  he: 'תודה שפנית לתמיכה של HCS. קיבלנו את הודעתך ונשיב לך בהקדם האפשרי.',
+};
+
+/**
+ * "We got your message", posted in the member's support chat in their
+ * language when they start a new conversation from the app.
+ */
+export function supportReceived(language: Language): string {
+  return SUPPORT_RECEIVED[language];
+}
 
 const ACKNOWLEDGEMENTS: Record<Language, (name: string) => string> = {
   en: (name) =>
@@ -40,10 +54,8 @@ export function replyEmail(
   reply: string,
   signature: string,
   answering: { name: string; at: Date; text: string } | null,
-  inApp: boolean,
 ): string {
   const parts = [reply, `— ${signature}`];
-  if (inApp) parts.push('You can also read and answer this in the HCS app.');
   if (answering) {
     parts.push(`On ${answering.at.toUTCString()}, ${answering.name} wrote:\n${quote(answering.text)}`);
   }

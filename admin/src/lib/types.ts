@@ -205,6 +205,11 @@ export interface ConversationSummary {
   createdAt: string;
   /** Set when the person is a member of the club. */
   member: { id: string; fullName: string } | null;
+  /**
+   * A member's support chat from the app: whether they have read the latest
+   * answer. Null for conversations answered by email.
+   */
+  seenByMember: boolean | null;
   preview: string;
 }
 
@@ -230,6 +235,6 @@ export interface Conversation extends ConversationSummary {
 
 export const SOURCE_LABELS: Record<ConversationSource, string> = {
   form: 'Form',
-  app: 'App',
+  app: 'App chat',
   email: 'Email',
 };

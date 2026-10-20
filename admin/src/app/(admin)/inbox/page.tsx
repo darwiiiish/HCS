@@ -31,7 +31,7 @@ export default function InboxPage() {
     <>
       <PageHeader
         title="Inbox"
-        subtitle="Everyone who contacted the club: the website's form, the app, and email to the club's address. Replies are emailed from it."
+        subtitle="Everyone who contacted the club: the website's form, email to the club's address, and members' support chats from the app. Chats are answered in the app; everything else by email."
       />
       <div className="mb-4 flex flex-wrap gap-2">
         <Input
@@ -58,7 +58,7 @@ export default function InboxPage() {
         >
           <option value="">From anywhere</option>
           <option value="form">Website form</option>
-          <option value="app">The app</option>
+          <option value="app">App support chat</option>
           <option value="email">Email</option>
         </Select>
       </div>
