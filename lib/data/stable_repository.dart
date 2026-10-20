@@ -43,6 +43,10 @@ abstract interface class StableRepository {
   /// in place of any they put before; null takes it off.
   Future<SupportChat> reactInSupport(String messageId, String? emoji);
 
+  /// How many of support's answers the member has not read yet, and the
+  /// newest. Reading this marks nothing read.
+  Future<SupportUnread> supportUnread();
+
   /// Tells HCS support the member is writing; sent every few seconds while
   /// they type. Best effort: a failure is not worth telling them about.
   Future<void> typingToSupport();

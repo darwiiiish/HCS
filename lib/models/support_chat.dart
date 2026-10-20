@@ -133,6 +133,27 @@ class SupportQuote {
   final String text;
 }
 
+/// Support's answers the member has not read: how many, for the red
+/// counters, and the newest, for the phone's notification.
+class SupportUnread {
+  const SupportUnread({required this.count, this.latestId, this.latestText});
+
+  factory SupportUnread.fromJson(Map<String, dynamic> json) {
+    final latest = json['latest'] as Map<String, dynamic>?;
+    return SupportUnread(
+      count: json['count'] as int,
+      latestId: latest?['id'] as String?,
+      latestText: latest?['text'] as String?,
+    );
+  }
+
+  static const none = SupportUnread(count: 0);
+
+  final int count;
+  final String? latestId;
+  final String? latestText;
+}
+
 /// The emoji a message can take, in the order the picker shows them. The
 /// API accepts these and no others.
 const supportReactions = ['👍', '❤️', '😂', '😮', '😢', '🙏'];

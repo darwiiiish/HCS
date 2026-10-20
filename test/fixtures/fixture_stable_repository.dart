@@ -78,9 +78,28 @@ class FixtureStableRepository implements StableRepository {
   /// than being answered automatically, as the API does.
   bool _supportOpen = false;
 
+  /// How much of [support] the member has read: all of it when they last
+  /// opened the chat, as the API counts.
+  int _supportRead = 0;
+
   @override
-  Future<SupportChat> supportChat() async =>
-      SupportChat(messages: List.of(support));
+  Future<SupportChat> supportChat() async {
+    _supportRead = support.length;
+    return SupportChat(messages: List.of(support));
+  }
+
+  @override
+  Future<SupportUnread> supportUnread() async {
+    final unread = support
+        .skip(_supportRead)
+        .where((m) => m.fromSupport)
+        .toList();
+    return SupportUnread(
+      count: unread.length,
+      latestId: unread.lastOrNull?.id,
+      latestText: unread.lastOrNull?.text,
+    );
+  }
 
   /// Set to make the next write to support fail, as with no signal.
   bool failNextWrite = false;

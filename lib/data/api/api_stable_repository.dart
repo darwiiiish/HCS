@@ -88,6 +88,11 @@ class ApiStableRepository implements StableRepository {
       );
 
   @override
+  Future<SupportUnread> supportUnread() async => SupportUnread.fromJson(
+    await _api.get<Map<String, dynamic>>('/me/support/unread'),
+  );
+
+  @override
   Future<void> typingToSupport() async {
     try {
       await _api.post<void>('/me/support/typing');

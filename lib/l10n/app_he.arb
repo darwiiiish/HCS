@@ -327,5 +327,7 @@
   "supportStatusDelivered": "נמסרה",
   "supportStatusSeen": "נקראה",
   "supportStatusFailed": "לא נשלחה. הקישו לניסיון חוזר.",
-  "supportReactWith": "תגובה עם {emoji}"
+  "supportReactWith": "תגובה עם {emoji}",
+  "supportChannel": "הודעות מתמיכת HCS",
+  "supportUnread": "{count, plural, =1{הודעה אחת שלא נקראה מתמיכת HCS} other{{count} הודעות שלא נקראו מתמיכת HCS}}"
 }

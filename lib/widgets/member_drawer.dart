@@ -17,6 +17,7 @@ import '../theme/type_face.dart';
 import 'appearance_sheet.dart';
 import 'club_contact_sheet.dart';
 import 'language_sheet.dart';
+import 'support_badge.dart';
 
 /// The menu behind the hamburger at the top left of the stable, the
 /// dashboard and the reports: who is signed in, their profile, the Academy's
@@ -210,6 +211,7 @@ class MemberDrawer extends StatelessWidget {
               child: _DrawerItem(
                 icon: Icons.support_agent_outlined,
                 label: l.drawerSupport,
+                trailing: const SupportCount(),
                 onTap: () => _openSupport(context),
               ),
             ),
@@ -367,6 +369,7 @@ class _DrawerItem extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.detail,
+    this.trailing,
   });
 
   final IconData icon;
@@ -375,6 +378,9 @@ class _DrawerItem extends StatelessWidget {
 
   /// A current setting, at the far end of the row.
   final String? detail;
+
+  /// Anything else at the far end of the row, in place of [detail].
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -391,7 +397,7 @@ class _DrawerItem extends StatelessWidget {
         ),
       ),
       trailing: detail == null
-          ? null
+          ? trailing
           : Text(
               detail!,
               style: TextStyle(

@@ -6,6 +6,7 @@ import '../../theme/app_colors.dart';
 import '../../l10n/labels.dart';
 import '../../widgets/round_icon_button.dart';
 import 'reports_text.dart';
+import '../../widgets/support_badge.dart';
 
 /// The member menu on the left, whose reports these are in the middle (the
 /// horse from its stall camera and its name), and the calendar on the right.
@@ -33,10 +34,13 @@ class ReportsHeader extends StatelessWidget {
       ),
       child: Row(
         children: [
-          RoundIconButton(
-            icon: Icons.menu,
-            label: context.l10n.menu,
-            onTap: () => Scaffold.of(context).openDrawer(),
+          // With a red count of support's unread answers.
+          SupportBadge(
+            child: RoundIconButton(
+              icon: Icons.menu,
+              label: context.l10n.menu,
+              onTap: () => Scaffold.of(context).openDrawer(),
+            ),
           ),
           const SizedBox(width: 10),
           Expanded(

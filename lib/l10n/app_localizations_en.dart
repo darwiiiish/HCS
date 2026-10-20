@@ -1100,4 +1100,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String supportReactWith(String emoji) {
     return 'React with $emoji';
   }
+
+  @override
+  String get supportChannel => 'Messages from HCS Support';
+
+  @override
+  String supportUnread(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count unread messages from HCS Support',
+      one: '1 unread message from HCS Support',
+    );
+    return '$_temp0';
+  }
 }

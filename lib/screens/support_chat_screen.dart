@@ -8,6 +8,7 @@ import '../data/stable_repository.dart';
 import '../data/stable_update.dart';
 import '../l10n/labels.dart';
 import '../models/support_chat.dart';
+import '../services/support_inbox.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_fonts.dart';
 import '../theme/type_face.dart';
@@ -95,6 +96,9 @@ class _SupportChatScreenState extends State<SupportChatScreen>
   @override
   bool isStale(StableUpdate update) => update.touchesMessages;
 
+  /// Told while this is open, so the counters and notifications hold off.
+  SupportInbox? _inbox;
+
   @override
   void initState() {
     super.initState();
@@ -102,7 +106,15 @@ class _SupportChatScreenState extends State<SupportChatScreen>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_inbox != null) return;
+    _inbox = SupportInboxScope.read(context)?..chatOpened();
+  }
+
+  @override
   void dispose() {
+    _inbox?.chatClosed();
     _typing.cancel();
     _typingEnds?.cancel();
     _litEnds?.cancel();

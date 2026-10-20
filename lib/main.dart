@@ -17,6 +17,8 @@ import 'services/app_preferences.dart';
 import 'services/app_tour.dart';
 import 'services/auth_scope.dart';
 import 'services/language_controller.dart';
+import 'services/support_alerts.dart';
+import 'services/support_inbox.dart';
 import 'services/theme_controller.dart';
 import 'theme/app_colors.dart';
 import 'theme/app_theme.dart';
@@ -71,6 +73,7 @@ class MyApp extends StatefulWidget {
     required this.router,
     this.initialLanguage = AppLanguage.english,
     this.initialThemeMode = ThemeMode.dark,
+    this.supportAlerts,
   });
 
   /// Builds every page, and the services they run on.
@@ -81,6 +84,10 @@ class MyApp extends StatefulWidget {
 
   /// Light, dark or the phone's own, as last picked on this phone.
   final ThemeMode initialThemeMode;
+
+  /// The phone's notifications for support's answers; the phone's own
+  /// unless a test gives others.
+  final SupportAlerts? supportAlerts;
 
   @override
   State<MyApp> createState() => _MyAppState();
@@ -101,9 +108,20 @@ class _MyAppState extends State<MyApp> {
   /// The Academy's guided tour, which carries on from page to page.
   final _tour = AppTour();
 
+  /// Support's unread answers: the red counters, and a notification when a
+  /// new one arrives. Tapping the notification opens the chat.
+  late final SupportInbox _support = SupportInbox(
+    repository: widget.router.repository,
+    auth: widget.router.authService,
+    alerts: widget.supportAlerts ?? PhoneSupportAlerts(),
+    strings: () => lookupAppLocalizations(_languages.locale),
+    openChat: () => _navigator.currentState?.openSupport(),
+  );
+
   @override
   void initState() {
     super.initState();
+    _support.start();
     _sessionEnded = widget.router.authService.sessionEnded.listen(
       (_) => _onSessionEnded(),
     );
@@ -119,6 +137,7 @@ class _MyAppState extends State<MyApp> {
       ..removeListener(_rebuildAll)
       ..dispose();
     _tour.dispose();
+    _support.dispose();
     super.dispose();
   }
 
@@ -190,23 +209,26 @@ class _MyAppState extends State<MyApp> {
           controller: _themes,
           child: TourScope(
             tour: _tour,
-            child: MaterialApp(
-              onGenerateTitle: (context) =>
-                  AppLocalizations.of(context).appTitle,
-              navigatorKey: _navigator,
-              scaffoldMessengerKey: _messenger,
-              debugShowCheckedModeBanner: false,
-              theme: appTheme(_themes.palette),
-              // The app's own widgets change palette at once, so Material's
-              // follow them rather than fading across.
-              themeAnimationStyle: AnimationStyle.noAnimation,
-              locale: _languages.locale,
-              supportedLocales: AppLocalizations.supportedLocales,
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
-              builder: _appBuilder,
-              navigatorObservers: [routeVisibility],
-              home: widget.router.home(),
-              onGenerateRoute: widget.router.onGenerateRoute,
+            child: SupportInboxScope(
+              inbox: _support,
+              child: MaterialApp(
+                onGenerateTitle: (context) =>
+                    AppLocalizations.of(context).appTitle,
+                navigatorKey: _navigator,
+                scaffoldMessengerKey: _messenger,
+                debugShowCheckedModeBanner: false,
+                theme: appTheme(_themes.palette),
+                // The app's own widgets change palette at once, so Material's
+                // follow them rather than fading across.
+                themeAnimationStyle: AnimationStyle.noAnimation,
+                locale: _languages.locale,
+                supportedLocales: AppLocalizations.supportedLocales,
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                builder: _appBuilder,
+                navigatorObservers: [routeVisibility],
+                home: widget.router.home(),
+                onGenerateRoute: widget.router.onGenerateRoute,
+              ),
             ),
           ),
         ),
