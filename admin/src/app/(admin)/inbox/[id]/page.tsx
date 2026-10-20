@@ -17,7 +17,7 @@ import {
 import { api } from '@/lib/api';
 import { useApiMutation, useConversation } from '@/lib/queries';
 import { useMemberTyping } from '@/lib/realtime';
-import { DeliveryStatus, InboxMessage, SOURCE_LABELS } from '@/lib/types';
+import { DeliveryStatus, InboxMessage, REACTIONS, SOURCE_LABELS } from '@/lib/types';
 
 /** How often the member's app is told the admin is still typing. */
 const TYPING_PING_MS = 3_000;
@@ -28,15 +28,25 @@ export default function ConversationPage() {
   const queries = useQueryClient();
   const conversation = useConversation(id);
   const [reply, setReply] = useState('');
+  const [replyTo, setReplyTo] = useState<InboxMessage | null>(null);
   const memberTyping = useMemberTyping(id, conversation.data?.lastMessageAt);
   const lastPing = useRef(0);
+  const box = useRef<HTMLTextAreaElement>(null);
 
-  const send = useApiMutation<string>(
-    (message) => ({ path: `/admin/conversations/${id}/reply`, method: 'POST', body: { message } }),
+  const send = useApiMutation<{ message: string; replyToId?: string }>(
+    (body) => ({ path: `/admin/conversations/${id}/reply`, method: 'POST', body }),
     [['conversations']],
   );
   const update = useApiMutation<{ status: 'open' | 'closed' }>(
     (body) => ({ path: `/admin/conversations/${id}`, method: 'PATCH', body }),
+    [['conversations']],
+  );
+  const react = useApiMutation<{ messageId: string; emoji: string | null }>(
+    ({ messageId, emoji }) => ({
+      path: `/admin/conversations/${id}/messages/${messageId}/reaction`,
+      method: 'PUT',
+      body: { emoji },
+    }),
     [['conversations']],
   );
 
@@ -54,8 +64,9 @@ export default function ConversationPage() {
 
   // A member's support chat is answered in their app, where they see the
   // admin typing; everything else is answered by email.
-  const chat = c.seenByMember !== null;
-  const lastOutbound = c.messages.findLast((m) => m.direction === 'outbound')?.id;
+  const { chat } = c;
+  const memberReadAt = c.memberReadAt ? new Date(c.memberReadAt) : null;
+  const member = c.contactName || 'The member';
 
   const write = (text: string) => {
     setReply(text);
@@ -64,10 +75,23 @@ export default function ConversationPage() {
     void api(`/admin/conversations/${id}/typing`, { method: 'POST' }).catch(() => undefined);
   };
 
+  const answer = (message: InboxMessage) => {
+    setReplyTo(message);
+    box.current?.focus();
+  };
+
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (!reply.trim()) return;
-    send.mutate(reply.trim(), { onSuccess: () => setReply('') });
+    send.mutate(
+      { message: reply.trim(), replyToId: replyTo?.id },
+      {
+        onSuccess: () => {
+          setReply('');
+          setReplyTo(null);
+        },
+      },
+    );
   };
 
   return (
@@ -104,7 +128,7 @@ export default function ConversationPage() {
         {c.status === 'closed' && <Badge>Closed</Badge>}
         <span className="text-xs text-outline">Started {dateTime(c.createdAt)}</span>
       </div>
-      <ErrorText error={update.error} />
+      <ErrorText error={update.error ?? react.error} />
 
       <ol className="flex flex-col gap-4">
         {c.messages.map((message) => (
@@ -112,13 +136,28 @@ export default function ConversationPage() {
             key={message.id}
             message={message}
             from={c.contactName || c.contactEmail}
-            seen={chat ? message.id === lastOutbound && c.seenByMember === true : undefined}
+            member={member}
+            seen={
+              chat && message.direction === 'outbound'
+                ? !!memberReadAt && memberReadAt >= new Date(message.createdAt)
+                : undefined
+            }
+            onReply={chat ? () => answer(message) : undefined}
+            onReact={
+              chat
+                ? (emoji) =>
+                    react.mutate({
+                      messageId: message.id,
+                      emoji: message.reactions.support === emoji ? null : emoji,
+                    })
+                : undefined
+            }
           />
         ))}
       </ol>
       {memberTyping && (
         <p className="mt-4 animate-pulse text-sm text-muted" aria-live="polite">
-          {c.contactName || 'The member'} is typing…
+          {member} is typing…
         </p>
       )}
 
@@ -126,8 +165,29 @@ export default function ConversationPage() {
         <label htmlFor="reply" className="text-xs font-semibold uppercase tracking-wider text-muted">
           Reply
         </label>
+        {replyTo && (
+          <div className="flex items-start gap-3 rounded-xl border-l-4 border-gold bg-surface px-3 py-2 text-sm">
+            <div className="min-w-0 flex-1">
+              <p className="text-xs font-semibold text-gold">
+                Answering {replyTo.direction === 'outbound' ? 'HCS Support' : member}
+              </p>
+              <p className="truncate text-muted" dir="auto">
+                {replyTo.bodyText}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setReplyTo(null)}
+              className="text-muted hover:text-gold"
+              aria-label="Stop answering this message"
+            >
+              ✕
+            </button>
+          </div>
+        )}
         <Textarea
           id="reply"
+          ref={box}
           rows={6}
           value={reply}
           onChange={(e) => write(e.target.value)}
@@ -161,47 +221,121 @@ const STATUS: Record<DeliveryStatus, { label: string; tone: 'neutral' | 'gold' |
 };
 
 /**
- * One message. [seen] is set in a support chat, where answers go to the app
- * rather than by email: whether the member has read this one, for the
- * latest answer, and false for the others.
+ * One message. In a support chat, where answers go to the app rather than
+ * by email, [seen] says whether the member has read support's message, and
+ * [onReply] and [onReact] let the admin answer it or put an emoji on it.
  */
 function MessageBubble({
   message,
   from,
+  member,
   seen,
+  onReply,
+  onReact,
 }: {
   message: InboxMessage;
   from: string;
+  member: string;
   seen?: boolean;
+  onReply?: () => void;
+  onReact?: (emoji: string) => void;
 }) {
   const [full, setFull] = useState(false);
+  const [picking, setPicking] = useState(false);
   const outbound = message.direction === 'outbound';
-  const status =
-    seen === undefined
-      ? STATUS[message.deliveryStatus]
-      : seen
-        ? ({ label: 'Seen', tone: 'ok' } as const)
-        : ({ label: 'In the app', tone: 'gold' } as const);
+  const { reactions, replyTo } = message;
 
   return (
-    <li className={cx('flex flex-col gap-1', outbound ? 'items-end' : 'items-start')}>
+    <li className={cx('group flex flex-col gap-1', outbound ? 'items-end' : 'items-start')}>
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
         <span className="font-semibold text-on-surface">
           {outbound ? (message.author?.fullName ?? 'Automatic reply') : from}
         </span>
         <time dateTime={message.createdAt}>{dateTime(message.createdAt)}</time>
-        {outbound && <Badge tone={status.tone}>{status.label}</Badge>}
+        {outbound && seen === undefined && (
+          <Badge tone={STATUS[message.deliveryStatus].tone}>{STATUS[message.deliveryStatus].label}</Badge>
+        )}
+        {seen !== undefined && (
+          <span className={cx('font-semibold', seen ? 'text-sky-400' : 'text-muted')} title={seen ? 'Seen' : 'Sent'}>
+            {seen ? '✓✓ Seen' : '✓ Sent'}
+          </span>
+        )}
         {message.spam && <Badge tone="danger">Possible spam</Badge>}
       </div>
-      <div
-        className={cx(
-          'max-w-[min(42rem,100%)] whitespace-pre-wrap break-words rounded-2xl border px-4 py-3 text-sm leading-relaxed',
-          outbound ? 'border-gold/30 bg-gold/10' : 'border-surface-high bg-surface-low',
+      <div className="relative max-w-[min(42rem,100%)]">
+        <div
+          className={cx(
+            'whitespace-pre-wrap break-words rounded-2xl border px-4 py-3 text-sm leading-relaxed',
+            outbound ? 'border-gold/30 bg-gold/10' : 'border-surface-high bg-surface-low',
+          )}
+          dir="auto"
+        >
+          {replyTo && (
+            <div className="mb-2 rounded-lg border-l-4 border-gold bg-surface/70 px-3 py-1.5">
+              <p className="text-xs font-semibold text-gold">{replyTo.fromSupport ? 'HCS Support' : member}</p>
+              <p className="line-clamp-2 text-xs text-muted">{replyTo.text}</p>
+            </div>
+          )}
+          {full && message.fullText ? message.fullText : message.bodyText}
+        </div>
+        {(reactions.member || reactions.support) && (
+          <span
+            className={cx(
+              'absolute -bottom-3 flex gap-0.5 rounded-full border border-surface-high bg-surface-low px-1.5 text-sm',
+              outbound ? 'right-3' : 'left-3',
+            )}
+            title={[
+              reactions.member && `${member}: ${reactions.member}`,
+              reactions.support && `HCS Support: ${reactions.support}`,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          >
+            {reactions.member}
+            {reactions.support}
+          </span>
         )}
-        dir="auto"
-      >
-        {full && message.fullText ? message.fullText : message.bodyText}
       </div>
+      {(onReply || onReact) && (
+        <div
+          className={cx(
+            'flex items-center gap-2 text-xs text-muted transition-opacity',
+            reactions.member || reactions.support ? 'mt-3' : '',
+            picking ? 'opacity-100' : 'opacity-0 focus-within:opacity-100 group-hover:opacity-100',
+          )}
+        >
+          {onReply && (
+            <button onClick={onReply} className="hover:text-gold">
+              Reply
+            </button>
+          )}
+          {onReact &&
+            (picking ? (
+              <span className="flex gap-1 rounded-full border border-surface-high bg-surface-low px-2 py-0.5">
+                {REACTIONS.map((emoji) => (
+                  <button
+                    key={emoji}
+                    onClick={() => {
+                      onReact(emoji);
+                      setPicking(false);
+                    }}
+                    className={cx(
+                      'rounded-full px-0.5 text-base transition hover:scale-125',
+                      reactions.support === emoji && 'bg-gold/20',
+                    )}
+                    aria-label={`React ${emoji}`}
+                  >
+                    {emoji}
+                  </button>
+                ))}
+              </span>
+            ) : (
+              <button onClick={() => setPicking(true)} className="hover:text-gold">
+                React
+              </button>
+            ))}
+        </div>
+      )}
       {message.error && <p className="max-w-[42rem] text-xs text-danger">{message.error}</p>}
       {message.attachments.length > 0 && (
         <p className="text-xs text-muted">

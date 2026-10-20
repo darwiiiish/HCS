@@ -206,10 +206,12 @@ export interface ConversationSummary {
   /** Set when the person is a member of the club. */
   member: { id: string; fullName: string } | null;
   /**
-   * A member's support chat from the app: whether they have read the latest
-   * answer. Null for conversations answered by email.
+   * A member's support chat: when they last opened it, so support's messages
+   * from before then are seen. Null otherwise.
    */
-  seenByMember: boolean | null;
+  memberReadAt: string | null;
+  /** Answered in the member's app rather than by email. */
+  chat: boolean;
   preview: string;
 }
 
@@ -226,8 +228,15 @@ export interface InboxMessage {
   spam: boolean;
   /** The admin who wrote it; null for the club's automatic emails. */
   author: { id: string; fullName: string } | null;
+  /** Support chats: the earlier message this one answers. */
+  replyTo: { id: string; fromSupport: boolean; text: string } | null;
+  /** Support chats: the member's emoji on it, and support's. */
+  reactions: { member: string | null; support: string | null };
   createdAt: string;
 }
+
+/** The emoji a support chat message can take (the API's REACTIONS). */
+export const REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏'] as const;
 
 export interface Conversation extends ConversationSummary {
   messages: InboxMessage[];
