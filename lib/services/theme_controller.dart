@@ -7,7 +7,7 @@ import 'app_preferences.dart';
 ///
 /// The member picks it from the menu ([choose]), and this phone keeps it:
 /// unlike the language, it is a matter of the screen in their hand rather
-/// than of their membership, so the club is not told. [ThemeMode.system]
+/// than of their membership, so HCS is not told. [ThemeMode.system]
 /// follows the phone's own setting, and changes with it.
 ///
 /// It sets [AppColors.palette], which every screen draws from, and tells its

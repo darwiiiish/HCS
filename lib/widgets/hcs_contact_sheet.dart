@@ -2,16 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../config/club_contact.dart';
+import '../config/hcs_contact.dart';
 import '../l10n/labels.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_fonts.dart';
 
-/// Slides up a way to reach the club office: [title] and [message] say why
+/// Slides up a way to reach HCS: [title] and [message] say why
 /// the member would, and under them are a call and an email button for
-/// whichever of [ClubContact]'s details this build was given. With neither,
+/// whichever of [HcsContact]'s details this build was given. With neither,
 /// the message is all there is.
-Future<void> showClubContactSheet(
+Future<void> showHcsContactSheet(
   BuildContext context, {
   required String title,
   required String message,
@@ -23,7 +23,7 @@ Future<void> showClubContactSheet(
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
     barrierColor: AppColors.scrim,
-    builder: (_) => _ClubContactSheet(
+    builder: (_) => _HcsContactSheet(
       title: title,
       message: message,
       emailSubject: emailSubject,
@@ -54,8 +54,8 @@ Future<void> openExternal(BuildContext context, Uri uri) async {
   );
 }
 
-class _ClubContactSheet extends StatelessWidget {
-  const _ClubContactSheet({
+class _HcsContactSheet extends StatelessWidget {
+  const _HcsContactSheet({
     required this.title,
     required this.message,
     this.emailSubject,
@@ -67,8 +67,8 @@ class _ClubContactSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final phone = ClubContact.phoneUri;
-    final email = ClubContact.emailUri(subject: emailSubject);
+    final phone = HcsContact.phoneUri;
+    final email = HcsContact.emailUri(subject: emailSubject);
     void open(Uri uri) {
       Navigator.of(context).pop();
       openExternal(context, uri);
@@ -128,14 +128,14 @@ class _ClubContactSheet extends StatelessWidget {
                   _ContactAction(
                     icon: Icons.call_outlined,
                     label: context.l10n.callOffice,
-                    detail: ClubContact.phone,
+                    detail: HcsContact.phone,
                     onTap: () => open(phone),
                   ),
                 if (email != null)
                   _ContactAction(
                     icon: Icons.mail_outline,
                     label: context.l10n.emailOffice,
-                    detail: ClubContact.email,
+                    detail: HcsContact.email,
                     onTap: () => open(email),
                   ),
               ],

@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import '../../theme/app_colors.dart';
 import '../../l10n/labels.dart';
 import '../../theme/type_face.dart';
-import '../../widgets/club_contact_sheet.dart';
+import '../../widgets/hcs_contact_sheet.dart';
 import '../../widgets/tappable.dart';
 
 /// Size of the "HCS" lettering on a tall portrait screen.
@@ -147,7 +147,7 @@ class LoginWordmark extends StatelessWidget {
 }
 
 /// Bottom syndicate badge: "Request Access", which says how membership is
-/// arranged and how to reach the club about it.
+/// arranged and how to reach HCS about it.
 class RequestAccessPill extends StatelessWidget {
   const RequestAccessPill({super.key});
 
@@ -155,7 +155,7 @@ class RequestAccessPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return Tappable(
-      onTap: () => showClubContactSheet(
+      onTap: () => showHcsContactSheet(
         context,
         title: l.membershipTitle,
         message: l.membershipMessage,

@@ -13,8 +13,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appTitle => 'HCS';
 
   @override
-  String get signedOutByClub =>
-      'سجّل النادي خروجك. سجّل الدخول مرة أخرى للمتابعة.';
+  String get signedOutByHcs =>
+      'سجّلت HCS خروجك. سجّل الدخول مرة أخرى للمتابعة.';
 
   @override
   String get tryAgain => 'حاول مرة أخرى';
@@ -38,7 +38,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'البريد الإلكتروني وكلمة المرور لا يطابقان أي عضو.';
 
   @override
-  String get errorBadEmail => 'أدخل البريد الإلكتروني المسجّل لدى النادي.';
+  String get errorBadEmail => 'أدخل البريد الإلكتروني المسجّل لدى HCS.';
 
   @override
   String get errorTooManyAttempts =>
@@ -99,7 +99,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get forgotMessage =>
-      'يعيد مكتب النادي تعيين كلمات المرور. اطلب منهم كلمة جديدة، ثم سجّل الدخول بها هنا.';
+      'يعيد فريق HCS تعيين كلمات المرور. اطلب منهم كلمة جديدة، ثم سجّل الدخول بها هنا.';
 
   @override
   String get forgotEmailSubject => 'إعادة تعيين كلمة المرور';
@@ -108,20 +108,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get requestAccess => 'طلب العضوية';
 
   @override
-  String get membershipTitle => 'انضم إلى النادي';
+  String get membershipTitle => 'انضم إلى HCS';
 
   @override
   String get membershipMessage =>
-      'يرتّب سكرتير النادي العضويات. تواصل معهم وسيُنشئون حسابك ويعطونك بيانات الدخول.';
+      'يرتّب فريق HCS العضويات. تواصل معهم وسيُنشئون حسابك ويعطونك بيانات الدخول.';
 
   @override
   String get membershipEmailSubject => 'استفسار عن العضوية';
 
   @override
-  String get callOffice => 'اتصل بمكتب النادي';
+  String get callOffice => 'اتصل بـ HCS';
 
   @override
-  String get emailOffice => 'راسل مكتب النادي';
+  String get emailOffice => 'راسل HCS';
 
   @override
   String get drawerProfile => 'الملف الشخصي';
@@ -162,7 +162,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rolePrivateMember => 'عضو خاص';
 
   @override
-  String get roleClubAdmin => 'مسؤول النادي';
+  String get roleHcsAdmin => 'مسؤول HCS';
 
   @override
   String get memberFallbackName => 'عضو';
@@ -197,13 +197,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noHorsesInStable => 'لا توجد خيول في إسطبلك بعد.';
 
   @override
-  String get cantReachClub => 'تعذّر الوصول إلى النادي';
+  String get cantReachHcs => 'تعذّر الوصول إلى HCS';
 
   @override
   String get loadingHorses => 'جارٍ تحميل خيولك';
 
   @override
-  String get fetchingHorses => 'نجلب خيولك من النادي.';
+  String get fetchingHorses => 'نجلب خيولك من HCS.';
 
   @override
   String get emptyChip => 'فارغ';
@@ -213,7 +213,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noHorsesMessage =>
-      'الإسطبل مفروش وبانتظارها. ستظهر خيولك هنا فور أن يخصّصها النادي لك.';
+      'الإسطبل مفروش وبانتظارها. ستظهر خيولك هنا فور أن تخصّصها HCS لك.';
 
   @override
   String get soundOff => 'إيقاف الصوت';
@@ -877,7 +877,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tourBehaviourBody =>
-      'متى وقف حصانك أو استراح أو تمرّغ اليوم؛ والدائرة المضيئة هي ما يفعله الآن. وإن تمرّغ أكثر من المعتاد فالأمر يستحق كلمة مع النادي.';
+      'متى وقف حصانك أو استراح أو تمرّغ اليوم؛ والدائرة المضيئة هي ما يفعله الآن. وإن تمرّغ أكثر من المعتاد فالأمر يستحق كلمة مع فريق HCS.';
 
   @override
   String get tourReportsTabTitle => 'التقارير اليومية';
@@ -983,7 +983,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tourDrawerAppearanceBody => 'داكن، أو فاتح، أو حسب هاتفك.';
 
   @override
-  String get tourDrawerPrivacyBody => 'كيف يحافظ النادي على معلوماتك.';
+  String get tourDrawerPrivacyBody => 'كيف تحافظ HCS على معلوماتك.';
 
   @override
   String get tourDrawerLogOutBody =>

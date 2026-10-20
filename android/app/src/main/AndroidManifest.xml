@@ -46,8 +46,8 @@
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
         </intent>
-        <!-- The club contact sheet calls and emails the club office, and the
-             member menu opens its privacy policy (lib/config/club_contact.dart). -->
+        <!-- The contact sheet calls and emails HCS, and the
+             member menu opens its privacy policy (lib/config/hcs_contact.dart). -->
         <intent>
             <action android:name="android.intent.action.DIAL"/>
             <data android:scheme="tel"/>

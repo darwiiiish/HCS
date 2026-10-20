@@ -1,4 +1,4 @@
-/// Something that changed at the club, pushed to the app as it happens. Each
+/// Something that changed at HCS, pushed to the app as it happens. Each
 /// says what to read again, not what the new data is.
 sealed class StableUpdate {
   const StableUpdate();
@@ -43,7 +43,7 @@ class SupportTyping extends StableUpdate {
   const SupportTyping();
 }
 
-/// The connection to the club came back after a gap in which updates may
+/// The connection to HCS came back after a gap in which updates may
 /// have been missed: read everything on screen again.
 class Resynced extends StableUpdate {
   const Resynced();

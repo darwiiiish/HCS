@@ -1,6 +1,6 @@
 import 'app_language.dart';
 
-/// The member signed in to the stable, as the club's API knows them.
+/// The member signed in to the stable, as HCS's API knows them.
 class Member {
   const Member({
     required this.id,
@@ -34,12 +34,12 @@ class Member {
   final String id;
   final String email;
 
-  /// The name the club has on file; may be empty.
+  /// The name HCS has on file; may be empty.
   final String fullName;
 
   final MemberRole role;
 
-  /// The languages the club lets this member use the app in; never empty.
+  /// The languages HCS lets this member use the app in; never empty.
   final List<AppLanguage> languages;
 
   /// The one of [languages] the member last picked.

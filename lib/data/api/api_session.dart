@@ -36,10 +36,10 @@ class ApiSession {
   /// follows this to connect, re-authenticate and disconnect.
   Stream<String?> get accessTokens => _accessTokens.stream;
 
-  /// Fires when the club ended the session, not the member.
+  /// Fires when HCS ended the session, not the member.
   Stream<void> get ended => _ended.stream;
 
-  /// The member each session that opens belongs to, as the club sent them.
+  /// The member each session that opens belongs to, as HCS sent them.
   Stream<Member> get members => _members.stream;
 
   /// Takes up the session in a sign-in or refresh response.
@@ -55,7 +55,7 @@ class ApiSession {
   }
 
   /// Picks a remembered session back up, or returns null if there is none
-  /// or the club no longer accepts it.
+  /// or HCS no longer accepts it.
   Future<Member?> resume() async {
     final stored = await store.read();
     if (stored == null) return null;
@@ -72,7 +72,7 @@ class ApiSession {
         await close();
         return null;
       }
-      // Offline or the club unreachable: keep the token for next time, but
+      // Offline or HCS unreachable: keep the token for next time, but
       // there is no session to show yet.
       _refreshToken = null;
       rethrow;
@@ -80,7 +80,7 @@ class ApiSession {
   }
 
   /// Swaps the refresh token for a new pair. Concurrent callers share one
-  /// request. False when the club refused it, which ends the session.
+  /// request. False when HCS refused it, which ends the session.
   Future<bool> refresh() =>
       _refreshing ??= _refresh().whenComplete(() => _refreshing = null);
 
@@ -112,7 +112,7 @@ class ApiSession {
     if (wasOpen) _accessTokens.add(null);
   }
 
-  /// The club ended the session: forget it and say so.
+  /// HCS ended the session: forget it and say so.
   Future<void> end() async {
     if (!isOpen) return;
     await close();

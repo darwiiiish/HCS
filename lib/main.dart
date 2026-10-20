@@ -49,7 +49,7 @@ Future<void> main() async {
   final language = await AppPreferences.language() ?? AppLanguage.english;
   // And light or dark as last picked here; the stable's own dark until then.
   final themeMode = await AppPreferences.themeMode() ?? ThemeMode.dark;
-  // The club's API, at API_BASE_URL (see data/api/api_config.dart).
+  // HCS's API, at API_BASE_URL (see data/api/api_config.dart).
   final services = ApiServices();
   final router = AppRouter(
     repository: services.repository,
@@ -157,7 +157,7 @@ class _MyAppState extends State<MyApp> {
     (context as Element).visitChildren(rebuild);
   }
 
-  /// The club signed the member out (deactivated, password reset, or the
+  /// HCS signed the member out (deactivated, password reset, or the
   /// session ran out): back to the portal, wherever they were.
   void _onSessionEnded() {
     _tour.cancel();
@@ -168,7 +168,7 @@ class _MyAppState extends State<MyApp> {
       SnackBar(
         backgroundColor: AppColors.surfaceContainerHigh,
         content: Text(
-          AppLocalizations.of(context).signedOutByClub,
+          AppLocalizations.of(context).signedOutByHcs,
           style: TextStyle(color: AppColors.onSurfaceVariant),
         ),
       ),

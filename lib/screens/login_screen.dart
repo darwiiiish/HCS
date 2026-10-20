@@ -6,7 +6,7 @@ import '../navigation/app_routes.dart';
 import '../services/auth_service.dart';
 import '../theme/app_colors.dart';
 import '../l10n/labels.dart';
-import '../widgets/club_contact_sheet.dart';
+import '../widgets/hcs_contact_sheet.dart';
 import '../widgets/motion.dart';
 import 'login/login_visuals.dart';
 import 'login/portal_form.dart';
@@ -95,7 +95,7 @@ class _LoginPageState extends State<LoginPage>
   PortalState _portalState = PortalState.idle;
 
   /// What is wrong with each field, and with the sign-in as a whole (the
-  /// club refused it, or could not be reached); null when nothing is.
+  /// HCS refused it, or could not be reached); null when nothing is.
   String? _emailError;
   String? _passwordError;
   String? _formError;
@@ -134,7 +134,7 @@ class _LoginPageState extends State<LoginPage>
     super.dispose();
   }
 
-  /// Checks what can be checked before asking the club, and says what is
+  /// Checks what can be checked before asking HCS, and says what is
   /// wrong under the field it is wrong in. True when both fields will do.
   bool _validate() {
     final l = context.l10n;
@@ -184,11 +184,11 @@ class _LoginPageState extends State<LoginPage>
     Navigator.of(context).enterStable(member);
   }
 
-  /// Members are given their passwords by the club, so a lost one is reset
+  /// Members are given their passwords by HCS, so a lost one is reset
   /// there.
   void _onForgotPassword() {
     final l = context.l10n;
-    showClubContactSheet(
+    showHcsContactSheet(
       context,
       title: l.forgotTitle,
       message: l.forgotMessage,

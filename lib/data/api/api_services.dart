@@ -10,7 +10,7 @@ import 'api_stable_repository.dart';
 import 'realtime_client.dart';
 import 'token_store.dart';
 
-/// Everything the app needs from the club's API, wired together once.
+/// Everything the app needs from HCS's API, wired together once.
 class ApiServices {
   factory ApiServices({String? baseUrl, TokenStore? tokenStore}) {
     final url = baseUrl ?? apiBaseUrl();

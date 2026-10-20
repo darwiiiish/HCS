@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
-import '../config/club_contact.dart';
+import '../config/hcs_contact.dart';
 import '../l10n/labels.dart';
 import '../models/member.dart';
 import '../navigation/app_routes.dart';
@@ -15,7 +15,7 @@ import '../services/theme_controller.dart';
 import '../theme/app_colors.dart';
 import '../theme/type_face.dart';
 import 'appearance_sheet.dart';
-import 'club_contact_sheet.dart';
+import 'hcs_contact_sheet.dart';
 import 'language_sheet.dart';
 import 'support_badge.dart';
 
@@ -24,7 +24,7 @@ import 'support_badge.dart';
 /// guided tour of the app, the chat with HCS support, its privacy policy,
 /// the way out,
 /// and which version of the app this is. It switches the app between dark and light and, with more than
-/// one language allowed them by the club, between those.
+/// one language allowed them by HCS, between those.
 class MemberDrawer extends StatelessWidget {
   const MemberDrawer({super.key, required this.member, this.end = false});
 
@@ -215,7 +215,7 @@ class MemberDrawer extends StatelessWidget {
                 onTap: () => _openSupport(context),
               ),
             ),
-            if (ClubContact.privacyPolicyUri case final policy?)
+            if (HcsContact.privacyPolicyUri case final policy?)
               TourTarget(
                 stop: TourStop.drawerPrivacy,
                 child: _DrawerItem(
@@ -271,7 +271,7 @@ TextStyle _label() => TextStyle(
 );
 
 /// Which build of the app this is, at the foot of the menu, for telling the
-/// club when something is wrong.
+/// HCS when something is wrong.
 class _AppVersion extends StatelessWidget {
   const _AppVersion();
 

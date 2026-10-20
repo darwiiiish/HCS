@@ -106,11 +106,11 @@ abstract class AppLocalizations {
   /// **'HCS'**
   String get appTitle;
 
-  /// No description provided for @signedOutByClub.
+  /// No description provided for @signedOutByHcs.
   ///
   /// In en, this message translates to:
-  /// **'You have been signed out by the club. Sign in again to continue.'**
-  String get signedOutByClub;
+  /// **'HCS has signed you out. Sign in again to continue.'**
+  String get signedOutByHcs;
 
   /// No description provided for @tryAgain.
   ///
@@ -151,7 +151,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorBadEmail.
   ///
   /// In en, this message translates to:
-  /// **'Enter the email address the club has on file.'**
+  /// **'Enter the email address HCS has on file.'**
   String get errorBadEmail;
 
   /// No description provided for @errorTooManyAttempts.
@@ -265,7 +265,7 @@ abstract class AppLocalizations {
   /// No description provided for @forgotMessage.
   ///
   /// In en, this message translates to:
-  /// **'Passwords are reset by the club office. Ask them for a new one, then sign in with it here.'**
+  /// **'Passwords are reset by the HCS team. Ask them for a new one, then sign in with it here.'**
   String get forgotMessage;
 
   /// No description provided for @forgotEmailSubject.
@@ -289,7 +289,7 @@ abstract class AppLocalizations {
   /// No description provided for @membershipMessage.
   ///
   /// In en, this message translates to:
-  /// **'Membership is arranged by the club secretary. Get in touch and they will set up your account and give you your sign-in details.'**
+  /// **'Membership is arranged by the HCS team. Get in touch and they will set up your account and give you your sign-in details.'**
   String get membershipMessage;
 
   /// No description provided for @membershipEmailSubject.
@@ -301,13 +301,13 @@ abstract class AppLocalizations {
   /// No description provided for @callOffice.
   ///
   /// In en, this message translates to:
-  /// **'Call the club office'**
+  /// **'Call HCS'**
   String get callOffice;
 
   /// No description provided for @emailOffice.
   ///
   /// In en, this message translates to:
-  /// **'Email the club office'**
+  /// **'Email HCS'**
   String get emailOffice;
 
   /// No description provided for @drawerProfile.
@@ -382,11 +382,11 @@ abstract class AppLocalizations {
   /// **'Private member'**
   String get rolePrivateMember;
 
-  /// No description provided for @roleClubAdmin.
+  /// No description provided for @roleHcsAdmin.
   ///
   /// In en, this message translates to:
-  /// **'Club admin'**
-  String get roleClubAdmin;
+  /// **'HCS admin'**
+  String get roleHcsAdmin;
 
   /// No description provided for @memberFallbackName.
   ///
@@ -448,11 +448,11 @@ abstract class AppLocalizations {
   /// **'There are no horses in your stable yet.'**
   String get noHorsesInStable;
 
-  /// No description provided for @cantReachClub.
+  /// No description provided for @cantReachHcs.
   ///
   /// In en, this message translates to:
-  /// **'Can\'t reach the club'**
-  String get cantReachClub;
+  /// **'Can\'t reach HCS'**
+  String get cantReachHcs;
 
   /// No description provided for @loadingHorses.
   ///
@@ -463,7 +463,7 @@ abstract class AppLocalizations {
   /// No description provided for @fetchingHorses.
   ///
   /// In en, this message translates to:
-  /// **'Fetching your horses from the club.'**
+  /// **'Fetching your horses from HCS.'**
   String get fetchingHorses;
 
   /// No description provided for @emptyChip.
@@ -481,7 +481,7 @@ abstract class AppLocalizations {
   /// No description provided for @noHorsesMessage.
   ///
   /// In en, this message translates to:
-  /// **'The yard is bedded down and waiting. Your horses appear here as soon as the club assigns them to you.'**
+  /// **'The yard is bedded down and waiting. Your horses appear here as soon as HCS assigns them to you.'**
   String get noHorsesMessage;
 
   /// No description provided for @soundOff.
@@ -1549,7 +1549,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourBehaviourBody.
   ///
   /// In en, this message translates to:
-  /// **'When your horse stood, rested or rolled today; the lit circle is what it is doing now. More rolling than usual is worth a word with the club.'**
+  /// **'When your horse stood, rested or rolled today; the lit circle is what it is doing now. More rolling than usual is worth a word with the HCS team.'**
   String get tourBehaviourBody;
 
   /// No description provided for @tourReportsTabTitle.
@@ -1735,7 +1735,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourDrawerPrivacyBody.
   ///
   /// In en, this message translates to:
-  /// **'How the club looks after your information.'**
+  /// **'How HCS looks after your information.'**
   String get tourDrawerPrivacyBody;
 
   /// No description provided for @tourDrawerLogOutBody.

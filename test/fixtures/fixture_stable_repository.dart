@@ -14,14 +14,14 @@ import 'fixture_horses.dart';
 
 /// A stable that answers at once from the fixtures: [roster] (by default
 /// [kFixtureHorses]), and the same day and folio for every horse. Tests
-/// change [horses] and [push] updates to act as the club.
+/// change [horses] and [push] updates to act as HCS.
 class FixtureStableRepository implements StableRepository {
   FixtureStableRepository({
     this.roster = kFixtureHorses,
     DateTime Function()? today,
   }) : _today = today ?? DateTime.now;
 
-  /// The member's horses; change it as an admin at the club would, then
+  /// The member's horses; change it as an admin at HCS would, then
   /// [push] [HorsesChanged].
   List<Horse> roster;
   final DateTime Function() _today;
@@ -33,7 +33,7 @@ class FixtureStableRepository implements StableRepository {
   int folioReads = 0;
   int cameraReads = 0;
 
-  /// Acts as the club pushing [update].
+  /// Acts as HCS pushing [update].
   void push(StableUpdate update) => _updates.add(update);
 
   @override

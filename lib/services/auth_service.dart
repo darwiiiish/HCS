@@ -3,7 +3,7 @@ import '../models/member.dart';
 
 /// Signs a member in to the stable, keeps them signed in, and keeps the app's
 /// picture of them current. The portal, the menu and the app's language
-/// depend on this, not on how the club checks credentials.
+/// depend on this, not on how HCS checks credentials.
 abstract interface class AuthService {
   /// Resolves to the member [login] belongs to once the credentials are
   /// accepted; throws an [AuthException] saying why when they are not.
@@ -15,23 +15,23 @@ abstract interface class AuthService {
   });
 
   /// The member a remembered session belongs to, or null when there is none
-  /// (or it has expired). Throws [ClubUnreachable] when there is one but the
-  /// club cannot be asked about it, so the session is kept for a retry.
+  /// (or it has expired). Throws [HcsUnreachable] when there is one but the
+  /// HCS cannot be asked about it, so the session is kept for a retry.
   Future<Member?> restore();
 
   Future<void> signOut();
 
-  /// Fires when the club ends the session from its side: the member was
+  /// Fires when HCS ends the session from its side: the member was
   /// deactivated, their password reset, or the session ran out.
   Stream<void> get sessionEnded;
 
   /// The signed-in member, each time they sign in, their session is picked
-  /// back up, or the club changes them (an admin allowing them another
+  /// back up, or HCS changes them (an admin allowing them another
   /// language, say). Broadcast.
   Stream<Member> get member;
 
   /// Switches the member to [language], one of [Member.languages], and
-  /// resolves to them as the club now has them. Throws if the club refuses
+  /// resolves to them as HCS now has them. Throws if HCS refuses
   /// or cannot be reached.
   Future<Member> setLanguage(AppLanguage language);
 }
@@ -41,13 +41,13 @@ enum AuthFailure {
   /// The email and password do not match a member.
   wrongCredentials,
 
-  /// What was typed is not an email address the club would have.
+  /// What was typed is not an email address HCS would have.
   badEmail,
 
-  /// Too many tries in a row; the club is making the member wait.
+  /// Too many tries in a row; HCS is making the member wait.
   tooManyAttempts,
 
-  /// The club could not be reached.
+  /// HCS could not be reached.
   unreachable,
 
   /// Anything else.
@@ -64,13 +64,13 @@ class AuthException implements Exception {
   String toString() => 'Sign-in failed: ${reason.name}';
 }
 
-/// The club could not be reached to pick a remembered session back up.
+/// HCS could not be reached to pick a remembered session back up.
 /// [cause] is the underlying failure, for saying why in the member's words.
-class ClubUnreachable implements Exception {
-  const ClubUnreachable(this.cause);
+class HcsUnreachable implements Exception {
+  const HcsUnreachable(this.cause);
 
   final Object cause;
 
   @override
-  String toString() => 'Club unreachable: $cause';
+  String toString() => 'HCS unreachable: $cause';
 }

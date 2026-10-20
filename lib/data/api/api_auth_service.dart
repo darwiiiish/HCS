@@ -9,9 +9,9 @@ import '../stable_update.dart';
 import 'api_client.dart';
 import 'api_errors.dart';
 
-/// Signs members in against the club's API, and follows the signed-in member
-/// as the club changes them: [member] carries each session's member, and the
-/// member read again whenever the club says they changed.
+/// Signs members in against HCS's API, and follows the signed-in member
+/// as HCS changes them: [member] carries each session's member, and the
+/// member read again whenever HCS says they changed.
 class ApiAuthService implements AuthService {
   ApiAuthService(this._api, {required Stream<StableUpdate> updates}) {
     _api.session.members.listen(_member.add);
@@ -35,13 +35,13 @@ class ApiAuthService implements AuthService {
     return member;
   }
 
-  /// Reads the signed-in member again, after the club changed them.
+  /// Reads the signed-in member again, after HCS changed them.
   Future<void> _reload() async {
     if (!_api.session.isOpen) return;
     try {
       _member.add(Member.fromJson(await _api.get<Map<String, dynamic>>('/me')));
     } on DioException {
-      // Read again the next time the club says they changed, or they sign in.
+      // Read again the next time HCS says they changed, or they sign in.
     }
   }
 
@@ -67,9 +67,9 @@ class ApiAuthService implements AuthService {
     try {
       return await _api.session.resume();
     } on DioException catch (error) {
-      // The club cannot be reached. The session is still stored; say so, so
+      // HCS cannot be reached. The session is still stored; say so, so
       // the member can try again rather than being asked to sign in.
-      throw ClubUnreachable(error);
+      throw HcsUnreachable(error);
     }
   }
 
@@ -81,7 +81,7 @@ class ApiAuthService implements AuthService {
     try {
       await _api.post<void>('/auth/logout', data: {'refreshToken': token});
     } on DioException {
-      // Signed out here regardless; the token simply expires at the club.
+      // Signed out here regardless; the token simply expires at HCS.
     }
   }
 

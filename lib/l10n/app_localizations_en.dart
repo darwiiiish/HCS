@@ -13,8 +13,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'HCS';
 
   @override
-  String get signedOutByClub =>
-      'You have been signed out by the club. Sign in again to continue.';
+  String get signedOutByHcs =>
+      'HCS has signed you out. Sign in again to continue.';
 
   @override
   String get tryAgain => 'TRY AGAIN';
@@ -38,7 +38,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'That email and password do not match a member.';
 
   @override
-  String get errorBadEmail => 'Enter the email address the club has on file.';
+  String get errorBadEmail => 'Enter the email address HCS has on file.';
 
   @override
   String get errorTooManyAttempts =>
@@ -100,7 +100,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get forgotMessage =>
-      'Passwords are reset by the club office. Ask them for a new one, then sign in with it here.';
+      'Passwords are reset by the HCS team. Ask them for a new one, then sign in with it here.';
 
   @override
   String get forgotEmailSubject => 'Password reset';
@@ -113,16 +113,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get membershipMessage =>
-      'Membership is arranged by the club secretary. Get in touch and they will set up your account and give you your sign-in details.';
+      'Membership is arranged by the HCS team. Get in touch and they will set up your account and give you your sign-in details.';
 
   @override
   String get membershipEmailSubject => 'Membership enquiry';
 
   @override
-  String get callOffice => 'Call the club office';
+  String get callOffice => 'Call HCS';
 
   @override
-  String get emailOffice => 'Email the club office';
+  String get emailOffice => 'Email HCS';
 
   @override
   String get drawerProfile => 'Profile';
@@ -164,7 +164,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rolePrivateMember => 'Private member';
 
   @override
-  String get roleClubAdmin => 'Club admin';
+  String get roleHcsAdmin => 'HCS admin';
 
   @override
   String get memberFallbackName => 'Member';
@@ -199,13 +199,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noHorsesInStable => 'There are no horses in your stable yet.';
 
   @override
-  String get cantReachClub => 'Can\'t reach the club';
+  String get cantReachHcs => 'Can\'t reach HCS';
 
   @override
   String get loadingHorses => 'Loading your horses';
 
   @override
-  String get fetchingHorses => 'Fetching your horses from the club.';
+  String get fetchingHorses => 'Fetching your horses from HCS.';
 
   @override
   String get emptyChip => 'EMPTY';
@@ -215,7 +215,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noHorsesMessage =>
-      'The yard is bedded down and waiting. Your horses appear here as soon as the club assigns them to you.';
+      'The yard is bedded down and waiting. Your horses appear here as soon as HCS assigns them to you.';
 
   @override
   String get soundOff => 'Turn sound off';
@@ -865,7 +865,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourBehaviourBody =>
-      'When your horse stood, rested or rolled today; the lit circle is what it is doing now. More rolling than usual is worth a word with the club.';
+      'When your horse stood, rested or rolled today; the lit circle is what it is doing now. More rolling than usual is worth a word with the HCS team.';
 
   @override
   String get tourReportsTabTitle => 'Daily reports';
@@ -973,8 +973,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tourDrawerAppearanceBody => 'Dark, light, or match your phone.';
 
   @override
-  String get tourDrawerPrivacyBody =>
-      'How the club looks after your information.';
+  String get tourDrawerPrivacyBody => 'How HCS looks after your information.';
 
   @override
   String get tourDrawerLogOutBody =>

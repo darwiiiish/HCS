@@ -9,7 +9,7 @@ import 'api_client.dart';
 import 'api_config.dart';
 import 'realtime_client.dart';
 
-/// The member's stable, read from the club's API, with updates pushed over
+/// The member's stable, read from HCS's API, with updates pushed over
 /// its socket.
 class ApiStableRepository implements StableRepository {
   ApiStableRepository(this._api, this._realtime, {required this.mediaBaseUrl});

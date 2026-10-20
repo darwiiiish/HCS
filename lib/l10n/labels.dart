@@ -80,7 +80,7 @@ extension MemberRoleLabel on MemberRole {
   /// What the profile says the member is.
   String label(AppLocalizations l) => switch (this) {
     MemberRole.member => l.rolePrivateMember,
-    MemberRole.admin => l.roleClubAdmin,
+    MemberRole.admin => l.roleHcsAdmin,
   };
 }
 
@@ -110,7 +110,7 @@ String describeFailure(AppLocalizations l, Object error) =>
 
 extension ReportWords on DailyReport {
   /// The name of the day: the stock narrative's in the app's language, or
-  /// the club's own words as written.
+  /// HCS's own words as written.
   String titleIn(AppLocalizations l) => narrative?.title(l) ?? title;
 
   /// How the horse was, the same way.

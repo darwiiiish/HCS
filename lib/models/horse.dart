@@ -155,7 +155,7 @@ class Horse {
 
   final HorseStatus status;
 
-  /// The club stall the horse stands in, e.g. "A-12"; null if it has none.
+  /// The stall the horse stands in at HCS, e.g. "A-12"; null if it has none.
   final String? stallCode;
 
   /// How many of its stall's cameras can be watched live; see

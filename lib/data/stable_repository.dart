@@ -10,7 +10,7 @@ import 'stable_update.dart';
 /// when any of that changes.
 ///
 /// The screens depend on this, not on where the data lives:
-/// [ApiStableRepository] reads the club's API, and the tests use fixtures.
+/// [ApiStableRepository] reads HCS's API, and the tests use fixtures.
 abstract interface class StableRepository {
   /// The signed-in member's horses, in the order the stable ring shows them.
   /// May be empty, and has no fixed length.
@@ -51,7 +51,7 @@ abstract interface class StableRepository {
   /// they type. Best effort: a failure is not worth telling them about.
   Future<void> typingToSupport();
 
-  /// Tells the screens what changed at the club since they last read it, so
+  /// Tells the screens what changed at HCS since they last read it, so
   /// they can read it again. Broadcast; never errors.
   Stream<StableUpdate> get updates;
 }
