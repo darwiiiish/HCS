@@ -6,7 +6,6 @@ import '../../models/horse.dart';
 import '../../services/app_tour.dart';
 import '../../l10n/labels.dart';
 import '../../theme/app_colors.dart';
-import '../../theme/horse_status_tint.dart';
 import '../../theme/type_face.dart';
 import 'translator_box.dart';
 
@@ -195,32 +194,6 @@ class _HorseDetails extends StatelessWidget {
             letterSpacing: tracking(0.2),
             color: AppColors.outline,
           ),
-        ),
-        SizedBox(height: compact ? 12 : 16),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 7,
-              height: 7,
-              decoration: BoxDecoration(
-                color: horse.status.tint,
-                shape: BoxShape.circle,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              horse.status.label(l).toUpperCase(),
-              style: TextStyle(
-                fontFamily: AppFonts.sans,
-                fontSize: 11,
-                height: 14 / 11,
-                fontWeight: FontWeight.w700,
-                letterSpacing: tracking(1),
-                color: AppColors.onSurface,
-              ),
-            ),
-          ],
         ),
         SizedBox(height: compact ? 12 : 16),
         TourTarget(

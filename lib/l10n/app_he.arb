@@ -99,10 +99,6 @@
 
   "bayPlate": "תא {code}",
   "noStall": "ללא תא",
-  "statusStabled": "באורווה",
-  "statusTraining": "באימון",
-  "statusTurnedOut": "במרעה",
-  "statusVeterinary": "אצל הווטרינר",
 
   "postureStanding": "עומד",
   "postureRolling": "מתגלגל",

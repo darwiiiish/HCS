@@ -5,7 +5,6 @@ import '../../models/horse.dart';
 import '../../l10n/labels.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_fonts.dart';
-import '../../theme/horse_status_tint.dart';
 
 /// Lists every one of the member's [horses], [selected] marked, so any of
 /// them can be brought to the front in one tap rather than stepped to one
@@ -103,14 +102,6 @@ class _HorseRow extends StatelessWidget {
       selected: selected,
       selectedTileColor: AppColors.primary.withValues(alpha: 0.08),
       contentPadding: const EdgeInsets.symmetric(horizontal: 20),
-      leading: Container(
-        width: 10,
-        height: 10,
-        decoration: BoxDecoration(
-          color: horse.status.tint,
-          shape: BoxShape.circle,
-        ),
-      ),
       title: Text(
         horse.name,
         maxLines: 1,
@@ -123,8 +114,7 @@ class _HorseRow extends StatelessWidget {
         ),
       ),
       subtitle: Text(
-        '${horse.plate(context.l10n)} · '
-        '${horse.status.label(context.l10n)}',
+        horse.plate(context.l10n),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(

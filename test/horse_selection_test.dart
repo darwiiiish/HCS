@@ -68,7 +68,6 @@ const _zephyr = Horse(
   coat: 'Golden dun',
   coatPreset: HorseCoat.chestnut,
   lineage: 'Gelishikli',
-  status: HorseStatus.training,
   stallCode: '07',
 );
 

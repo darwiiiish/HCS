@@ -27,15 +27,6 @@ extension AppLocalizationsContext on BuildContext {
 // What the models hold, in words. The models carry no words of their own, so
 // that nothing English reaches a screen in Arabic or Hebrew.
 
-extension HorseStatusLabel on HorseStatus {
-  String label(AppLocalizations l) => switch (this) {
-    HorseStatus.stabled => l.statusStabled,
-    HorseStatus.training => l.statusTraining,
-    HorseStatus.turnedOut => l.statusTurnedOut,
-    HorseStatus.veterinary => l.statusVeterinary,
-  };
-}
-
 extension HorsePlate on Horse {
   /// Where the horse is, as it is painted on a stable door: `BAY 05`.
   String plate(AppLocalizations l) => switch (stallCode) {

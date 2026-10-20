@@ -108,7 +108,6 @@ class Horse {
     required this.coat,
     required this.coatPreset,
     required this.lineage,
-    required this.status,
     this.stallCode,
     this.cameraCount = 0,
   });
@@ -125,7 +124,6 @@ class Horse {
       coat: json['coat'] as String,
       coatPreset: HorseCoat.fromApi(json['coatPreset'] as String?),
       lineage: json['lineage'] as String? ?? '',
-      status: HorseStatus.fromApi(json['status'] as String?),
       stallCode: stall?['code'] as String?,
       cameraCount: (stall?['cameras'] as num?)?.toInt() ?? 0,
     );
@@ -153,8 +151,6 @@ class Horse {
   /// reports folio heads it.
   final String lineage;
 
-  final HorseStatus status;
-
   /// The stall the horse stands in at HCS, e.g. "A-12"; null if it has none.
   final String? stallCode;
 
@@ -174,7 +170,6 @@ class Horse {
       other.coat == coat &&
       other.coatPreset == coatPreset &&
       other.lineage == lineage &&
-      other.status == status &&
       other.stallCode == stallCode &&
       other.cameraCount == cameraCount;
 
@@ -189,27 +184,7 @@ class Horse {
     coat,
     coatPreset,
     lineage,
-    status,
     stallCode,
     cameraCount,
-  );
-}
-
-/// What the horse is currently doing, which drives the colour of the status
-/// chip on the selection card.
-enum HorseStatus {
-  stabled('stabled'),
-  training('training'),
-  turnedOut('turned_out'),
-  veterinary('veterinary');
-
-  const HorseStatus(this.apiName);
-
-  /// How the API spells it.
-  final String apiName;
-
-  static HorseStatus fromApi(String? name) => values.firstWhere(
-    (status) => status.apiName == name,
-    orElse: () => HorseStatus.stabled,
   );
 }
