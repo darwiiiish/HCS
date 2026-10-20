@@ -5,7 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { EventFormModal } from '@/components/event-form';
 import { HorseFormModal } from '@/components/horse-form';
-import { coatLabel, describeEvent, statusLabel } from '@/components/horse-rows';
+import { coatLabel, describeEvent } from '@/components/horse-rows';
 import { RecordingModal } from '@/components/recording-player';
 import { ReportFormModal } from '@/components/report-form';
 import {
@@ -111,8 +111,6 @@ export default function HorsePage() {
             </dd>
             <dt className="text-muted">Stall</dt>
             <dd>{h.stall?.code ?? '—'}</dd>
-            <dt className="text-muted">Status</dt>
-            <dd>{statusLabel(h.status)}</dd>
             <dt className="text-muted">3D coat</dt>
             <dd>
               {coatLabel(h.coatPreset)} <span className="text-muted">({h.coat})</span>

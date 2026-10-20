@@ -2,13 +2,7 @@
 
 import { FormEvent, useState } from 'react';
 import { useApiMutation, useStalls, useUsers } from '@/lib/queries';
-import {
-  COAT_PRESETS,
-  HORSE_STATUSES,
-  type CoatPreset,
-  type Horse,
-  type HorseStatus,
-} from '@/lib/types';
+import { COAT_PRESETS, type CoatPreset, type Horse } from '@/lib/types';
 import { Button, cx, ErrorText, Field, Input, Modal, Select } from './ui';
 
 /** The 3D model's coats, as the stall camera shows each. */
@@ -68,7 +62,6 @@ export function HorseFormModal({
     coat: horse?.coat ?? '',
     coatPreset: horse?.coatPreset ?? ('bay' as CoatPreset),
     lineage: horse?.lineage ?? '',
-    status: horse?.status ?? ('stabled' as HorseStatus),
     groomName: horse?.groomName ?? '',
     dailyWaterTargetL: horse?.targets.waterLitres ?? 38.5,
     dailyFeedKg: horse?.targets.feedKg ?? 9.5,
@@ -140,18 +133,6 @@ export function HorseFormModal({
           </Field>
           <Field label="Coat (as described)" hint="e.g. Dapple grey, Raven black">
             <Input required value={form.coat} onChange={(e) => set('coat', e.target.value)} />
-          </Field>
-          <Field label="Status">
-            <Select
-              value={form.status}
-              onChange={(e) => set('status', e.target.value as HorseStatus)}
-            >
-              {HORSE_STATUSES.map((s) => (
-                <option key={s.value} value={s.value}>
-                  {s.label}
-                </option>
-              ))}
-            </Select>
           </Field>
         </div>
 
