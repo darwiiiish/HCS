@@ -206,14 +206,14 @@ Build it against the server's names:
 flutter build appbundle --release \
   --dart-define=API_BASE_URL=https://api.club.com \
   --dart-define=MEDIA_BASE_URL=https://live.club.com \
-  --dart-define=CLUB_EMAIL=HCS@horsecaresolutions.com
+  --dart-define=HCS_EMAIL=HCS@horsecaresolutions.com
 flutter build ipa --release \
   --dart-define=API_BASE_URL=https://api.club.com \
   --dart-define=MEDIA_BASE_URL=https://live.club.com \
-  --dart-define=CLUB_EMAIL=HCS@horsecaresolutions.com
+  --dart-define=HCS_EMAIL=HCS@horsecaresolutions.com
 ```
 
-`CLUB_EMAIL` is the address the sign-in page's "Email the club office"
+`HCS_EMAIL` is the address the sign-in page's "Email HCS"
 button opens. Signed-in members chat with HCS support in the app itself
 (menu → Support); that works without it.
 

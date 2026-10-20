@@ -197,7 +197,7 @@ curl -si -X OPTIONS https://api.horsecaresolutions.com/contact \
 
 **Mobile app.** Members' messages work as they are. The app's "Email the
 office" button opens the address it was built with: add
-`--dart-define=CLUB_EMAIL=HCS@horsecaresolutions.com` to the release build
+`--dart-define=HCS_EMAIL=HCS@horsecaresolutions.com` to the release build
 (DEPLOYMENT.md step 8).
 
 ## 8. Check it works
