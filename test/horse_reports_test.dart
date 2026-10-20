@@ -195,7 +195,7 @@ void main() {
     expect(find.text('TODAY, 27 SEP'), findsOneWidget);
     expect(find.text('MARZOUK'), findsOneWidget);
     expect(find.text('STRAIGHT EGYPTIAN ARABIAN'), findsOneWidget);
-    expect(find.text('BAY 05 • STABLED'), findsOneWidget);
+    expect(find.text('BAY 05'), findsOneWidget);
     expect(find.text('96%'), findsOneWidget);
     expect(
       find.text('"Marzouk was vibrant, calm, and in peak form today."'),
@@ -223,9 +223,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    // Where the horse is now says nothing about yesterday.
     expect(find.text('BAY 05'), findsOneWidget);
-    expect(find.text('BAY 05 • STABLED'), findsNothing);
     // No strip of other days, and no calendar to switch with.
     expect(find.text('TODAY, 27 SEP'), findsNothing);
     expect(find.text('25 SEP'), findsNothing);

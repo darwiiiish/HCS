@@ -311,18 +311,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noStall => 'NO STALL';
 
   @override
-  String get statusStabled => 'Stabled';
-
-  @override
-  String get statusTraining => 'In Training';
-
-  @override
-  String get statusTurnedOut => 'Turned Out';
-
-  @override
-  String get statusVeterinary => 'Veterinary';
-
-  @override
   String get postureStanding => 'Standing';
 
   @override

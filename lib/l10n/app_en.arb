@@ -107,10 +107,6 @@
   "bayPlate": "BAY {code}",
   "@bayPlate": { "placeholders": { "code": { "type": "String" } } },
   "noStall": "NO STALL",
-  "statusStabled": "Stabled",
-  "statusTraining": "In Training",
-  "statusTurnedOut": "Turned Out",
-  "statusVeterinary": "Veterinary",
 
   "postureStanding": "Standing",
   "postureRolling": "Rolling",

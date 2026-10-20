@@ -646,30 +646,6 @@ abstract class AppLocalizations {
   /// **'NO STALL'**
   String get noStall;
 
-  /// No description provided for @statusStabled.
-  ///
-  /// In en, this message translates to:
-  /// **'Stabled'**
-  String get statusStabled;
-
-  /// No description provided for @statusTraining.
-  ///
-  /// In en, this message translates to:
-  /// **'In Training'**
-  String get statusTraining;
-
-  /// No description provided for @statusTurnedOut.
-  ///
-  /// In en, this message translates to:
-  /// **'Turned Out'**
-  String get statusTurnedOut;
-
-  /// No description provided for @statusVeterinary.
-  ///
-  /// In en, this message translates to:
-  /// **'Veterinary'**
-  String get statusVeterinary;
-
   /// No description provided for @postureStanding.
   ///
   /// In en, this message translates to:

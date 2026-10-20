@@ -308,18 +308,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noStall => 'بلا مربط';
 
   @override
-  String get statusStabled => 'في الإسطبل';
-
-  @override
-  String get statusTraining => 'في التدريب';
-
-  @override
-  String get statusTurnedOut => 'في المرعى';
-
-  @override
-  String get statusVeterinary => 'عند الطبيب البيطري';
-
-  @override
   String get postureStanding => 'واقف';
 
   @override

@@ -99,10 +99,6 @@
 
   "bayPlate": "مربط {code}",
   "noStall": "بلا مربط",
-  "statusStabled": "في الإسطبل",
-  "statusTraining": "في التدريب",
-  "statusTurnedOut": "في المرعى",
-  "statusVeterinary": "عند الطبيب البيطري",
 
   "postureStanding": "واقف",
   "postureRolling": "يتمرّغ",

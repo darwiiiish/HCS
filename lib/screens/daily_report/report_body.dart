@@ -6,7 +6,6 @@ import '../../services/app_tour.dart';
 import '../../l10n/labels.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_fonts.dart';
-import '../../theme/horse_status_tint.dart';
 import '../../utils/formatters.dart';
 import 'daily_report_text.dart';
 import 'moment_card.dart';
@@ -40,12 +39,11 @@ class ReportBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final isToday = DateUtils.isSameDay(report.date, today);
     final hours = report.activeHours;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _Identity(horse: horse, showStatus: isToday),
+        _Identity(horse: horse),
         const SizedBox(height: 32),
         TourTarget(
           stop: TourStop.reportVitality,
@@ -154,23 +152,18 @@ class ReportBody extends StatelessWidget {
 Widget _firstMoment(int index, Widget card) =>
     index == 0 ? TourTarget(stop: TourStop.reportMoments, child: card) : card;
 
-/// The horse's name and breed, and on today's report where it is now.
+/// The horse's name and breed, and its stall.
 class _Identity extends StatelessWidget {
-  const _Identity({required this.horse, required this.showStatus});
+  const _Identity({required this.horse});
 
   final Horse horse;
-
-  /// The status is the horse's now, so it only belongs on today's report.
-  final bool showStatus;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final where = showStatus
-        ? '${horse.plate(l)} • ${horse.status.label(l)}'.toUpperCase()
-        : horse.plate(l);
-    // The status takes the room it needs, up to a little over half the row;
-    // the name has the rest. A long status (in Arabic, say) is cut short
+    final where = horse.plate(l);
+    // The stall takes the room it needs, up to a little over half the row;
+    // the name has the rest. A long one (in Arabic, say) is cut short
     // rather than pushing off the screen.
     return LayoutBuilder(
       builder: (context, constraints) => Row(
@@ -216,9 +209,7 @@ class _Identity extends StatelessWidget {
                     width: 6,
                     height: 6,
                     decoration: BoxDecoration(
-                      color: showStatus
-                          ? horse.status.tint
-                          : AppColors.onSurfaceVariant.withValues(alpha: 0.4),
+                      color: AppColors.onSurfaceVariant.withValues(alpha: 0.4),
                       shape: BoxShape.circle,
                     ),
                   ),

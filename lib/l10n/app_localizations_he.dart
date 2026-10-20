@@ -306,18 +306,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get noStall => 'ללא תא';
 
   @override
-  String get statusStabled => 'באורווה';
-
-  @override
-  String get statusTraining => 'באימון';
-
-  @override
-  String get statusTurnedOut => 'במרעה';
-
-  @override
-  String get statusVeterinary => 'אצל הווטרינר';
-
-  @override
   String get postureStanding => 'עומד';
 
   @override
