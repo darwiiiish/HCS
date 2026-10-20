@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter/services.dart';
 
 import '../data/stable_repository.dart';
@@ -13,11 +14,16 @@ import '../theme/type_face.dart';
 import '../utils/formatters.dart';
 import '../widgets/live_read.dart';
 import '../widgets/load_states.dart';
+import 'support_chat/chat_bubble.dart';
+import 'support_chat/message_actions.dart';
 
-/// The member's chat with HCS support, straight from the menu: one thread,
-/// newest at the bottom by the box to write in. Support's answers arrive as
-/// they are sent, and while someone there is writing, the header and a
-/// bubble of dots say so.
+/// The member's chat with HCS support, straight from the menu, laid out like
+/// WhatsApp: one thread split by day, newest at the bottom by the box to
+/// write in. The member's messages carry ticks (sent, delivered, seen by
+/// support); any message can be answered, by swiping it or from a long
+/// press, and reacted to with an emoji. Support's answers arrive as they are
+/// sent, and while someone there is writing, the header and a bubble of dots
+/// say so.
 class SupportChatScreen extends StatefulWidget {
   const SupportChatScreen({super.key, required this.repository});
 
@@ -25,6 +31,27 @@ class SupportChatScreen extends StatefulWidget {
 
   @override
   State<SupportChatScreen> createState() => _SupportChatScreenState();
+}
+
+/// A message the member sent that the API has not taken yet.
+class _Outgoing {
+  _Outgoing({
+    required this.text,
+    required this.replyTo,
+    required this.queuedAt,
+    required this.known,
+  });
+
+  final String text;
+  final SupportQuote? replyTo;
+  final DateTime queuedAt;
+
+  /// How many messages the chat had when it was sent: one like it after
+  /// those is this one, arrived by another way.
+  final int known;
+
+  /// It could not be sent; the member can try again or drop it.
+  bool failed = false;
 }
 
 class _SupportChatScreenState extends State<SupportChatScreen>
@@ -37,13 +64,27 @@ class _SupportChatScreenState extends State<SupportChatScreen>
   static const _typingPing = Duration(seconds: 3);
 
   final _draft = TextEditingController();
+  final _box = FocusNode();
   late final StreamSubscription<StableUpdate> _typing;
   Timer? _typingEnds;
   bool _supportTyping = false;
   DateTime? _lastPing;
 
-  /// What the member sent that the API has not taken yet.
-  String? _sending;
+  /// What the member sent and the API has not taken yet, in order. They go
+  /// one at a time, so they arrive in the order they were written.
+  final _outbox = <_Outgoing>[];
+  Future<void> _sending = Future.value();
+
+  /// The message the member is answering, shown above the box.
+  SupportMessage? _replyTo;
+
+  /// Reactions the member just picked, shown before the API confirms them.
+  final _reacting = <String, String?>{};
+
+  /// For finding a quoted message on screen.
+  final _keys = <String, GlobalKey>{};
+  String? _lit;
+  Timer? _litEnds;
 
   @override
   Future<SupportChat> fetch() => widget.repository.supportChat();
@@ -64,7 +105,9 @@ class _SupportChatScreenState extends State<SupportChatScreen>
   void dispose() {
     _typing.cancel();
     _typingEnds?.cancel();
+    _litEnds?.cancel();
     _draft.dispose();
+    _box.dispose();
     super.dispose();
   }
 
@@ -94,32 +137,247 @@ class _SupportChatScreenState extends State<SupportChatScreen>
     unawaited(widget.repository.typingToSupport());
   }
 
-  Future<void> _send() async {
+  void _send() {
     final text = _draft.text.trim();
-    if (text.isEmpty || _sending != null) return;
+    if (text.isEmpty) return;
     HapticFeedback.selectionClick();
-    final messenger = ScaffoldMessenger.of(context);
-    final failed = context.l10n.supportSendFailed;
+    final message = _Outgoing(
+      text: text,
+      replyTo: switch (_replyTo) {
+        final replyTo? => SupportQuote.of(replyTo),
+        null => null,
+      },
+      queuedAt: DateTime.now(),
+      known: liveValue?.messages.length ?? 0,
+    );
     _draft.clear();
     _lastPing = null;
-    setState(() => _sending = text);
+    setState(() {
+      _outbox.add(message);
+      _replyTo = null;
+    });
+    _queue(message);
+  }
+
+  void _queue(_Outgoing message) {
+    _sending = _sending.then((_) => _deliver(message));
+  }
+
+  Future<void> _deliver(_Outgoing message) async {
     try {
-      final chat = await widget.repository.writeToSupport(text);
+      final chat = await widget.repository.writeToSupport(
+        message.text,
+        replyToId: message.replyTo?.id,
+      );
+      if (!mounted) return;
+      showLive(chat);
+      setState(() => _outbox.remove(message));
+    } catch (_) {
+      if (mounted) setState(() => message.failed = true);
+    }
+  }
+
+  /// A message that could not be sent: send it again, or drop it.
+  Future<void> _resolveFailed(_Outgoing message) async {
+    final l = context.l10n;
+    final retry = await showModalBottomSheet<bool>(
+      context: context,
+      backgroundColor: AppColors.surfaceContainerLow,
+      barrierColor: AppColors.scrim,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 8),
+              child: Text(l.supportSendFailed, style: _body),
+            ),
+            ListTile(
+              leading: Icon(Icons.refresh, color: AppColors.primary),
+              title: Text(l.supportRetry, style: _input),
+              onTap: () => Navigator.of(context).pop(true),
+            ),
+            ListTile(
+              leading: Icon(Icons.delete_outline, color: AppColors.error),
+              title: Text(l.supportDelete, style: _input),
+              onTap: () => Navigator.of(context).pop(false),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted || retry == null) return;
+    if (retry) {
+      setState(() => message.failed = false);
+      _queue(message);
+    } else {
+      setState(() => _outbox.remove(message));
+    }
+  }
+
+  void _answer(SupportMessage message) {
+    HapticFeedback.selectionClick();
+    setState(() => _replyTo = message);
+    _box.requestFocus();
+  }
+
+  /// The member's emoji on [message], as shown: one just picked, or the
+  /// one the API has.
+  String? _reactionOf(SupportMessage message) =>
+      _reacting.containsKey(message.id)
+      ? _reacting[message.id]
+      : message.memberReaction;
+
+  /// Puts [emoji] on [message], or takes it off if it is already there.
+  Future<void> _react(SupportMessage message, String emoji) async {
+    final next = _reactionOf(message) == emoji ? null : emoji;
+    final messenger = ScaffoldMessenger.of(context);
+    final failed = context.l10n.supportReactFailed;
+    setState(() => _reacting[message.id] = next);
+    try {
+      final chat = await widget.repository.reactInSupport(message.id, next);
       if (mounted) showLive(chat);
     } catch (_) {
-      if (!mounted) return;
-      // Back in the box, to send again.
-      if (_draft.text.isEmpty) _draft.text = text;
       messenger.showSnackBar(_snack(failed));
     } finally {
-      if (mounted) setState(() => _sending = null);
+      if (mounted) setState(() => _reacting.remove(message.id));
     }
+  }
+
+  Future<void> _openActions(SupportMessage message, Rect bubble) async {
+    final action = await showMessageActions(
+      context,
+      anchor: bubble,
+      current: _reactionOf(message),
+    );
+    if (!mounted) return;
+    switch (action) {
+      case ReplyAction():
+        _answer(message);
+      case CopyAction():
+        await Clipboard.setData(ClipboardData(text: message.text));
+        if (mounted) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(_snack(context.l10n.supportCopied));
+        }
+      case ReactAction(:final emoji):
+        await _react(message, emoji);
+      case null:
+    }
+  }
+
+  /// Brings the message [id] into view, if it is on screen or near it, and
+  /// lights it for a moment.
+  void _showMessage(String id) {
+    final target = _keys[id]?.currentContext;
+    if (target == null) return;
+    Scrollable.ensureVisible(
+      target,
+      alignment: 0.5,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOut,
+    );
+    _litEnds?.cancel();
+    setState(() => _lit = id);
+    _litEnds = Timer(const Duration(milliseconds: 1400), () {
+      if (mounted) setState(() => _lit = null);
+    });
+  }
+
+  ChatQuote _quote(SupportQuote quote) => ChatQuote(
+    name: quote.fromSupport
+        ? context.l10n.supportTitle
+        : context.l10n.supportYou,
+    text: quote.text,
+  );
+
+  /// The thread, oldest first: a chip for each day, the messages, what is
+  /// still on its way, and support's dots while they write.
+  List<Widget> _items(SupportChat chat) {
+    final l = context.l10n;
+    final items = <Widget>[];
+    DateTime? day;
+    bool? lastFromSupport;
+
+    void dayOf(DateTime at) {
+      final date = DateUtils.dateOnly(at);
+      if (date == day) return;
+      day = date;
+      lastFromSupport = null;
+      items.add(_DayChip(label: _dayLabel(context, date)));
+    }
+
+    for (final message in chat.messages) {
+      dayOf(message.createdAt);
+      final first = lastFromSupport != message.fromSupport;
+      lastFromSupport = message.fromSupport;
+      final reaction = _reactionOf(message);
+      items.add(
+        ChatBubble(
+          key: _keys.putIfAbsent(message.id, GlobalKey.new),
+          text: message.text,
+          mine: !message.fromSupport,
+          time: clockLabel(message.createdAt),
+          tick: message.fromSupport ? null : BubbleTick.of(message.status),
+          name: message.fromSupport && first ? l.supportTitle : null,
+          firstOfRun: first,
+          quote: switch (message.replyTo) {
+            final quote? => _quote(quote),
+            null => null,
+          },
+          reactions: [?reaction, ?message.supportReaction],
+          highlighted: _lit == message.id,
+          onLongPress: (bubble) => _openActions(message, bubble),
+          onReply: () => _answer(message),
+          onQuoteTap: switch (message.replyTo) {
+            final quote? => () => _showMessage(quote.id),
+            null => null,
+          },
+          onReactionsTap: reaction == null
+              ? null
+              : () => _react(message, reaction),
+        ),
+      );
+    }
+
+    for (final message in _outbox) {
+      // Already in the chat, read again before the API answered this
+      // request.
+      final arrived = chat.messages
+          .skip(message.known)
+          .any((m) => !m.fromSupport && m.text == message.text);
+      if (arrived) continue;
+      dayOf(message.queuedAt);
+      final first = lastFromSupport != false;
+      lastFromSupport = false;
+      items.add(
+        ChatBubble(
+          text: message.text,
+          mine: true,
+          time: clockLabel(message.queuedAt),
+          tick: message.failed ? BubbleTick.failed : BubbleTick.sending,
+          firstOfRun: first,
+          quote: switch (message.replyTo) {
+            final quote? => _quote(quote),
+            null => null,
+          },
+          onTap: message.failed ? () => _resolveFailed(message) : null,
+        ),
+      );
+    }
+
+    if (_supportTyping) items.add(const _TypingBubble());
+    return items;
   }
 
   @override
   Widget build(BuildContext context) {
     final chat = liveValue;
     final error = liveError;
+    final items = chat == null ? const <Widget>[] : _items(chat);
     return Scaffold(
       backgroundColor: AppColors.surface,
       body: SafeArea(
@@ -138,11 +396,25 @@ class _SupportChatScreenState extends State<SupportChatScreen>
                 child: chat != null
                     ? LiveRefresh(
                         onRefresh: reread,
-                        child: _Thread(
-                          messages: chat.messages,
-                          sending: _sending,
-                          typing: _supportTyping,
-                        ),
+                        child: items.isEmpty
+                            ? const _Empty()
+                            : ListView(
+                                physics: LiveRefresh.physics,
+                                // Newest at the bottom, by the box to answer
+                                // it.
+                                reverse: true,
+                                // Keeps more of the thread built, so a
+                                // tapped quote can find its message.
+                                scrollCacheExtent:
+                                    const ScrollCacheExtent.pixels(2000),
+                                padding: const EdgeInsets.fromLTRB(
+                                  12,
+                                  6,
+                                  12,
+                                  10,
+                                ),
+                                children: items.reversed.toList(),
+                              ),
                       )
                     : error != null
                     ? LoadFailureView(error: error, onRetry: reread)
@@ -150,7 +422,12 @@ class _SupportChatScreenState extends State<SupportChatScreen>
               ),
               _Composer(
                 controller: _draft,
-                sending: _sending != null,
+                focusNode: _box,
+                replyTo: switch (_replyTo) {
+                  final replyTo? => _quote(SupportQuote.of(replyTo)),
+                  null => null,
+                },
+                onCancelReply: () => setState(() => _replyTo = null),
                 onChanged: _onDraftChanged,
                 onSend: _send,
               ),
@@ -160,6 +437,16 @@ class _SupportChatScreenState extends State<SupportChatScreen>
       ),
     );
   }
+}
+
+/// "Today", "Yesterday", otherwise "Tue 14 Oct".
+String _dayLabel(BuildContext context, DateTime day) {
+  final l = context.l10n;
+  final today = DateUtils.dateOnly(DateTime.now());
+  if (day == today) return l.today;
+  if (day == today.subtract(const Duration(days: 1))) return l.supportYesterday;
+  final locale = context.localeTag;
+  return '${shortWeekday(day, locale)} ${dayShortMonth(day, locale)}';
 }
 
 /// Keeps the chat to a readable width on a tablet.
@@ -230,18 +517,21 @@ class _Header extends StatelessWidget {
                     color: AppColors.onSurface,
                   ),
                 ),
-                const SizedBox(height: 2),
-                AnimatedSwitcher(
+                // Nothing under the name until support is writing.
+                AnimatedSize(
                   duration: const Duration(milliseconds: 200),
-                  child: Text(
-                    typing ? l.supportTyping : l.supportSubtitle,
-                    key: ValueKey(typing),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: _caption.copyWith(
-                      color: typing ? AppColors.primary : AppColors.outline,
-                    ),
-                  ),
+                  alignment: Alignment.topLeft,
+                  child: typing
+                      ? Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Text(
+                            l.supportTyping,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: _caption.copyWith(color: AppColors.primary),
+                          ),
+                        )
+                      : const SizedBox(width: double.infinity),
                 ),
               ],
             ),
@@ -252,135 +542,57 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// The messages, newest at the bottom: then the one being sent, then
-/// support's dots while they write.
-class _Thread extends StatelessWidget {
-  const _Thread({
-    required this.messages,
-    required this.sending,
-    required this.typing,
-  });
-
-  final List<SupportMessage> messages;
-  final String? sending;
-  final bool typing;
+/// Before the member has written anything.
+class _Empty extends StatelessWidget {
+  const _Empty();
 
   @override
   Widget build(BuildContext context) {
-    if (messages.isEmpty && sending == null && !typing) {
-      return ListView(
-        physics: LiveRefresh.physics,
-        padding: const EdgeInsets.fromLTRB(32, 48, 32, 32),
-        children: [
-          Icon(Icons.forum_outlined, size: 40, color: AppColors.outline),
-          const SizedBox(height: 16),
-          Text(
-            context.l10n.supportEmpty,
-            textAlign: TextAlign.center,
-            style: _body,
-          ),
-        ],
-      );
-    }
     return ListView(
       physics: LiveRefresh.physics,
-      // Newest at the bottom, by the box to answer it.
-      reverse: true,
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      padding: const EdgeInsets.fromLTRB(32, 48, 32, 32),
       children: [
-        if (typing) const _TypingBubble(),
-        if (sending case final text?) _Bubble(text: text, mine: true),
-        for (final message in messages.reversed)
-          _Bubble(
-            text: message.text,
-            mine: !message.fromSupport,
-            at: message.createdAt,
-          ),
+        Icon(Icons.forum_outlined, size: 40, color: AppColors.outline),
+        const SizedBox(height: 16),
+        Text(
+          context.l10n.supportEmpty,
+          textAlign: TextAlign.center,
+          style: _body,
+        ),
       ],
     );
   }
 }
 
-/// One message. Without [at] it is still on its way.
-class _Bubble extends StatelessWidget {
-  const _Bubble({required this.text, required this.mine, this.at});
+/// The day the messages below it were sent, centred in the thread.
+class _DayChip extends StatelessWidget {
+  const _DayChip({required this.label});
 
-  final String text;
-  final bool mine;
-  final DateTime? at;
+  final String label;
 
   @override
   Widget build(BuildContext context) {
-    final at = this.at;
-    return Align(
-      alignment: mine
-          ? AlignmentDirectional.centerEnd
-          : AlignmentDirectional.centerStart,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxWidth: MediaQuery.sizeOf(context).width * 0.8,
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 5),
-          child: Column(
-            crossAxisAlignment: mine
-                ? CrossAxisAlignment.end
-                : CrossAxisAlignment.start,
-            children: [
-              _Bubbled(
-                mine: mine,
-                child: SelectableText(
-                  text,
-                  style: _body.copyWith(color: AppColors.onSurface),
-                ),
+    return Padding(
+      padding: const EdgeInsets.only(top: 14, bottom: 6),
+      child: Center(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: AppColors.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            child: Text(
+              label,
+              style: TextStyle(
+                fontFamily: AppFonts.sans,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: AppColors.onSurfaceVariant,
               ),
-              const SizedBox(height: 4),
-              if (at != null)
-                Text(
-                  mine
-                      ? _when(context, at)
-                      : '${context.l10n.supportTitle} · ${_when(context, at)}',
-                  style: _caption,
-                )
-              else
-                Icon(Icons.schedule, size: 12, color: AppColors.outline),
-            ],
+            ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// A chat bubble's shape: the member's tinted, support's plain.
-class _Bubbled extends StatelessWidget {
-  const _Bubbled({required this.mine, required this.child});
-
-  final bool mine;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: mine
-            ? AppColors.primary.withValues(alpha: 0.14)
-            : AppColors.surfaceContainerLow,
-        borderRadius: BorderRadiusDirectional.only(
-          topStart: const Radius.circular(18),
-          topEnd: const Radius.circular(18),
-          bottomStart: Radius.circular(mine ? 18 : 4),
-          bottomEnd: Radius.circular(mine ? 4 : 18),
-        ),
-        border: Border.all(
-          color: mine
-              ? AppColors.primary.withValues(alpha: 0.35)
-              : AppColors.surfaceContainerHigh,
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
-        child: child,
       ),
     );
   }
@@ -415,18 +627,22 @@ class _TypingBubbleState extends State<_TypingBubble>
       child: Align(
         alignment: AlignmentDirectional.centerStart,
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 5),
-          child: _Bubbled(
-            mine: false,
-            child: SizedBox(
-              height: 20,
-              child: AnimatedBuilder(
-                animation: _beat,
-                builder: (context, _) => Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (var i = 0; i < 3; i++) _dot(i),
-                  ],
+          padding: const EdgeInsets.only(top: 8),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: AppColors.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              child: SizedBox(
+                height: 16,
+                child: AnimatedBuilder(
+                  animation: _beat,
+                  builder: (context, _) => Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [for (var i = 0; i < 3; i++) _dot(i)],
+                  ),
                 ),
               ),
             ),
@@ -457,16 +673,21 @@ class _TypingBubbleState extends State<_TypingBubble>
   }
 }
 
+/// The box to write in, with the message being answered above it.
 class _Composer extends StatelessWidget {
   const _Composer({
     required this.controller,
-    required this.sending,
+    required this.focusNode,
+    required this.replyTo,
+    required this.onCancelReply,
     required this.onChanged,
     required this.onSend,
   });
 
   final TextEditingController controller;
-  final bool sending;
+  final FocusNode focusNode;
+  final ChatQuote? replyTo;
+  final VoidCallback onCancelReply;
   final ValueChanged<String> onChanged;
   final VoidCallback onSend;
 
@@ -479,36 +700,76 @@ class _Composer extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Expanded(
-            child: TextField(
-              controller: controller,
-              onChanged: onChanged,
-              minLines: 1,
-              maxLines: 5,
-              maxLength: 10000,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: _field(l.supportHint).copyWith(counterText: ''),
-              style: _input,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: AppColors.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: AppColors.surfaceContainerHigh),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  AnimatedSize(
+                    duration: const Duration(milliseconds: 160),
+                    alignment: Alignment.bottomCenter,
+                    child: replyTo == null
+                        ? const SizedBox(width: double.infinity)
+                        : Padding(
+                            padding: const EdgeInsets.fromLTRB(6, 6, 6, 0),
+                            child: Stack(
+                              children: [
+                                QuoteCard(quote: replyTo!),
+                                PositionedDirectional(
+                                  top: 0,
+                                  end: 0,
+                                  child: IconButton(
+                                    tooltip: l.supportCancelReply,
+                                    onPressed: onCancelReply,
+                                    visualDensity: VisualDensity.compact,
+                                    iconSize: 18,
+                                    color: AppColors.onSurfaceVariant,
+                                    icon: const Icon(Icons.close),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                  ),
+                  TextField(
+                    controller: controller,
+                    focusNode: focusNode,
+                    onChanged: onChanged,
+                    minLines: 1,
+                    maxLines: 5,
+                    maxLength: 10000,
+                    textCapitalization: TextCapitalization.sentences,
+                    decoration: InputDecoration(
+                      hintText: l.supportHint,
+                      hintStyle: TextStyle(color: AppColors.outline),
+                      counterText: '',
+                      border: InputBorder.none,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 12,
+                      ),
+                    ),
+                    style: _input,
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(width: 8),
           IconButton.filled(
             tooltip: l.supportSend,
-            onPressed: sending ? null : onSend,
+            onPressed: onSend,
             style: IconButton.styleFrom(
               backgroundColor: AppColors.primary,
               foregroundColor: AppColors.onPrimary,
               minimumSize: const Size(48, 48),
             ),
-            icon: sending
-                ? SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: AppColors.onPrimary,
-                    ),
-                  )
-                : const Icon(Icons.send_rounded, size: 20),
+            icon: const Icon(Icons.send_rounded, size: 20),
           ),
         ],
       ),
@@ -516,36 +777,9 @@ class _Composer extends StatelessWidget {
   }
 }
 
-/// "14:05" today, otherwise "Tue 14 Oct 14:05".
-String _when(BuildContext context, DateTime at) {
-  final now = DateTime.now();
-  return DateUtils.isSameDay(at, now)
-      ? clockLabel(at)
-      : '${shortWeekday(at, context.localeTag)} ${dayShortMonth(at, context.localeTag)} ${clockLabel(at)}';
-}
-
 SnackBar _snack(String text) => SnackBar(
   backgroundColor: AppColors.surfaceContainerHigh,
   content: Text(text, style: TextStyle(color: AppColors.onSurface)),
-);
-
-InputDecoration _field(String label) => InputDecoration(
-  hintText: label,
-  filled: true,
-  fillColor: AppColors.surfaceContainerLow,
-  hintStyle: TextStyle(color: AppColors.outline),
-  border: OutlineInputBorder(
-    borderRadius: BorderRadius.circular(24),
-    borderSide: BorderSide(color: AppColors.surfaceContainerHigh),
-  ),
-  enabledBorder: OutlineInputBorder(
-    borderRadius: BorderRadius.circular(24),
-    borderSide: BorderSide(color: AppColors.surfaceContainerHigh),
-  ),
-  focusedBorder: OutlineInputBorder(
-    borderRadius: BorderRadius.circular(24),
-    borderSide: BorderSide(color: AppColors.primary),
-  ),
 );
 
 TextStyle get _body => TextStyle(

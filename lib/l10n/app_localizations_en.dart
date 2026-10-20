@@ -1035,9 +1035,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get supportTitle => 'HCS Support';
 
   @override
-  String get supportSubtitle => 'We answer here in the app';
-
-  @override
   String get supportTyping => 'typing…';
 
   @override
@@ -1055,4 +1052,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get supportSendFailed => 'Your message could not be sent. Try again.';
+
+  @override
+  String get supportYou => 'You';
+
+  @override
+  String get supportYesterday => 'Yesterday';
+
+  @override
+  String get supportReply => 'Reply';
+
+  @override
+  String get supportCopy => 'Copy';
+
+  @override
+  String get supportCopied => 'Message copied';
+
+  @override
+  String get supportCancelReply => 'Cancel reply';
+
+  @override
+  String get supportRetry => 'Try again';
+
+  @override
+  String get supportDelete => 'Delete';
+
+  @override
+  String get supportReactFailed =>
+      'Your reaction could not be saved. Try again.';
+
+  @override
+  String get supportStatusSending => 'Sending';
+
+  @override
+  String get supportStatusSent => 'Sent';
+
+  @override
+  String get supportStatusDelivered => 'Delivered';
+
+  @override
+  String get supportStatusSeen => 'Seen';
+
+  @override
+  String get supportStatusFailed => 'Not sent. Tap to try again.';
+
+  @override
+  String supportReactWith(String emoji) {
+    return 'React with $emoji';
+  }
 }

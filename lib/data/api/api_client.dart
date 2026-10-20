@@ -34,6 +34,11 @@ class ApiClient {
     return response.data;
   }
 
+  Future<T?> put<T>(String path, {Object? data}) async {
+    final response = await dio.put<T>(path, data: data);
+    return response.data;
+  }
+
   Future<T?> patch<T>(String path, {Object? data}) async {
     final response = await dio.patch<T>(path, data: data);
     return response.data;

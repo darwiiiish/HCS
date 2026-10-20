@@ -1043,9 +1043,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get supportTitle => 'دعم HCS';
 
   @override
-  String get supportSubtitle => 'نرد عليك هنا في التطبيق';
-
-  @override
   String get supportTyping => 'يكتب…';
 
   @override
@@ -1063,4 +1060,51 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get supportSendFailed => 'تعذّر إرسال رسالتك. حاول مرة أخرى.';
+
+  @override
+  String get supportYou => 'أنت';
+
+  @override
+  String get supportYesterday => 'أمس';
+
+  @override
+  String get supportReply => 'رد';
+
+  @override
+  String get supportCopy => 'نسخ';
+
+  @override
+  String get supportCopied => 'تم نسخ الرسالة';
+
+  @override
+  String get supportCancelReply => 'إلغاء الرد';
+
+  @override
+  String get supportRetry => 'حاول مرة أخرى';
+
+  @override
+  String get supportDelete => 'حذف';
+
+  @override
+  String get supportReactFailed => 'تعذّر حفظ تفاعلك. حاول مرة أخرى.';
+
+  @override
+  String get supportStatusSending => 'جارٍ الإرسال';
+
+  @override
+  String get supportStatusSent => 'تم الإرسال';
+
+  @override
+  String get supportStatusDelivered => 'تم التسليم';
+
+  @override
+  String get supportStatusSeen => 'تمت المشاهدة';
+
+  @override
+  String get supportStatusFailed => 'لم تُرسل. انقر للمحاولة مرة أخرى.';
+
+  @override
+  String supportReactWith(String emoji) {
+    return 'تفاعل بـ $emoji';
+  }
 }

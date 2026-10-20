@@ -34,10 +34,14 @@ abstract interface class StableRepository {
   /// read.
   Future<SupportChat> supportChat();
 
-  /// Writes [message] to HCS support, and gives back the chat with it. The
-  /// first message of a new conversation is answered at once, automatically,
-  /// to say it arrived.
-  Future<SupportChat> writeToSupport(String message);
+  /// Writes [message] to HCS support, perhaps answering the earlier message
+  /// [replyToId], and gives back the chat with it. The first message of a
+  /// new conversation is answered at once, automatically, to say it arrived.
+  Future<SupportChat> writeToSupport(String message, {String? replyToId});
+
+  /// Puts the member's [emoji] (one of [supportReactions]) on [messageId],
+  /// in place of any they put before; null takes it off.
+  Future<SupportChat> reactInSupport(String messageId, String? emoji);
 
   /// Tells HCS support the member is writing; sent every few seconds while
   /// they type. Best effort: a failure is not worth telling them about.

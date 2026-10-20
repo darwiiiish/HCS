@@ -82,13 +82,29 @@ class FixtureStableRepository implements StableRepository {
   Future<SupportChat> supportChat() async =>
       SupportChat(messages: List.of(support));
 
+  /// Set to make the next write to support fail, as with no signal.
+  bool failNextWrite = false;
+
   @override
-  Future<SupportChat> writeToSupport(String message) async {
-    _addSupport(fromSupport: false, text: message);
+  Future<SupportChat> writeToSupport(
+    String message, {
+    String? replyToId,
+  }) async {
+    if (failNextWrite) {
+      failNextWrite = false;
+      throw Exception('offline');
+    }
+    _addSupport(fromSupport: false, text: message, replyToId: replyToId);
     if (!_supportOpen) {
       _supportOpen = true;
       _addSupport(fromSupport: true, text: supportReceivedText);
     }
+    return supportChat();
+  }
+
+  @override
+  Future<SupportChat> reactInSupport(String messageId, String? emoji) async {
+    _updateSupport(messageId, (m) => m.copyWith(memberReaction: () => emoji));
     return supportChat();
   }
 
@@ -99,21 +115,57 @@ class FixtureStableRepository implements StableRepository {
   static const supportReceivedText =
       'We have received your message and will respond as soon as possible.';
 
-  /// Acts as HCS support answering in the chat.
-  void answer(String text) {
-    _addSupport(fromSupport: true, text: text);
+  /// Acts as HCS support answering in the chat, perhaps a particular
+  /// message.
+  void answer(String text, {String? replyToId}) {
+    _addSupport(fromSupport: true, text: text, replyToId: replyToId);
     push(const MessagesChanged());
   }
 
-  void _addSupport({required bool fromSupport, required String text}) =>
-      support.add(
-        SupportMessage(
-          id: 'm-${support.length + 1}',
-          fromSupport: fromSupport,
-          text: text,
-          createdAt: _today(),
-        ),
-      );
+  /// Acts as support's Inbox loading the chat (two ticks), or opening it
+  /// (two blue ticks).
+  void receiptAll(ReceiptStatus status) {
+    for (final m in List.of(support)) {
+      if (!m.fromSupport) {
+        _updateSupport(m.id, (m) => m.copyWith(status: status));
+      }
+    }
+    push(const MessagesChanged());
+  }
+
+  /// Acts as support putting [emoji] on the message [id].
+  void supportReacts(String id, String? emoji) {
+    _updateSupport(id, (m) => m.copyWith(supportReaction: () => emoji));
+    push(const MessagesChanged());
+  }
+
+  void _updateSupport(
+    String id,
+    SupportMessage Function(SupportMessage) change,
+  ) {
+    final index = support.indexWhere((m) => m.id == id);
+    support[index] = change(support[index]);
+  }
+
+  void _addSupport({
+    required bool fromSupport,
+    required String text,
+    String? replyToId,
+  }) {
+    final quoted = replyToId == null
+        ? null
+        : support.firstWhere((m) => m.id == replyToId);
+    support.add(
+      SupportMessage(
+        id: 'm-${support.length + 1}',
+        fromSupport: fromSupport,
+        text: text,
+        createdAt: _today(),
+        status: fromSupport ? null : ReceiptStatus.sent,
+        replyTo: quoted == null ? null : SupportQuote.of(quoted),
+      ),
+    );
+  }
 
   @override
   Stream<StableUpdate> get updates => _updates.stream;
