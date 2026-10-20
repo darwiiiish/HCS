@@ -213,9 +213,9 @@ flutter build ipa --release \
   --dart-define=CLUB_EMAIL=HCS@horsecaresolutions.com
 ```
 
-`CLUB_EMAIL` is the address the app's "Email the club office" button
-opens. Members can also write from the app itself (menu → Messages); that
-works without it.
+`CLUB_EMAIL` is the address the sign-in page's "Email the club office"
+button opens. Signed-in members chat with HCS support in the app itself
+(menu → Support); that works without it.
 
 Upload the `.aab` to Google Play and the `.ipa` to App Store Connect.
 Members sign in with the email and password from step 7.

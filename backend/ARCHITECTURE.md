@@ -202,10 +202,12 @@ backend/src/
 
   me/                  the mobile app's reads        /me/...
 
-  messages/            the admin Inbox: the contact  /contact, /me/messages,
-                       form, members' messages and   /admin/conversations,
-                       email to the club, answered   /mail/* (Brevo webhooks)
-                       through Brevo (EMAIL_SETUP.md)
+  messages/            the admin Inbox: the contact  /contact, /me/support,
+                       form and email to the club,   /admin/conversations,
+                       answered through Brevo        /mail/* (Brevo webhooks)
+                       (EMAIL_SETUP.md), and the
+                       app's support chat, answered
+                       in the app
 
   cli/create-admin.ts  creates the first admin on a server (node dist/cli/create-admin.js)
 ```
@@ -338,7 +340,9 @@ reports) is followed by realtime events:
 | `report.updated {horseId, date}` | owner, admins | refetch reports |
 | `ingest.event` | admins | a detection arrived |
 | `session.revoked` | that user | sign out |
-| `messages.changed` | that member | the club answered, or a conversation was read: refetch messages |
+| `messages.changed` | that member | support answered in their chat: refetch it |
+| `support.typing` | that member | an admin is writing in their chat (shown for a few seconds) |
+| `conversation.typing {conversationId}` | admins | the member is writing in that support chat |
 
 The names are defined once in `realtime/realtime.events.ts`. The Flutter
 app and the admin website listen for these exact strings.

@@ -55,7 +55,7 @@ export class RealtimeService {
     if (userId) this.messagesChanged(userId);
   }
 
-  /** Only the member's own view of their messages changed (e.g. read). */
+  /** Support answered in the member's chat: their app reads it again. */
   messagesChanged(userId: string): void {
     this.toUser(userId, RealtimeEvent.messagesChanged, {});
   }
