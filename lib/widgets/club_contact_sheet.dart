@@ -9,15 +9,13 @@ import '../theme/app_fonts.dart';
 
 /// Slides up a way to reach the club office: [title] and [message] say why
 /// the member would, and under them are a call and an email button for
-/// whichever of [ClubContact]'s details this build was given. A signed-in
-/// member is also offered [onWriteMessage], writing to the office from the
-/// app. With none of these, the message is all there is.
+/// whichever of [ClubContact]'s details this build was given. With neither,
+/// the message is all there is.
 Future<void> showClubContactSheet(
   BuildContext context, {
   required String title,
   required String message,
   String? emailSubject,
-  VoidCallback? onWriteMessage,
 }) {
   HapticFeedback.selectionClick();
   return showModalBottomSheet<void>(
@@ -29,7 +27,6 @@ Future<void> showClubContactSheet(
       title: title,
       message: message,
       emailSubject: emailSubject,
-      onWriteMessage: onWriteMessage,
     ),
   );
 }
@@ -62,13 +59,11 @@ class _ClubContactSheet extends StatelessWidget {
     required this.title,
     required this.message,
     this.emailSubject,
-    this.onWriteMessage,
   });
 
   final String title;
   final String message;
   final String? emailSubject;
-  final VoidCallback? onWriteMessage;
 
   @override
   Widget build(BuildContext context) {
@@ -128,18 +123,7 @@ class _ClubContactSheet extends StatelessWidget {
                     color: AppColors.onSurfaceVariant,
                   ),
                 ),
-                if (phone != null || email != null || onWriteMessage != null)
-                  const SizedBox(height: 12),
-                if (onWriteMessage case final write?)
-                  _ContactAction(
-                    icon: Icons.forum_outlined,
-                    label: context.l10n.writeToClub,
-                    detail: context.l10n.writeToClubDetail,
-                    onTap: () {
-                      Navigator.of(context).pop();
-                      write();
-                    },
-                  ),
+                if (phone != null || email != null) const SizedBox(height: 12),
                 if (phone != null)
                   _ContactAction(
                     icon: Icons.call_outlined,

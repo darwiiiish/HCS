@@ -20,8 +20,8 @@ import 'language_sheet.dart';
 
 /// The menu behind the hamburger at the top left of the stable, the
 /// dashboard and the reports: who is signed in, their profile, the Academy's
-/// guided tour of the app, how to reach the club, the member's messages with
-/// it, its privacy policy, the way out,
+/// guided tour of the app, the chat with HCS support, its privacy policy,
+/// the way out,
 /// and which version of the app this is. It switches the app between dark and light and, with more than
 /// one language allowed them by the club, between those.
 class MemberDrawer extends StatelessWidget {
@@ -60,24 +60,12 @@ class MemberDrawer extends StatelessWidget {
     tour?.start(memberId: member.id, name: name);
   }
 
-  void _contactClub(BuildContext context) {
-    final l = context.l10n;
-    final navigator = Navigator.of(context);
-    navigator.pop();
-    showClubContactSheet(
-      navigator.context,
-      title: l.contactTitle,
-      message: l.contactMessage,
-      onWriteMessage: navigator.writeNewMessage,
-    );
-  }
-
-  void _openMessages(BuildContext context) {
+  void _openSupport(BuildContext context) {
     HapticFeedback.selectionClick();
     final navigator = Navigator.of(context);
     navigator
       ..pop()
-      ..openMessages();
+      ..openSupport();
   }
 
   void _chooseLanguage(BuildContext context, LanguageController languages) {
@@ -218,17 +206,12 @@ class MemberDrawer extends StatelessWidget {
                 ),
               ),
             TourTarget(
-              stop: TourStop.drawerContact,
+              stop: TourStop.drawerSupport,
               child: _DrawerItem(
                 icon: Icons.support_agent_outlined,
-                label: l.drawerContact,
-                onTap: () => _contactClub(context),
+                label: l.drawerSupport,
+                onTap: () => _openSupport(context),
               ),
-            ),
-            _DrawerItem(
-              icon: Icons.forum_outlined,
-              label: l.drawerMessages,
-              onTap: () => _openMessages(context),
             ),
             if (ClubContact.privacyPolicyUri case final policy?)
               TourTarget(

@@ -130,20 +130,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get drawerLanguage => 'اللغة';
 
   @override
-  String get drawerContact => 'تواصل مع النادي';
-
-  @override
   String get drawerPrivacy => 'سياسة الخصوصية';
 
   @override
   String get drawerLogOut => 'تسجيل الخروج';
-
-  @override
-  String get contactTitle => 'تواصل مع النادي';
-
-  @override
-  String get contactMessage =>
-      'لأي شيء يخص خيولك أو عضويتك أو هذا التطبيق، مكتب النادي في خدمتك.';
 
   @override
   String get logOutTitle => 'مغادرة الإسطبل؟';
@@ -993,10 +983,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tourDrawerAppearanceBody => 'داكن، أو فاتح، أو حسب هاتفك.';
 
   @override
-  String get tourDrawerContactBody =>
-      'اتصل بمكتب النادي أو راسِله بنقرة واحدة، لأي أمر يخص خيولك أو عضويتك أو التطبيق.';
-
-  @override
   String get tourDrawerPrivacyBody => 'كيف يحافظ النادي على معلوماتك.';
 
   @override
@@ -1047,62 +1033,34 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pauseRecording => 'إيقاف مؤقت';
 
   @override
-  String get drawerMessages => 'الرسائل';
+  String get drawerSupport => 'الدعم';
 
   @override
-  String get messagesTitle => 'الرسائل';
+  String get tourDrawerSupportBody =>
+      'تحدّث مع دعم HCS في أي أمر يخص خيولك أو عضويتك أو التطبيق. يرد عليك الفريق هنا مباشرة.';
 
   @override
-  String get messagesEmpty =>
-      'لا توجد رسائل بعد. راسل مكتب النادي بخصوص خيولك أو عضويتك أو هذا التطبيق؛ يصلك الرد هنا وعلى بريدك الإلكتروني.';
+  String get supportTitle => 'دعم HCS';
 
   @override
-  String get newMessage => 'رسالة جديدة';
+  String get supportSubtitle => 'نرد عليك هنا في التطبيق';
 
   @override
-  String get newMessageIntro =>
-      'يرد مكتب النادي هنا في التطبيق، وعلى البريد الإلكتروني المسجّل في حسابك.';
+  String get supportTyping => 'يكتب…';
 
   @override
-  String get messageSubject => 'الموضوع';
+  String get supportTypingLabel => 'دعم HCS يكتب الآن';
 
   @override
-  String get messageBody => 'رسالتك';
+  String get supportEmpty =>
+      'كيف يمكننا مساعدتك؟ اكتب إلى دعم HCS بخصوص خيولك أو عضويتك أو التطبيق، وسيرد عليك الفريق هنا.';
 
   @override
-  String get messageSend => 'أرسل';
+  String get supportHint => 'رسالة';
 
   @override
-  String get messageSending => 'جارٍ الإرسال…';
+  String get supportSend => 'أرسل';
 
   @override
-  String get messageSendFailed => 'تعذّر إرسال رسالتك. حاول مرة أخرى.';
-
-  @override
-  String get messageRequired => 'اكتب شيئًا هنا';
-
-  @override
-  String get messageReplyHint => 'اكتب إلى مكتب النادي';
-
-  @override
-  String get messageFromClub => 'مكتب النادي';
-
-  @override
-  String get messageFromYou => 'أنت';
-
-  @override
-  String get messageClosed =>
-      'أنهى مكتب النادي هذه المحادثة. اكتب مرة أخرى لإعادة فتحها.';
-
-  @override
-  String messageNewAnswer(String preview) {
-    return 'رد جديد: $preview';
-  }
-
-  @override
-  String get writeToClub => 'راسل النادي';
-
-  @override
-  String get writeToClubDetail =>
-      'يصلك الرد هنا في التطبيق وعلى البريد الإلكتروني';
+  String get supportSendFailed => 'تعذّر إرسال رسالتك. حاول مرة أخرى.';
 }

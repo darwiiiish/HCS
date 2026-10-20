@@ -30,6 +30,9 @@ enum LoadProblem {
   unknown,
 }
 
+/// `/me/horses/<id>/…`: something of one horse's.
+final _oneHorse = RegExp(r'/me/horses/[^/]+');
+
 LoadProblem loadProblem(Object error) {
   if (error is DioException) {
     switch (error.type) {
@@ -41,7 +44,12 @@ LoadProblem loadProblem(Object error) {
       default:
         break;
     }
-    if (error.response?.statusCode == 404) return LoadProblem.horseGone;
+    // Only a horse's own address says so; a 404 anywhere else (an API
+    // older than this app, say) is no reason to talk about horses.
+    if (error.response?.statusCode == 404 &&
+        _oneHorse.hasMatch(error.requestOptions.path)) {
+      return LoadProblem.horseGone;
+    }
   }
   return LoadProblem.unknown;
 }

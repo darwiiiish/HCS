@@ -779,7 +779,7 @@ class _TourCard extends StatelessWidget {
         l.drawerAppearance,
         l.tourDrawerAppearanceBody,
       ),
-      TourStop.drawerContact => (l.drawerContact, l.tourDrawerContactBody),
+      TourStop.drawerSupport => (l.drawerSupport, l.tourDrawerSupportBody),
       TourStop.drawerPrivacy => (l.drawerPrivacy, l.tourDrawerPrivacyBody),
       TourStop.drawerAcademy => (l.drawerAcademy, l.tourDrawerAcademyBody),
       TourStop.drawerLogOut => (l.drawerLogOut, l.tourDrawerLogOutBody),

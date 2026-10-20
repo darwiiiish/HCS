@@ -213,7 +213,7 @@ void main() {
       TourStop.drawerAcademy,
       TourStop.drawerLanguage,
       TourStop.drawerAppearance,
-      TourStop.drawerContact,
+      TourStop.drawerSupport,
       // The fixtures have no privacy policy, so that row is not there.
       TourStop.drawerLogOut,
       TourStop.finish,

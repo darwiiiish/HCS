@@ -128,20 +128,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get drawerLanguage => 'שפה';
 
   @override
-  String get drawerContact => 'יצירת קשר עם המועדון';
-
-  @override
   String get drawerPrivacy => 'מדיניות פרטיות';
 
   @override
   String get drawerLogOut => 'התנתקות';
-
-  @override
-  String get contactTitle => 'יצירת קשר עם המועדון';
-
-  @override
-  String get contactMessage =>
-      'לכל עניין שקשור לסוסים שלך, לחברות שלך או לאפליקציה, משרד המועדון כאן כדי לעזור.';
 
   @override
   String get logOutTitle => 'לצאת מהאורווה?';
@@ -975,10 +965,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get tourDrawerAppearanceBody => 'כהה, בהיר או לפי הטלפון.';
 
   @override
-  String get tourDrawerContactBody =>
-      'התקשר או שלח מייל למשרד המועדון בהקשה אחת, בכל עניין שקשור לסוסים, לחברות או לאפליקציה.';
-
-  @override
   String get tourDrawerPrivacyBody => 'איך המועדון שומר על המידע שלך.';
 
   @override
@@ -1030,61 +1016,34 @@ class AppLocalizationsHe extends AppLocalizations {
   String get pauseRecording => 'השהיה';
 
   @override
-  String get drawerMessages => 'הודעות';
+  String get drawerSupport => 'תמיכה';
 
   @override
-  String get messagesTitle => 'הודעות';
+  String get tourDrawerSupportBody =>
+      'צ\'אט עם התמיכה של HCS בכל עניין שקשור לסוסים, לחברות או לאפליקציה. הצוות עונה כאן.';
 
   @override
-  String get messagesEmpty =>
-      'אין עדיין הודעות. כתבו למשרד המועדון על הסוסים, על החברות או על האפליקציה; התשובה תגיע לכאן ובדוא\"ל.';
+  String get supportTitle => 'תמיכת HCS';
 
   @override
-  String get newMessage => 'הודעה חדשה';
+  String get supportSubtitle => 'עונים לך כאן באפליקציה';
 
   @override
-  String get newMessageIntro =>
-      'משרד המועדון משיב כאן באפליקציה, ובדוא\"ל לכתובת שבחשבון שלך.';
+  String get supportTyping => 'מקלידים…';
 
   @override
-  String get messageSubject => 'נושא';
+  String get supportTypingLabel => 'צוות התמיכה של HCS מקליד';
 
   @override
-  String get messageBody => 'ההודעה שלך';
+  String get supportEmpty =>
+      'איך אפשר לעזור? כתבו לתמיכה של HCS על הסוסים, על החברות או על האפליקציה, והצוות יענה כאן.';
 
   @override
-  String get messageSend => 'שליחה';
+  String get supportHint => 'הודעה';
 
   @override
-  String get messageSending => 'שולח…';
+  String get supportSend => 'שליחה';
 
   @override
-  String get messageSendFailed => 'לא ניתן היה לשלוח את ההודעה. נסו שוב.';
-
-  @override
-  String get messageRequired => 'כתבו כאן משהו';
-
-  @override
-  String get messageReplyHint => 'כתבו למשרד המועדון';
-
-  @override
-  String get messageFromClub => 'משרד המועדון';
-
-  @override
-  String get messageFromYou => 'את/ה';
-
-  @override
-  String get messageClosed =>
-      'משרד המועדון סימן שהטיפול בזה הסתיים. כתבו שוב כדי לפתוח מחדש.';
-
-  @override
-  String messageNewAnswer(String preview) {
-    return 'תשובה חדשה: $preview';
-  }
-
-  @override
-  String get writeToClub => 'שליחת הודעה למועדון';
-
-  @override
-  String get writeToClubDetail => 'התשובה תגיע כאן באפליקציה ובדוא\"ל';
+  String get supportSendFailed => 'לא ניתן היה לשלוח את ההודעה. נסו שוב.';
 }
