@@ -69,7 +69,7 @@ void main() {
     await tester.tap(find.text('SIGN IN'));
     await tester.pump();
     expect(
-      find.text('Enter the email address the club has on file.'),
+      find.text('Enter the email address HCS has on file.'),
       findsOneWidget,
     );
   });

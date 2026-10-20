@@ -20,7 +20,7 @@ AuthFailure signInFailure(DioException error) {
 
 /// Why something could not be loaded, as far as the member needs to know.
 enum LoadProblem {
-  /// The phone could not reach the club.
+  /// The phone could not reach HCS.
   unreachable,
 
   /// The horse asked about is no longer the member's.

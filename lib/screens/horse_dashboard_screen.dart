@@ -47,13 +47,13 @@ import 'horse_dashboard/wellness_card.dart';
 ///
 /// ### Live
 ///
-/// The day is read from the club when the screen opens and read again
-/// whenever the club says the horse's cameras have seen something new, so
+/// The day is read from HCS when the screen opens and read again
+/// whenever HCS says the horse's cameras have seen something new, so
 /// the figures move while the member watches.
 ///
 /// ### The camera
 ///
-/// The live feed is the stall camera, played through the club's media relay
+/// The live feed is the stall camera, played through HCS's media relay
 /// with a ticket the API issues for this member and this camera
 /// ([StableRepository.camerasFor]). One [CameraPlayer] plays it for both the
 /// feed and its full-screen view. It plays only while someone can see it:
@@ -61,7 +61,7 @@ import 'horse_dashboard/wellness_card.dart';
 /// background, and joined again at the live edge on return, rather than
 /// resumed from where it stopped and left running behind.
 ///
-/// Tickets are read when the screen opens, when the club changes the
+/// Tickets are read when the screen opens, when HCS changes the
 /// stall's cameras, and after the feed drops. A fresh ticket for the camera
 /// already playing does not interrupt it.
 ///
@@ -266,11 +266,11 @@ class _HorseDashboardScreenState extends State<HorseDashboardScreen>
     final l = context.l10n;
     try {
       final url = await widget.repository.recordingFor(_horse, clip);
-      navigator.push(
-        RecordingViewer.route(url: url, title: title),
-      );
+      navigator.push(RecordingViewer.route(url: url, title: title));
     } catch (error) {
-      messenger.showSnackBar(SnackBar(content: Text(describeFailure(l, error))));
+      messenger.showSnackBar(
+        SnackBar(content: Text(describeFailure(l, error))),
+      );
     }
   }
 

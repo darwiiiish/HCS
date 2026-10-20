@@ -5,7 +5,7 @@ import 'package:socket_io_client/socket_io_client.dart' as io;
 import '../stable_update.dart';
 import 'api_session.dart';
 
-/// The club's push channel: a Socket.IO connection that is open for as long
+/// HCS's push channel: a Socket.IO connection that is open for as long
 /// as the member is signed in, and turns what the API emits into
 /// [StableUpdate]s. It carries nothing else; the data is always read again
 /// over HTTP.

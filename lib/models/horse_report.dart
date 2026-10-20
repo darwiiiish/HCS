@@ -24,7 +24,7 @@ class DailyReport {
   factory DailyReport.fromJson(Map<String, dynamic> json) {
     final date = DateTime.parse(json['date'] as String);
     return DailyReport(
-      // The club's calendar day, as a local midnight.
+      // HCS's calendar day, as a local midnight.
       date: DateTime(date.year, date.month, date.day),
       title: json['title'] as String,
       mood: json['mood'] as String,
@@ -54,7 +54,7 @@ class DailyReport {
   /// `vibrant, calm, and in peak form`.
   final String mood;
 
-  /// Which of the club's stock narratives [title] and [mood] are, so the app
+  /// Which of HCS's stock narratives [title] and [mood] are, so the app
   /// can show them in the member's language; null for words an admin wrote,
   /// which are shown as written.
   final ReportNarrative? narrative;
@@ -130,7 +130,7 @@ double? meanWellness(Iterable<DailyReport> reports) {
 
 double _double(Object? value) => (value as num?)?.toDouble() ?? 0;
 
-/// The stock narratives the club's API names a day with
+/// The stock narratives HCS's API names a day with
 /// (backend/src/reports/narrative.ts).
 enum ReportNarrative {
   restless('restless'),

@@ -1,4 +1,4 @@
-/// A stall camera the member may watch live, through the club's media relay.
+/// A stall camera the member may watch live, through HCS's media relay.
 ///
 /// The camera itself is never reached: [url] is the relay's HLS playlist for
 /// it, and every request for it must carry [token], a ticket the API issued

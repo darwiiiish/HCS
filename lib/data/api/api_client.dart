@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 
 import 'api_session.dart';
 
-/// The club's API over HTTP. Every request carries the session's access
+/// HCS's API over HTTP. Every request carries the session's access
 /// token; one that comes back 401 is retried once after a refresh.
 class ApiClient {
   ApiClient({required String baseUrl, required this.session})

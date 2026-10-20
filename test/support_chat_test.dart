@@ -51,7 +51,7 @@ void main() {
         home: Scaffold(
           key: scaffold,
           drawer: const MemberDrawer(
-            member: Member(id: 'member-1', email: 'alice@club.test'),
+            member: Member(id: 'member-1', email: 'alice@hcs.test'),
           ),
           body: const SizedBox.expand(),
         ),

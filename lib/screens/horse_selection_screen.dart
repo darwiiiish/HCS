@@ -41,7 +41,7 @@ import '../widgets/support_badge.dart';
 ///
 /// ### The member's horses, on a ring of six
 ///
-/// The ring always has six bays; the member has however many horses the club
+/// The ring always has six bays; the member has however many horses HCS
 /// has given them — none, one, or a dozen. So the ring is a carousel: each
 /// step turns the next bay to the front and dresses its horse in the coat of
 /// the member's next horse ([StableStage.dress]), and the card names that
@@ -50,8 +50,8 @@ import '../widgets/support_badge.dart';
 /// step to and the chevrons go; with none, the yard stands empty and the card
 /// says so.
 ///
-/// The list is read from the club when the screen opens and again whenever
-/// the club says it changed, so a horse an admin assigns walks into the yard
+/// The list is read from HCS when the screen opens and again whenever
+/// HCS says it changed, so a horse an admin assigns walks into the yard
 /// while the member watches. If the horse whose stall the member is in is
 /// taken off them, they are brought back out to the yard and told.
 ///
@@ -970,7 +970,7 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
       return [
         StableNoticeCard(
           compact: compact,
-          title: l.cantReachClub,
+          title: l.cantReachHcs,
           message: describeFailure(l, error),
         ),
         gap,

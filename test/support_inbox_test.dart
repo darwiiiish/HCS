@@ -52,7 +52,7 @@ class _Harness {
           home: Scaffold(
             key: scaffold,
             drawer: const MemberDrawer(
-              member: Member(id: 'member-1', email: 'alice@club.test'),
+              member: Member(id: 'member-1', email: 'alice@hcs.test'),
             ),
             body: Center(
               child: SupportBadge(
@@ -68,7 +68,7 @@ class _Harness {
     );
     // The fixture lets anyone in after a second.
     final signedIn = auth.signIn(
-      login: 'alice@club.test',
+      login: 'alice@hcs.test',
       password: 'password123',
     );
     await tester.pump(auth.delay);
@@ -178,9 +178,7 @@ void main() {
     expect(h.alerts.shown, isEmpty);
   });
 
-  testWidgets('the club ending the session clears the counters', (
-    tester,
-  ) async {
+  testWidgets('HCS ending the session clears the counters', (tester) async {
     final h = _Harness();
     await h.pump(tester);
     await h.wroteToSupport(tester);

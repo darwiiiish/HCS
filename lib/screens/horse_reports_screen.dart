@@ -21,7 +21,7 @@ import 'reports/week_mean.dart';
 /// One horse's reports, opened from the reports tab on its dashboard: the
 /// mean wellness over the last week, then every day's report, newest first.
 /// Each day opens its daily report. Today's report leads, built live, and
-/// the folio is read again whenever the club files or edits a report or the
+/// the folio is read again whenever HCS files or edits a report or the
 /// cameras see something new today.
 class HorseReportsScreen extends StatefulWidget {
   const HorseReportsScreen({

@@ -199,7 +199,7 @@ void main() {
       expect(find.text('Obsidian Crown'), findsOneWidget);
     });
 
-    testWidgets('a horse the club assigns walks in without a reload', (
+    testWidgets('a horse HCS assigns walks in without a reload', (
       tester,
     ) async {
       final stable = await pumpStable(
@@ -225,7 +225,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Saffron'), findsOneWidget);
 
-      // The club takes the first horse away; Saffron moves up the list.
+      // HCS takes the first horse away; Saffron moves up the list.
       stable
         ..roster = kFixtureHorses.skip(1).toList()
         ..push(const HorsesChanged());
