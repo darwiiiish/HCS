@@ -374,5 +374,8 @@
   "supportStatusSeen": "Seen",
   "supportStatusFailed": "Not sent. Tap to try again.",
   "supportReactWith": "React with {emoji}",
-  "@supportReactWith": {"placeholders": {"emoji": {"type": "String"}}}
+  "@supportReactWith": {"placeholders": {"emoji": {"type": "String"}}},
+  "supportChannel": "Messages from HCS Support",
+  "supportUnread": "{count, plural, =1{1 unread message from HCS Support} other{{count} unread messages from HCS Support}}",
+  "@supportUnread": {"placeholders": {"count": {"type": "int"}}}
 }

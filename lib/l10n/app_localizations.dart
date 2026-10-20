@@ -1965,6 +1965,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'React with {emoji}'**
   String supportReactWith(String emoji);
+
+  /// No description provided for @supportChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages from HCS Support'**
+  String get supportChannel;
+
+  /// No description provided for @supportUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 unread message from HCS Support} other{{count} unread messages from HCS Support}}'**
+  String supportUnread(int count);
 }
 
 class _AppLocalizationsDelegate

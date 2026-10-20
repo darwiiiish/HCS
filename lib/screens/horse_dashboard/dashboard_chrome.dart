@@ -5,6 +5,7 @@ import '../../l10n/labels.dart';
 import '../../widgets/round_icon_button.dart';
 import '../../widgets/tappable.dart';
 import '../../theme/telemetry_text.dart';
+import '../../widgets/support_badge.dart';
 
 /// The page behind the dashboard: the stable's obsidian with a little lantern
 /// warmth falling on the top of it, the same light the selection screen
@@ -62,10 +63,13 @@ class DashboardHeader extends StatelessWidget {
       ),
       child: Row(
         children: [
-          RoundIconButton(
-            icon: Icons.menu,
-            label: context.l10n.menu,
-            onTap: () => Scaffold.of(context).openDrawer(),
+          // With a red count of support's unread answers.
+          SupportBadge(
+            child: RoundIconButton(
+              icon: Icons.menu,
+              label: context.l10n.menu,
+              onTap: () => Scaffold.of(context).openDrawer(),
+            ),
           ),
           const SizedBox(width: 10),
           Expanded(

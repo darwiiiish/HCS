@@ -33,6 +33,7 @@ import 'horse_selection/stall_card.dart';
 import 'horse_selection/stall_indicator.dart';
 import 'horse_selection/translator_box.dart';
 import 'horse_selection/yard_backdrop.dart';
+import '../widgets/support_badge.dart';
 
 /// The stable yard the member lands in straight after signing in: the six
 /// bays of `horse_stable_ring.glb` laid out in a circle, browsed one at a
@@ -1018,10 +1019,13 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
                 builder: (context) => TourTarget(
                   stop: TourStop.menu,
                   onActivate: Scaffold.of(context).openDrawer,
-                  child: CircleIconButton(
-                    icon: Icons.menu,
-                    label: context.l10n.menu,
-                    onTap: () => Scaffold.of(context).openDrawer(),
+                  // With a red count of support's unread answers.
+                  child: SupportBadge(
+                    child: CircleIconButton(
+                      icon: Icons.menu,
+                      label: context.l10n.menu,
+                      onTap: () => Scaffold.of(context).openDrawer(),
+                    ),
                   ),
                 ),
               ),
