@@ -23,6 +23,7 @@ import {
   QuotedMessage,
   ReceiptStatus,
   SupportChatDto,
+  SupportUnreadDto,
   UpdateConversationDto,
 } from './conversation.dto';
 import { acknowledgement, replyEmail, supportReceived } from './mail-templates';
@@ -223,6 +224,28 @@ export class ConversationsService {
     }
     this.realtime.conversationChanged(user.id);
     return this.supportChat(user);
+  }
+
+  /**
+   * Support's answers the member has not read: written by an admin after
+   * the member last opened the chat.
+   */
+  async supportUnread(user: AuthUser): Promise<SupportUnreadDto> {
+    const unread = await this.prisma.$queryRaw<{ id: string; bodyText: string; createdAt: Date }[]>`
+      SELECT m.id, m.body_text AS "bodyText", m.created_at AS "createdAt"
+      FROM messages m
+      JOIN conversations c ON c.id = m.conversation_id
+      WHERE c.user_id = ${user.id}::uuid
+        AND c.source = 'app'
+        AND m.direction = 'outbound'
+        AND m.author_admin_id IS NOT NULL
+        AND (c.member_read_at IS NULL OR m.created_at > c.member_read_at)
+      ORDER BY m.created_at DESC`;
+    const latest = unread[0];
+    return {
+      count: unread.length,
+      latest: latest ? { id: latest.id, text: preview(latest.bodyText), createdAt: latest.createdAt } : null,
+    };
   }
 
   /** The member's emoji on a message in their chat, or none. */

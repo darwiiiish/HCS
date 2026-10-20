@@ -33,6 +33,16 @@ export class MeMessagesController {
     return this.conversations.memberReact(user, id, body.emoji ?? null);
   }
 
+  /**
+   * How many of support's answers the member has not read, and the newest:
+   * for the app's red counters and its notification. Reading it changes
+   * nothing.
+   */
+  @Get('unread')
+  unread(@CurrentUser() user: AuthUser) {
+    return this.conversations.supportUnread(user);
+  }
+
   /** The member is writing: sent every few seconds while they type. */
   @Post('typing')
   @HttpCode(HttpStatus.NO_CONTENT)

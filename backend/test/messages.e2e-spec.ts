@@ -489,6 +489,27 @@ describe('the Inbox', () => {
       }
     });
 
+    it("counts support's unread answers for the app, until the member opens the chat", async () => {
+      const unread = () => h.http().get('/me/support/unread').set(bearer(alice.token)).expect(200);
+      await chat(alice.token).expect(200);
+      // The automatic "we received it" never counts.
+      expect((await unread()).body).toEqual({ count: 0, latest: null });
+
+      const open = (await asAdmin.get('/admin/conversations?source=app&status=open').expect(200)).body.find(
+        (c: { member: { id: string } }) => c.member.id === alice.id,
+      ).id;
+      await asAdmin.post(`/admin/conversations/${open}/reply`, { message: 'Noted.' }).expect(201);
+      await asAdmin.post(`/admin/conversations/${open}/reply`, { message: 'He comes at 9.' }).expect(201);
+      expect((await unread()).body).toEqual({
+        count: 2,
+        latest: { id: expect.any(String), text: 'He comes at 9.', createdAt: expect.any(String) },
+      });
+
+      await chat(alice.token).expect(200);
+      expect((await unread()).body.count).toBe(0);
+      await h.http().get('/me/support/unread').expect(401);
+    });
+
     it("keeps each member to their own chat, and out of the Inbox", async () => {
       expect((await chat(bob).expect(200)).body.messages.map((m: { text: string }) => m.text)).toEqual([
         'Hello from Bob',

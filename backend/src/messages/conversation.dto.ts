@@ -221,6 +221,16 @@ export interface SupportChatDto {
   }[];
 }
 
+/**
+ * What the app shows outside the chat: how many of support's answers the
+ * member has not read, for the red counters, and the newest of them, for
+ * the phone's notification. The automatic "we received it" never counts.
+ */
+export interface SupportUnreadDto {
+  count: number;
+  latest: { id: string; text: string; createdAt: Date } | null;
+}
+
 const PREVIEW_LENGTH = 140;
 
 export function preview(text: string | undefined): string {
