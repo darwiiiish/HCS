@@ -358,13 +358,102 @@ describe('the Inbox', () => {
       expect(await h.prisma.outboxJob.count({ where: { message: { conversationId } } })).toBe(0);
 
       let thread = await asAdmin.get(`/admin/conversations/${conversationId}`).expect(200);
-      expect(thread.body).toMatchObject({ seenByMember: false });
+      expect(thread.body).toMatchObject({ chat: true });
+      const answered = new Date(thread.body.messages.at(-1).createdAt);
+      expect(new Date(thread.body.memberReadAt) < answered).toBe(true);
       expect(thread.body.messages.at(-1)).toMatchObject({ deliveryStatus: 'delivered', author: { fullName: expect.any(String) } });
 
       const mine = await chat(alice.token).expect(200);
-      expect(mine.body.messages.at(-1)).toMatchObject({ fromSupport: true, text: 'Thursday morning.' });
+      expect(mine.body.messages.at(-1)).toMatchObject({ fromSupport: true, text: 'Thursday morning.', status: null });
       thread = await asAdmin.get(`/admin/conversations/${conversationId}`).expect(200);
-      expect(thread.body.seenByMember).toBe(true);
+      expect(new Date(thread.body.memberReadAt) >= answered).toBe(true);
+    });
+
+    it("ticks the member's messages delivered when an Inbox loads, and seen when an admin opens the chat", async () => {
+      const sent = await write(alice.token, 'Also, the hay delivery?').expect(201);
+      expect(sent.body.messages.at(-1)).toMatchObject({ text: 'Also, the hay delivery?', status: 'sent' });
+      const member = await connect(h.url, alice.token);
+      try {
+        const delivered = next(member, 'messages.changed');
+        await asAdmin.get('/admin/conversations/unread-count').expect(200);
+        await delivered;
+        expect((await chat(alice.token)).body.messages.at(-1).status).toBe('delivered');
+
+        const seen = next(member, 'messages.changed');
+        await asAdmin.get(`/admin/conversations/${conversationId}`).expect(200);
+        await seen;
+        const statuses = (await chat(alice.token)).body.messages
+          .filter((m: { fromSupport: boolean }) => !m.fromSupport)
+          .map((m: { status: string }) => m.status);
+        expect(statuses).toEqual(['seen', 'seen', 'seen']);
+      } finally {
+        member.close();
+      }
+    });
+
+    it('lets either side answer a particular message', async () => {
+      const before = (await chat(alice.token)).body.messages;
+      const question = before.find((m: { text: string }) => m.text === 'When is the farrier coming?');
+      const res = await h
+        .http()
+        .post('/me/support')
+        .set(bearer(alice.token))
+        .send({ message: 'Any news on this?', replyToId: question.id })
+        .expect(201);
+      expect(res.body.messages.at(-1)).toMatchObject({
+        text: 'Any news on this?',
+        replyTo: { id: question.id, fromSupport: false, text: 'When is the farrier coming?' },
+      });
+
+      const mine = res.body.messages.at(-1);
+      await asAdmin
+        .post(`/admin/conversations/${conversationId}/reply`, { message: 'Tomorrow at 9.', replyToId: mine.id })
+        .expect(201);
+      const thread = await asAdmin.get(`/admin/conversations/${conversationId}`).expect(200);
+      expect(thread.body.messages.at(-1)).toMatchObject({
+        bodyText: 'Tomorrow at 9.',
+        replyTo: { id: mine.id, fromSupport: false, text: 'Any news on this?' },
+      });
+
+      // Only messages from the member's own chat can be answered.
+      const bobs = await write(bob, 'Hello from Bob').expect(201);
+      await h
+        .http()
+        .post('/me/support')
+        .set(bearer(alice.token))
+        .send({ message: 'Sneaky', replyToId: bobs.body.messages[0].id })
+        .expect(404);
+    });
+
+    it('takes one reaction from each side on any message, and takes it off again', async () => {
+      const messages = (await chat(alice.token)).body.messages;
+      const answer = messages.at(-1);
+      const react = (id: string, emoji: string | null) =>
+        h.http().put(`/me/support/messages/${id}/reaction`).set(bearer(alice.token)).send({ emoji });
+
+      let res = await react(answer.id, '👍').expect(200);
+      expect(res.body.messages.at(-1).reactions).toEqual({ member: '👍', support: null });
+      res = await react(answer.id, '❤️').expect(200);
+      expect(res.body.messages.at(-1).reactions).toEqual({ member: '❤️', support: null });
+      await react(answer.id, '🦄').expect(400);
+
+      const own = messages.at(-2);
+      const thread = await h
+        .http()
+        .put(`/admin/conversations/${conversationId}/messages/${own.id}/reaction`)
+        .set(bearer(admin))
+        .send({ emoji: '🙏' })
+        .expect(200);
+      expect(thread.body.messages.find((m: { id: string }) => m.id === own.id).reactions).toEqual({
+        member: null,
+        support: '🙏',
+      });
+      expect((await chat(alice.token)).body.messages.at(-2).reactions.support).toBe('🙏');
+
+      res = await react(answer.id, null).expect(200);
+      expect(res.body.messages.at(-1).reactions).toEqual({ member: null, support: null });
+      const bobs = (await chat(bob)).body.messages[0];
+      await react(bobs.id, '👍').expect(404);
     });
 
     it('starts a new conversation once support has closed the last one, keeping one chat', async () => {
@@ -374,11 +463,12 @@ describe('the Inbox', () => {
         'One more thing.',
         expect.stringContaining('received your message'),
       ]);
-      expect(res.body.messages).toHaveLength(6);
+      expect(res.body.messages).toHaveLength(9);
 
       const list = await asAdmin.get('/admin/conversations?source=app&status=open').expect(200);
-      expect(list.body).toHaveLength(1);
-      expect(list.body[0].id).not.toBe(conversationId);
+      const alices = list.body.filter((c: { member: { id: string } }) => c.member.id === alice.id);
+      expect(alices).toHaveLength(1);
+      expect(alices[0].id).not.toBe(conversationId);
     });
 
     it('tells each side when the other is typing', async () => {
@@ -400,7 +490,10 @@ describe('the Inbox', () => {
     });
 
     it("keeps each member to their own chat, and out of the Inbox", async () => {
-      expect((await chat(bob).expect(200)).body).toEqual({ messages: [] });
+      expect((await chat(bob).expect(200)).body.messages.map((m: { text: string }) => m.text)).toEqual([
+        'Hello from Bob',
+        expect.stringContaining('received your message'),
+      ]);
       await h.http().post('/me/support/typing').set(bearer(bob)).expect(204);
       await h.http().post(`/admin/conversations/${conversationId}/typing`).set(bearer(alice.token)).expect(403);
       await h.http().get('/admin/conversations').set(bearer(alice.token)).expect(403);

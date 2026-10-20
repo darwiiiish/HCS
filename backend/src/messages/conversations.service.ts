@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import {
   ConversationSource,
   ConversationStatus,
@@ -20,6 +20,8 @@ import {
   ConversationSummaryDto,
   MessageDto,
   preview,
+  QuotedMessage,
+  ReceiptStatus,
   SupportChatDto,
   UpdateConversationDto,
 } from './conversation.dto';
@@ -43,6 +45,9 @@ const withLatest = {
 
 type ConversationWithLatest = Prisma.ConversationGetPayload<{ include: typeof withLatest }>;
 
+/** What a quoted message shows of the one it answers. */
+const quoted = { id: true, direction: true, bodyText: true } satisfies Prisma.MessageSelect;
+
 const withThread = {
   user: { select: { id: true, fullName: true } },
   messages: {
@@ -50,6 +55,7 @@ const withThread = {
     include: {
       author: { select: { id: true, fullName: true } },
       outbox: { select: { lastError: true } },
+      replyTo: { select: quoted },
     },
   },
 } satisfies Prisma.ConversationInclude;
@@ -122,12 +128,21 @@ export class ConversationsService {
     const [read, messages] = await this.prisma.$transaction([
       this.prisma.conversation.updateMany({
         where: { ...mine, unreadByMember: true },
-        data: { unreadByMember: false },
+        data: { unreadByMember: false, memberReadAt: new Date() },
       }),
       this.prisma.message.findMany({
         where: { conversation: mine },
         orderBy: { createdAt: 'asc' },
-        select: { id: true, direction: true, bodyText: true, createdAt: true },
+        select: {
+          id: true,
+          direction: true,
+          bodyText: true,
+          createdAt: true,
+          memberReaction: true,
+          supportReaction: true,
+          replyTo: { select: quoted },
+          conversation: { select: { adminDeliveredAt: true, adminReadAt: true } },
+        },
       }),
     ]);
     if (read.count > 0) this.realtime.adminChanged('conversations');
@@ -137,17 +152,24 @@ export class ConversationsService {
         fromSupport: m.direction === MessageDirection.outbound,
         text: m.bodyText,
         createdAt: m.createdAt,
+        status: m.direction === MessageDirection.inbound ? receipt(m.createdAt, m.conversation) : null,
+        replyTo: toQuote(m.replyTo),
+        reactions: { member: m.memberReaction, support: m.supportReaction },
       })),
     };
   }
 
   /**
-   * The member writes to HCS support. Their open conversation takes it;
-   * with none open, a new one starts in the Inbox and is answered at once,
-   * in the member's language, to say the message arrived.
+   * The member writes to HCS support, perhaps answering [replyToId]. Their
+   * open conversation takes it; with none open, a new one starts in the
+   * Inbox and is answered at once, in the member's language, to say the
+   * message arrived.
    */
-  async writeToSupport(user: AuthUser, text: string): Promise<SupportChatDto> {
+  async writeToSupport(user: AuthUser, text: string, replyToId?: string): Promise<SupportChatDto> {
+    if (replyToId) await this.chatMessage(user.id, replyToId);
     const open = await this.openSupportConversation(user);
+    // By this clock, the one receipts are stamped with.
+    const sentAt = new Date();
     if (open) {
       await this.prisma.$transaction([
         this.prisma.message.create({
@@ -155,17 +177,19 @@ export class ConversationsService {
             conversationId: open,
             direction: MessageDirection.inbound,
             bodyText: text,
+            replyToId,
             deliveryStatus: DeliveryStatus.received,
+            createdAt: sentAt,
           },
         }),
         this.prisma.conversation.update({
           where: { id: open },
-          data: { unreadByAdmin: true, lastMessageAt: new Date() },
+          data: { unreadByAdmin: true, lastMessageAt: sentAt },
         }),
       ]);
     } else {
       const member = await this.prisma.user.findUniqueOrThrow({ where: { id: user.id } });
-      const sentAt = new Date();
+      const answeredAt = new Date(sentAt.getTime() + 1);
       await this.prisma.conversation.create({
         data: {
           contactEmail: normaliseEmail(member.email),
@@ -174,11 +198,14 @@ export class ConversationsService {
           source: ConversationSource.app,
           userId: member.id,
           lastMessageAt: sentAt,
+          // The automatic answer comes back with this request, read.
+          memberReadAt: answeredAt,
           messages: {
             create: [
               {
                 direction: MessageDirection.inbound,
                 bodyText: text,
+                replyToId,
                 deliveryStatus: DeliveryStatus.received,
                 createdAt: sentAt,
               },
@@ -187,13 +214,21 @@ export class ConversationsService {
                 bodyText: supportReceived(member.language),
                 deliveryStatus: DeliveryStatus.delivered,
                 // Just after the message, so it always reads as its answer.
-                createdAt: new Date(sentAt.getTime() + 1),
+                createdAt: answeredAt,
               },
             ],
           },
         },
       });
     }
+    this.realtime.conversationChanged(user.id);
+    return this.supportChat(user);
+  }
+
+  /** The member's emoji on a message in their chat, or none. */
+  async memberReact(user: AuthUser, messageId: string, emoji: string | null): Promise<SupportChatDto> {
+    await this.chatMessage(user.id, messageId);
+    await this.prisma.message.update({ where: { id: messageId }, data: { memberReaction: emoji } });
     this.realtime.conversationChanged(user.id);
     return this.supportChat(user);
   }
@@ -214,9 +249,44 @@ export class ConversationsService {
     return found?.id ?? null;
   }
 
+  /** [messageId], if it is in [userId]'s support chat. */
+  private async chatMessage(userId: string, messageId: string): Promise<void> {
+    const found = await this.prisma.message.findFirst({
+      where: { id: messageId, conversation: { userId, source: ConversationSource.app } },
+      select: { id: true },
+    });
+    if (!found) throw new NotFoundException('Message not found');
+  }
+
+  /**
+   * Support chats with member messages no admin's Inbox has loaded yet:
+   * they are now, so the member sees two ticks.
+   */
+  private async markDelivered(): Promise<void> {
+    const waiting = await this.prisma.conversation.findMany({
+      where: {
+        source: ConversationSource.app,
+        userId: { not: null },
+        unreadByAdmin: true,
+        OR: [
+          { adminDeliveredAt: null },
+          { adminDeliveredAt: { lt: this.prisma.conversation.fields.lastMessageAt } },
+        ],
+      },
+      select: { id: true, userId: true },
+    });
+    if (waiting.length === 0) return;
+    await this.prisma.conversation.updateMany({
+      where: { id: { in: waiting.map((c) => c.id) } },
+      data: { adminDeliveredAt: new Date() },
+    });
+    for (const userId of new Set(waiting.map((c) => c.userId!))) this.realtime.messagesChanged(userId);
+  }
+
   // ── Admins ────────────────────────────────────────────────────────────
 
   async list(query: ConversationQueryDto): Promise<ConversationSummaryDto[]> {
+    await this.markDelivered();
     const search = query.search || undefined;
     const conversations = await this.prisma.conversation.findMany({
       where: {
@@ -240,23 +310,38 @@ export class ConversationsService {
     return conversations.map(toSummary);
   }
 
+  /** Every open Inbox reads this, so it also marks support chats delivered. */
   async unreadCount(): Promise<{ count: number }> {
+    await this.markDelivered();
     const count = await this.prisma.conversation.count({
       where: { unreadByAdmin: true, status: ConversationStatus.open },
     });
     return { count };
   }
 
-  /** The whole thread; opening it marks it read. */
+  /**
+   * The whole thread; opening it marks it read, and in a support chat the
+   * member's messages turn seen.
+   */
   async get(id: string): Promise<ConversationDto> {
-    const found = await this.prisma.conversation.findUnique({ where: { id }, select: { unreadByAdmin: true } });
+    const found = await this.prisma.conversation.findUnique({
+      where: { id },
+      select: { unreadByAdmin: true, source: true, userId: true },
+    });
     if (!found) throw new NotFoundException('Conversation not found');
+    const now = new Date();
     const conversation = await this.prisma.conversation.update({
       where: { id },
-      data: { unreadByAdmin: false },
+      data: {
+        unreadByAdmin: false,
+        ...(isSupportChat(found) ? { adminReadAt: now, adminDeliveredAt: now } : {}),
+      },
       include: withThread,
     });
-    if (found.unreadByAdmin) this.realtime.adminChanged('conversations');
+    if (found.unreadByAdmin) {
+      this.realtime.adminChanged('conversations');
+      if (isSupportChat(found)) this.realtime.messagesChanged(found.userId);
+    }
     return toThread(conversation);
   }
 
@@ -278,7 +363,7 @@ export class ConversationsService {
    * An admin's reply. In a member's support chat it goes to their app, and
    * nothing is emailed; anyone else gets it by email.
    */
-  async reply(id: string, admin: AuthUser, text: string): Promise<ConversationDto> {
+  async reply(id: string, admin: AuthUser, text: string, replyToId?: string): Promise<ConversationDto> {
     const conversation = await this.prisma.conversation.findUnique({
       where: { id },
       include: {
@@ -289,14 +374,18 @@ export class ConversationsService {
     if (!conversation) throw new NotFoundException('Conversation not found');
 
     if (isSupportChat(conversation)) {
+      if (replyToId) await this.chatMessage(conversation.userId, replyToId);
+      const sentAt = new Date();
       await this.prisma.$transaction([
         this.prisma.message.create({
           data: {
             conversationId: id,
             direction: MessageDirection.outbound,
             bodyText: text,
+            replyToId,
             authorAdminId: admin.id,
             deliveryStatus: DeliveryStatus.delivered,
+            createdAt: sentAt,
           },
         }),
         // Answering it opens it again, so the member's next message joins it.
@@ -304,7 +393,7 @@ export class ConversationsService {
           where: { id },
           data: {
             status: ConversationStatus.open,
-            lastMessageAt: new Date(),
+            lastMessageAt: sentAt,
             unreadByAdmin: false,
             unreadByMember: true,
           },
@@ -343,6 +432,22 @@ export class ConversationsService {
     });
     if (!conversation) throw new NotFoundException('Conversation not found');
     if (isSupportChat(conversation)) this.realtime.supportTyping(conversation.userId);
+  }
+
+  /** Support's emoji on a message in a member's chat, or none. */
+  async adminReact(id: string, messageId: string, emoji: string | null): Promise<ConversationDto> {
+    const message = await this.prisma.message.findFirst({
+      where: { id: messageId, conversationId: id },
+      select: { conversation: { select: { source: true, userId: true } } },
+    });
+    if (!message) throw new NotFoundException('Message not found');
+    const { conversation } = message;
+    if (!isSupportChat(conversation)) {
+      throw new BadRequestException('Only messages in a support chat take reactions');
+    }
+    await this.prisma.message.update({ where: { id: messageId }, data: { supportReaction: emoji } });
+    this.realtime.conversationChanged(conversation.userId);
+    return this.get(id);
   }
 
   /**
@@ -409,7 +514,8 @@ function toSummary(c: ConversationWithLatest | ConversationWithThread): Conversa
     lastMessageAt: c.lastMessageAt,
     createdAt: c.createdAt,
     member: c.user,
-    seenByMember: isSupportChat(c) ? !c.unreadByMember : null,
+    memberReadAt: isSupportChat(c) ? c.memberReadAt : null,
+    chat: isSupportChat(c),
     // The latest message, for a list (toThread replaces it).
     preview: preview(c.messages[0]?.bodyText),
   };
@@ -428,6 +534,8 @@ function toThread(c: ConversationWithThread): ConversationDto {
       error: m.deliveryStatus === DeliveryStatus.failed ? m.outbox?.lastError ?? null : null,
       spam: m.spamVerdict === 'FAIL',
       author: m.author,
+      replyTo: toQuote(m.replyTo),
+      reactions: { member: m.memberReaction, support: m.supportReaction },
       createdAt: m.createdAt,
     }),
   );
@@ -436,4 +544,18 @@ function toThread(c: ConversationWithThread): ConversationDto {
     preview: preview(messages.at(-1)?.bodyText),
     messages,
   };
+}
+
+function toQuote(m: { id: string; direction: MessageDirection; bodyText: string } | null): QuotedMessage | null {
+  return m && { id: m.id, fromSupport: m.direction === MessageDirection.outbound, text: preview(m.bodyText) };
+}
+
+/** How far a member's message sent at [at] has got with support. */
+function receipt(
+  at: Date,
+  c: { adminDeliveredAt: Date | null; adminReadAt: Date | null },
+): ReceiptStatus {
+  if (c.adminReadAt && at <= c.adminReadAt) return 'seen';
+  if (c.adminDeliveredAt && at <= c.adminDeliveredAt) return 'delivered';
+  return 'sent';
 }
