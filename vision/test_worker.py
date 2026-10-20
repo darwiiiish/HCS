@@ -12,8 +12,8 @@ from pathlib import Path
 import numpy as np
 
 import worker
-from worker import (AWAY_AFTER, CONFIRM, VISIT_GAP, VISIT_MIN, ZONE_GAP, Away, Debounce, Sight, Visits, Watcher,
-                    Zones, best_of)
+from worker import (AWAY_AFTER, CONFIRM, MOVE_GAP, MOVE_MIN, MOVE_STEP, VISIT_GAP, VISIT_MIN, ZONE_GAP, Away,
+                    Debounce, Moving, Sight, Visits, Watcher, Zones, best_of)
 
 
 def boxes(*found):
@@ -81,6 +81,14 @@ class VisitsTest(unittest.TestCase):
             v.update(t + 1, False)
         self.assertFalse(v.present)
 
+    def test_a_groom_seen_in_only_some_frames_still_makes_a_visit(self):
+        v, ended, t = Visits(), [], 0
+        for t in range(int(VISIT_MIN) + 30):
+            ended.append(v.update(t, t % 5 in (0, 1, 3, 4) and t % 10 != 4))  # never 5 in a row
+        for t in range(t + 1, t + 2 + int(VISIT_GAP)):
+            ended.append(v.update(t, False))
+        self.assertEqual(len([e for e in ended if e]), 1)
+
     def test_short_gaps_do_not_split_a_visit(self):
         v, t = Visits(), 0
         for t in range(int(VISIT_MIN)):
@@ -89,6 +97,40 @@ class VisitsTest(unittest.TestCase):
         for t in range(t + 1, t + 1 + int(VISIT_GAP) // 2):
             self.assertIsNone(v.update(t, False))
         self.assertTrue(v.present)
+
+
+def standing_at(x: float) -> Sight:
+    return Sight(posture="standing", conf=0.9, box=(x, 0.3, x + 0.3, 0.6))
+
+
+class MovingTest(unittest.TestCase):
+    def test_keeps_the_posture_box(self):
+        sight = best_of(boxes((0.9, 0, (0.1, 0.2, 0.5, 0.6))))
+        self.assertEqual(sight.box, (0.1, 0.2, 0.5, 0.6))
+
+    def test_walking_about_the_stall_is_activity(self):
+        w, events, x, t = Watcher("cam"), [], 0.1, 0
+        for t in range(int(MOVE_MIN) + 10):  # back and forth across the stall
+            x += MOVE_STEP * 1.5 * (1 if (t // 8) % 2 == 0 else -1)
+            events += w.see(t, standing_at(x))
+        for t in range(t + 1, t + 2 + int(MOVE_GAP)):
+            events += w.see(t, standing_at(x))
+        walks = [e for e in events if e["kind"] == "activity"]
+        self.assertEqual(len(walks), 1)
+        self.assertEqual(walks[0]["data"], {"name": "Stall Movement", "place": "stall"})
+
+    def test_standing_still_or_lying_is_not(self):
+        m = Moving()
+        for t in range(100):
+            self.assertFalse(m.moved(t, standing_at(0.2 + MOVE_STEP * 0.3 * (t % 2))))
+        m.moved(100, standing_at(0.1))
+        self.assertFalse(m.moved(101, Sight(posture="lying_down", conf=0.9, box=(0.5, 0.3, 0.8, 0.6))))
+
+    def test_a_long_lost_frame_is_no_step(self):
+        m = Moving()
+        m.moved(0, standing_at(0.1))
+        self.assertFalse(m.moved(10, standing_at(0.6)))
+        self.assertTrue(m.moved(11, standing_at(0.7)))
 
 
 class AwayTest(unittest.TestCase):

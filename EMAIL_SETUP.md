@@ -1,4 +1,4 @@
-# Email setup: Amazon SES for HCS@horsecaresolutions.com
+# Email setup: Brevo for HCS@horsecaresolutions.com
 
 This guide switches on HCS's email, step by step. Afterwards:
 
@@ -12,347 +12,181 @@ This guide switches on HCS's email, step by step. Afterwards:
   `HCS@horsecaresolutions.com`, in the same thread in the person's mailbox,
   and their reply comes back into the same conversation.
 
-Amazon SES sends and receives the email. There are no mailboxes to pay for:
-the Inbox is the only place HCS's email is read.
+[Brevo](https://www.brevo.com) sends and receives the email; its free plan
+covers 300 emails a day, to any address, with no approval to wait for.
+There are no mailboxes to pay for: the Inbox is the only place HCS's email
+is read.
 
 Nothing breaks before this is done. The form and the app still reach the
 Inbox, and the API only logs who it *would* have emailed. So you can deploy
 first and set up email afterwards.
 
-Expect about an hour of work, plus waiting for DNS (minutes to a few hours)
-and for AWS to approve production sending (usually about a day).
-
 ## How it fits together
 
 ```
- Someone's mailbox ── HCS@horsecaresolutions.com ──► SES (MX record)
-                                                      ├──► S3  hcs-inbound-mail   (the email itself; deleted once read)
-                                                      └──► SNS hcs-inbound ──► POST https://api.…/mail/inbound ──► Inbox
+ Someone's mailbox ── HCS@horsecaresolutions.com ──► Cloudflare Email Routing (MX)
+                                                       └─ forwards to HCS@reply.horsecaresolutions.com
+ Replies to HCS's emails go straight to ─────────────► HCS@reply.horsecaresolutions.com
+                                                       └─ Brevo (MX) parses it ──► POST https://api.…/mail/inbound ──► Inbox
 
- Inbox answer ──► API outbox (retries if SES is busy) ──► SES ──► the person's mailbox
-                                                          └──► SNS hcs-ses-events ──► POST https://api.…/mail/events
-                                                                                       (Delivered / Bounced / Complaint)
+ Inbox answer ──► API outbox (retries if Brevo is busy) ──► Brevo SMTP relay ──► the person's mailbox
+                                                             └─ webhook ──► POST https://api.…/mail/events
+                                                                            (delivered / bounced / spam)
 
  Landing page form ──► POST https://api.…/contact ──► Inbox + confirmation email to the sender
 ```
+
+Why two addresses: Brevo only parses email for a domain other than the one
+it sends from, so it receives at `reply.horsecaresolutions.com`. Every email
+HCS sends carries `Reply-To: HCS@reply.horsecaresolutions.com`, and Cloudflare
+forwards the public address there, so people only ever see
+`HCS@horsecaresolutions.com`.
+
+Why SMTP and not Brevo's HTTP API: only SMTP lets the API set
+`In-Reply-To` and `References`, which keep an answer in the person's thread.
 
 The code is in [`backend/src/messages/`](backend/src/messages/); the admin
 Inbox in [`admin/src/app/(admin)/inbox/`](admin/src/app/(admin)/inbox/).
 
 ## Before you start
 
-You need:
-
 - [ ] The server running, as in [DEPLOYMENT.md](DEPLOYMENT.md) steps 1–6,
-      with the API reachable at its `API_SITE` (below:
-      `api.horsecaresolutions.com`).
-- [ ] An AWS account you can sign in to as an administrator.
-- [ ] Access to the DNS records of `horsecaresolutions.com` (at the
-      registrar, or Cloudflare if the domain's DNS is there).
-- [ ] The AWS CLI on any computer (`aws configure` with an administrator's
-      keys), for three commands. AWS CloudShell, in the console's top bar,
-      already has it.
+      with the API reachable at `https://api.horsecaresolutions.com`.
+- [ ] The domain's DNS on Cloudflare (Email Routing is a Cloudflare feature).
+- [ ] A free Brevo account (brevo.com) with the company details filled in.
 
-Then pick a **region** and use it for everything below (SES, S3, SNS). It
-must be one where SES **receives** email. `eu-west-1` (Ireland),
-`us-east-1` and `us-west-2` always have, and since 2023 so do others,
-e.g. `eu-central-1` (Frankfurt) and `eu-west-2` (London). Check the
-current list under "Email receiving" in
-[SES endpoints and quotas](https://docs.aws.amazon.com/general/latest/gr/ses.html).
-The server's own region is a good choice.
+> **Cloudflare DNS:** add every record below as **DNS only** (grey cloud).
 
-Fill in this table as you go; step 9 needs all of it:
-
-| Value | Where it comes from | Yours |
-|---|---|---|
-| `<region>` | chosen above, e.g. `eu-west-1` | |
-| `<account-id>` | 12 digits, top right of the AWS console | |
-| inbound topic ARN | step 5 | |
-| events topic ARN | step 5 | |
-
-> **Cloudflare DNS?** Add every record below as **DNS only** (grey cloud).
-> Proxied (orange) records break DKIM and mail delivery.
+> **Brevo blocks API calls from addresses it does not know.** Run the API
+> calls below from the server, and add the server's IP under Brevo →
+> **Security → Authorized IPs**. Brevo's firewall also refuses requests
+> without a User-Agent, so send one (curl does).
 
 ---
 
-## 1. Let SES send as horsecaresolutions.com
+## 1. Brevo keys
 
-1. AWS console → **Amazon SES** (check the region, top right) →
-   **Configuration: Identities** → **Create identity** → **Domain** →
-   `horsecaresolutions.com`.
-   - Leave **Easy DKIM**, **RSA_2048_BIT** on, and **Publish DNS records to
-     Route53** on only if the domain's DNS is in Route 53.
-   - Tick **Use a custom MAIL FROM domain** → `mail` (making
-     `mail.horsecaresolutions.com`), **Behavior on MX failure**: *Use default
-     MAIL FROM domain*.
-2. SES shows the DNS records to publish. Add each one at the DNS provider
-   **exactly** as shown (copy and paste, don't retype):
+Brevo → your name → **SMTP & API**:
 
-   | Type | Name | Value | Why |
-   |---|---|---|---|
-   | CNAME ×3 | `…._domainkey.horsecaresolutions.com` | `….dkim.amazonses.com` | DKIM: proves the email really is HCS's |
-   | MX | `mail.horsecaresolutions.com` | `10 feedback-smtp.<region>.amazonses.com` | where bounces go |
-   | TXT | `mail.horsecaresolutions.com` | `"v=spf1 include:amazonses.com ~all"` | SPF for SES |
-   | TXT | `_dmarc.horsecaresolutions.com` | `"v=DMARC1; p=none"` | DMARC (not listed by SES: add it yourself) |
+- **SMTP** tab: note the **Login** (`…@smtp-brevo.com`) and **Generate a new
+  SMTP key** (`xsmtpsib-…`). The server sends with these.
+- **API Keys** tab: **Generate a new API key** (`xkeysib-…`). Only needed for
+  the setup calls below.
 
-   Some DNS providers add the domain to the name for you: there, enter
-   `mail` rather than `mail.horsecaresolutions.com`.
+In the examples, `$BREVO_KEY` is the API key.
 
-   Leave `rua=` out of the DMARC record: reports would go to an address SES
-   does not accept. After the checks in step 11 have passed for a few weeks,
-   change `p=none` to `p=quarantine`.
-3. Wait until the identity shows **Verified**, DKIM **Successful** and
-   MAIL FROM **Successful** (refresh the page; minutes to a few hours).
-
-## 2. Ask AWS to let SES send to anyone
-
-A new SES account is in the **sandbox**: it only sends to addresses you have
-verified yourself. While you wait for approval, you can still test: under
-**Identities**, create an **Email address** identity for your own Gmail and
-click the link SES sends you.
-
-SES → **Account dashboard** → **Request production access**:
-
-- **Mail type**: Transactional.
-- **Website URL**: `https://horsecaresolutions.com`.
-- **Use case description**, for example:
-
-  > HCS sends one-to-one emails only: answers from our staff to people who
-  > contacted us through our website's contact form, our mobile app or by
-  > email, and a single confirmation to someone who has just used the
-  > contact form. There are no newsletters or bulk sending. Expected volume
-  > is under 100 emails a day. Bounces and complaints are received through
-  > an SES configuration set and SNS, and are shown on the conversation;
-  > the contact form is rate limited per address and has bot protection.
-
-Approval usually takes about a day, and AWS replies by email.
-
-## 3. Send HCS's incoming email to SES
-
-**First check what receives the domain's email today:**
+## 2. Let Brevo send as horsecaresolutions.com
 
 ```bash
-nslookup -type=mx horsecaresolutions.com
+curl -s -X POST https://api.brevo.com/v3/senders/domains \
+  -H "api-key: $BREVO_KEY" -H "content-type: application/json" \
+  -d '{"name":"horsecaresolutions.com"}'
 ```
 
-The record below sends **all** of the domain's email to SES. If another
-mailbox service (Google Workspace, Microsoft 365, the registrar's mail)
-holds other addresses at the domain, they stop working, unless each is
-added to the rule in step 6 and read in the Inbox. Decide before going on.
-
-At the DNS provider, add (and remove any other MX record on the domain
-itself; the one on `mail.` from step 1 stays):
+Brevo answers with the DNS records to add. At the time of writing:
 
 | Type | Name | Value |
 |---|---|---|
-| MX | `horsecaresolutions.com` | `10 inbound-smtp.<region>.amazonaws.com` |
+| CNAME | `brevo1._domainkey` | `b1.horsecaresolutions-com.dkim.brevo.com` |
+| CNAME | `brevo2._domainkey` | `b2.horsecaresolutions-com.dkim.brevo.com` |
+| TXT | `@` | `brevo-code:…` (yours) |
+| TXT | `_dmarc` | `v=DMARC1; p=none; rua=mailto:rua@dmarc.brevo.com` |
 
-## 4. The bucket for received email
-
-S3 → **Create bucket**:
-
-- **Name**: `hcs-inbound-mail` (bucket names are worldwide: if it is taken,
-  pick another and use that name everywhere below).
-- **Region**: `<region>`.
-- Leave **Block all public access** on, and the default encryption (SSE-S3).
-
-Then, in the bucket:
-
-- **Management** → **Create lifecycle rule** → name `expire-inbound`, scope
-  **Limit to prefix** `inbound/`, action **Expire current versions of
-  objects** after **1** day. The API deletes each email once it has read
-  it; this removes anything left behind.
-- **Permissions** → **Bucket policy** → **Edit**, paste, and fill in
-  `<account-id>`:
-
-  ```json
-  {
-    "Version": "2012-10-17",
-    "Statement": [{
-      "Sid": "SesWritesReceivedMail",
-      "Effect": "Allow",
-      "Principal": { "Service": "ses.amazonaws.com" },
-      "Action": "s3:PutObject",
-      "Resource": "arn:aws:s3:::hcs-inbound-mail/inbound/*",
-      "Condition": { "StringEquals": { "aws:SourceAccount": "<account-id>" } }
-    }]
-  }
-  ```
-
-## 5. The two SNS topics
-
-SNS → **Topics** → **Create topic**, type **Standard**, twice:
-
-- `hcs-inbound` (SES says "an email arrived");
-- `hcs-ses-events` (SES says "delivered", "bounced", "complaint").
-
-For **each** topic: **Edit** → **Access policy** → add this statement to
-the `Statement` list (with that topic's own name in the ARN), then save:
-
-```json
-{
-  "Sid": "SesPublishes",
-  "Effect": "Allow",
-  "Principal": { "Service": "ses.amazonaws.com" },
-  "Action": "sns:Publish",
-  "Resource": "arn:aws:sns:<region>:<account-id>:hcs-inbound",
-  "Condition": { "StringEquals": { "AWS:SourceAccount": "<account-id>" } }
-}
-```
-
-Have SNS sign its messages with SHA-256 (the API checks every signature):
+Then ask Brevo to check them, and create the sender:
 
 ```bash
-for topic in hcs-inbound hcs-ses-events; do
-  aws sns set-topic-attributes --region <region> \
-    --topic-arn arn:aws:sns:<region>:<account-id>:$topic \
-    --attribute-name SignatureVersion --attribute-value 2
-done
+curl -s -X PUT https://api.brevo.com/v3/senders/domains/horsecaresolutions.com/authenticate -H "api-key: $BREVO_KEY"
+curl -s -X POST https://api.brevo.com/v3/senders -H "api-key: $BREVO_KEY" \
+  -H "content-type: application/json" -d '{"name":"HCS","email":"HCS@horsecaresolutions.com"}'
 ```
 
-Copy both topic ARNs into the table at the top. **Don't create any
-subscriptions yet**: the API must know the ARNs first (step 10).
+Also add Brevo to the domain's SPF record (step 5 creates it):
+`v=spf1 include:_spf.mx.cloudflare.net include:spf.brevo.com ~all`.
 
-## 6. The receiving rule
+## 3. Let Brevo receive at reply.horsecaresolutions.com
 
-SES → **Email receiving** → **Create rule set** `hcs` → **Set as active**
-(only one rule set is active per region). In it, **Create rule**
-`hcs-inbox`:
+At Cloudflare:
 
-- **Recipient conditions**: `HCS@horsecaresolutions.com`. Mail services treat
-  `HCS@` and `hcs@` as the same address, and so does SES.
-- **Spam and virus scanning**: on. The API drops email that SES marks as spam
-  or as carrying a virus.
-- **Add action** → **Deliver to Amazon S3 bucket**: bucket
-  `hcs-inbound-mail`, **Object key prefix** `inbound/`, **SNS topic**
-  `hcs-inbound`. (SES may offer to add the bucket policy itself; the one
-  from step 4 is already enough.)
+| Type | Name | Value | Priority |
+|---|---|---|---|
+| MX | `reply` | `inbound1.sendinblue.com` | 10 |
+| MX | `reply` | `inbound2.sendinblue.com` | 20 |
 
-## 7. Delivery reports
+Brevo only accepts an inbound domain it has verified, so register
+`reply.horsecaresolutions.com` the same way as step 2 (its own two DKIM
+CNAMEs under `brevo1._domainkey.reply` / `brevo2._domainkey.reply`, and the
+`brevo-code` TXT on `reply`), then authenticate it.
 
-SES → **Configuration sets** → **Create set** `hcs-mail`. Then **Event
-destinations** → **Add destination**:
+## 4. The two webhooks
 
-- **Event types**: Deliveries, Hard bounces, Complaints, Rejects.
-- **Destination**: Amazon SNS, topic `hcs-ses-events`.
+Pick a secret of at least 24 characters (`openssl rand -hex 24`): it goes in
+`.env` as `MAIL_WEBHOOK_TOKEN` (step 6), and Brevo sends it with every
+webhook in the `X-HCS-Webhook-Token` header. Requests without it are refused.
 
-## 8. Give the server access
+```bash
+H='[{"key":"X-HCS-Webhook-Token","value":"<the secret>"}]'
+# Email received at reply.horsecaresolutions.com
+curl -s -X POST https://api.brevo.com/v3/webhooks -H "api-key: $BREVO_KEY" -H "content-type: application/json" \
+  -d "{\"type\":\"inbound\",\"events\":[\"inboundEmailProcessed\"],\"domain\":\"reply.horsecaresolutions.com\",
+       \"url\":\"https://api.horsecaresolutions.com/mail/inbound\",\"headers\":$H}"
+# What became of each email HCS sent
+curl -s -X POST https://api.brevo.com/v3/webhooks -H "api-key: $BREVO_KEY" -H "content-type: application/json" \
+  -d "{\"type\":\"transactional\",\"events\":[\"delivered\",\"hardBounce\",\"softBounce\",\"spam\",\"blocked\",\"invalid\"],
+       \"url\":\"https://api.horsecaresolutions.com/mail/events\",\"headers\":$H}"
+```
 
-The API needs to send through SES and to read and delete the received
-emails in S3, and nothing else.
+## 5. Forward HCS@horsecaresolutions.com
 
-**On EC2 (recommended: no keys to store):**
+Cloudflare → the domain → **Email** → **Email Routing** → **Enable**. It adds
+its own MX and SPF records on the domain; keep them.
 
-1. IAM → **Roles** → **Create role** → trusted entity **AWS service**, use
-   case **EC2** → skip the managed policies → name `hcs-server`. Then open
-   the role → **Add permissions** → **Create inline policy** → JSON:
+1. **Destination addresses** → add `HCS@reply.horsecaresolutions.com`.
+   Cloudflare emails it a verification link, which arrives in the **admin
+   Inbox** (once steps 3, 4 and 6 are done). Open the link in a browser.
+2. **Routing rules** → **Create address**: `HCS@horsecaresolutions.com` →
+   **Send to an email** → `HCS@reply.horsecaresolutions.com`.
 
-   ```json
-   {
-     "Version": "2012-10-17",
-     "Statement": [
-       {
-         "Sid": "SendAsHcs",
-         "Effect": "Allow",
-         "Action": ["ses:SendEmail", "ses:SendRawEmail"],
-         "Resource": [
-           "arn:aws:ses:<region>:<account-id>:identity/horsecaresolutions.com",
-           "arn:aws:ses:<region>:<account-id>:configuration-set/hcs-mail"
-         ]
-       },
-       {
-         "Sid": "ReadReceivedMail",
-         "Effect": "Allow",
-         "Action": ["s3:GetObject", "s3:DeleteObject"],
-         "Resource": "arn:aws:s3:::hcs-inbound-mail/inbound/*"
-       }
-     ]
-   }
-   ```
+The domain must have **no other MX records**: if another mail service holds
+other addresses at the domain, they stop working.
 
-   While SES is still in the sandbox (step 2), add the ARN of each email
-   address identity you verified for testing to the first `Resource` list,
-   e.g. `arn:aws:ses:<region>:<account-id>:identity/you@gmail.com`.
-2. EC2 → the server → **Actions** → **Security** → **Modify IAM role** →
-   `hcs-server` → **Update IAM role**.
-3. The API runs in a container, one network hop further from the instance
-   than the server itself, so allow that hop:
-
-   ```bash
-   aws ec2 modify-instance-metadata-options --region <region> \
-     --instance-id <the server's i-… id> \
-     --http-put-response-hop-limit 2 --http-endpoint enabled
-   ```
-
-**Not on EC2:** IAM → **Users** → **Create user** `hcs-server` with the same
-inline policy → **Security credentials** → **Create access key** (use case
-"Application running outside AWS"). Put the two keys in `.env` in step 9 as
-`AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`. Keep them out of git.
-
-## 9. Switch it on
+## 6. Switch it on
 
 On the server, add to the project's `.env` (next to `docker-compose.yml`):
 
 ```ini
 MAIL_FROM=HCS@horsecaresolutions.com
 MAIL_FROM_NAME=HCS
-AWS_REGION=<region>
-SES_CONFIGURATION_SET=hcs-mail
-MAIL_INBOUND_BUCKET=hcs-inbound-mail
-MAIL_INBOUND_TOPIC_ARN=arn:aws:sns:<region>:<account-id>:hcs-inbound
-MAIL_EVENTS_TOPIC_ARN=arn:aws:sns:<region>:<account-id>:hcs-ses-events
+MAIL_REPLY_TO=HCS@reply.horsecaresolutions.com
+SMTP_USER=…@smtp-brevo.com
+SMTP_PASSWORD=xsmtpsib-…
+MAIL_WEBHOOK_TOKEN=<the secret from step 4>
 # Where the landing page is served, so browsers let its contact form call the API:
 LANDING_ORIGINS=https://horsecaresolutions.com,https://www.horsecaresolutions.com
-# Only without the EC2 role (step 8):
-# AWS_ACCESS_KEY_ID=
-# AWS_SECRET_ACCESS_KEY=
 ```
 
-Apply it as in DEPLOYMENT.md step 10:
+Apply it:
 
 ```bash
-git pull
-docker compose up -d --build
+docker compose up -d --build api
 docker compose logs --tail 50 api
 ```
 
 The API checks these settings when it starts. If one is wrong it stops and
-says which (e.g. `AWS_REGION is required when MAIL_FROM … is set`). Fix it
-in `.env` and run `up -d` again.
+says which (e.g. `SMTP_USER and SMTP_PASSWORD are required when MAIL_FROM is
+set`). Fix it in `.env` and run `up -d` again.
 
-## 10. Subscribe the API to the topics
-
-SNS → **Topics** → each topic → **Create subscription**, protocol
-**HTTPS**:
-
-| Topic | Endpoint |
-|---|---|
-| `hcs-inbound` | `https://api.horsecaresolutions.com/mail/inbound` |
-| `hcs-ses-events` | `https://api.horsecaresolutions.com/mail/events` |
-
-Leave **Enable raw message delivery** off. The API confirms each
-subscription itself: within seconds both show **Confirmed**, and
-`docker compose logs api` says `Subscribed to arn:aws:sns:…`.
-
-If one stays **Pending confirmation**, the ARN in `.env` doesn't match the
-topic exactly, or the API isn't reachable over HTTPS at that address. Fix
-it, restart the API, then select the subscription → **Request
-confirmation**.
-
-## 11. The landing page and the app
+## 7. The landing page and the app
 
 **Landing page** (`landing` branch). The contact form calls the API at the
-address it was built with. Set it in the hosting's build settings (on
-Cloudflare Pages: **Settings** → **Environment variables**, for
-Production), then deploy again:
+address it was built with:
 
 ```ini
 NEXT_PUBLIC_API_URL=https://api.horsecaresolutions.com
 ```
 
-The site's own address must be in `LANDING_ORIGINS` (step 9), or the
-browser blocks the call (a CORS error in the browser console). To check
-from any shell:
+The site's own address must be allowed by the API's CORS settings
+(`LANDING_ORIGINS`, or `CORS_ORIGINS` where a server file overrides it). To
+check from any shell:
 
 ```bash
 curl -si -X OPTIONS https://api.horsecaresolutions.com/contact \
@@ -366,44 +200,39 @@ office" button opens the address it was built with: add
 `--dart-define=CLUB_EMAIL=HCS@horsecaresolutions.com` to the release build
 (DEPLOYMENT.md step 8).
 
-## 12. Check it works
-
-Do these in order. In the sandbox, use only addresses you verified in step 2
-(SES's `…@simulator.amazonses.com` addresses always work).
+## 8. Check it works
 
 | Check | Expect |
 |---|---|
-| From a Gmail account, email `HCS@horsecaresolutions.com` | within seconds, a new **Email** conversation in the admin Inbox, and an unread count beside **Inbox** |
-| Answer it in the Inbox | it arrives in Gmail in the same thread, from `HCS <HCS@horsecaresolutions.com>`; in the Inbox its status turns **Delivered** |
-| In Gmail, ⋮ → **Show original** on that answer | SPF, DKIM and DMARC all **PASS** |
+| Send the landing page's contact form with any address | a **Form** conversation, and a confirmation email to that address; in the Inbox its status turns **Delivered** |
+| From a Gmail account, email `HCS@horsecaresolutions.com` | within seconds, a new **Email** conversation in the admin Inbox |
+| Answer it in the Inbox | it arrives in Gmail in the same thread, from `HCS <HCS@horsecaresolutions.com>` |
+| In Gmail, ⋮ → **Show original** on that answer | DKIM and DMARC **PASS** |
 | Reply to it from Gmail | the reply joins the same conversation |
-| Send the landing page's contact form | a **Form** conversation, and a confirmation email to the address entered |
 | In the app: menu → **Messages** → **New message**, then answer it in the Inbox | an **App** conversation; the answer shows in the app and arrives by email |
-| Send the form as `bounce@simulator.amazonses.com`, then answer it | the answer shows **Bounced** |
-| S3 → `hcs-inbound-mail` | empty (each email is deleted once read) |
 
 ## Troubleshooting
 
 | Problem | Look at |
 |---|---|
-| Email to HCS@ never reaches the Inbox | the MX record (step 3: `nslookup -type=mx horsecaresolutions.com`); the rule set is **active** (step 6); the `hcs-inbound` subscription is **Confirmed** (step 10); `docker compose logs api` around `/mail/inbound` |
-| The API logs `Not a message from the expected SNS topic` | `MAIL_INBOUND_TOPIC_ARN` / `MAIL_EVENTS_TOPIC_ARN` in `.env` must match the topic ARNs exactly |
-| An email arrived but was skipped (`not added: spam`, `virus`, `automatic`, `own`) | as intended: SES flagged it, it was an auto-reply or out-of-office, or it came from HCS's own address |
-| Answers stay **Sending…** | `docker compose logs api` (`will be retried` / `failed`); the role and the hop limit (step 8); the API tries 8 times over about an hour, waiting longer each time, then marks it **Not sent** |
-| An answer is marked **Not sent** | the reason is shown under it. `Email address is not verified` means SES is still in the sandbox (step 2) |
-| The contact form says it could not send | the browser console: a CORS error means `LANDING_ORIGINS` (step 9) or `NEXT_PUBLIC_API_URL` (step 11) |
+| Email to HCS@ never reaches the Inbox | Cloudflare → Email Routing: the destination is **Verified** and the rule is on; `nslookup -type=mx reply.horsecaresolutions.com`; Brevo → Transactional → **Inbound** logs; `docker compose logs api` around `/mail/inbound` |
+| `/mail/*` answers 403 | the `X-HCS-Webhook-Token` header in the Brevo webhook must equal `MAIL_WEBHOOK_TOKEN` |
+| `/mail/*` answers 404 | `MAIL_WEBHOOK_TOKEN` is not set |
+| An email arrived but was skipped (`not added: spam`, `automatic`, `own`) | as intended: Brevo scored it as spam (15 or more), it was an auto-reply or out-of-office, or it came from HCS's own address |
+| Answers stay **Sending…** | `docker compose logs api` (`will be retried` / `failed`); the API tries 8 times over about an hour, waiting longer each time, then marks it **Not sent** |
+| An answer is marked **Not sent** | the reason is shown under it. A `535` means a wrong `SMTP_USER`/`SMTP_PASSWORD`; check Brevo → Security → **Authorized IPs** includes the server |
+| The contact form says it could not send | the browser console: a CORS error means the API's allowed origins or `NEXT_PUBLIC_API_URL` |
 | The contact form says to try later | the same address sent 5 messages within 10 minutes; it clears by itself |
 | Gmail files HCS's answers as spam | the PASS results in **Show original**; a new domain needs a few days of normal sending to build a reputation |
-| SES sends you a warning about bounces or complaints | SES → **Reputation metrics**; each bounced or complained conversation is marked in the Inbox |
 
 ## Development
 
 Nothing to set up: without `MAIL_FROM`, the API sends nothing and logs each
 email it would have sent (`Not sent (MAIL_FROM unset): to …`). The form, the
-app and the Inbox all work. Received email needs AWS and a public HTTPS
+app and the Inbox all work. Received email needs Brevo and a public HTTPS
 address, so it is tested on the server. The e2e tests
 ([`backend/test/messages.e2e-spec.ts`](backend/test/messages.e2e-spec.ts))
-cover the whole flow with a fake SES and signed SNS messages.
+cover the whole flow with a fake relay and Brevo-shaped webhooks.
 
 ## Settings reference
 
@@ -411,10 +240,8 @@ cover the whole flow with a fake SES and signed SNS messages.
 |---|---|---|
 | `MAIL_FROM` | to send | HCS's address. Unset: nothing is emailed |
 | `MAIL_FROM_NAME` | no (`HCS`) | the name shown beside it in mailboxes |
-| `AWS_REGION` | with `MAIL_FROM` | the SES/S3/SNS region |
-| `SES_CONFIGURATION_SET` | for delivery status | the set from step 7 |
-| `MAIL_INBOUND_BUCKET` | to receive | the bucket from step 4 |
-| `MAIL_INBOUND_TOPIC_ARN` | to receive | `hcs-inbound`. Unset: `/mail/inbound` answers 404 |
-| `MAIL_EVENTS_TOPIC_ARN` | for delivery status | `hcs-ses-events`. Unset: `/mail/events` answers 404 |
+| `MAIL_REPLY_TO` | to receive replies | `HCS@reply.horsecaresolutions.com`. Unset: replies go to `MAIL_FROM` |
+| `SMTP_USER`, `SMTP_PASSWORD` | with `MAIL_FROM` | Brevo's SMTP login and SMTP key |
+| `SMTP_HOST`, `SMTP_PORT` | no (`smtp-relay.brevo.com`, `587`) | another relay, if ever |
+| `MAIL_WEBHOOK_TOKEN` | to receive and for delivery status | the webhook secret (24+ characters). Unset: `/mail/*` answers 404 |
 | `LANDING_ORIGINS` | for the form | the landing page's addresses, comma separated |
-| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | only off EC2 | the IAM user's keys (step 8) |

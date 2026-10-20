@@ -1,6 +1,6 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import { text } from 'express';
+import { json, NextFunction, Request, Response } from 'express';
 import helmet from 'helmet';
 import { AppConfig } from './core/app-config';
 import { RedisIoAdapter } from './realtime/redis-io.adapter';
@@ -13,8 +13,11 @@ export async function setupApp(app: INestApplication): Promise<void> {
   const config = app.get(AppConfig);
   trustGateway(app, config);
   secureHttp(app, config);
-  // Amazon SNS posts its JSON as text/plain (MailController).
-  app.use('/mail', text({ type: 'text/plain', limit: '256kb' }));
+  // Brevo's webhooks (MailController): a received email can be large. Kept
+  // in a wrapper: Nest skips its own JSON parser for every route if it
+  // finds one named jsonParser already in place.
+  const mailJson = json({ limit: '10mb' });
+  app.use('/mail', (req: Request, res: Response, next: NextFunction) => mailJson(req, res, next));
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,

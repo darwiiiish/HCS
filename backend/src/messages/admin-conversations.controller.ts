@@ -1,4 +1,15 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
 import { Role } from '@prisma/client';
 import { AuthUser } from '../core/auth-user';
 import { CurrentUser, Roles } from '../core/decorators';
@@ -35,6 +46,13 @@ export class AdminConversationsController {
     @CurrentUser() admin: AuthUser,
   ) {
     return this.conversations.reply(id, admin, body.message);
+  }
+
+  /** The admin is writing a reply: sent every few seconds while they type. */
+  @Post(':id/typing')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  typing(@Param('id', ParseUUIDPipe) id: string) {
+    return this.conversations.adminTyping(id);
   }
 
   /** Close or reopen it, or mark it unread again. */

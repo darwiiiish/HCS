@@ -16,6 +16,10 @@ export const RealtimeEvent = {
   sessionRevoked: 'session.revoked',
   /** The club replied to one of the member's messages: refetch them. */
   messagesChanged: 'messages.changed',
+  /** HCS support is writing an answer in the member's chat, right now. */
+  supportTyping: 'support.typing',
+  /** Admins only: the member is writing in conversation `conversationId`. */
+  conversationTyping: 'conversation.typing',
   /** Admins only: an entity changed; refetch lists of that kind. */
   adminChanged: 'admin.changed',
   /** Admins only: a detection was ingested. */

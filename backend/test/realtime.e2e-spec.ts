@@ -1,24 +1,6 @@
 import { Role } from '@prisma/client';
 import { io, Socket } from 'socket.io-client';
-import { bearer, createUser, Harness, login, startApp } from './harness';
-
-function connect(url: string, token: string): Promise<Socket> {
-  return new Promise((resolve, reject) => {
-    const socket = io(url, { auth: { token }, transports: ['websocket'], reconnection: false });
-    socket.once('connect', () => resolve(socket));
-    socket.once('connect_error', reject);
-  });
-}
-
-function next(socket: Socket, event: string): Promise<unknown> {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error(`no ${event}`)), 5000);
-    socket.once(event, (payload: unknown) => {
-      clearTimeout(timer);
-      resolve(payload);
-    });
-  });
-}
+import { bearer, connect, createUser, Harness, login, next, startApp } from './harness';
 
 describe('real-time', () => {
   let h: Harness;

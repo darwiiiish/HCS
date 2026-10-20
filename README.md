@@ -80,7 +80,7 @@ what the API returns.
 | `emulator.ps1`, `physical.ps1` | Run the app in a desktop phone frame, or on a phone over USB | PowerShell |
 | `.env.example` | The settings the Docker stack needs; copy it to `.env` | |
 | `DEPLOYMENT.md` | Putting the system on a real server, step by step | |
-| `EMAIL_SETUP.md` | Switching on email (Amazon SES): the contact form, the Inbox, HCS@horsecaresolutions.com | |
+| `EMAIL_SETUP.md` | Switching on email (Brevo): the contact form, the Inbox, HCS@horsecaresolutions.com | |
 
 ---
 
@@ -399,6 +399,6 @@ address `rtsp://demo-camera:8554/stall`.
 |---|---|
 | [backend/ARCHITECTURE.md](backend/ARCHITECTURE.md) | How the backend is built: containers, networks, code layout, each flow, scaling, operations |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | Putting it on a cloud server, linking it to the club's cameras, HTTPS, backups, updates |
-| [EMAIL_SETUP.md](EMAIL_SETUP.md) | Amazon SES step by step: sending and receiving HCS@horsecaresolutions.com, the Inbox, the contact form |
+| [EMAIL_SETUP.md](EMAIL_SETUP.md) | Brevo step by step: sending and receiving HCS@horsecaresolutions.com, the Inbox, the contact form |
 | [backend/docs/vision-ingest.md](backend/docs/vision-ingest.md) | What a YOLO pipeline sends, and how |
 | http://localhost:3000/docs | Every API endpoint, with request and response shapes (while the stack runs) |

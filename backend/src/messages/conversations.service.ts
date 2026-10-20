@@ -18,15 +18,17 @@ import {
   ConversationDto,
   ConversationQueryDto,
   ConversationSummaryDto,
-  MemberConversationDto,
   MessageDto,
-  NewMemberMessageDto,
   preview,
+  SupportChatDto,
   UpdateConversationDto,
 } from './conversation.dto';
-import { acknowledgement, replyEmail } from './mail-templates';
+import { acknowledgement, replyEmail, supportReceived } from './mail-templates';
 import { referencesHeader } from './mail-text';
 import { OutboxService } from './outbox.service';
+
+/** What a member's support chat is called in the Inbox. */
+const SUPPORT_SUBJECT = 'Support chat';
 
 /** The latest message someone wrote: not the club's automatic replies. */
 const withLatest = {
@@ -56,9 +58,10 @@ type ConversationWithThread = Prisma.ConversationGetPayload<{ include: typeof wi
 
 /**
  * The Inbox: every conversation with whoever contacted the club, from the
- * landing page, the app or by email (InboundMailService), and the club's
- * replies. Replies are queued with the message in one transaction and
- * emailed by OutboxService.
+ * landing page, the app's support chat or by email (InboundMailService),
+ * and the club's replies. A support chat is answered in the app; any other
+ * reply is queued with the message in one transaction and emailed by
+ * OutboxService.
  */
 @Injectable()
 export class ConversationsService {
@@ -107,109 +110,108 @@ export class ConversationsService {
     this.outbox.kick();
   }
 
-  // ── Members, from the app ─────────────────────────────────────────────
-
-  async startForMember(user: AuthUser, body: NewMemberMessageDto): Promise<MemberConversationDto> {
-    const member = await this.prisma.user.findUniqueOrThrow({ where: { id: user.id } });
-    const conversation = await this.prisma.conversation.create({
-      data: {
-        contactEmail: normaliseEmail(member.email),
-        contactName: member.fullName,
-        subject: body.subject,
-        source: ConversationSource.app,
-        userId: member.id,
-        messages: {
-          create: {
-            direction: MessageDirection.inbound,
-            bodyText: body.message,
-            deliveryStatus: DeliveryStatus.received,
-          },
-        },
-      },
-    });
-    this.realtime.conversationChanged(user.id);
-    return this.getForMember(user, conversation.id);
-  }
-
-  async addFromMember(user: AuthUser, id: string, text: string): Promise<MemberConversationDto> {
-    await this.ownedBy(user, id);
-    await this.prisma.$transaction([
-      this.prisma.message.create({
-        data: {
-          conversationId: id,
-          direction: MessageDirection.inbound,
-          bodyText: text,
-          deliveryStatus: DeliveryStatus.received,
-        },
-      }),
-      this.prisma.conversation.update({
-        where: { id },
-        data: {
-          status: ConversationStatus.open,
-          unreadByAdmin: true,
-          lastMessageAt: new Date(),
-        },
-      }),
-    ]);
-    this.realtime.conversationChanged(user.id);
-    return this.getForMember(user, id);
-  }
-
-  async listForMember(user: AuthUser): Promise<MemberConversationDto[]> {
-    const conversations = await this.prisma.conversation.findMany({
-      where: { userId: user.id },
-      orderBy: { lastMessageAt: 'desc' },
-      include: withLatest,
-    });
-    return conversations.map((c) => ({
-      id: c.id,
-      subject: c.subject,
-      status: c.status,
-      unread: c.unreadByMember,
-      lastMessageAt: c.lastMessageAt,
-      preview: preview(c.messages[0]?.bodyText),
-    }));
-  }
+  // ── Members' support chat, from the app ───────────────────────────────
 
   /**
-   * One of the member's conversations; opening it marks it read, which the
-   * member's other screens and devices are told so their lists catch up.
+   * The member's chat with HCS support: every conversation they started
+   * from the app, as one thread. Opening it marks support's answers read,
+   * which the Inbox shows as seen.
    */
-  async getForMember(user: AuthUser, id: string): Promise<MemberConversationDto> {
-    const wasUnread = (await this.ownedBy(user, id)).unreadByMember;
-    const c = await this.prisma.conversation.update({
-      where: { id },
-      data: { unreadByMember: false },
-      include: { messages: { orderBy: { createdAt: 'asc' } } },
-    });
-    if (wasUnread) this.realtime.messagesChanged(user.id);
-    // All of it: the contact form's automatic acknowledgement never goes to
-    // a member's conversation.
-    const messages = c.messages;
+  async supportChat(user: AuthUser): Promise<SupportChatDto> {
+    const mine = { userId: user.id, source: ConversationSource.app };
+    const [read, messages] = await this.prisma.$transaction([
+      this.prisma.conversation.updateMany({
+        where: { ...mine, unreadByMember: true },
+        data: { unreadByMember: false },
+      }),
+      this.prisma.message.findMany({
+        where: { conversation: mine },
+        orderBy: { createdAt: 'asc' },
+        select: { id: true, direction: true, bodyText: true, createdAt: true },
+      }),
+    ]);
+    if (read.count > 0) this.realtime.adminChanged('conversations');
     return {
-      id: c.id,
-      subject: c.subject,
-      status: c.status,
-      unread: false,
-      lastMessageAt: c.lastMessageAt,
-      preview: preview(messages.at(-1)?.bodyText),
       messages: messages.map((m) => ({
         id: m.id,
-        fromClub: m.direction === MessageDirection.outbound,
+        fromSupport: m.direction === MessageDirection.outbound,
         text: m.bodyText,
         createdAt: m.createdAt,
       })),
     };
   }
 
-  /** 404 unless conversation [id] is the member's own. */
-  private async ownedBy(user: AuthUser, id: string): Promise<{ unreadByMember: boolean }> {
+  /**
+   * The member writes to HCS support. Their open conversation takes it;
+   * with none open, a new one starts in the Inbox and is answered at once,
+   * in the member's language, to say the message arrived.
+   */
+  async writeToSupport(user: AuthUser, text: string): Promise<SupportChatDto> {
+    const open = await this.openSupportConversation(user);
+    if (open) {
+      await this.prisma.$transaction([
+        this.prisma.message.create({
+          data: {
+            conversationId: open,
+            direction: MessageDirection.inbound,
+            bodyText: text,
+            deliveryStatus: DeliveryStatus.received,
+          },
+        }),
+        this.prisma.conversation.update({
+          where: { id: open },
+          data: { unreadByAdmin: true, lastMessageAt: new Date() },
+        }),
+      ]);
+    } else {
+      const member = await this.prisma.user.findUniqueOrThrow({ where: { id: user.id } });
+      const sentAt = new Date();
+      await this.prisma.conversation.create({
+        data: {
+          contactEmail: normaliseEmail(member.email),
+          contactName: member.fullName,
+          subject: SUPPORT_SUBJECT,
+          source: ConversationSource.app,
+          userId: member.id,
+          lastMessageAt: sentAt,
+          messages: {
+            create: [
+              {
+                direction: MessageDirection.inbound,
+                bodyText: text,
+                deliveryStatus: DeliveryStatus.received,
+                createdAt: sentAt,
+              },
+              {
+                direction: MessageDirection.outbound,
+                bodyText: supportReceived(member.language),
+                deliveryStatus: DeliveryStatus.delivered,
+                // Just after the message, so it always reads as its answer.
+                createdAt: new Date(sentAt.getTime() + 1),
+              },
+            ],
+          },
+        },
+      });
+    }
+    this.realtime.conversationChanged(user.id);
+    return this.supportChat(user);
+  }
+
+  /** The member is writing in their support chat: the Inbox shows it. */
+  async memberTyping(user: AuthUser): Promise<void> {
+    const open = await this.openSupportConversation(user);
+    if (open) this.realtime.conversationTyping(open);
+  }
+
+  /** The member's open support conversation, if they have one. */
+  private async openSupportConversation(user: AuthUser): Promise<string | null> {
     const found = await this.prisma.conversation.findFirst({
-      where: { id, userId: user.id },
-      select: { unreadByMember: true },
+      where: { userId: user.id, source: ConversationSource.app, status: ConversationStatus.open },
+      orderBy: { lastMessageAt: 'desc' },
+      select: { id: true },
     });
-    if (!found) throw new NotFoundException('Conversation not found');
-    return found;
+    return found?.id ?? null;
   }
 
   // ── Admins ────────────────────────────────────────────────────────────
@@ -273,8 +275,8 @@ export class ConversationsService {
   }
 
   /**
-   * An admin's reply: emailed to the person (a member's to their account's
-   * address), and shown in the app when the person is a member.
+   * An admin's reply. In a member's support chat it goes to their app, and
+   * nothing is emailed; anyone else gets it by email.
    */
   async reply(id: string, admin: AuthUser, text: string): Promise<ConversationDto> {
     const conversation = await this.prisma.conversation.findUnique({
@@ -286,6 +288,32 @@ export class ConversationsService {
     });
     if (!conversation) throw new NotFoundException('Conversation not found');
 
+    if (isSupportChat(conversation)) {
+      await this.prisma.$transaction([
+        this.prisma.message.create({
+          data: {
+            conversationId: id,
+            direction: MessageDirection.outbound,
+            bodyText: text,
+            authorAdminId: admin.id,
+            deliveryStatus: DeliveryStatus.delivered,
+          },
+        }),
+        // Answering it opens it again, so the member's next message joins it.
+        this.prisma.conversation.update({
+          where: { id },
+          data: {
+            status: ConversationStatus.open,
+            lastMessageAt: new Date(),
+            unreadByAdmin: false,
+            unreadByMember: true,
+          },
+        }),
+      ]);
+      this.realtime.conversationChanged(conversation.userId);
+      return this.get(id);
+    }
+
     const answering = conversation.messages.filter((m) => m.direction === MessageDirection.inbound).at(-1);
     const email = replyEmail(
       text,
@@ -293,23 +321,28 @@ export class ConversationsService {
       answering
         ? { name: conversation.contactName || conversation.contactEmail, at: answering.createdAt, text: answering.bodyText }
         : null,
-      conversation.userId !== null,
     );
     const to = conversation.user?.email ?? conversation.contactEmail;
     await this.prisma.$transaction(async (tx) => {
       await this.queue(tx, id, to, text, email, admin.id);
       await tx.conversation.update({
         where: { id },
-        data: {
-          lastMessageAt: new Date(),
-          unreadByAdmin: false,
-          unreadByMember: conversation.userId !== null,
-        },
+        data: { lastMessageAt: new Date(), unreadByAdmin: false },
       });
     });
-    this.realtime.conversationChanged(conversation.userId);
+    this.realtime.conversationChanged(null);
     this.outbox.kick();
     return this.get(id);
+  }
+
+  /** An admin is answering [id]: in a support chat, the member sees it. */
+  async adminTyping(id: string): Promise<void> {
+    const conversation = await this.prisma.conversation.findUnique({
+      where: { id },
+      select: { source: true, userId: true },
+    });
+    if (!conversation) throw new NotFoundException('Conversation not found');
+    if (isSupportChat(conversation)) this.realtime.supportTyping(conversation.userId);
   }
 
   /**
@@ -340,7 +373,10 @@ export class ConversationsService {
         references: referencesHeader(ids),
         authorAdminId,
         deliveryStatus: DeliveryStatus.queued,
-        outbox: { create: { toAddress: to } },
+        // Due by this clock, the one the outbox compares with, rather than
+        // the database's: a database clock a little ahead would leave it
+        // waiting for the next round.
+        outbox: { create: { toAddress: to, nextAttemptAt: new Date() } },
       },
     });
   }
@@ -349,6 +385,16 @@ export class ConversationsService {
     const found = await this.prisma.conversation.findUnique({ where: { id }, select: { id: true } });
     if (!found) throw new NotFoundException('Conversation not found');
   }
+}
+
+/**
+ * A member's support chat from the app, answered in the app and never by
+ * email. One whose member has since been deleted is emailed like the rest.
+ */
+function isSupportChat<C extends { source: ConversationSource; userId: string | null }>(
+  c: C,
+): c is C & { userId: string } {
+  return c.source === ConversationSource.app && c.userId !== null;
 }
 
 function toSummary(c: ConversationWithLatest | ConversationWithThread): ConversationSummaryDto {
@@ -363,6 +409,7 @@ function toSummary(c: ConversationWithLatest | ConversationWithThread): Conversa
     lastMessageAt: c.lastMessageAt,
     createdAt: c.createdAt,
     member: c.user,
+    seenByMember: isSupportChat(c) ? !c.unreadByMember : null,
     // The latest message, for a list (toThread replaces it).
     preview: preview(c.messages[0]?.bodyText),
   };

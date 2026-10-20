@@ -1,11 +1,10 @@
-import { acknowledgement, replyEmail } from './mail-templates';
+import { acknowledgement, replyEmail, supportReceived } from './mail-templates';
 import {
   messageIdsIn,
   normaliseSubject,
   referencesHeader,
   replySubject,
   sanitizeEmailHtml,
-  sesMessageIdHeader,
   stripQuotedReply,
 } from './mail-text';
 import { retryDelayMs } from './outbox.service';
@@ -75,10 +74,6 @@ describe('threading headers', () => {
     expect(messageIdsIn(undefined)).toEqual([]);
   });
 
-  it("names SES's Message-ID by region, us-east-1 being the odd one", () => {
-    expect(sesMessageIdHeader('0102abc', 'eu-west-1')).toBe('<0102abc@eu-west-1.amazonses.com>');
-    expect(sesMessageIdHeader('0100abc', 'us-east-1')).toBe('<0100abc@email.amazonses.com>');
-  });
 
   it('keeps References short and without repeats', () => {
     expect(referencesHeader([])).toBeUndefined();
@@ -97,12 +92,16 @@ describe('the club’s emails', () => {
     expect(acknowledgement('ar', 'سارة', 'حجز', 'هل يوجد مكان؟', 'HCS').text).toContain('مرحبًا سارة');
   });
 
-  it('quotes what a reply answers, and tells members about the app', () => {
-    const text = replyEmail('Yes, Tuesday.', 'HCS', { name: 'Sara', at: new Date(0), text: 'When?' }, true);
+  it('quotes what a reply answers', () => {
+    const text = replyEmail('Yes, Tuesday.', 'HCS', { name: 'Sara', at: new Date(0), text: 'When?' });
     expect(text).toMatch(/^Yes, Tuesday\.\n\n— HCS/);
-    expect(text).toContain('HCS app');
     expect(text).toContain('Sara wrote:\n> When?');
-    expect(replyEmail('Yes.', 'HCS', null, false)).toBe('Yes.\n\n— HCS');
+    expect(replyEmail('Yes.', 'HCS', null)).toBe('Yes.\n\n— HCS');
+  });
+
+  it('says in the member’s language that their support message arrived', () => {
+    expect(supportReceived('en')).toContain('as soon as possible');
+    expect(supportReceived('ar')).toContain('دعم HCS');
   });
 });
 

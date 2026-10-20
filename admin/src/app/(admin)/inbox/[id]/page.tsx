@@ -3,7 +3,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { FormEvent, useState } from 'react';
+import { FormEvent, useRef, useState } from 'react';
 import {
   Badge,
   Button,
@@ -16,7 +16,11 @@ import {
 } from '@/components/ui';
 import { api } from '@/lib/api';
 import { useApiMutation, useConversation } from '@/lib/queries';
+import { useMemberTyping } from '@/lib/realtime';
 import { DeliveryStatus, InboxMessage, SOURCE_LABELS } from '@/lib/types';
+
+/** How often the member's app is told the admin is still typing. */
+const TYPING_PING_MS = 3_000;
 
 export default function ConversationPage() {
   const { id } = useParams<{ id: string }>();
@@ -24,6 +28,8 @@ export default function ConversationPage() {
   const queries = useQueryClient();
   const conversation = useConversation(id);
   const [reply, setReply] = useState('');
+  const memberTyping = useMemberTyping(id, conversation.data?.lastMessageAt);
+  const lastPing = useRef(0);
 
   const send = useApiMutation<string>(
     (message) => ({ path: `/admin/conversations/${id}/reply`, method: 'POST', body: { message } }),
@@ -44,6 +50,18 @@ export default function ConversationPage() {
     router.push('/inbox');
     await api(`/admin/conversations/${id}`, { method: 'PATCH', body: { unread: true } });
     await queries.invalidateQueries({ queryKey: ['conversations'] });
+  };
+
+  // A member's support chat is answered in their app, where they see the
+  // admin typing; everything else is answered by email.
+  const chat = c.seenByMember !== null;
+  const lastOutbound = c.messages.findLast((m) => m.direction === 'outbound')?.id;
+
+  const write = (text: string) => {
+    setReply(text);
+    if (!chat || !text.trim() || Date.now() - lastPing.current < TYPING_PING_MS) return;
+    lastPing.current = Date.now();
+    void api(`/admin/conversations/${id}/typing`, { method: 'POST' }).catch(() => undefined);
   };
 
   const submit = (event: FormEvent) => {
@@ -90,9 +108,19 @@ export default function ConversationPage() {
 
       <ol className="flex flex-col gap-4">
         {c.messages.map((message) => (
-          <MessageBubble key={message.id} message={message} from={c.contactName || c.contactEmail} />
+          <MessageBubble
+            key={message.id}
+            message={message}
+            from={c.contactName || c.contactEmail}
+            seen={chat ? message.id === lastOutbound && c.seenByMember === true : undefined}
+          />
         ))}
       </ol>
+      {memberTyping && (
+        <p className="mt-4 animate-pulse text-sm text-muted" aria-live="polite">
+          {c.contactName || 'The member'} is typing…
+        </p>
+      )}
 
       <form onSubmit={submit} className="mt-8 flex flex-col gap-3 rounded-2xl border border-surface-high bg-surface-low p-4">
         <label htmlFor="reply" className="text-xs font-semibold uppercase tracking-wider text-muted">
@@ -102,15 +130,16 @@ export default function ConversationPage() {
           id="reply"
           rows={6}
           value={reply}
-          onChange={(e) => setReply(e.target.value)}
+          onChange={(e) => write(e.target.value)}
           placeholder={`Write to ${c.contactName || c.contactEmail}…`}
           maxLength={10_000}
         />
         <ErrorText error={send.error} />
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs text-outline">
-            Emailed to {c.contactEmail} from the club&apos;s address
-            {c.member ? ', and shown in their app' : ''}.
+            {chat
+              ? 'Shown in their support chat in the app. Nothing is emailed.'
+              : `Emailed to ${c.contactEmail} from the club's address.`}
           </p>
           <Button variant="primary" type="submit" busy={send.isPending} disabled={!reply.trim()}>
             Send reply
@@ -131,10 +160,28 @@ const STATUS: Record<DeliveryStatus, { label: string; tone: 'neutral' | 'gold' |
   failed: { label: 'Not sent', tone: 'danger' },
 };
 
-function MessageBubble({ message, from }: { message: InboxMessage; from: string }) {
+/**
+ * One message. [seen] is set in a support chat, where answers go to the app
+ * rather than by email: whether the member has read this one, for the
+ * latest answer, and false for the others.
+ */
+function MessageBubble({
+  message,
+  from,
+  seen,
+}: {
+  message: InboxMessage;
+  from: string;
+  seen?: boolean;
+}) {
   const [full, setFull] = useState(false);
   const outbound = message.direction === 'outbound';
-  const status = STATUS[message.deliveryStatus];
+  const status =
+    seen === undefined
+      ? STATUS[message.deliveryStatus]
+      : seen
+        ? ({ label: 'Seen', tone: 'ok' } as const)
+        : ({ label: 'In the app', tone: 'gold' } as const);
 
   return (
     <li className={cx('flex flex-col gap-1', outbound ? 'items-end' : 'items-start')}>

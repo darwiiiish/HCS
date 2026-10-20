@@ -5,7 +5,6 @@ import {
   DeliveryStatus,
   MessageDirection,
 } from '@prisma/client';
-import { AddressObject, ParsedMail, simpleParser } from 'mailparser';
 import { AppConfig } from '../core/app-config';
 import { normaliseEmail } from '../core/email';
 import { isUniqueViolation } from '../core/prisma-errors';
@@ -13,37 +12,37 @@ import { PrismaService } from '../core/prisma.service';
 import { RealtimeService } from '../realtime/realtime.service';
 import { AttachmentInfo } from './conversation.dto';
 import { messageIdsIn, normaliseSubject, sanitizeEmailHtml, stripQuotedReply } from './mail-text';
-import { MailTransport } from './mail-transport';
 
-/** What SES's receipt notification says about one email it received. */
-export interface SesReceipt {
-  notificationType: string;
-  mail: { messageId: string };
-  receipt: {
-    spamVerdict?: { status: string };
-    virusVerdict?: { status: string };
-    action: { type: string; bucketName?: string; objectKey?: string };
-  };
+/** One email Brevo received for the club, as its inbound webhook posts it. */
+export interface BrevoInboundEmail {
+  Uuid?: string[];
+  MessageId?: string | null;
+  InReplyTo?: string | null;
+  From?: { Address?: string | null; Name?: string | null } | null;
+  Subject?: string | null;
+  RawTextBody?: string | null;
+  RawHtmlBody?: string | null;
+  ExtractedMarkdownMessage?: string | null;
+  SpamScore?: number | null;
+  Spam?: { Score?: number | null } | null;
+  Attachments?: { Name?: string | null; ContentType?: string | null; ContentLength?: number | null }[] | null;
+  /** Headers seen once are strings; repeated ones are arrays. */
+  Headers?: Record<string, string | string[]> | null;
 }
 
 /** Why an email was not added to the Inbox, or that it was. */
-export type InboundOutcome =
-  | 'added'
-  | 'duplicate'
-  | 'virus'
-  | 'spam'
-  | 'automatic'
-  | 'own'
-  | 'ignored';
+export type InboundOutcome = 'added' | 'duplicate' | 'spam' | 'automatic' | 'own' | 'ignored';
 
 /** How long a conversation stays the one an unthreaded email joins. */
 const THREAD_FALLBACK_DAYS = 30;
 
+/** Brevo's spam score (rspamd) from which an email is dropped: rspamd's own "reject". */
+const SPAM_SCORE = 15;
+
 /**
- * An email someone sent the club's address: SES stored it in S3 and said so
- * over SNS (MailController). It joins the conversation it replies to, or
- * starts one, and is then deleted from S3; the bucket also deletes
- * anything left after a day.
+ * An email someone sent the club: Brevo received it at the reply domain,
+ * parsed it and posted it to /mail/inbound (MailController). It joins the
+ * conversation it replies to, or starts one.
  */
 @Injectable()
 export class InboundMailService {
@@ -52,58 +51,48 @@ export class InboundMailService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly config: AppConfig,
-    private readonly transport: MailTransport,
     private readonly realtime: RealtimeService,
   ) {}
 
-  async receive(receipt: SesReceipt): Promise<InboundOutcome> {
-    const { action } = receipt.receipt;
-    const bucket = action.bucketName;
-    const key = action.objectKey;
-    if (
-      receipt.notificationType !== 'Received' ||
-      action.type !== 'S3' ||
-      !bucket ||
-      bucket !== this.config.mailInboundBucket ||
-      !key
-    ) {
-      return 'ignored';
-    }
-    const sesMessageId = receipt.mail.messageId;
-
-    const outcome = await this.add(receipt, sesMessageId, () => this.transport.readInbound(bucket, key));
-    if (outcome !== 'added') this.logger.log(`Email ${sesMessageId} not added: ${outcome}`);
-    await this.transport.deleteInbound(bucket, key);
+  async receive(email: BrevoInboundEmail): Promise<InboundOutcome> {
+    const smtpMessageId = asMessageId(email.MessageId);
+    const providerMessageId = email.Uuid?.[0] ?? smtpMessageId;
+    if (!providerMessageId) return 'ignored';
+    const outcome = await this.add(email, providerMessageId, smtpMessageId);
+    if (outcome !== 'added') this.logger.log(`Email ${providerMessageId} not added: ${outcome}`);
     return outcome;
   }
 
   private async add(
-    receipt: SesReceipt,
-    sesMessageId: string,
-    read: () => Promise<Buffer>,
+    email: BrevoInboundEmail,
+    providerMessageId: string,
+    smtpMessageId: string | null,
   ): Promise<InboundOutcome> {
-    if (receipt.receipt.virusVerdict?.status === 'FAIL') return 'virus';
-    if (receipt.receipt.spamVerdict?.status === 'FAIL') return 'spam';
-    if (await this.prisma.message.findUnique({ where: { sesMessageId }, select: { id: true } })) {
+    const spamScore = email.Spam?.Score ?? email.SpamScore ?? 0;
+    if (spamScore >= SPAM_SCORE) return 'spam';
+    if (await this.prisma.message.findUnique({ where: { providerMessageId }, select: { id: true } })) {
       return 'duplicate';
     }
 
-    const raw = await read();
-    const mail = await simpleParser(raw);
-    const from = firstAddress(mail.from);
+    const from = email.From?.Address?.trim();
     if (!from) return 'ignored';
-    if (normaliseEmail(from.address) === normaliseEmail(this.config.mailFrom ?? '')) return 'own';
-    if (isAutomatic(mail)) return 'automatic';
+    const own = [this.config.mailFrom, this.config.mailReplyTo].filter(Boolean).map((a) => normaliseEmail(a!));
+    if (own.includes(normaliseEmail(from))) return 'own';
+    const headers = lowercaseKeys(email.Headers ?? {});
+    if (isAutomatic(headers)) return 'automatic';
 
-    const smtpMessageId = mail.messageId ?? null;
     if (smtpMessageId && (await this.prisma.message.findUnique({ where: { smtpMessageId }, select: { id: true } }))) {
       return 'duplicate';
     }
 
-    const subject = (mail.subject ?? '').trim() || '(no subject)';
+    const subject = (email.Subject ?? '').trim() || '(no subject)';
+    const inReplyTo = asMessageId(email.InReplyTo);
+    const references = messageIdsIn(headers['references']);
     const conversationId =
-      (await this.threadOf(mail)) ?? (await this.recentWith(from.address, subject));
-    const text = (mail.text ?? '').trim();
+      (await this.threadOf([...(inReplyTo ? [inReplyTo] : []), ...references])) ??
+      (await this.recentWith(from, subject));
+    const text = (email.RawTextBody ?? email.ExtractedMarkdownMessage ?? '').trim();
+    const html = email.RawHtmlBody ?? null;
 
     try {
       const userId = await this.prisma.$transaction(async (tx) => {
@@ -114,8 +103,8 @@ export class InboundMailService {
             })
           : await tx.conversation.create({
               data: {
-                contactEmail: normaliseEmail(from.address),
-                contactName: from.name,
+                contactEmail: normaliseEmail(from),
+                contactName: email.From?.Name?.trim() ?? '',
                 subject,
                 source: ConversationSource.email,
               },
@@ -126,21 +115,21 @@ export class InboundMailService {
             direction: MessageDirection.inbound,
             bodyText: stripQuotedReply(text) || '(no text)',
             fullText: text || null,
-            bodyHtml: typeof mail.html === 'string' ? sanitizeEmailHtml(mail.html) : null,
-            attachments: mail.attachments.map(
+            bodyHtml: html ? sanitizeEmailHtml(html) : null,
+            attachments: (email.Attachments ?? []).map(
               (a): AttachmentInfo => ({
-                filename: a.filename ?? 'attachment',
-                contentType: a.contentType,
-                size: a.size,
+                filename: a.Name || 'attachment',
+                contentType: a.ContentType || 'application/octet-stream',
+                size: a.ContentLength ?? 0,
               }),
             ) as object[],
-            rawSize: raw.length,
+            rawSize: Buffer.byteLength(text) + (html ? Buffer.byteLength(html) : 0),
             smtpMessageId,
-            sesMessageId,
-            inReplyTo: mail.inReplyTo ?? null,
-            references: messageIdsIn(mail.references).join(' ') || null,
+            providerMessageId,
+            inReplyTo,
+            references: references.join(' ') || null,
             deliveryStatus: DeliveryStatus.received,
-            spamVerdict: receipt.receipt.spamVerdict?.status ?? null,
+            spamVerdict: `score ${spamScore}`,
           },
         });
         return conversation.userId;
@@ -148,18 +137,17 @@ export class InboundMailService {
       this.realtime.conversationChanged(userId);
       return 'added';
     } catch (error) {
-      // SNS delivered the same email twice at once; the other one won.
+      // Brevo delivered the same email twice at once; the other one won.
       if (isUniqueViolation(error)) return 'duplicate';
       throw error;
     }
   }
 
-  /** The conversation holding a message this email replies to. */
-  private async threadOf(mail: ParsedMail): Promise<string | null> {
-    const ids = [...messageIdsIn(mail.inReplyTo), ...messageIdsIn(mail.references)];
+  /** The conversation holding a message one of [ids] names. */
+  private async threadOf(ids: string[]): Promise<string | null> {
     if (!ids.length) return null;
     const message = await this.prisma.message.findFirst({
-      where: { smtpMessageId: { in: ids } },
+      where: { OR: [{ smtpMessageId: { in: ids } }, { providerMessageId: { in: ids } }] },
       orderBy: { createdAt: 'desc' },
       select: { conversationId: true },
     });
@@ -184,30 +172,33 @@ export class InboundMailService {
   }
 }
 
-function firstAddress(
-  from: AddressObject | AddressObject[] | undefined,
-): { address: string; name: string } | null {
-  const list = Array.isArray(from) ? from : from ? [from] : [];
-  for (const group of list) {
-    for (const entry of group.value) {
-      if (entry.address) return { address: entry.address, name: entry.name ?? '' };
-    }
+/** "<id@host>" from a Message-ID with or without its angle brackets. */
+function asMessageId(value: string | null | undefined): string | null {
+  const id = value?.trim();
+  if (!id) return null;
+  return id.startsWith('<') ? id : `<${id}>`;
+}
+
+function lowercaseKeys(headers: Record<string, string | string[]>): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [key, value] of Object.entries(headers)) {
+    out[key.toLowerCase()] = Array.isArray(value) ? value.join(' ') : String(value);
   }
-  return null;
+  return out;
 }
 
 /**
  * Out-of-office replies, mailing lists and other mail no person wrote:
  * answering them could start two robots replying to each other.
  */
-function isAutomatic(mail: ParsedMail): boolean {
-  const header = (name: string) => String(mail.headers.get(name) ?? '').toLowerCase();
+function isAutomatic(headers: Record<string, string>): boolean {
+  const header = (name: string) => (headers[name] ?? '').trim().toLowerCase();
   const autoSubmitted = header('auto-submitted');
   return (
     (autoSubmitted !== '' && autoSubmitted !== 'no') ||
     ['bulk', 'junk', 'list', 'auto_reply'].includes(header('precedence')) ||
-    mail.headers.has('x-autoreply') ||
-    mail.headers.has('x-autorespond') ||
-    mail.headers.has('list-id')
+    'x-autoreply' in headers ||
+    'x-autorespond' in headers ||
+    'list-id' in headers
   );
 }

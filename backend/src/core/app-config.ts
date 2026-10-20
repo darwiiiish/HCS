@@ -150,10 +150,10 @@ export class AppConfig implements OnModuleInit {
   }
 
   /**
-   * The club's email address (e.g. HCS@horsecaresolutions.com): replies to
-   * whoever contacted the club are sent from it, and their emails to it
-   * reach the admin Inbox. Unset, nothing is emailed: messages still reach
-   * the Inbox, and what would have been sent is logged (development).
+   * The club's email address (e.g. HCS@horsecaresolutions.com): answers to
+   * whoever contacted the club are sent from it. Unset, nothing is emailed:
+   * messages still reach the Inbox, and what would have been sent is logged
+   * (development).
    */
   get mailFrom(): string | undefined {
     return this.config.get<string>('MAIL_FROM') || undefined;
@@ -164,57 +164,72 @@ export class AppConfig implements OnModuleInit {
     return this.config.get<string>('MAIL_FROM_NAME') || 'HCS';
   }
 
-  /** Whether email is actually sent through SES. */
+  /**
+   * Where people's replies go: an address at the domain Brevo receives for
+   * the club (e.g. HCS@reply.horsecaresolutions.com), whose email reaches the
+   * Inbox through /mail/inbound. Unset, replies go to [mailFrom].
+   */
+  get mailReplyTo(): string | undefined {
+    return this.config.get<string>('MAIL_REPLY_TO') || undefined;
+  }
+
+  /** Whether email is actually sent. */
   get mailEnabled(): boolean {
     return !!this.mailFrom;
   }
 
-  /** The SES region, which must receive email too (e.g. eu-west-1). */
-  get awsRegion(): string | undefined {
-    return this.config.get<string>('AWS_REGION') || undefined;
+  /** The SMTP relay email is sent through: Brevo's unless set. */
+  get smtpHost(): string {
+    return this.config.get<string>('SMTP_HOST') || 'smtp-relay.brevo.com';
   }
 
-  /** The SES configuration set whose delivery events reach /mail/events. */
-  get sesConfigurationSet(): string | undefined {
-    return this.config.get<string>('SES_CONFIGURATION_SET') || undefined;
+  get smtpPort(): number {
+    return this.number('SMTP_PORT', 587);
+  }
+
+  /** The relay's login (Brevo: SMTP & API → SMTP). */
+  get smtpUser(): string | undefined {
+    return this.config.get<string>('SMTP_USER') || undefined;
+  }
+
+  get smtpPassword(): string | undefined {
+    return this.config.get<string>('SMTP_PASSWORD') || undefined;
   }
 
   /**
-   * Where SES leaves each email it receives, until the API has read it.
-   * Unset (with the topic below), incoming email is not accepted.
+   * The secret Brevo's webhooks send in the X-HCS-Webhook-Token header, so
+   * nobody else can post to /mail/*. Unset, those routes do not exist.
    */
-  get mailInboundBucket(): string | undefined {
-    return this.config.get<string>('MAIL_INBOUND_BUCKET') || undefined;
-  }
-
-  /** The SNS topic that announces each received email; others are refused. */
-  get mailInboundTopicArn(): string | undefined {
-    return this.config.get<string>('MAIL_INBOUND_TOPIC_ARN') || undefined;
-  }
-
-  /** The SNS topic SES reports deliveries, bounces and complaints on. */
-  get mailEventsTopicArn(): string | undefined {
-    return this.config.get<string>('MAIL_EVENTS_TOPIC_ARN') || undefined;
+  get mailWebhookToken(): string | undefined {
+    return this.config.get<string>('MAIL_WEBHOOK_TOKEN') || undefined;
   }
 
   private mailProblems(): string[] {
     const problems: string[] = [];
+    const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
     const from = this.mailFrom;
-    if (from && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(from)) {
+    if (from && !isEmail(from)) {
       problems.push('MAIL_FROM must be an email address, e.g. HCS@horsecaresolutions.com');
     }
-    if ((from || this.mailInboundTopicArn) && !this.awsRegion) {
-      problems.push('AWS_REGION is required when MAIL_FROM or MAIL_INBOUND_TOPIC_ARN is set');
+    if (this.mailReplyTo && !isEmail(this.mailReplyTo)) {
+      problems.push('MAIL_REPLY_TO must be an email address, e.g. HCS@reply.horsecaresolutions.com');
     }
-    if (this.mailInboundTopicArn && !this.mailInboundBucket) {
-      problems.push('MAIL_INBOUND_BUCKET is required when MAIL_INBOUND_TOPIC_ARN is set');
+    if (from && (!this.smtpUser || !this.smtpPassword)) {
+      problems.push('SMTP_USER and SMTP_PASSWORD are required when MAIL_FROM is set');
+    }
+    if (!(this.smtpPort > 0)) problems.push('SMTP_PORT must be a positive number');
+    const token = this.mailWebhookToken;
+    if (token && token.length < 24) {
+      problems.push('MAIL_WEBHOOK_TOKEN must be at least 24 characters');
     }
     return problems;
   }
 
   /** [key] as a number; [fallback] when unset (checked in onModuleInit). */
   private number(key: string, fallback: number): number {
-    return Number(this.config.get(key) ?? fallback);
+    // Compose passes an unset "${KEY:-}" through as "": that is unset too.
+    const value = this.config.get<string | number>(key);
+    return Number(value === undefined || value === '' ? fallback : value);
   }
 
   /** "true" or "false" when [key] is set; else on outside production. */
