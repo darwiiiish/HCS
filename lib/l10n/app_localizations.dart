@@ -1840,12 +1840,6 @@ abstract class AppLocalizations {
   /// **'HCS Support'**
   String get supportTitle;
 
-  /// No description provided for @supportSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'We answer here in the app'**
-  String get supportSubtitle;
-
   /// No description provided for @supportTyping.
   ///
   /// In en, this message translates to:
@@ -1881,6 +1875,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your message could not be sent. Try again.'**
   String get supportSendFailed;
+
+  /// No description provided for @supportYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get supportYou;
+
+  /// No description provided for @supportYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get supportYesterday;
+
+  /// No description provided for @supportReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get supportReply;
+
+  /// No description provided for @supportCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get supportCopy;
+
+  /// No description provided for @supportCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Message copied'**
+  String get supportCopied;
+
+  /// No description provided for @supportCancelReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel reply'**
+  String get supportCancelReply;
+
+  /// No description provided for @supportRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get supportRetry;
+
+  /// No description provided for @supportDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get supportDelete;
+
+  /// No description provided for @supportReactFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reaction could not be saved. Try again.'**
+  String get supportReactFailed;
+
+  /// No description provided for @supportStatusSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending'**
+  String get supportStatusSending;
+
+  /// No description provided for @supportStatusSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get supportStatusSent;
+
+  /// No description provided for @supportStatusDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get supportStatusDelivered;
+
+  /// No description provided for @supportStatusSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Seen'**
+  String get supportStatusSeen;
+
+  /// No description provided for @supportStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent. Tap to try again.'**
+  String get supportStatusFailed;
+
+  /// No description provided for @supportReactWith.
+  ///
+  /// In en, this message translates to:
+  /// **'React with {emoji}'**
+  String supportReactWith(String emoji);
 }
 
 class _AppLocalizationsDelegate

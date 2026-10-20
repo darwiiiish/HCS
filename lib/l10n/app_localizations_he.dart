@@ -1026,9 +1026,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get supportTitle => 'תמיכת HCS';
 
   @override
-  String get supportSubtitle => 'עונים לך כאן באפליקציה';
-
-  @override
   String get supportTyping => 'מקלידים…';
 
   @override
@@ -1046,4 +1043,51 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get supportSendFailed => 'לא ניתן היה לשלוח את ההודעה. נסו שוב.';
+
+  @override
+  String get supportYou => 'את/ה';
+
+  @override
+  String get supportYesterday => 'אתמול';
+
+  @override
+  String get supportReply => 'תשובה';
+
+  @override
+  String get supportCopy => 'העתקה';
+
+  @override
+  String get supportCopied => 'ההודעה הועתקה';
+
+  @override
+  String get supportCancelReply => 'ביטול תשובה';
+
+  @override
+  String get supportRetry => 'ניסיון חוזר';
+
+  @override
+  String get supportDelete => 'מחיקה';
+
+  @override
+  String get supportReactFailed => 'לא ניתן היה לשמור את התגובה. נסו שוב.';
+
+  @override
+  String get supportStatusSending => 'שולח';
+
+  @override
+  String get supportStatusSent => 'נשלחה';
+
+  @override
+  String get supportStatusDelivered => 'נמסרה';
+
+  @override
+  String get supportStatusSeen => 'נקראה';
+
+  @override
+  String get supportStatusFailed => 'לא נשלחה. הקישו לניסיון חוזר.';
+
+  @override
+  String supportReactWith(String emoji) {
+    return 'תגובה עם $emoji';
+  }
 }

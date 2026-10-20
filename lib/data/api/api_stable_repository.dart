@@ -64,16 +64,26 @@ class ApiStableRepository implements StableRepository {
   }
 
   @override
-  Future<SupportChat> supportChat() async => SupportChat.fromJson(
-    await _api.get<Map<String, dynamic>>('/me/support'),
+  Future<SupportChat> supportChat() async =>
+      SupportChat.fromJson(await _api.get<Map<String, dynamic>>('/me/support'));
+
+  @override
+  Future<SupportChat> writeToSupport(
+    String message, {
+    String? replyToId,
+  }) async => SupportChat.fromJson(
+    (await _api.post<Map<String, dynamic>>(
+      '/me/support',
+      data: {'message': message, 'replyToId': ?replyToId},
+    ))!,
   );
 
   @override
-  Future<SupportChat> writeToSupport(String message) async =>
+  Future<SupportChat> reactInSupport(String messageId, String? emoji) async =>
       SupportChat.fromJson(
-        (await _api.post<Map<String, dynamic>>(
-          '/me/support',
-          data: {'message': message},
+        (await _api.put<Map<String, dynamic>>(
+          '/me/support/messages/$messageId/reaction',
+          data: {'emoji': emoji},
         ))!,
       );
 
