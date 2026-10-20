@@ -13,16 +13,7 @@ abstract final class AppRoutes {
   static const dashboard = '/dashboard';
   static const reports = '/reports';
   static const dailyReport = '/daily-report';
-  static const messages = '/messages';
-  static const conversation = '/messages/conversation';
-  static const newMessage = '/messages/new';
-}
-
-/// What [AppRoutes.conversation] opens with.
-class ConversationRouteArgs {
-  const ConversationRouteArgs({required this.id});
-
-  final String id;
+  static const support = '/support';
 }
 
 /// What [AppRoutes.stable] opens with.
@@ -103,24 +94,8 @@ extension AppNavigation on NavigatorState {
     arguments: DailyReportRouteArgs(horse: horse, report: report, clock: clock),
   );
 
-  /// The member's conversations with the club office.
-  Future<void> openMessages() => pushNamed<void>(AppRoutes.messages);
-
-  Future<void> openConversation(String id) => pushNamed<void>(
-    AppRoutes.conversation,
-    arguments: ConversationRouteArgs(id: id),
-  );
-
-  /// Writing to the club office about something new.
-  Future<void> writeNewMessage() => pushNamed<void>(AppRoutes.newMessage);
-
-  /// The conversation just started from the new-message page, in its place,
-  /// so back goes to where the member was before writing.
-  Future<void> showStartedConversation(String id) =>
-      pushReplacementNamed<void, void>(
-        AppRoutes.conversation,
-        arguments: ConversationRouteArgs(id: id),
-      );
+  /// The member's chat with HCS support.
+  Future<void> openSupport() => pushNamed<void>(AppRoutes.support);
 
   /// A fresh portal with nothing left behind it, so back cannot return to
   /// the stable.

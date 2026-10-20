@@ -322,12 +322,6 @@ abstract class AppLocalizations {
   /// **'Language'**
   String get drawerLanguage;
 
-  /// No description provided for @drawerContact.
-  ///
-  /// In en, this message translates to:
-  /// **'Contact the club'**
-  String get drawerContact;
-
   /// No description provided for @drawerPrivacy.
   ///
   /// In en, this message translates to:
@@ -339,18 +333,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Log out'**
   String get drawerLogOut;
-
-  /// No description provided for @contactTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Contact the club'**
-  String get contactTitle;
-
-  /// No description provided for @contactMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'For anything about your horses, your membership or this app, the club office is there to help.'**
-  String get contactMessage;
 
   /// No description provided for @logOutTitle.
   ///
@@ -1750,12 +1732,6 @@ abstract class AppLocalizations {
   /// **'Dark, light, or match your phone.'**
   String get tourDrawerAppearanceBody;
 
-  /// No description provided for @tourDrawerContactBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Call or email the club office in one tap, for anything about your horses, your membership or the app.'**
-  String get tourDrawerContactBody;
-
   /// No description provided for @tourDrawerPrivacyBody.
   ///
   /// In en, this message translates to:
@@ -1846,113 +1822,65 @@ abstract class AppLocalizations {
   /// **'Pause'**
   String get pauseRecording;
 
-  /// No description provided for @drawerMessages.
+  /// No description provided for @drawerSupport.
   ///
   /// In en, this message translates to:
-  /// **'Messages'**
-  String get drawerMessages;
+  /// **'Support'**
+  String get drawerSupport;
 
-  /// No description provided for @messagesTitle.
+  /// No description provided for @tourDrawerSupportBody.
   ///
   /// In en, this message translates to:
-  /// **'Messages'**
-  String get messagesTitle;
+  /// **'Chat with HCS support about anything to do with your horses, your membership or the app. The team answers right here.'**
+  String get tourDrawerSupportBody;
 
-  /// No description provided for @messagesEmpty.
+  /// No description provided for @supportTitle.
   ///
   /// In en, this message translates to:
-  /// **'No messages yet. Write to the club office about your horses, your membership or this app; their answer arrives here and by email.'**
-  String get messagesEmpty;
+  /// **'HCS Support'**
+  String get supportTitle;
 
-  /// No description provided for @newMessage.
+  /// No description provided for @supportSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'New message'**
-  String get newMessage;
+  /// **'We answer here in the app'**
+  String get supportSubtitle;
 
-  /// No description provided for @newMessageIntro.
+  /// No description provided for @supportTyping.
   ///
   /// In en, this message translates to:
-  /// **'The club office answers here in the app, and by email to your account\'s address.'**
-  String get newMessageIntro;
+  /// **'typing…'**
+  String get supportTyping;
 
-  /// No description provided for @messageSubject.
+  /// No description provided for @supportTypingLabel.
   ///
   /// In en, this message translates to:
-  /// **'Subject'**
-  String get messageSubject;
+  /// **'HCS Support is typing'**
+  String get supportTypingLabel;
 
-  /// No description provided for @messageBody.
+  /// No description provided for @supportEmpty.
   ///
   /// In en, this message translates to:
-  /// **'Your message'**
-  String get messageBody;
+  /// **'How can we help? Write to HCS support about your horses, your membership or the app, and the team will answer here.'**
+  String get supportEmpty;
 
-  /// No description provided for @messageSend.
+  /// No description provided for @supportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get supportHint;
+
+  /// No description provided for @supportSend.
   ///
   /// In en, this message translates to:
   /// **'Send'**
-  String get messageSend;
+  String get supportSend;
 
-  /// No description provided for @messageSending.
-  ///
-  /// In en, this message translates to:
-  /// **'Sending…'**
-  String get messageSending;
-
-  /// No description provided for @messageSendFailed.
+  /// No description provided for @supportSendFailed.
   ///
   /// In en, this message translates to:
   /// **'Your message could not be sent. Try again.'**
-  String get messageSendFailed;
-
-  /// No description provided for @messageRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Write something here'**
-  String get messageRequired;
-
-  /// No description provided for @messageReplyHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Write to the club office'**
-  String get messageReplyHint;
-
-  /// No description provided for @messageFromClub.
-  ///
-  /// In en, this message translates to:
-  /// **'Club office'**
-  String get messageFromClub;
-
-  /// No description provided for @messageFromYou.
-  ///
-  /// In en, this message translates to:
-  /// **'You'**
-  String get messageFromYou;
-
-  /// No description provided for @messageClosed.
-  ///
-  /// In en, this message translates to:
-  /// **'The club office has marked this as dealt with. Write again to reopen it.'**
-  String get messageClosed;
-
-  /// No description provided for @messageNewAnswer.
-  ///
-  /// In en, this message translates to:
-  /// **'New answer: {preview}'**
-  String messageNewAnswer(String preview);
-
-  /// No description provided for @writeToClub.
-  ///
-  /// In en, this message translates to:
-  /// **'Send the club a message'**
-  String get writeToClub;
-
-  /// No description provided for @writeToClubDetail.
-  ///
-  /// In en, this message translates to:
-  /// **'Answered here in the app and by email'**
-  String get writeToClubDetail;
+  String get supportSendFailed;
 }
 
 class _AppLocalizationsDelegate

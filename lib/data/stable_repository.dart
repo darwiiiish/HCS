@@ -1,8 +1,8 @@
 import '../models/camera_stream.dart';
-import '../models/club_conversation.dart';
 import '../models/horse.dart';
 import '../models/horse_day.dart';
 import '../models/horse_report.dart';
+import '../models/support_chat.dart';
 import 'stable_update.dart';
 
 /// Where the screens get the member's stable from: their horses, what each
@@ -30,22 +30,18 @@ abstract interface class StableRepository {
   /// [horse]'s daily reports, newest first; today's, built live, leads.
   Future<List<DailyReport>> folioFor(Horse horse);
 
-  /// The member's conversations with the club office, latest first, without
-  /// their messages.
-  Future<List<ClubConversation>> conversations();
+  /// The member's chat with HCS support. Reading it marks support's answers
+  /// read.
+  Future<SupportChat> supportChat();
 
-  /// One of the member's conversations, with its messages. Reading it marks
-  /// the club's answers read.
-  Future<ClubConversation> conversation(String id);
+  /// Writes [message] to HCS support, and gives back the chat with it. The
+  /// first message of a new conversation is answered at once, automatically,
+  /// to say it arrived.
+  Future<SupportChat> writeToSupport(String message);
 
-  /// Writes to the club office about something new.
-  Future<ClubConversation> startConversation({
-    required String subject,
-    required String message,
-  });
-
-  /// Writes again in conversation [id].
-  Future<ClubConversation> reply(String id, String message);
+  /// Tells HCS support the member is writing; sent every few seconds while
+  /// they type. Best effort: a failure is not worth telling them about.
+  Future<void> typingToSupport();
 
   /// Tells the screens what changed at the club since they last read it, so
   /// they can read it again. Broadcast; never errors.

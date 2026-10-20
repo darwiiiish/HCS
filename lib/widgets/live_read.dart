@@ -49,6 +49,16 @@ mixin LiveRead<W extends StatefulWidget, T> on State<W> {
     super.dispose();
   }
 
+  /// Shows [value] as if just read, e.g. what a write gave back. A read
+  /// still out started before it, so its answer is dropped.
+  void showLive(T value) {
+    _generation++;
+    setState(() {
+      _value = value;
+      _error = null;
+    });
+  }
+
   /// Reads again. Of overlapping reads only the latest is kept.
   Future<void> reread() async {
     final generation = ++_generation;

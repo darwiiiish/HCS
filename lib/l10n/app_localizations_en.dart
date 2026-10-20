@@ -131,20 +131,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get drawerLanguage => 'Language';
 
   @override
-  String get drawerContact => 'Contact the club';
-
-  @override
   String get drawerPrivacy => 'Privacy policy';
 
   @override
   String get drawerLogOut => 'Log out';
-
-  @override
-  String get contactTitle => 'Contact the club';
-
-  @override
-  String get contactMessage =>
-      'For anything about your horses, your membership or this app, the club office is there to help.';
 
   @override
   String get logOutTitle => 'Leave the stable?';
@@ -983,10 +973,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tourDrawerAppearanceBody => 'Dark, light, or match your phone.';
 
   @override
-  String get tourDrawerContactBody =>
-      'Call or email the club office in one tap, for anything about your horses, your membership or the app.';
-
-  @override
   String get tourDrawerPrivacyBody =>
       'How the club looks after your information.';
 
@@ -1039,61 +1025,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pauseRecording => 'Pause';
 
   @override
-  String get drawerMessages => 'Messages';
+  String get drawerSupport => 'Support';
 
   @override
-  String get messagesTitle => 'Messages';
+  String get tourDrawerSupportBody =>
+      'Chat with HCS support about anything to do with your horses, your membership or the app. The team answers right here.';
 
   @override
-  String get messagesEmpty =>
-      'No messages yet. Write to the club office about your horses, your membership or this app; their answer arrives here and by email.';
+  String get supportTitle => 'HCS Support';
 
   @override
-  String get newMessage => 'New message';
+  String get supportSubtitle => 'We answer here in the app';
 
   @override
-  String get newMessageIntro =>
-      'The club office answers here in the app, and by email to your account\'s address.';
+  String get supportTyping => 'typing…';
 
   @override
-  String get messageSubject => 'Subject';
+  String get supportTypingLabel => 'HCS Support is typing';
 
   @override
-  String get messageBody => 'Your message';
+  String get supportEmpty =>
+      'How can we help? Write to HCS support about your horses, your membership or the app, and the team will answer here.';
 
   @override
-  String get messageSend => 'Send';
+  String get supportHint => 'Message';
 
   @override
-  String get messageSending => 'Sending…';
+  String get supportSend => 'Send';
 
   @override
-  String get messageSendFailed => 'Your message could not be sent. Try again.';
-
-  @override
-  String get messageRequired => 'Write something here';
-
-  @override
-  String get messageReplyHint => 'Write to the club office';
-
-  @override
-  String get messageFromClub => 'Club office';
-
-  @override
-  String get messageFromYou => 'You';
-
-  @override
-  String get messageClosed =>
-      'The club office has marked this as dealt with. Write again to reopen it.';
-
-  @override
-  String messageNewAnswer(String preview) {
-    return 'New answer: $preview';
-  }
-
-  @override
-  String get writeToClub => 'Send the club a message';
-
-  @override
-  String get writeToClubDetail => 'Answered here in the app and by email';
+  String get supportSendFailed => 'Your message could not be sent. Try again.';
 }

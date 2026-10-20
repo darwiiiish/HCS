@@ -1,8 +1,8 @@
 import '../../models/camera_stream.dart';
-import '../../models/club_conversation.dart';
 import '../../models/horse.dart';
 import '../../models/horse_day.dart';
 import '../../models/horse_report.dart';
+import '../../models/support_chat.dart';
 import '../stable_repository.dart';
 import '../stable_update.dart';
 import 'api_client.dart';
@@ -64,39 +64,27 @@ class ApiStableRepository implements StableRepository {
   }
 
   @override
-  Future<List<ClubConversation>> conversations() async {
-    final body = await _api.get<List<dynamic>>('/me/messages');
-    return [
-      for (final c in body)
-        ClubConversation.fromJson(c as Map<String, dynamic>),
-    ];
-  }
-
-  @override
-  Future<ClubConversation> conversation(String id) async =>
-      ClubConversation.fromJson(
-        await _api.get<Map<String, dynamic>>('/me/messages/$id'),
-      );
-
-  @override
-  Future<ClubConversation> startConversation({
-    required String subject,
-    required String message,
-  }) async => ClubConversation.fromJson(
-    (await _api.post<Map<String, dynamic>>(
-      '/me/messages',
-      data: {'subject': subject, 'message': message},
-    ))!,
+  Future<SupportChat> supportChat() async => SupportChat.fromJson(
+    await _api.get<Map<String, dynamic>>('/me/support'),
   );
 
   @override
-  Future<ClubConversation> reply(String id, String message) async =>
-      ClubConversation.fromJson(
+  Future<SupportChat> writeToSupport(String message) async =>
+      SupportChat.fromJson(
         (await _api.post<Map<String, dynamic>>(
-          '/me/messages/$id',
+          '/me/support',
           data: {'message': message},
         ))!,
       );
+
+  @override
+  Future<void> typingToSupport() async {
+    try {
+      await _api.post<void>('/me/support/typing');
+    } on Exception {
+      // Only a hint for support; the message itself is what matters.
+    }
+  }
 
   @override
   Stream<StableUpdate> get updates => _realtime.updates;

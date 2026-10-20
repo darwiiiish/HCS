@@ -48,7 +48,7 @@ enum TourStop {
   drawerAcademy(TourPage.menu, Icons.school_outlined),
   drawerLanguage(TourPage.menu, Icons.translate),
   drawerAppearance(TourPage.menu, Icons.contrast),
-  drawerContact(TourPage.menu, Icons.support_agent_outlined),
+  drawerSupport(TourPage.menu, Icons.support_agent_outlined),
   drawerPrivacy(TourPage.menu, Icons.privacy_tip_outlined),
   drawerLogOut(TourPage.menu, Icons.logout),
   finish(TourPage.menu, Icons.emoji_events_outlined);
