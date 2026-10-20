@@ -35,13 +35,6 @@ enum CoatPreset {
   bay
 }
 
-enum HorseStatus {
-  stabled
-  training
-  turned_out
-  veterinary
-}
-
 enum EventKind {
   drink
   feed
@@ -140,25 +133,24 @@ model Camera {
 /// A horse belongs to at most one member (ownerId) and stands in at most one
 /// stall (stallId is unique), so neither can ever be shared.
 model Horse {
-  id                 String      @id @default(uuid()) @db.Uuid
-  ownerId            String?     @map("owner_id") @db.Uuid
-  stallId            String?     @unique @map("stall_id") @db.Uuid
+  id                 String     @id @default(uuid()) @db.Uuid
+  ownerId            String?    @map("owner_id") @db.Uuid
+  stallId            String?    @unique @map("stall_id") @db.Uuid
   name               String
   breed              String
-  birthYear          Int         @map("birth_year")
-  heightHands        Decimal     @map("height_hands") @db.Decimal(4, 1)
+  birthYear          Int        @map("birth_year")
+  heightHands        Decimal    @map("height_hands") @db.Decimal(4, 1)
   discipline         String
-  coatLabel          String      @map("coat_label")
-  coatPreset         CoatPreset  @map("coat_preset")
-  lineage            String      @default("")
-  status             HorseStatus @default(stabled)
-  dailyWaterTargetL  Decimal     @default(38.5) @map("daily_water_target_l") @db.Decimal(5, 1)
-  dailyFeedKg        Decimal     @default(9.5) @map("daily_feed_kg") @db.Decimal(5, 1)
-  dailyActiveGoalH   Decimal     @default(4) @map("daily_active_goal_h") @db.Decimal(4, 1)
-  dailyCareScheduled Int         @default(5) @map("daily_care_scheduled")
-  groomName          String      @default("") @map("groom_name")
-  createdAt          DateTime    @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt          DateTime    @updatedAt @map("updated_at") @db.Timestamptz
+  coatLabel          String     @map("coat_label")
+  coatPreset         CoatPreset @map("coat_preset")
+  lineage            String     @default("")
+  dailyWaterTargetL  Decimal    @default(38.5) @map("daily_water_target_l") @db.Decimal(5, 1)
+  dailyFeedKg        Decimal    @default(9.5) @map("daily_feed_kg") @db.Decimal(5, 1)
+  dailyActiveGoalH   Decimal    @default(4) @map("daily_active_goal_h") @db.Decimal(4, 1)
+  dailyCareScheduled Int        @default(5) @map("daily_care_scheduled")
+  groomName          String     @default("") @map("groom_name")
+  createdAt          DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime   @updatedAt @map("updated_at") @db.Timestamptz
 
   owner   User?            @relation(fields: [ownerId], references: [id], onDelete: SetNull)
   stall   Stall?           @relation(fields: [stallId], references: [id], onDelete: SetNull)

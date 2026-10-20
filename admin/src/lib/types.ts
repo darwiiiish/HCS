@@ -4,7 +4,6 @@ export type Role = 'admin' | 'member';
 /** A language the mobile app is offered in. */
 export type Language = 'en' | 'ar' | 'he';
 export type CoatPreset = 'black' | 'chestnut' | 'pinto' | 'dapple_grey' | 'grey' | 'bay';
-export type HorseStatus = 'stabled' | 'training' | 'turned_out' | 'veterinary';
 export type EventKind = 'drink' | 'feed' | 'activity' | 'posture' | 'care' | 'away';
 
 export interface User {
@@ -32,7 +31,6 @@ export interface Horse {
   coat: string;
   coatPreset: CoatPreset;
   lineage: string;
-  status: HorseStatus;
   groomName: string;
   targets: { waterLitres: number; feedKg: number; activeHours: number; careVisits: number };
   stall: { id: string; code: string; label: string | null; cameras: number } | null;
@@ -170,13 +168,6 @@ export const COAT_PRESETS: { value: CoatPreset; label: string }[] = [
   { value: 'dapple_grey', label: 'Dapple grey' },
   { value: 'grey', label: 'Grey' },
   { value: 'bay', label: 'Bay' },
-];
-
-export const HORSE_STATUSES: { value: HorseStatus; label: string }[] = [
-  { value: 'stabled', label: 'Stabled' },
-  { value: 'training', label: 'In training' },
-  { value: 'turned_out', label: 'Turned out' },
-  { value: 'veterinary', label: 'Veterinary' },
 ];
 
 // ── The Inbox ────────────────────────────────────────────────────────────────

@@ -2,11 +2,9 @@
 
 import Link from 'next/link';
 import { ReactNode } from 'react';
-import { COAT_PRESETS, HORSE_STATUSES, type Horse, type HorseEvent } from '@/lib/types';
+import { COAT_PRESETS, type Horse, type HorseEvent } from '@/lib/types';
 import { Badge, Table } from './ui';
 
-export const statusLabel = (status: Horse['status']) =>
-  HORSE_STATUSES.find((s) => s.value === status)?.label ?? status;
 
 export const coatLabel = (coat: Horse['coatPreset']) =>
   COAT_PRESETS.find((c) => c.value === coat)?.label ?? coat;
@@ -40,7 +38,7 @@ export function HorseRows({
   showOwner?: boolean;
   action?: (horse: Horse) => ReactNode;
 }) {
-  const head = ['Horse', '3D coat', 'Stall', ...(showOwner ? ['Owner'] : []), 'Status'];
+  const head = ['Horse', '3D coat', 'Stall', ...(showOwner ? ['Owner'] : [])];
   if (action) head.push('');
   return (
     <Table head={head}>
@@ -75,11 +73,6 @@ export function HorseRows({
               )}
             </td>
           )}
-          <td className="px-4 py-3">
-            <Badge tone={horse.status === 'veterinary' ? 'danger' : 'neutral'}>
-              {statusLabel(horse.status)}
-            </Badge>
-          </td>
           {action && <td className="px-4 py-3 text-right">{action(horse)}</td>}
         </tr>
       ))}

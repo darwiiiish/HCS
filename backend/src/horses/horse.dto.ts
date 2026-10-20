@@ -1,4 +1,4 @@
-import { CoatPreset, HorseStatus, Prisma } from '@prisma/client';
+import { CoatPreset, Prisma } from '@prisma/client';
 import {
   IsEnum,
   IsInt,
@@ -41,7 +41,6 @@ export interface HorseDto {
   coat: string;
   coatPreset: CoatPreset;
   lineage: string;
-  status: HorseStatus;
   groomName: string;
   targets: {
     waterLitres: number;
@@ -71,7 +70,6 @@ export function toHorseDto(horse: HorseWithView, today = new Date()): HorseDto {
     coat: horse.coatLabel,
     coatPreset: horse.coatPreset,
     lineage: horse.lineage,
-    status: horse.status,
     groomName: horse.groomName,
     targets: {
       waterLitres: num(horse.dailyWaterTargetL),
@@ -132,10 +130,6 @@ export class CreateHorseDto {
   @IsString()
   @MaxLength(160)
   lineage?: string;
-
-  @IsOptional()
-  @IsEnum(HorseStatus)
-  status?: HorseStatus;
 
   @IsOptional()
   @IsString()
@@ -204,9 +198,6 @@ export class UpdateHorseDto {
 
   @IsOptional() @IsString() @MaxLength(160)
   lineage?: string;
-
-  @IsOptional() @IsEnum(HorseStatus)
-  status?: HorseStatus;
 
   @IsOptional() @IsString() @MaxLength(80)
   groomName?: string;
