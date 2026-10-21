@@ -1030,6 +1030,12 @@ abstract class AppLocalizations {
   /// **'No video'**
   String get outingNoVideo;
 
+  /// No description provided for @outingStillOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Still out'**
+  String get outingStillOut;
+
   /// No description provided for @outingsNone.
   ///
   /// In en, this message translates to:

@@ -549,6 +549,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get outingNoVideo => 'No video';
 
   @override
+  String get outingStillOut => 'Still out';
+
+  @override
   String get outingsNone => 'The horse hasn\'t left its stall yet today.';
 
   @override

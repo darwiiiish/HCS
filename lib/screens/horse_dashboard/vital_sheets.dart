@@ -115,10 +115,8 @@ class _NutritionSheet extends StatelessWidget {
       children: [
         SummaryCard(
           label: l.eatingTime,
-          value: minutesLabel(
-            l,
-            food.feeds.fold(0, (sum, feed) => sum + feed.minutes),
-          ),
+          // To the second, as the dashboard's tile reads it.
+          value: spanLabel(l, food.seconds),
           sideLabel: l.frequency,
           sideValue: l.eatingEvents(food.feeds.length),
           tint: tint,
@@ -167,7 +165,7 @@ class _ActivitySheet extends StatelessWidget {
       children: [
         SummaryCard(
           label: l.activeTime,
-          value: l.hoursTotal(move.hours.toStringAsFixed(1)),
+          value: activeLabel(l, move.hours, l.hoursTotal),
           sideLabel: l.goalHours(move.goalHours.toStringAsFixed(1)),
           sideValue: move.goalMet ? l.goalMet : l.goalNotYet,
           tint: tint,
@@ -239,7 +237,7 @@ class _OutingCard extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               Text(
-                minutesLabel(l, outing.minutes),
+                minutesLabel(l, (outing.seconds / 60).round()),
                 style: TelemetryText.mono(
                   13,
                   color: tint,
@@ -266,17 +264,20 @@ class _OutingCard extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: _ClipTile(
-                  label: l.outingBack,
-                  detail: outing.backTime,
-                  tint: tint,
-                  thumbnail: _thumb(day, outing.returnClip),
-                  onPlay: _watch(
-                    onPlay,
-                    outing.returnClip,
-                    '${l.outingBack} · ${outing.backTime}',
-                  ),
-                ),
+                // Still out: nothing yet to show of it coming back.
+                child: outing.ongoing
+                    ? _StillOut(tint: tint)
+                    : _ClipTile(
+                        label: l.outingBack,
+                        detail: outing.backTime,
+                        tint: tint,
+                        thumbnail: _thumb(day, outing.returnClip),
+                        onPlay: _watch(
+                          onPlay,
+                          outing.returnClip,
+                          '${l.outingBack} · ${outing.backTime}',
+                        ),
+                      ),
               ),
             ],
           ),
@@ -441,6 +442,62 @@ class _ClipTile extends StatelessWidget {
                       ),
                     ],
                   ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Where an outing's coming-back clip will be, while the horse is still out.
+class _StillOut extends StatelessWidget {
+  const _StillOut({required this.tint});
+
+  final Color tint;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return Semantics(
+      label: l.outingStillOut,
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppColors.surfaceContainerLowest.withValues(alpha: 0.8),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: tint.withValues(alpha: 0.35)),
+        ),
+        child: AspectRatio(
+          aspectRatio: 16 / 11,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Center(
+                    child: Icon(Icons.timelapse, size: 24, color: tint),
+                  ),
+                ),
+                Text(
+                  l.outingBack.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TelemetryText.mono(
+                    9.5,
+                    color: AppColors.onSurface,
+                    weight: FontWeight.w700,
+                    spacing: 1.2,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  l.outingStillOut,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TelemetryText.mono(10, color: tint),
                 ),
               ],
             ),

@@ -167,6 +167,7 @@
   "outingLeaving": "יציאה",
   "outingBack": "חזרה",
   "outingNoVideo": "אין וידאו",
+  "outingStillOut": "עדיין בחוץ",
   "outingsNone": "הסוס עוד לא יצא מהתא היום.",
   "activeTime": "זמן פעילות",
   "hoursTotal": "{hours} שעות",

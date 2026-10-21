@@ -167,6 +167,7 @@
   "outingLeaving": "الخروج",
   "outingBack": "العودة",
   "outingNoVideo": "لا يوجد فيديو",
+  "outingStillOut": "ما زال بالخارج",
   "outingsNone": "لم يخرج الحصان من المربط بعد اليوم.",
   "activeTime": "وقت النشاط",
   "hoursTotal": "{hours} ساعة",
