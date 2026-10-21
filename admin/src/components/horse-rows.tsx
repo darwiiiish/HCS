@@ -3,20 +3,23 @@
 import Link from 'next/link';
 import { ReactNode } from 'react';
 import { COAT_PRESETS, type Horse, type HorseEvent } from '@/lib/types';
-import { Badge, Table } from './ui';
+import { Badge, span, Table } from './ui';
 
 
 export const coatLabel = (coat: Horse['coatPreset']) =>
   COAT_PRESETS.find((c) => c.value === coat)?.label ?? coat;
 
-/** One line on what an event was, e.g. "Hay, 1.2 kg". */
+/** One line on what an event was, e.g. "Hay, 4 min 10 s". */
 export function describeEvent(event: HorseEvent): string {
   const d = event.data as Record<string, string | number>;
+  const length = event.endedAt
+    ? span((Date.parse(event.endedAt) - Date.parse(event.startedAt)) / 1000)
+    : 'still going';
   switch (event.kind) {
     case 'drink':
-      return `${d.litres} L`;
+      return `Drinking, ${length}`;
     case 'feed':
-      return `${d.name}, ${d.kilograms} kg`;
+      return `${d.name}, ${length}`;
     case 'activity':
       return `${d.name} (${d.location ?? d.place})`;
     case 'posture':

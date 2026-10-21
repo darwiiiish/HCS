@@ -119,16 +119,6 @@ export function ZoneEditorModal({ camera, onClose }: { camera: Camera; onClose: 
               style={{ width: "auto", flex: "1 1 10rem" }}
               aria-label="Name"
             />
-            <Input
-              type="number"
-              min={0.001}
-              step="any"
-              value={z.rate}
-              onChange={(e) => update(z.id, { rate: Number(e.target.value) })}
-              style={{ width: 90, flex: "none" }}
-              aria-label="Rate"
-            />
-            <span className="text-xs text-muted">{z.kind === 'water' ? 'L / min' : 'kg / min'}</span>
             <Button variant="ghost" onClick={() => setZones(zones.filter((x) => x.id !== z.id))}>
               Remove
             </Button>

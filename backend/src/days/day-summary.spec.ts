@@ -53,9 +53,9 @@ describe('summariseDay', () => {
   it('totals a finished day against full targets', () => {
     const { totals, day } = summariseDay(
       [
-        event(EventKind.drink, '06:00', '06:02', { litres: 20 }),
-        event(EventKind.drink, '14:00', '14:02', { litres: 20 }),
-        event(EventKind.feed, '07:00', '07:20', { name: 'Mash', kilograms: 10 }),
+        event(EventKind.drink, '06:00', '06:03', { litres: 20 }),
+        event(EventKind.drink, '14:00', '14:03', { litres: 20 }),
+        event(EventKind.feed, '07:00', '12:00', { name: 'Hay', kilograms: 10 }),
         event(EventKind.activity, '09:00', '13:00', { name: 'Roam', place: 'paddock' }),
         ...['08:00', '11:00', '15:00', '18:00'].map((t) =>
           event(EventKind.care, t, t.replace(':00', ':15'), { task: 'Groom', note: '' }),
@@ -66,8 +66,8 @@ describe('summariseDay', () => {
       afterTheDay,
     );
     expect(totals).toMatchObject({ litres: 40, kilograms: 10, eaten: 1, activeHours: 4, careVisits: 4, wellness: 1 });
-    // Two 2-minute drinks and a 20-minute meal.
-    expect(totals).toMatchObject({ drinkingSeconds: 240, drinks: 2, eatingSeconds: 1200, meals: 1 });
+    // Two 3-minute drinks and five hours at the hay: a full day of each.
+    expect(totals).toMatchObject({ drinkingSeconds: 360, drinks: 2, eatingSeconds: 18000, meals: 1 });
     expect(day.hydration.events[0].at).toBe('2026-05-01T14:00:00.000Z');
     expect(day.care.groom).toBe('Antoine L.');
   });
@@ -76,8 +76,9 @@ describe('summariseDay', () => {
     const sixAm = new Date('2026-05-01T06:00:00Z');
     const { totals } = summariseDay(
       [
-        event(EventKind.drink, '05:00', '05:02', { litres: 10 }),
-        event(EventKind.feed, '05:10', '05:20', { name: 'Mash', kilograms: 2.5 }),
+        // 90 s of the day's 6 minutes, 75 of its 300 at the hay.
+        { ...event(EventKind.drink, '05:00', null, { litres: 10 }), endedAt: new Date('2026-05-01T05:01:30Z') },
+        event(EventKind.feed, '04:45', '06:00', { name: 'Hay', kilograms: 2.5 }),
         event(EventKind.activity, '04:00', '05:00', { name: 'Walk', place: 'stall' }),
         event(EventKind.care, '05:30', '05:40', { task: 'Muck-out', note: '' }),
       ],

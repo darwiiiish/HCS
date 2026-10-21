@@ -229,6 +229,14 @@ export function duration(minutes: number): string {
   return h ? `${h} h${m ? ` ${m} min` : ''}` : `${m} min`;
 }
 
+/** 55 → "55 s", 338 → "5 min 38 s", 17640 → "4 h 54 min". */
+export function span(seconds: number): string {
+  if (seconds < 60) return `${Math.round(seconds)} s`;
+  if (seconds >= 3600) return duration(seconds / 60);
+  const s = Math.round(seconds % 60);
+  return `${Math.floor(seconds / 60)} min${s ? ` ${s} s` : ''}`;
+}
+
 export function dateTime(iso: string | null): string {
   return iso ? new Date(iso).toLocaleString() : '—';
 }
