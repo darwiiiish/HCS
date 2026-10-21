@@ -122,4 +122,46 @@ export const POSTS: Post[] = [
       ar: "بوكس في الإسطبل ليلًا، يضيئه مصباح واحد فوق فرشة جديدة.",
     },
   },
+  {
+    slug: "find-your-camera-rtsp-link",
+    cluster: "cameras",
+    status: "review",
+    published: "2026-10-21",
+    author: "ahmed-el-agamy",
+    health: false,
+    image: { src: "/assets/features-watch-stall-v2.webp", width: 1448, height: 1086, focus: "35% 40%" },
+    title: {
+      en: "How to Find Your Camera's RTSP Link: Hikvision, Dahua and Reolink",
+      ar: "كيف تجد رابط RTSP لكاميرتك: Hikvision و Dahua و Reolink",
+    },
+    description: {
+      en: "The RTSP link formats for Hikvision, Dahua and Reolink cameras and recorders, how to test a link in two minutes with VLC, and how to fix the most common problems.",
+      ar: "صيغ روابط RTSP لكاميرات Hikvision و Dahua و Reolink وأجهزة تسجيلها، وكيف تختبر الرابط في دقيقتين ببرنامج VLC، وكيف تحلّ أشهر المشكلات.",
+    },
+    imageAlt: {
+      en: "A dome camera on a stable door looking into a stall where a bay horse eats from the bedding.",
+      ar: "كاميرا قبّة مثبتة على باب الإسطبل تطل على بوكس يأكل فيه حصان بني من الفرشة.",
+    },
+  },
+  {
+    slug: "keeping-horses-hydrated-in-hot-weather",
+    cluster: "colic",
+    status: "review",
+    published: "2026-10-21",
+    author: "ahmed-el-agamy",
+    health: true,
+    image: { src: "/assets/feature-care-courtyard-v4.webp", width: 1672, height: 941, focus: "68% 45%", zoom: 1.15 },
+    title: {
+      en: "Keeping Horses Hydrated in Hot Weather: Water, Salt and Heat Stress",
+      ar: "ترطيب الخيل في الطقس الحار: الماء والملح والإجهاد الحراري",
+    },
+    description: {
+      en: "How much water a horse needs in the heat, how to spot dehydration and heat stress early, and what to do when a horse is too hot. Written for summers in Egypt and the Gulf.",
+      ar: "كم يحتاج الحصان من الماء في الحرّ، وكيف تكتشف الجفاف والإجهاد الحراري مبكرًا، وماذا تفعل حين يكون الحصان شديد الحرارة. مكتوب لصيف مصر والخليج.",
+    },
+    imageAlt: {
+      en: "A groom with his hand on a bay Arabian horse in a lamp-lit stone courtyard.",
+      ar: "سائس يضع يده على حصان عربي بني في ساحة حجرية يضيئها فانوس.",
+    },
+  },
 ];
