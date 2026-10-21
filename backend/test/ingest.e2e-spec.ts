@@ -256,9 +256,10 @@ describe('vision ingest', () => {
     expect(day.body.away).toEqual([
       { at: todayAt(0, 1), until: todayAt(0, 4), minutes: 3, clip: null, returnClip: null },
     ]);
-    // The outings are in the activity sheet; no notice lists them too.
-    expect(day.body.presentation.notices.map((n: { title: string }) => n.title)).not.toContain(
-      'In and out today',
+    // The dashboard carries alerts only, never information notices: not the
+    // outings, nor the horse out, a visitor or the camera AI quiet.
+    expect(day.body.presentation.notices.map((n: { tone: string }) => n.tone)).toEqual(
+      day.body.alerts.map(() => 'alert'),
     );
 
     const events = await h.http().get(`/admin/horses/${horseId}/events`).set(bearer(admin)).expect(200);

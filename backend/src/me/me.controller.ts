@@ -10,7 +10,6 @@ import {
 } from '@nestjs/common';
 import { AuthUser } from '../core/auth-user';
 import { CurrentUser } from '../core/decorators';
-import { ClubClock } from '../core/club-clock';
 import { ParseDatePipe } from '../core/parse-date.pipe';
 import { PrismaService } from '../core/prisma.service';
 import { CLIP_SLOTS } from '../days/event-data';
@@ -37,7 +36,6 @@ export class MeController {
     private readonly media: MediaService,
     private readonly recordings: RecordingsService,
     private readonly prisma: PrismaService,
-    private readonly clock: ClubClock,
   ) {}
 
   @Get()
@@ -67,7 +65,7 @@ export class MeController {
     // Worded here, in the member's language, so the app shows new
     // detections without an update.
     const { language } = await this.users.get(user.id);
-    return { ...day, presentation: present(day, horse.name, language, this.clock.zone) };
+    return { ...day, presentation: present(day, horse.name, language) };
   }
 
   /** A link to play the stall camera's clip of one of the horse's events. */
