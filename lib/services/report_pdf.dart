@@ -344,50 +344,65 @@ abstract final class ReportPdf {
               padding: const pw.EdgeInsets.symmetric(vertical: 10),
               child: line(l.videosNone, style: sans(10, color: _muted)),
             ),
-          for (final video in report.videos)
-            pw.Container(
-              padding: const pw.EdgeInsets.symmetric(vertical: 10),
-              decoration: const pw.BoxDecoration(
-                border: pw.Border(
-                  bottom: pw.BorderSide(color: _rule, width: 0.6),
-                ),
-              ),
+          for (final (title, videos) in groupVideos(l, report.videos)) ...[
+            pw.Padding(
+              padding: const pw.EdgeInsets.only(top: 14, bottom: 2),
               child: pw.Row(
                 children: [
-                  pw.SizedBox(
-                    width: 48,
-                    child: line(
-                      video.time,
-                      style: label(9.5, color: _gold),
-                      textDirection: pw.TextDirection.ltr,
-                    ),
-                  ),
-                  pw.SizedBox(width: 12),
-                  pw.Expanded(
-                    child: pw.Row(
-                      children: [
-                        line(video.kind.label(l), style: sans(12, bold: true)),
-                        if (video.seconds != null) ...[
-                          pw.SizedBox(width: 8),
-                          line(
-                            spanLabel(l, video.seconds!),
-                            style: sans(9, color: _muted),
-                            textDirection: pw.TextDirection.ltr,
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                  pw.UrlLink(
-                    destination: videoLink(video).toString(),
-                    child: line(
-                      l.watchVideo,
-                      style: sans(9.5, color: _gold, bold: true),
-                    ),
-                  ),
+                  line(title, style: serif(13)),
+                  pw.Spacer(),
+                  line(l.videosCount(videos.length), style: label(7.5)),
                 ],
               ),
             ),
+            for (final video in videos)
+              pw.Container(
+                padding: const pw.EdgeInsets.symmetric(vertical: 10),
+                decoration: const pw.BoxDecoration(
+                  border: pw.Border(
+                    bottom: pw.BorderSide(color: _rule, width: 0.6),
+                  ),
+                ),
+                child: pw.Row(
+                  children: [
+                    pw.SizedBox(
+                      width: 48,
+                      child: line(
+                        video.time,
+                        style: label(9.5, color: _gold),
+                        textDirection: pw.TextDirection.ltr,
+                      ),
+                    ),
+                    pw.SizedBox(width: 12),
+                    pw.Expanded(
+                      child: pw.Row(
+                        children: [
+                          line(
+                            video.kind.label(l),
+                            style: sans(12, bold: true),
+                          ),
+                          if (video.seconds != null) ...[
+                            pw.SizedBox(width: 8),
+                            line(
+                              spanLabel(l, video.seconds!),
+                              style: sans(9, color: _muted),
+                              textDirection: pw.TextDirection.ltr,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    pw.UrlLink(
+                      destination: videoLink(video).toString(),
+                      child: line(
+                        l.watchVideo,
+                        style: sans(9.5, color: _gold, bold: true),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
         ],
       ),
     );

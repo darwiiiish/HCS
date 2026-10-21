@@ -364,6 +364,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String durationSeconds(int seconds) {
+    return '${seconds}s';
+  }
+
+  @override
   String hoursValue(String hours) {
     return '${hours}h';
   }
@@ -720,6 +725,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get videoCare => 'Groom visit';
+
+  @override
+  String get videoGroupOutings => 'Out of the stall';
 
   @override
   String get videoOut => 'Left the stall';
