@@ -381,13 +381,24 @@ void main() {
       'kind, with a horse for its postures', (tester) async {
     await _pumpDashboard(tester, height: 1060);
 
-    // The last four of the day: eating, standing, rolling, lying down now.
+    // The end of the day, on screen: eating, standing, rolling, lying down now.
     expect(find.text('Eating'), findsOneWidget);
     expect(find.text('15:25 · 15m'), findsOneWidget);
     expect(find.text('15:40 · 10m'), findsOneWidget);
     expect(find.text('16:00 · Now'), findsOneWidget);
-    expect(find.text('Drinking'), findsNothing); // earlier than the four
-    expect(find.byType(HorseGlyph), findsNWidgets(2));
+    // The whole day, midnight's end first: the morning's outing is a swipe back.
+    expect(find.text('Out'), findsOneWidget);
+    expect(find.text('Drinking'), findsOneWidget);
+    expect(
+      tester.getCenter(find.text('Out')).dx,
+      lessThan(tester.getCenter(find.text('Lying down')).dx),
+    );
+    // It opens on now.
+    final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+    final now = tester.getRect(find.text('16:00 · Now'));
+    expect(now.right, lessThanOrEqualTo(screen.width));
+    expect(now.left, greaterThan(screen.width / 2));
+    expect(find.byType(HorseGlyph), findsNWidgets(4));
     expect(find.byIcon(Icons.directions_walk), findsNothing);
     // Only to read: no videos play from it, though the eating has a clip.
     expect(find.byIcon(Icons.play_arrow_rounded), findsNothing);
