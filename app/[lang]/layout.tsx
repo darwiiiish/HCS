@@ -55,8 +55,8 @@ export async function generateMetadata({
     description: t.meta.description,
     alternates: {
       canonical: `/${active}`,
-      // "/" sends each visitor to their browser's language, so it is the default.
-      languages: { en: "/en", ar: "/ar", "x-default": "/" },
+      // "/" only redirects, so it can't be a hreflang target; English is the default.
+      languages: { en: "/en", ar: "/ar", "x-default": "/en" },
     },
     openGraph: {
       type: "website",
