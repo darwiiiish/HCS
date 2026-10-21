@@ -724,18 +724,6 @@ abstract class AppLocalizations {
   /// **'{litres}L'**
   String litresValue(String litres);
 
-  /// No description provided for @litresSpaced.
-  ///
-  /// In en, this message translates to:
-  /// **'{litres} L'**
-  String litresSpaced(String litres);
-
-  /// No description provided for @kilogramsValue.
-  ///
-  /// In en, this message translates to:
-  /// **'{kilograms} kg'**
-  String kilogramsValue(String kilograms);
-
   /// No description provided for @unitLitres.
   ///
   /// In en, this message translates to:
@@ -883,26 +871,26 @@ abstract class AppLocalizations {
   /// No description provided for @hydrationTitle.
   ///
   /// In en, this message translates to:
-  /// **'Hydration Telemetry'**
+  /// **'Hydration'**
   String get hydrationTitle;
 
-  /// No description provided for @hydrationSource.
+  /// No description provided for @hydrationDescription.
   ///
   /// In en, this message translates to:
-  /// **'{plate} • Automatic waterer sensor'**
-  String hydrationSource(String plate);
+  /// **'Daily drinking time and number of drinking events at the automatic waterer.'**
+  String get hydrationDescription;
 
-  /// No description provided for @totalIntake.
+  /// No description provided for @drinkingTime.
   ///
   /// In en, this message translates to:
-  /// **'Total intake'**
-  String get totalIntake;
+  /// **'Drinking time'**
+  String get drinkingTime;
 
-  /// No description provided for @litresTotal.
+  /// No description provided for @drinksNone.
   ///
   /// In en, this message translates to:
-  /// **'{litres} Litres'**
-  String litresTotal(int litres);
+  /// **'No drinking recorded yet today.'**
+  String get drinksNone;
 
   /// No description provided for @frequency.
   ///
@@ -916,59 +904,35 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 Drinking Event} other{{count} Drinking Events}}'**
   String drinkingEvents(int count);
 
-  /// No description provided for @tagWaterer.
-  ///
-  /// In en, this message translates to:
-  /// **'WATERER'**
-  String get tagWaterer;
-
-  /// No description provided for @drinkNote.
-  ///
-  /// In en, this message translates to:
-  /// **'{seconds}s at the waterer · ~{rate} L/min'**
-  String drinkNote(int seconds, String rate);
-
   /// No description provided for @nutritionTitle.
   ///
   /// In en, this message translates to:
-  /// **'Nutrition Intake & Feeding'**
+  /// **'Nutrition Intake'**
   String get nutritionTitle;
 
-  /// No description provided for @nutritionSource.
+  /// No description provided for @nutritionDescription.
   ///
   /// In en, this message translates to:
-  /// **'{plate} • Feed manger & precision scale'**
-  String nutritionSource(String plate);
+  /// **'Daily eating time and number of eating events at the feeder.'**
+  String get nutritionDescription;
 
-  /// No description provided for @dailyIntake.
+  /// No description provided for @eatingTime.
   ///
   /// In en, this message translates to:
-  /// **'Daily intake'**
-  String get dailyIntake;
+  /// **'Eating time'**
+  String get eatingTime;
 
-  /// No description provided for @consumedPercent.
+  /// No description provided for @eatingEvents.
   ///
   /// In en, this message translates to:
-  /// **'{percent} Consumed'**
-  String consumedPercent(String percent);
+  /// **'{count, plural, =1{1 Eating Event} other{{count} Eating Events}}'**
+  String eatingEvents(int count);
 
-  /// No description provided for @rations.
+  /// No description provided for @feedsNone.
   ///
   /// In en, this message translates to:
-  /// **'Rations'**
-  String get rations;
-
-  /// No description provided for @feedsComplete.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 Feed Complete} other{{count} Feeds Complete}}'**
-  String feedsComplete(int count);
-
-  /// No description provided for @tagManger.
-  ///
-  /// In en, this message translates to:
-  /// **'MANGER'**
-  String get tagManger;
+  /// **'No eating recorded yet today.'**
+  String get feedsNone;
 
   /// No description provided for @activityTitle.
   ///

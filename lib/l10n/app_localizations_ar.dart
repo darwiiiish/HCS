@@ -359,16 +359,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String litresSpaced(String litres) {
-    return '$litres ل';
-  }
-
-  @override
-  String kilogramsValue(String kilograms) {
-    return '$kilograms كغ';
-  }
-
-  @override
   String get unitLitres => 'ل';
 
   @override
@@ -450,20 +440,17 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get hydrationTitle => 'قياسات الترطيب';
+  String get hydrationTitle => 'الترطيب';
 
   @override
-  String hydrationSource(String plate) {
-    return '$plate • مستشعر المشرب الآلي';
-  }
+  String get hydrationDescription =>
+      'وقت الشرب اليومي وعدد مرات الشرب عند المشرب الآلي.';
 
   @override
-  String get totalIntake => 'إجمالي الشرب';
+  String get drinkingTime => 'وقت الشرب';
 
   @override
-  String litresTotal(int litres) {
-    return '$litres لتر';
-  }
+  String get drinksNone => 'لم يُسجَّل أي شرب بعد اليوم.';
 
   @override
   String get frequency => 'عدد المرات';
@@ -484,49 +471,32 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get tagWaterer => 'المشرب';
+  String get nutritionTitle => 'استهلاك الغذاء';
 
   @override
-  String drinkNote(int seconds, String rate) {
-    return '$seconds ث عند المشرب · ~$rate ل/د';
-  }
+  String get nutritionDescription =>
+      'وقت الأكل اليومي وعدد مرات الأكل عند المعلف.';
 
   @override
-  String get nutritionTitle => 'التغذية والوجبات';
+  String get eatingTime => 'وقت الأكل';
 
   @override
-  String nutritionSource(String plate) {
-    return '$plate • المعلف والميزان الدقيق';
-  }
-
-  @override
-  String get dailyIntake => 'الاستهلاك اليومي';
-
-  @override
-  String consumedPercent(String percent) {
-    return 'استُهلك $percent';
-  }
-
-  @override
-  String get rations => 'الحصص';
-
-  @override
-  String feedsComplete(int count) {
+  String eatingEvents(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count وجبة مكتملة',
-      many: '$count وجبة مكتملة',
-      few: '$count وجبات مكتملة',
-      two: 'وجبتان مكتملتان',
-      one: 'وجبة واحدة مكتملة',
-      zero: 'لا وجبات بعد',
+      other: '$count مرة أكل',
+      many: '$count مرة أكل',
+      few: '$count مرات أكل',
+      two: 'مرتا أكل',
+      one: 'مرة أكل واحدة',
+      zero: 'لم يأكل بعد',
     );
     return '$_temp0';
   }
 
   @override
-  String get tagManger => 'المعلف';
+  String get feedsNone => 'لم يُسجَّل أي أكل بعد اليوم.';
 
   @override
   String get activityTitle => 'النشاط والحركة';

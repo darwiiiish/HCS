@@ -127,7 +127,7 @@ class SheetFrame extends StatelessWidget {
                         const SizedBox(height: 6),
                         Text(
                           description,
-                          maxLines: 2,
+                          maxLines: 3,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
                             fontFamily: AppFonts.sans,

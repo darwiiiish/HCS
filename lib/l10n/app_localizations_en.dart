@@ -362,16 +362,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String litresSpaced(String litres) {
-    return '$litres L';
-  }
-
-  @override
-  String kilogramsValue(String kilograms) {
-    return '$kilograms kg';
-  }
-
-  @override
   String get unitLitres => 'L';
 
   @override
@@ -453,20 +443,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get hydrationTitle => 'Hydration Telemetry';
+  String get hydrationTitle => 'Hydration';
 
   @override
-  String hydrationSource(String plate) {
-    return '$plate • Automatic waterer sensor';
-  }
+  String get hydrationDescription =>
+      'Daily drinking time and number of drinking events at the automatic waterer.';
 
   @override
-  String get totalIntake => 'Total intake';
+  String get drinkingTime => 'Drinking time';
 
   @override
-  String litresTotal(int litres) {
-    return '$litres Litres';
-  }
+  String get drinksNone => 'No drinking recorded yet today.';
 
   @override
   String get frequency => 'Frequency';
@@ -483,45 +470,28 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get tagWaterer => 'WATERER';
+  String get nutritionTitle => 'Nutrition Intake';
 
   @override
-  String drinkNote(int seconds, String rate) {
-    return '${seconds}s at the waterer · ~$rate L/min';
-  }
+  String get nutritionDescription =>
+      'Daily eating time and number of eating events at the feeder.';
 
   @override
-  String get nutritionTitle => 'Nutrition Intake & Feeding';
+  String get eatingTime => 'Eating time';
 
   @override
-  String nutritionSource(String plate) {
-    return '$plate • Feed manger & precision scale';
-  }
-
-  @override
-  String get dailyIntake => 'Daily intake';
-
-  @override
-  String consumedPercent(String percent) {
-    return '$percent Consumed';
-  }
-
-  @override
-  String get rations => 'Rations';
-
-  @override
-  String feedsComplete(int count) {
+  String eatingEvents(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count Feeds Complete',
-      one: '1 Feed Complete',
+      other: '$count Eating Events',
+      one: '1 Eating Event',
     );
     return '$_temp0';
   }
 
   @override
-  String get tagManger => 'MANGER';
+  String get feedsNone => 'No eating recorded yet today.';
 
   @override
   String get activityTitle => 'Activity & Movement';

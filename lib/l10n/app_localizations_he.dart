@@ -357,16 +357,6 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String litresSpaced(String litres) {
-    return '$litres ל\'';
-  }
-
-  @override
-  String kilogramsValue(String kilograms) {
-    return '$kilograms ק\"ג';
-  }
-
-  @override
   String get unitLitres => 'ל\'';
 
   @override
@@ -447,20 +437,17 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get hydrationTitle => 'נתוני שתייה';
+  String get hydrationTitle => 'שתייה';
 
   @override
-  String hydrationSource(String plate) {
-    return '$plate • חיישן השוקת האוטומטית';
-  }
+  String get hydrationDescription =>
+      'זמן השתייה היומי ומספר אירועי השתייה בשוקת האוטומטית.';
 
   @override
-  String get totalIntake => 'סך השתייה';
+  String get drinkingTime => 'זמן שתייה';
 
   @override
-  String litresTotal(int litres) {
-    return '$litres ליטר';
-  }
+  String get drinksNone => 'עוד לא נרשמה שתייה היום.';
 
   @override
   String get frequency => 'תדירות';
@@ -477,45 +464,28 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get tagWaterer => 'שוקת';
+  String get nutritionTitle => 'צריכת מזון';
 
   @override
-  String drinkNote(int seconds, String rate) {
-    return '$seconds שנ\' בשוקת · ~$rate ל\'/דקה';
-  }
+  String get nutritionDescription =>
+      'זמן האכילה היומי ומספר אירועי האכילה באבוס.';
 
   @override
-  String get nutritionTitle => 'תזונה והאכלה';
+  String get eatingTime => 'זמן אכילה';
 
   @override
-  String nutritionSource(String plate) {
-    return '$plate • אבוס ומשקל מדויק';
-  }
-
-  @override
-  String get dailyIntake => 'צריכה יומית';
-
-  @override
-  String consumedPercent(String percent) {
-    return 'נאכלו $percent';
-  }
-
-  @override
-  String get rations => 'מנות';
-
-  @override
-  String feedsComplete(int count) {
+  String eatingEvents(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count האכלות הושלמו',
-      one: 'האכלה אחת הושלמה',
+      other: '$count אכילות',
+      one: 'אכילה אחת',
     );
     return '$_temp0';
   }
 
   @override
-  String get tagManger => 'אבוס';
+  String get feedsNone => 'עוד לא נרשמה אכילה היום.';
 
   @override
   String get activityTitle => 'פעילות ותנועה';
