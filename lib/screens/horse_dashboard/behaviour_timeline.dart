@@ -10,15 +10,17 @@ import 'dashboard_chrome.dart';
 import '../../theme/telemetry_text.dart';
 import 'vital.dart';
 
-/// What the horse has done most recently today, left to right, the latest
-/// lit. Only to read: the clips are in the vitality sheets.
+/// Everything the horse has done today, from midnight at the start to now at
+/// the end, the latest lit. It opens on now; earlier spells are a swipe
+/// back. Only to read: the clips are in the vitality sheets.
 class BehaviourTimeline extends StatelessWidget {
   const BehaviourTimeline({super.key, required this.entries});
 
-  /// How many spells fit across the panel.
-  static const maxShown = 4;
+  /// Each spell's width, and the link between two.
+  static const nodeWidth = 76.0;
+  static const linkWidth = 18.0;
 
-  /// The day's timeline, oldest first; only the last [maxShown] are shown.
+  /// The day's timeline, oldest first.
   final List<TimelineEntry> entries;
 
   @override
@@ -38,39 +40,58 @@ class BehaviourTimeline extends StatelessWidget {
         ),
       );
     }
-    final shown = entries.length > maxShown
-        ? entries.sublist(entries.length - maxShown)
-        : entries;
     final children = <Widget>[];
-    for (var i = 0; i < shown.length; i++) {
+    for (var i = 0; i < entries.length; i++) {
       if (i > 0) {
         children.add(
-          Expanded(
-            flex: 2,
-            child: Padding(
-              // Level with the middle of the 44px icons.
-              padding: const EdgeInsets.only(bottom: 34),
-              child: Container(
-                height: 1,
-                margin: const EdgeInsets.symmetric(horizontal: 4),
-                color: AppColors.outline.withValues(alpha: 0.35),
-              ),
+          Padding(
+            // Level with the middle of the 44px icons.
+            padding: const EdgeInsets.only(bottom: 34),
+            child: Container(
+              width: linkWidth,
+              height: 1,
+              color: AppColors.outline.withValues(alpha: 0.35),
             ),
           ),
         );
       }
       children.add(
-        Expanded(
-          flex: 5,
-          child: _SpellNode(entry: shown[i], latest: i == shown.length - 1),
+        SizedBox(
+          width: nodeWidth,
+          child: _SpellNode(entry: entries[i], latest: i == entries.length - 1),
         ),
       );
     }
     return DashboardPanel(
       padding: const EdgeInsets.fromLTRB(8, 18, 8, 16),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: children,
+      // Earlier spells fade out at the start edge rather than end in a cut.
+      child: ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (bounds) => LinearGradient(
+          begin: AlignmentDirectional.centerStart.resolve(
+            Directionality.of(context),
+          ),
+          end: AlignmentDirectional.centerEnd.resolve(
+            Directionality.of(context),
+          ),
+          colors: const [Color(0x00000000), Color(0xFF000000)],
+          stops: [0, 28 / bounds.width],
+        ).createShader(bounds),
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            // Starts at the end, on now, and stays there as the day grows.
+            reverse: true,
+            child: ConstrainedBox(
+              // A short day sits in the middle of the panel.
+              constraints: BoxConstraints(minWidth: constraints.maxWidth),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: children,
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
