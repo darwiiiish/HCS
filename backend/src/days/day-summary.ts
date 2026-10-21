@@ -89,8 +89,17 @@ export interface HorseDayDto {
     scheduled: number;
     entries: { task: string; note: string; at: string; minutes: number; clip: string | null }[];
   };
-  /** Oldest first; the last entry is what the horse is doing now. */
+  /**
+   * The day's postures, oldest first; the last entry is what the horse is
+   * doing now. One carried over from before the day counts from its start.
+   */
   behaviour: { kind: PostureKind; at: string; minutes: number | null; clip: string | null }[];
+  /**
+   * What the horse was doing through the day, oldest first, one thing at a
+   * time: out of its stall, else drinking or eating, else its posture. The
+   * last entry is now; [seconds] is null while it is still going on.
+   */
+  timeline: TimelineEntry[];
   /**
    * When the horse was out of its stall, newest first: left at [at], back at
    * [until]; [clip] is it going out, [returnClip] it coming back in.
@@ -106,6 +115,15 @@ export interface HorseDayDto {
   alerts: DayAlert[];
   /** Today only, and only for a stall with a keyed camera; else null. */
   vision: DayVision | null;
+}
+
+export type TimelineKind = PostureKind | 'out' | 'drinking' | 'eating';
+
+export interface TimelineEntry {
+  kind: TimelineKind;
+  at: string;
+  seconds: number | null;
+  clip: string | null;
 }
 
 /** The day's figures, before they are laid out for the app. */
@@ -170,11 +188,13 @@ export function summariseDay(
   const rolls = postures.filter(
     (e) => inDay(e) && (e.data as unknown as PostureData).posture === 'rolling',
   ).length;
+  // Clipped to the day: a horse lying down since yesterday has lain so long today.
+  const within = (e: HorseEvent) => spanWithin(e, window, now);
   const lyingMinutes = sum(
     postures.filter(
       (e) => (e.data as unknown as PostureData).posture === 'lying_down',
     ),
-    (e) => minutesOf(e, now),
+    (e) => within(e).seconds / 60,
   );
 
   const eaten = targets.feedKg > 0 ? clamp01(kilograms / targets.feedKg) : 0;
@@ -243,12 +263,16 @@ export function summariseDay(
         };
       }),
     },
-    behaviour: postures.map((e) => ({
-      kind: (e.data as unknown as PostureData).posture,
-      at: e.startedAt.toISOString(),
-      minutes: e.endedAt ? Math.round(minutesOf(e, now)) : null,
-      clip: clipOf(e),
-    })),
+    behaviour: postures.map((e) => {
+      const { start, seconds } = within(e);
+      return {
+        kind: (e.data as unknown as PostureData).posture,
+        at: start.toISOString(),
+        minutes: e.endedAt ? Math.round(seconds / 60) : null,
+        clip: clipOf(e),
+      };
+    }),
+    timeline: timelineOf(postures, { away, drinks, feeds }, window, now),
     away: away.map((e) => ({
       at: e.startedAt.toISOString(),
       until: (e.endedAt ?? now).toISOString(),
@@ -313,6 +337,80 @@ function secondsOf(e: HorseEvent, now: Date): number {
 
 function minutesOf(e: HorseEvent, now: Date): number {
   return secondsOf(e, now) / 60;
+}
+
+/** The part of [e] inside the day [window], up to [now]. */
+function spanWithin(
+  e: HorseEvent,
+  window: { start: Date; end: Date },
+  now: Date,
+): { start: Date; end: Date; seconds: number } {
+  const start = e.startedAt < window.start ? window.start : e.startedAt;
+  const until = e.endedAt ?? now;
+  const limit = now < window.end ? now : window.end;
+  const end = until > limit ? limit : until;
+  return { start, end, seconds: Math.max(0, (end.getTime() - start.getTime()) / 1000) };
+}
+
+/**
+ * The day cut into spells of one thing each, oldest first. At any moment the
+ * horse is out of its stall if an away covers it, else drinking or eating if
+ * a drink or feed does, else in the posture it was last seen in. A spell
+ * keeps the clip of the event that starts it; one resumed after a drink or a
+ * feed has none.
+ */
+function timelineOf(
+  postures: HorseEvent[],
+  overlays: { away: HorseEvent[]; drinks: HorseEvent[]; feeds: HorseEvent[] },
+  window: { start: Date; end: Date },
+  now: Date,
+): TimelineEntry[] {
+  const running = now < window.end;
+  const limit = (running ? now : window.end).getTime();
+  type Span = { kind: TimelineKind; rank: number; from: number; to: number; open: boolean; e: HorseEvent };
+  const spans: Span[] = [];
+  const add = (e: HorseEvent, kind: TimelineKind, rank: number) => {
+    const { start, end } = spanWithin(e, window, now);
+    if (end.getTime() > start.getTime()) {
+      spans.push({ kind, rank, from: start.getTime(), to: end.getTime(), open: !e.endedAt, e });
+    }
+  };
+  for (const e of postures) add(e, (e.data as unknown as PostureData).posture, 0);
+  for (const e of overlays.drinks) add(e, 'drinking', 1);
+  for (const e of overlays.feeds) add(e, 'eating', 1);
+  for (const e of overlays.away) add(e, 'out', 2);
+
+  const cuts = [...new Set(spans.flatMap((s) => [s.from, s.to]))].sort((a, b) => a - b);
+  const entries: (TimelineEntry & { to: number; open: boolean })[] = [];
+  for (let i = 0; i + 1 < cuts.length; i++) {
+    const [from, to] = [cuts[i], cuts[i + 1]];
+    const top = spans
+      .filter((s) => s.from <= from && s.to >= to)
+      .sort((a, b) => b.rank - a.rank || b.from - a.from)[0];
+    if (!top) continue; // before the camera first saw the horse today
+    const last = entries.at(-1);
+    if (last && last.kind === top.kind && last.to === from) {
+      last.to = to;
+      last.open = top.open;
+      continue;
+    }
+    entries.push({
+      kind: top.kind,
+      at: new Date(from).toISOString(),
+      seconds: 0,
+      clip: from === top.e.startedAt.getTime() ? clipOf(top.e) : null,
+      to,
+      open: top.open,
+    });
+  }
+  return entries.map(({ to, open, ...entry }, i) => ({
+    ...entry,
+    // Still going on: the last spell, reaching now, of an event not yet over.
+    seconds:
+      running && open && i === entries.length - 1 && to === limit
+        ? null
+        : Math.round((to - Date.parse(entry.at)) / 1000),
+  }));
 }
 
 /** Name of the activity session a spell out of the stall becomes. */

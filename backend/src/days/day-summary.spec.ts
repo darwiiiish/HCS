@@ -117,6 +117,47 @@ describe('summariseDay', () => {
     ]);
   });
 
+  it('starts the day afresh: a posture carried over counts from midnight', () => {
+    const carried = {
+      ...event(EventKind.posture, '00:00', '05:34', { posture: 'standing' }),
+      startedAt: new Date('2026-04-26T05:20:00Z'), // five days before
+    };
+    const { day, totals } = summariseDay(
+      [carried, event(EventKind.posture, '05:34', null, { posture: 'lying_down' })],
+      targets,
+      window,
+      new Date('2026-05-01T06:00:00Z'),
+    );
+    expect(day.behaviour[0]).toMatchObject({ at: '2026-05-01T00:00:00.000Z', minutes: 334 });
+    expect(day.timeline[0]).toMatchObject({ kind: 'standing', at: '2026-05-01T00:00:00.000Z', seconds: 334 * 60 });
+    expect(totals.lyingMinutes).toBe(26);
+  });
+
+  it('lays the day out one thing at a time: out, drinking, eating, else the posture', () => {
+    const { day } = summariseDay(
+      [
+        event(EventKind.posture, '06:00', '12:00', { posture: 'standing', clip: 'p1.mp4' }),
+        event(EventKind.drink, '07:00', '07:02', { litres: 4, clip: 'd1.mp4' }),
+        event(EventKind.feed, '08:00', '08:20', { name: 'Hay', kilograms: 2 }),
+        event(EventKind.away, '09:00', '10:00', { clip: 'a1.mp4' }),
+        event(EventKind.posture, '12:00', null, { posture: 'lying_down' }),
+      ],
+      targets,
+      window,
+      new Date('2026-05-01T13:00:00Z'),
+    );
+    expect(day.timeline.map((t) => [t.kind, t.at.slice(11, 16), t.seconds, t.clip])).toEqual([
+      ['standing', '06:00', 3600, 'p1.mp4'],
+      ['drinking', '07:00', 120, 'd1.mp4'],
+      ['standing', '07:02', 3480, null],
+      ['eating', '08:00', 1200, null],
+      ['standing', '08:20', 2400, null],
+      ['out', '09:00', 3600, 'a1.mp4'],
+      ['standing', '10:00', 7200, null],
+      ['lying_down', '12:00', null, null], // still lying down: now
+    ]);
+  });
+
   it('alerts while the horse has been lying down too long, and only then', () => {
     const lying = event(EventKind.posture, '01:00', null, { posture: 'lying_down' });
     const at = (hhmm: string) => new Date(`2026-05-01T${hhmm}:00Z`);
