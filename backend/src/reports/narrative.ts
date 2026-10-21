@@ -23,6 +23,8 @@ export type NarrativeKey =
   | 'restless'
   | 'light_on_water'
   | 'off_feed'
+  | 'no_care'
+  | 'long_outing'
   | 'high_energy'
   | 'deep_rest'
   | 'vibrant'
@@ -66,9 +68,10 @@ export function normalOf(
 
 /**
  * Names the day from what the report shows: time at the waterer and the
- * feeder against the horse's own [normal], movement against its goal, rest
- * and rolling. Anything worth a second look comes first, so a restless day
- * is never headed "Vibrant & Calm" just because the horse also drank well.
+ * feeder against the horse's own [normal], groom visits, time out of the
+ * stall and movement against its goal, rest and rolling. Anything worth a
+ * second look comes first, so a day without a groom visit is never headed
+ * for how much the horse moved.
  *
  * [share] is how much of the day has gone (1 for a finished day), so a day
  * still running is only expected to be that far along. [watched] says
@@ -117,14 +120,22 @@ export function narrate(
       mood: 'picky at the manger',
     };
   }
+  // Visits are due, and by half the day none has come.
+  if (totals.careVisits === 0 && targets.careVisits > 0 && share >= 0.5) {
+    return { narrative: 'no_care', title: 'No Groom Visit', mood: 'without a groom visit' };
+  }
+  // Three hours or more out, most of the day's movement: outside, not running.
+  if (totals.outMinutes >= 180 && totals.outMinutes >= totals.activeHours * 30) {
+    return {
+      narrative: 'long_outing',
+      title: 'Long Day Outside',
+      mood: 'out of the stall for much of the day',
+    };
+  }
   const goal = targets.activeHours * share;
   const active = goal > 0 ? totals.activeHours / goal : 1;
   if (active >= 1.25 && totals.activeHours >= 1) {
-    return {
-      narrative: 'high_energy',
-      title: 'Canter & High Energy',
-      mood: 'full of running and eager on the move',
-    };
+    return { narrative: 'high_energy', title: 'Active Day', mood: 'active and on the move' };
   }
   if (active < 0.5 && totals.lyingMinutes >= 120) {
     return {
