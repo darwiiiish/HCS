@@ -1,5 +1,5 @@
 import { EventKind, EventSource, HorseEvent, Prisma } from '@prisma/client';
-import { narrate, pickMoments } from '../reports/narrative';
+import { narrate, normalOf, pickMoments } from '../reports/narrative';
 import { DayTargets, summariseDay, wellnessScore } from './day-summary';
 
 const targets: DayTargets = {
@@ -238,6 +238,7 @@ describe('narrative', () => {
     drinks: 5,
     eatingSeconds: 3600,
     meals: 3,
+    sightings: 20,
     eaten: 1,
     activeHours: 4,
     careVisits: 4,
@@ -246,13 +247,55 @@ describe('narrative', () => {
     wellness: 0.95,
   };
 
+  const normal = { drinkingSeconds: 600, eatingSeconds: 3600 };
+  const day = { normal, share: 1 };
+  const key = (totals: object, context: { normal: typeof normal | null; share: number } = day) =>
+    narrate({ ...base, ...totals }, targets, context).narrative;
+
   it('flags a worrying day before praising a good one', () => {
-    expect(narrate({ ...base, rolls: 3 }, targets).title).toBe('Restless & Rolling');
-    expect(narrate({ ...base, litres: 10 }, targets).title).toBe('Light on Water');
-    expect(narrate(base, targets).title).toBe('Vibrant & Calm');
+    expect(narrate({ ...base, rolls: 3 }, targets, day).title).toBe('Restless & Rolling');
+    expect(narrate(base, targets, day).title).toBe('Vibrant & Calm');
     // The app shows a stock narrative in the member's language by its key.
-    expect(narrate({ ...base, rolls: 3 }, targets).narrative).toBe('restless');
-    expect(narrate(base, targets).narrative).toBe('vibrant');
+    expect(key({ rolls: 3 })).toBe('restless');
+    expect(key({})).toBe('vibrant');
+  });
+
+  it('judges water and feed by time, against the normal for the horse', () => {
+    // Litres and kilograms no longer count: only the time spent.
+    expect(key({ litres: 1, kilograms: 0.1, eaten: 0.02 })).toBe('vibrant');
+    expect(key({ drinkingSeconds: 300 })).toBe('light_on_water');
+    expect(key({ eatingSeconds: 1500 })).toBe('off_feed');
+    // A horse that always eats little is not picky on a day like its others.
+    expect(key({ eatingSeconds: 390 }, { normal: { drinkingSeconds: 600, eatingSeconds: 400 }, share: 1 })).toBe('vibrant');
+  });
+
+  it('judges a day still running only as far as it has gone', () => {
+    // At 6 a.m., a quarter of the day: a quarter of the normal is on track.
+    expect(key({ drinkingSeconds: 160, eatingSeconds: 950, activeHours: 1 }, { normal, share: 0.25 })).toBe('vibrant');
+    expect(key({ drinkingSeconds: 50, eatingSeconds: 950, activeHours: 1 }, { normal, share: 0.25 })).toBe('light_on_water');
+  });
+
+  it('with no normal yet, only a day without any drink or meal is light', () => {
+    expect(key({ drinkingSeconds: 30 }, { normal: null, share: 1 })).toBe('vibrant');
+    expect(key({ drinkingSeconds: 0, drinks: 0 }, { normal: null, share: 1 })).toBe('light_on_water');
+    // Too early in the day to call the waterer missed.
+    expect(key({ drinkingSeconds: 0, drinks: 0, activeHours: 1.2 }, { normal: null, share: 0.3 })).toBe('vibrant');
+  });
+
+  it('says so when the cameras saw nothing, rather than blame the horse', () => {
+    const blank = { sightings: 0, drinks: 0, meals: 0, drinkingSeconds: 0, eatingSeconds: 0, activeHours: 0 };
+    expect(key(blank)).toBe('unseen');
+    expect(key(blank, { normal, share: 0.2 })).not.toBe('unseen');
+  });
+
+  it('takes the normal from the days the horse was seen, and needs three', () => {
+    const seen = { drinks: 5, meals: 3, drinkingSeconds: 600, eatingSeconds: 1200 };
+    const blank = { drinks: 0, meals: 0, drinkingSeconds: 0, eatingSeconds: 0 };
+    expect(normalOf([seen, blank, seen])).toBeNull();
+    expect(normalOf([seen, blank, seen, { ...seen, eatingSeconds: 2400 }])).toEqual({
+      drinkingSeconds: 600,
+      eatingSeconds: 1600,
+    });
   });
 
   it('keeps the three biggest moments, in time order', () => {

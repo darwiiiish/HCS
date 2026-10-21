@@ -1,5 +1,5 @@
 import { Role } from '@prisma/client';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { VisionWatch } from '../src/days/vision-watch';
 import { RealtimeService } from '../src/realtime/realtime.service';
@@ -149,10 +149,13 @@ describe('vision ingest', () => {
       activeHours: 2,
       moments: [{ place: 'Meadow Paddock', title: 'Paddock Free Roam' }],
     });
-    // Only clips still kept get a video: none of these files exist yet.
-    expect(yesterday.videos).toEqual([]);
-
+    // Only clips still kept get a video: with the files gone, none.
     const dir = process.env.RECORDINGS_DIR!;
+    const clips = ['late-drink.mp4', 'late-sip.mp4'].map((f) => join(dir, f));
+    clips.forEach((c) => rmSync(c, { force: true }));
+    const without = await h.http().get(`/me/horses/${horseId}/reports`).set(bearer(member)).expect(200);
+    expect(without.body[1].videos).toEqual([]);
+
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, 'late-drink.mp4'), 'the horse drinking');
     writeFileSync(join(dir, 'late-sip.mp4'), 'a sip');
@@ -164,6 +167,7 @@ describe('vision ingest', () => {
     // Anyone with the link watches the clip: no sign-in.
     const watched = await h.http().get(videos[0].url).expect(200);
     expect(watched.body.toString()).toBe('the horse drinking');
+    clips.forEach((c) => rmSync(c, { force: true }));
   });
 
   it('keeps what the camera sees now, and tells the owner the AI is watching', async () => {

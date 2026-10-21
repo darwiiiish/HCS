@@ -19,6 +19,7 @@ export interface ReportMoment {
  * in the member's language, from its own translations of these.
  */
 export type NarrativeKey =
+  | 'unseen'
   | 'restless'
   | 'light_on_water'
   | 'off_feed'
@@ -36,15 +37,51 @@ export interface Narrative {
   mood: string;
 }
 
-/**
- * Names the day from its figures. Anything worth a second look comes first,
- * so a restless day is never headed "Vibrant & Calm" just because the horse
- * also drank well.
- */
-export function narrate(totals: DayTotals, targets: DayTargets): Narrative {
-  const water = share(totals.litres, targets.waterLitres);
-  const active = share(totals.activeHours, targets.activeHours);
+/** What is usual for a horse: its daily average over its recent days. */
+export interface Normal {
+  drinkingSeconds: number;
+  eatingSeconds: number;
+}
 
+/** How many recent days make a horse's normal, and how few will do. */
+export const NORMAL_DAYS = 7;
+const NORMAL_MIN_DAYS = 3;
+
+/**
+ * The horse's normal from its recent days' figures, counting only days the
+ * cameras saw it drink or eat; null with fewer than NORMAL_MIN_DAYS of them.
+ */
+export function normalOf(
+  days: { drinks: number; meals: number; drinkingSeconds: number; eatingSeconds: number }[],
+): Normal | null {
+  const seen = days.filter((d) => d.drinks + d.meals > 0).slice(0, NORMAL_DAYS);
+  if (seen.length < NORMAL_MIN_DAYS) return null;
+  const mean = (value: (d: (typeof seen)[number]) => number) =>
+    seen.reduce((sum, d) => sum + value(d), 0) / seen.length;
+  return {
+    drinkingSeconds: mean((d) => d.drinkingSeconds),
+    eatingSeconds: mean((d) => d.eatingSeconds),
+  };
+}
+
+/**
+ * Names the day from what the report shows: time at the waterer and the
+ * feeder against the horse's own [normal], movement against its goal, rest
+ * and rolling. Anything worth a second look comes first, so a restless day
+ * is never headed "Vibrant & Calm" just because the horse also drank well.
+ *
+ * [share] is how much of the day has gone (1 for a finished day), so a day
+ * still running is only expected to be that far along.
+ */
+export function narrate(
+  totals: DayTotals,
+  targets: DayTargets,
+  { normal, share }: { normal: Normal | null; share: number },
+): Narrative {
+  // Half the day gone and nothing seen at all: the camera, not the horse.
+  if (totals.sightings === 0 && share >= 0.5) {
+    return { narrative: 'unseen', title: 'Out of Sight', mood: "out of the stall camera's sight" };
+  }
   if (totals.rolls >= 3) {
     return {
       narrative: 'restless',
@@ -52,21 +89,29 @@ export function narrate(totals: DayTotals, targets: DayTargets): Narrative {
       mood: 'restless, with more rolling than usual',
     };
   }
-  if (water < 0.6) {
+  // Well under its normal so far, where a minute or more was due; with no
+  // normal yet, only a day without any drink or meal by midday counts.
+  const under = (actual: number, usual: number | undefined, count: number) =>
+    usual === undefined
+      ? count === 0 && share >= 0.5
+      : usual * share >= 60 && actual < 0.6 * usual * share;
+  if (under(totals.drinkingSeconds, normal?.drinkingSeconds, totals.drinks)) {
     return {
       narrative: 'light_on_water',
       title: 'Light on Water',
       mood: 'a little light on water',
     };
   }
-  if (totals.eaten < 0.6) {
+  if (under(totals.eatingSeconds, normal?.eatingSeconds, totals.meals)) {
     return {
       narrative: 'off_feed',
       title: 'Off the Feed',
       mood: 'picky at the manger',
     };
   }
-  if (active >= 1.25) {
+  const goal = targets.activeHours * share;
+  const active = goal > 0 ? totals.activeHours / goal : 1;
+  if (active >= 1.25 && totals.activeHours >= 1) {
     return {
       narrative: 'high_energy',
       title: 'Canter & High Energy',
@@ -80,14 +125,18 @@ export function narrate(totals: DayTotals, targets: DayTargets): Narrative {
       mood: 'deeply rested and quiet in the box',
     };
   }
-  if (totals.wellness >= 0.9) {
+  // Water and feed at least about normal (or no normal to fall short of).
+  const near = (actual: number, usual: number | undefined) =>
+    usual === undefined || usual * share < 60 || actual >= 0.9 * usual * share;
+  const fed = near(totals.drinkingSeconds, normal?.drinkingSeconds) && near(totals.eatingSeconds, normal?.eatingSeconds);
+  if (fed && active >= 0.8) {
     return {
       narrative: 'vibrant',
       title: 'Vibrant & Calm',
       mood: 'vibrant, calm, and in peak form',
     };
   }
-  if (totals.wellness >= 0.75) {
+  if (active >= 0.5) {
     return {
       narrative: 'settled',
       title: 'Settled & Steady',
@@ -95,10 +144,10 @@ export function narrate(totals: DayTotals, targets: DayTargets): Narrative {
     };
   }
   return {
-      narrative: 'quiet',
-      title: 'A Quieter Day',
-      mood: 'quieter than usual',
-    };
+    narrative: 'quiet',
+    title: 'A Quieter Day',
+    mood: 'quieter than usual',
+  };
 }
 
 const MAX_MOMENTS = 3;
@@ -177,8 +226,4 @@ export function pickMoments(events: HorseEvent[]): ReportMoment[] {
     .slice(0, MAX_MOMENTS)
     .sort((a, b) => a.at.localeCompare(b.at))
     .map(({ at, place, title }) => ({ at, place, title }));
-}
-
-function share(actual: number, target: number): number {
-  return target > 0 ? actual / target : 1;
 }

@@ -144,6 +144,8 @@ export interface DayTotals {
   /** Time at the feeder, and how many meals. */
   eatingSeconds: number;
   meals: number;
+  /** How many things the cameras saw the horse do that day. */
+  sightings: number;
   eaten: number;
   activeHours: number;
   careVisits: number;
@@ -309,6 +311,7 @@ export function summariseDay(
       drinks: drinks.length,
       eatingSeconds: Math.round(sum(feeds, (e) => secondsOf(e, now))),
       meals: feeds.length,
+      sightings: events.filter(inDay).length,
       eaten: round(eaten, 3),
       activeHours: round(activeHours),
       careVisits,
