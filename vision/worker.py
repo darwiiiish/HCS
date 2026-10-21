@@ -400,6 +400,8 @@ def make_thumbnail(clip: Path, at: float) -> bool:
     """Saves the frame [at] seconds into [clip] as a small JPEG beside it
     (same name, .jpg): the picture the app shows for the clip."""
     out = clip.with_suffix(".jpg")
+    if not clip.exists():
+        return False
     try:
         subprocess.run(
             ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-ss", f"{max(0.0, at):.2f}",
