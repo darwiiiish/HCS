@@ -1010,6 +1010,8 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
         height: compact ? 58 : 66,
         child: Stack(
           alignment: Alignment.center,
+          // The oversized "HCS" reaches past the bar's top; it is not cut.
+          clipBehavior: Clip.none,
           children: [
             StableWordmark(compact: compact),
             Align(
