@@ -51,6 +51,18 @@ extension PostureKindLabel on PostureKind {
   };
 }
 
+extension BehaviourKindLabel on BehaviourKind {
+  /// The spell on the behaviour timeline.
+  String label(AppLocalizations l) => switch (this) {
+    BehaviourKind.standing => l.postureStanding,
+    BehaviourKind.rolling => l.postureRolling,
+    BehaviourKind.lyingDown => l.postureLyingDown,
+    BehaviourKind.out => l.timelineOut,
+    BehaviourKind.drinking => l.timelineDrinking,
+    BehaviourKind.eating => l.timelineEating,
+  };
+}
+
 extension ThemeModeLabel on ThemeMode {
   /// The appearance, as the menu offers it.
   String label(AppLocalizations l) => switch (this) {

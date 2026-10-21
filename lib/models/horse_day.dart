@@ -11,6 +11,7 @@ class HorseDay {
     required this.activity,
     required this.care,
     required this.behaviour,
+    this.timeline = const [],
     this.outings = const [],
     this.presentation = Presentation.none,
   });
@@ -25,6 +26,19 @@ class HorseDay {
       for (final p in json['behaviour'] as List)
         Posture.fromJson(p as Map<String, dynamic>),
     ],
+    timeline: switch (json['timeline']) {
+      final List entries => [
+        for (final t in entries)
+          TimelineEntry.fromJson(t as Map<String, dynamic>),
+      ],
+      // A server from before the timeline: its postures stand in.
+      _ => [
+        for (final p in json['behaviour'] as List)
+          TimelineEntry.fromPosture(
+            Posture.fromJson(p as Map<String, dynamic>),
+          ),
+      ],
+    },
     outings: [
       for (final o in json['away'] as List? ?? const [])
         Outing.fromJson(o as Map<String, dynamic>),
@@ -49,6 +63,11 @@ class HorseDay {
 
   /// What the horse is doing now; null until a camera has seen it today.
   Posture? get currentPosture => behaviour.isEmpty ? null : behaviour.last;
+
+  /// What the horse has done since midnight, one thing at a time, oldest
+  /// first: out of its stall, drinking, eating, or its posture. The last
+  /// entry is now.
+  final List<TimelineEntry> timeline;
 
   /// The horse's spells out of its stall, newest first.
   final List<Outing> outings;
@@ -394,6 +413,61 @@ class Posture {
   final int? minutes;
 
   /// The stall camera's clip of the horse settling into it, if it kept one.
+  final String? clip;
+
+  String get time => clockLabel(at);
+}
+
+/// What the horse was doing, on the behaviour timeline.
+enum BehaviourKind {
+  standing('standing'),
+  rolling('rolling'),
+  lyingDown('lying_down'),
+  out('out'),
+  drinking('drinking'),
+  eating('eating');
+
+  const BehaviourKind(this.apiName);
+
+  /// How the API spells it.
+  final String apiName;
+
+  static BehaviourKind fromApi(String? name) => values.firstWhere(
+    (kind) => kind.apiName == name,
+    orElse: () => BehaviourKind.standing,
+  );
+}
+
+/// One spell on the behaviour timeline.
+class TimelineEntry {
+  const TimelineEntry({
+    required this.kind,
+    required this.at,
+    this.seconds,
+    this.clip,
+  });
+
+  factory TimelineEntry.fromJson(Map<String, dynamic> json) => TimelineEntry(
+    kind: BehaviourKind.fromApi(json['kind'] as String?),
+    at: _time(json['at']),
+    seconds: (json['seconds'] as num?)?.toInt(),
+    clip: json['clip'] as String?,
+  );
+
+  factory TimelineEntry.fromPosture(Posture posture) => TimelineEntry(
+    kind: BehaviourKind.fromApi(posture.kind.apiName),
+    at: posture.at,
+    seconds: posture.minutes == null ? null : posture.minutes! * 60,
+    clip: posture.clip,
+  );
+
+  final BehaviourKind kind;
+  final DateTime at;
+
+  /// How long it lasted; null while it is still going on.
+  final int? seconds;
+
+  /// The stall camera's clip of it starting, if it kept one.
   final String? clip;
 
   String get time => clockLabel(at);

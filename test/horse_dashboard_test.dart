@@ -14,6 +14,7 @@ import 'package:hcs_app/screens/horse_dashboard/wellness_card.dart';
 import 'package:hcs_app/screens/horse_dashboard_screen.dart';
 import 'package:hcs_app/screens/login_screen.dart';
 import 'package:hcs_app/theme/app_colors.dart';
+import 'package:hcs_app/widgets/horse_glyph.dart';
 
 import 'fixtures/fixture_app.dart';
 import 'fixtures/fixture_horse_day.dart';
@@ -373,6 +374,73 @@ void main() {
     await tester.tap(find.text('13:30'));
     await _settle(tester);
     expect(find.text('Daily Care · 13:30'), findsOneWidget);
+  });
+
+  testWidgets('the behaviour timeline shows the latest spells, each its own '
+      'kind, with a horse for its postures', (tester) async {
+    await _pumpDashboard(tester, height: 1060);
+
+    // The last four of the day: eating, standing, rolling, lying down now.
+    expect(find.text('Eating'), findsOneWidget);
+    expect(find.text('15:25 · 15m'), findsOneWidget);
+    expect(find.text('15:40 · 10m'), findsOneWidget);
+    expect(find.text('16:00 · Now'), findsOneWidget);
+    expect(find.text('Drinking'), findsNothing); // earlier than the four
+    expect(find.byType(HorseGlyph), findsNWidgets(2));
+    expect(find.byIcon(Icons.directions_walk), findsNothing);
+  });
+
+  test('an older server, without a timeline, has its postures stand in', () {
+    final day = HorseDay.fromJson({
+      ..._emptyDayJson,
+      'behaviour': [
+        {'kind': 'standing', 'at': '2026-09-27T05:34:00.000Z', 'minutes': 40},
+        {
+          'kind': 'lying_down',
+          'at': '2026-09-27T06:14:00.000Z',
+          'minutes': null,
+        },
+      ],
+    });
+    expect(
+      [for (final t in day.timeline) (t.kind, t.seconds)],
+      [(BehaviourKind.standing, 2400), (BehaviourKind.lyingDown, null)],
+    );
+  });
+
+  testWidgets('the horse glyphs', (tester) async {
+    await tester.pumpWidget(
+      const ColoredBox(
+        color: Color(0xFF1E1A16),
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: Center(
+            child: RepaintBoundary(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  HorseGlyph(
+                    pose: HorsePose.standing,
+                    size: 160,
+                    color: Color(0xFFE8DCC8),
+                  ),
+                  SizedBox(width: 24),
+                  HorseGlyph(
+                    pose: HorsePose.lyingDown,
+                    size: 160,
+                    color: Color(0xFFE8DCC8),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await expectLater(
+      find.byType(RepaintBoundary).first,
+      matchesGoldenFile('goldens/horse_glyphs.png'),
+    );
   });
 
   testWidgets('the active time card says why the goal is what it is', (
