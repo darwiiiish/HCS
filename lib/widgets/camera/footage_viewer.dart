@@ -9,7 +9,9 @@ import '../round_icon_button.dart';
 import 'camera_clock.dart';
 import 'stream_video.dart';
 
-/// The stall camera full screen, pinch to look closer. It draws [player] —
+/// The stall camera full screen, pinch to look closer: the horse's name with
+/// close and the badge along the top, the camera's time at the foot, and
+/// nothing else over the picture. It draws [player] —
 /// the same player as the dashboard's feed, so the camera is not opened
 /// twice — over [frame], the stall's still, which shows while it connects
 /// and stands in when the stall has no camera; the badge says which.
@@ -18,14 +20,12 @@ class FootageViewer extends StatelessWidget {
     super.key,
     required this.frame,
     required this.title,
-    required this.detail,
     this.player,
     this.clock = DateTime.now,
   });
 
   final String frame;
   final String title;
-  final String detail;
 
   /// The camera's live feed; null when the stall has none.
   final CameraPlayer? player;
@@ -34,7 +34,6 @@ class FootageViewer extends StatelessWidget {
   static Route<void> route({
     required String frame,
     required String title,
-    required String detail,
     CameraPlayer? player,
     DateTime Function() clock = DateTime.now,
   }) {
@@ -44,7 +43,6 @@ class FootageViewer extends StatelessWidget {
       pageBuilder: (context, _, _) => FootageViewer(
         frame: frame,
         title: title,
-        detail: detail,
         player: player,
         clock: clock,
       ),
@@ -60,7 +58,10 @@ class FootageViewer extends StatelessWidget {
       value: systemBarsFor(AppPalette.dark),
       child: Scaffold(
         backgroundColor: Colors.black,
+        // The Scaffold hands its body loose constraints: without expand the
+        // Stack would shrink to the top bar and squeeze the picture into it.
         body: Stack(
+          fit: StackFit.expand,
           children: [
             Positioned.fill(
               child: InteractiveViewer(
@@ -76,68 +77,51 @@ class FootageViewer extends StatelessWidget {
                 ),
               ),
             ),
-            SafeArea(
-              child: Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(
-                  16 - RoundIconButton.inset,
-                  8 - RoundIconButton.inset,
-                  16,
-                  0,
-                ),
-                child: Row(
-                  children: [
-                    RoundIconButton(
-                      icon: Icons.close,
-                      label: context.l10n.close,
-                      onTap: () => Navigator.of(context).maybePop(),
-                      palette: AppPalette.dark,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TelemetryText.serif(
-                              17,
-                              weight: FontWeight.w700,
-                              color: AppPalette.dark.onSurface,
-                            ),
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            detail,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TelemetryText.mono(
-                              10,
-                              spacing: 1,
-                              color: AppPalette.dark.outline,
-                            ),
-                          ),
-                        ],
+            PositionedDirectional(
+              top: 0,
+              start: 0,
+              end: 0,
+              child: SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(
+                    16 - RoundIconButton.inset,
+                    8 - RoundIconButton.inset,
+                    16,
+                    0,
+                  ),
+                  child: Row(
+                    children: [
+                      RoundIconButton(
+                        icon: Icons.close,
+                        label: context.l10n.close,
+                        onTap: () => Navigator.of(context).maybePop(),
+                        palette: AppPalette.dark,
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    CameraBadge(player: player),
-                  ],
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TelemetryText.serif(
+                            17,
+                            weight: FontWeight.w700,
+                            color: AppPalette.dark.onSurface,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      CameraBadge(player: player),
+                    ],
+                  ),
                 ),
               ),
             ),
             PositionedDirectional(
               end: 20,
               bottom: 24,
-              child: SafeArea(
-                child: CameraClock(
-                  camera:
-                      player?.stream.name.toUpperCase() ??
-                      context.l10n.cameraDefault,
-                  clock: clock,
-                ),
-              ),
+              child: SafeArea(top: false, child: CameraClock(clock: clock)),
             ),
           ],
         ),

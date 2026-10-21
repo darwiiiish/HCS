@@ -5,6 +5,7 @@ import 'package:hcs_app/models/horse_day.dart';
 /// logged after the horse lay down, and the drinks, feeds and care visits
 /// add up to the totals shown above them.
 final HorseDay kFixtureHorseDay = HorseDay(
+  // The average of the four figures below, as the API reckons it.
   wellness: 0.96,
   hydration: Hydration(
     target: 38.5,
@@ -40,7 +41,7 @@ final HorseDay kFixtureHorseDay = HorseDay(
     ],
   ),
   activity: Activity(
-    score: 0.85,
+    score: 0.92,
     goalHours: 4,
     sessions: [
       ActivitySession(
@@ -97,6 +98,16 @@ final HorseDay kFixtureHorseDay = HorseDay(
     Posture(kind: PostureKind.standing, at: _at(14, 10), minutes: 100),
     Posture(kind: PostureKind.rolling, at: _at(15, 50), minutes: 8),
     Posture(kind: PostureKind.lyingDown, at: _at(16, 0)),
+  ],
+  // The paddock spell in [activity], as the stall camera saw it go and come.
+  outings: [
+    Outing(
+      at: _at(9, 0),
+      until: _at(11, 30),
+      minutes: 150,
+      clip: 'cam-9-away.mp4',
+      returnClip: 'cam-9-away-returnClip.mp4',
+    ),
   ],
 );
 

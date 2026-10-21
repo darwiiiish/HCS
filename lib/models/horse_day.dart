@@ -11,6 +11,7 @@ class HorseDay {
     required this.activity,
     required this.care,
     required this.behaviour,
+    this.outings = const [],
     this.presentation = Presentation.none,
   });
 
@@ -23,6 +24,10 @@ class HorseDay {
     behaviour: [
       for (final p in json['behaviour'] as List)
         Posture.fromJson(p as Map<String, dynamic>),
+    ],
+    outings: [
+      for (final o in json['away'] as List? ?? const [])
+        Outing.fromJson(o as Map<String, dynamic>),
     ],
     presentation: switch (json['presentation']) {
       final Map<String, dynamic> p => Presentation.fromJson(p),
@@ -44,6 +49,9 @@ class HorseDay {
 
   /// What the horse is doing now; null until a camera has seen it today.
   Posture? get currentPosture => behaviour.isEmpty ? null : behaviour.last;
+
+  /// The horse's spells out of its stall, newest first.
+  final List<Outing> outings;
 
   /// How the server words the horse's state right now.
   final Presentation presentation;
@@ -255,6 +263,39 @@ class ActivitySession {
   final ActivityPlace place;
 
   String get time => clockLabel(at);
+}
+
+/// A spell of the horse out of its stall: it left at [at] and came back at
+/// [until], each caught by the stall camera.
+class Outing {
+  const Outing({
+    required this.at,
+    required this.until,
+    required this.minutes,
+    this.clip,
+    this.returnClip,
+  });
+
+  factory Outing.fromJson(Map<String, dynamic> json) => Outing(
+    at: _time(json['at']),
+    until: _time(json['until']),
+    minutes: (json['minutes'] as num).toInt(),
+    clip: json['clip'] as String?,
+    returnClip: json['returnClip'] as String?,
+  );
+
+  final DateTime at;
+  final DateTime until;
+  final int minutes;
+
+  /// The stall camera's clip of the horse walking out, if it kept one.
+  final String? clip;
+
+  /// And of it walking back in.
+  final String? returnClip;
+
+  String get time => clockLabel(at);
+  String get backTime => clockLabel(until);
 }
 
 /// The groom's visits to the box, each caught on the stall camera, newest

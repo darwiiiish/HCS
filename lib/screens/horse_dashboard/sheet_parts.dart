@@ -34,13 +34,14 @@ void showDashboardSheet(
 }
 
 /// The frame all four vitality sheets share: a grab handle, the title with
-/// its vital's dot, the sensor it comes from, a close button, and below them
-/// a scrolling column of [children].
+/// its vital's dot, the sensor it comes from (or what the sheet is about), a
+/// close button, and below them a scrolling column of [children].
 class SheetFrame extends StatelessWidget {
   const SheetFrame({
     super.key,
     required this.title,
-    required this.source,
+    this.source,
+    this.description,
     required this.tint,
     required this.children,
   });
@@ -48,7 +49,10 @@ class SheetFrame extends StatelessWidget {
   final String title;
 
   /// Where the figures come from, set in small caps under the title.
-  final String source;
+  final String? source;
+
+  /// What the sheet is about, in a plain sentence under the title.
+  final String? description;
   final Color tint;
   final List<Widget> children;
 
@@ -105,18 +109,34 @@ class SheetFrame extends StatelessWidget {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 6),
-                      Text(
-                        source.toUpperCase(),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TelemetryText.mono(
-                          9.5,
-                          color: tint,
-                          weight: FontWeight.w500,
-                          spacing: 1.2,
+                      if (source case final source?) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          source.toUpperCase(),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TelemetryText.mono(
+                            9.5,
+                            color: tint,
+                            weight: FontWeight.w500,
+                            spacing: 1.2,
+                          ),
                         ),
-                      ),
+                      ],
+                      if (description case final description?) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          description,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontFamily: AppFonts.sans,
+                            fontSize: 12.5,
+                            height: 17 / 12.5,
+                            color: AppColors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
@@ -167,6 +187,8 @@ class SummaryCard extends StatelessWidget {
     required this.sideValue,
     required this.tint,
     this.sideTint,
+    this.onTap,
+    this.tapLabel,
   });
 
   final String label;
@@ -176,12 +198,19 @@ class SummaryCard extends StatelessWidget {
   final Color tint;
   final Color? sideTint;
 
+  /// Explains the figure; a small info mark beside [sideLabel] says so.
+  final VoidCallback? onTap;
+
+  /// What [onTap] does, for screen readers.
+  final String? tapLabel;
+
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final radius = BorderRadius.circular(20);
+    final card = Container(
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: radius,
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -220,13 +249,26 @@ class SummaryCard extends StatelessWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(
-                sideLabel.toUpperCase(),
-                style: TelemetryText.mono(
-                  9.5,
-                  color: AppColors.onSurfaceVariant,
-                  spacing: 1.2,
-                ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    sideLabel.toUpperCase(),
+                    style: TelemetryText.mono(
+                      9.5,
+                      color: AppColors.onSurfaceVariant,
+                      spacing: 1.2,
+                    ),
+                  ),
+                  if (onTap != null) ...[
+                    const SizedBox(width: 5),
+                    Icon(
+                      Icons.info_outline,
+                      size: 12,
+                      color: AppColors.onSurfaceVariant,
+                    ),
+                  ],
+                ],
               ),
               const SizedBox(height: 6),
               Text(
@@ -240,6 +282,18 @@ class SummaryCard extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+    final explain = onTap;
+    if (explain == null) return card;
+    return Semantics(
+      button: true,
+      label: tapLabel,
+      child: Material(
+        type: MaterialType.transparency,
+        borderRadius: radius,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(onTap: explain, child: card),
       ),
     );
   }
@@ -359,7 +413,11 @@ class ClipCard extends StatelessWidget {
                   const SizedBox(width: 10),
                   TextButton.icon(
                     onPressed: onWatch,
-                    icon: Icon(Icons.play_circle_outline, size: 16, color: tint),
+                    icon: Icon(
+                      Icons.play_circle_outline,
+                      size: 16,
+                      color: tint,
+                    ),
                     label: Text(
                       context.l10n.watchRecording,
                       style: TelemetryText.mono(

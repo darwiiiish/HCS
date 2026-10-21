@@ -973,14 +973,92 @@ abstract class AppLocalizations {
   /// No description provided for @activityTitle.
   ///
   /// In en, this message translates to:
-  /// **'Daily Movement & Activity'**
+  /// **'Activity & Movement'**
   String get activityTitle;
 
-  /// No description provided for @activitySource.
+  /// No description provided for @activityDescription.
   ///
   /// In en, this message translates to:
-  /// **'{plate} & paddock • Vision AI'**
-  String activitySource(String plate);
+  /// **'Any movement the horse makes outside its stall (box).'**
+  String get activityDescription;
+
+  /// No description provided for @goalWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Why this goal?'**
+  String get goalWhy;
+
+  /// No description provided for @goalWhyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Why {hours} hours?'**
+  String goalWhyTitle(String hours);
+
+  /// No description provided for @goalWhyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The goal is to give horses daily freedom to move, graze and socialize, supporting their physical and mental well-being and reducing the risks of prolonged confinement. {hours} hours is a proposed stable-management target, not a scientifically established minimum.'**
+  String goalWhyBody(String hours);
+
+  /// No description provided for @goalSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Sources'**
+  String get goalSources;
+
+  /// No description provided for @sourceBhs.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily turnout and social contact.'**
+  String get sourceBhs;
+
+  /// No description provided for @sourceRspcaUk.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily exercise and access to a paddock.'**
+  String get sourceRspcaUk;
+
+  /// No description provided for @sourceRspcaAuExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Movement supports circulation and helps prevent fluid buildup in the legs.'**
+  String get sourceRspcaAuExercise;
+
+  /// No description provided for @sourceRspcaAuStabling.
+  ///
+  /// In en, this message translates to:
+  /// **'Prolonged confinement restricts movement, grazing and social interaction.'**
+  String get sourceRspcaAuStabling;
+
+  /// No description provided for @outingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of the stall'**
+  String get outingTitle;
+
+  /// No description provided for @outingLeaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaving'**
+  String get outingLeaving;
+
+  /// No description provided for @outingBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming back'**
+  String get outingBack;
+
+  /// No description provided for @outingNoVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'No video'**
+  String get outingNoVideo;
+
+  /// No description provided for @outingsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'The horse hasn\'t left its stall yet today.'**
+  String get outingsNone;
 
   /// No description provided for @activeTime.
   ///
@@ -1011,24 +1089,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not yet'**
   String get goalNotYet;
-
-  /// No description provided for @paddock.
-  ///
-  /// In en, this message translates to:
-  /// **'Paddock'**
-  String get paddock;
-
-  /// No description provided for @stallMovement.
-  ///
-  /// In en, this message translates to:
-  /// **'Stall movement'**
-  String get stallMovement;
-
-  /// No description provided for @tagPaddock.
-  ///
-  /// In en, this message translates to:
-  /// **'PADDOCK'**
-  String get tagPaddock;
 
   /// No description provided for @careTitle.
   ///

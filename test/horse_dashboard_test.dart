@@ -9,6 +9,8 @@ import 'package:hcs_app/models/camera_stream.dart';
 import 'package:hcs_app/models/horse.dart';
 import 'package:hcs_app/models/horse_day.dart';
 import 'package:hcs_app/models/member.dart';
+import 'package:hcs_app/screens/horse_dashboard/vital.dart';
+import 'package:hcs_app/screens/horse_dashboard/wellness_card.dart';
 import 'package:hcs_app/screens/horse_dashboard_screen.dart';
 import 'package:hcs_app/screens/login_screen.dart';
 import 'package:hcs_app/theme/app_colors.dart';
@@ -88,6 +90,16 @@ Future<void> _pumpDashboard(
   await _settle(tester);
 }
 
+/// A day with nothing in it, as the API sends one.
+const Map<String, dynamic> _emptyDayJson = {
+  'wellness': 0,
+  'hydration': {'target': 30, 'events': []},
+  'nutrition': {'consumed': 0, 'ration': 10, 'feeds': []},
+  'activity': {'score': 0, 'goalHours': 4, 'sessions': []},
+  'care': {'groom': '', 'scheduled': 0, 'entries': []},
+  'behaviour': [],
+};
+
 Future<void> _settle(WidgetTester tester) async {
   for (var i = 0; i < 15; i++) {
     await tester.pump(const Duration(milliseconds: 100));
@@ -137,7 +149,8 @@ void main() {
     // The fixture stall has no camera: the still must not pass for live.
     expect(find.text('NO CAMERA'), findsOneWidget);
     expect(find.text('LIVE'), findsNothing);
-    expect(find.text('Resting'), findsOneWidget);
+    // Only the badge and full screen sit on the feed.
+    expect(find.text('Resting'), findsNothing);
     expect(find.text('SCORE'), findsOneWidget);
     expect(find.text('Vitality'), findsOneWidget);
     expect(find.text('36L'), findsOneWidget);
@@ -163,7 +176,7 @@ void main() {
 
     // No video engine under flutter_test, so the feed drops at once.
     expect(find.text('OFFLINE'), findsOneWidget);
-    expect(find.text('STALL CAM · 16:42:07'), findsOneWidget);
+    expect(find.textContaining('STALL CAM'), findsNothing);
     final reads = stable.cameraReads;
 
     await tester.pump(const Duration(seconds: 11));
@@ -190,6 +203,14 @@ void main() {
     expect(day.activity.hoursIn(ActivityPlace.paddock), 2.5);
     expect(day.activity.hoursIn(ActivityPlace.stall).toStringAsFixed(1), '1.7');
     expect(day.care.progress, 1);
+    // The score is the average of the wellness card's four tiles.
+    final tiles = [
+      day.hydration.progress,
+      day.nutrition.consumed,
+      day.activity.score,
+      day.care.progress,
+    ];
+    expect(day.wellness, closeTo(tiles.reduce((a, b) => a + b) / 4, 0.005));
     final l = lookupAppLocalizations(const Locale('en'));
     expect(minutesLabel(l, 100), '1h 40m');
     expect(minutesLabel(l, 8), '8m');
@@ -198,7 +219,7 @@ void main() {
   for (final (card, title, headline) in [
     ('HYDRATION', 'Hydration Telemetry', '36 Litres'),
     ('NUTRITION', 'Nutrition Intake & Feeding', '98% Consumed'),
-    ('ACTIVITY', 'Daily Movement & Activity', '4.2 Hours'),
+    ('ACTIVITY', 'Activity & Movement', '4.2 Hours'),
     ('DAILY CARE', 'Daily Care & Groom Log', '5 of 5 Done'),
   ]) {
     testWidgets('the $card card opens its sheet, and it closes', (
@@ -219,14 +240,139 @@ void main() {
     });
   }
 
+  testWidgets('the score is the average of the four tiles, as they read', (
+    tester,
+  ) async {
+    Future<void> show(Map<Vital, double> progress) => tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: WellnessCard(
+            vitals: {
+              for (final MapEntry(key: vital, value: p) in progress.entries)
+                vital: VitalReading(
+                  progress: p,
+                  ring: '${(p * 100).round()}%',
+                  value: '',
+                ),
+            },
+          ),
+        ),
+      ),
+    );
+
+    await show({
+      Vital.hydration: 0.21,
+      Vital.nutrition: 0.012,
+      Vital.activity: 0.318,
+      Vital.care: 0,
+    });
+    expect(find.text('21%'), findsOneWidget);
+    expect(find.text('1%'), findsOneWidget);
+    expect(find.text('32%'), findsOneWidget);
+    expect(find.text('0%'), findsOneWidget);
+    expect(find.textContaining('13.5'), findsOneWidget);
+
+    await show({
+      Vital.hydration: 0.94,
+      Vital.nutrition: 0.98,
+      Vital.activity: 0.92,
+      Vital.care: 1,
+    });
+    expect(find.textContaining('96'), findsOneWidget);
+    expect(find.textContaining('96.'), findsNothing);
+  });
+
+  testWidgets('the wellness card tiles are only to read', (tester) async {
+    await _pumpDashboard(tester);
+
+    // The earlier of the two ACTIVITY labels is the wellness card's tile.
+    await tester.tap(find.text('ACTIVITY').first, warnIfMissed: false);
+    await _settle(tester);
+    expect(find.text('Activity & Movement'), findsNothing);
+  });
+
+  testWidgets('the activity sheet shows each time out of the stall, with '
+      'the horse leaving and coming back', (tester) async {
+    await _pumpDashboard(tester);
+    await tester.tap(find.text('ACTIVITY').last);
+    await _settle(tester);
+
+    expect(
+      find.text('Any movement the horse makes outside its stall (box).'),
+      findsOneWidget,
+    );
+    expect(find.text('Out of the stall'), findsOneWidget);
+    expect(find.text('2h 30m'), findsOneWidget);
+    // Only the active time and the outings: no more breakdown by place.
+    expect(find.text('PADDOCK'), findsNothing);
+    expect(find.text('STALL MOVEMENT'), findsNothing);
+
+    await tester.tap(find.text('COMING BACK'));
+    await _settle(tester);
+    expect(find.text('Coming back · 11:30'), findsOneWidget);
+  });
+
+  testWidgets('the active time card says why the goal is what it is', (
+    tester,
+  ) async {
+    await _pumpDashboard(tester);
+    await tester.tap(find.text('ACTIVITY').last);
+    await _settle(tester);
+
+    await tester.tap(find.text('4.2 Hours'));
+    await _settle(tester);
+    expect(find.text('Why 4 hours?'), findsOneWidget);
+    expect(find.textContaining('4 hours is a proposed'), findsOneWidget);
+    expect(find.text('British Horse Society'), findsOneWidget);
+    expect(find.text('RSPCA UK'), findsOneWidget);
+    expect(find.text('RSPCA Australia'), findsNWidgets(2));
+  });
+
+  test('a day reads its outings, each with the clips it has', () {
+    final outing = HorseDay.fromJson({
+      ..._emptyDayJson,
+      'away': [
+        {
+          'at': '2026-09-27T09:00:00.000Z',
+          'until': '2026-09-27T11:30:00.000Z',
+          'minutes': 150,
+          'clip': 'a.mp4',
+          'returnClip': null,
+        },
+      ],
+    }).outings.single;
+    expect(
+      (outing.minutes, outing.clip, outing.returnClip),
+      (150, 'a.mp4', null),
+    );
+    // A server from before outings were sent still reads.
+    expect(HorseDay.fromJson(_emptyDayJson).outings, isEmpty);
+  });
+
   testWidgets('the full-screen button opens the live camera', (tester) async {
     await _pumpDashboard(tester);
 
     await tester.tap(find.byIcon(Icons.fullscreen));
     await _settle(tester);
 
-    expect(find.text('Marzouk · Bay 05'), findsOneWidget);
+    // Just the horse's name over the picture, and the time at the foot.
+    expect(find.text('Marzouk'), findsOneWidget);
+    expect(find.textContaining('Bay 05'), findsNothing);
+    expect(find.text('16:42:07'), findsOneWidget);
     expect(find.byType(InteractiveViewer), findsOneWidget);
+    // The picture fills the screen, the name on top and the time at the foot.
+    final screen = tester.view.physicalSize / tester.view.devicePixelRatio;
+    expect(tester.getSize(find.byType(InteractiveViewer)), screen);
+    expect(
+      tester.getCenter(find.text('Marzouk')).dy,
+      lessThan(screen.height / 4),
+    );
+    expect(
+      tester.getCenter(find.text('16:42:07')).dy,
+      greaterThan(screen.height * 3 / 4),
+    );
   });
 
   group('goldens', () {
@@ -258,5 +404,17 @@ void main() {
         );
       });
     }
+
+    testWidgets('why the activity goal', (tester) async {
+      await _pumpDashboard(tester);
+      await tester.tap(find.text('ACTIVITY').last);
+      await _settle(tester);
+      await tester.tap(find.text('4.2 Hours'));
+      await _settle(tester);
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('goldens/horse_dashboard_activity_goal.png'),
+      );
+    });
   });
 }

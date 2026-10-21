@@ -518,12 +518,55 @@ class AppLocalizationsHe extends AppLocalizations {
   String get tagManger => 'אבוס';
 
   @override
-  String get activityTitle => 'תנועה ופעילות יומית';
+  String get activityTitle => 'פעילות ותנועה';
 
   @override
-  String activitySource(String plate) {
-    return '$plate והמרעה • ראייה ממוחשבת';
+  String get activityDescription => 'כל תנועה של הסוס מחוץ לתא (הבוקס).';
+
+  @override
+  String get goalWhy => 'למה היעד הזה?';
+
+  @override
+  String goalWhyTitle(String hours) {
+    return 'למה $hours שעות?';
   }
+
+  @override
+  String goalWhyBody(String hours) {
+    return 'המטרה היא לתת לסוסים חופש יומי לנוע, לרעות ולהתרועע, כדי לתמוך ברווחתם הגופנית והנפשית ולהפחית את הסיכונים שבשהייה ממושכת בתא. $hours שעות הן יעד מוצע לניהול האורווה, ולא מינימום שהוכח מדעית.';
+  }
+
+  @override
+  String get goalSources => 'מקורות';
+
+  @override
+  String get sourceBhs => 'יציאה יומית למרעה וקשר חברתי.';
+
+  @override
+  String get sourceRspcaUk => 'פעילות גופנית יומית וגישה למרעה.';
+
+  @override
+  String get sourceRspcaAuExercise =>
+      'תנועה תומכת במחזור הדם ועוזרת למנוע הצטברות נוזלים ברגליים.';
+
+  @override
+  String get sourceRspcaAuStabling =>
+      'שהייה ממושכת בתא מגבילה תנועה, רעייה ומגע חברתי.';
+
+  @override
+  String get outingTitle => 'מחוץ לתא';
+
+  @override
+  String get outingLeaving => 'יציאה';
+
+  @override
+  String get outingBack => 'חזרה';
+
+  @override
+  String get outingNoVideo => 'אין וידאו';
+
+  @override
+  String get outingsNone => 'הסוס עוד לא יצא מהתא היום.';
 
   @override
   String get activeTime => 'זמן פעילות';
@@ -543,15 +586,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get goalNotYet => 'עוד לא';
-
-  @override
-  String get paddock => 'מרעה';
-
-  @override
-  String get stallMovement => 'תנועה בתא';
-
-  @override
-  String get tagPaddock => 'מרעה';
 
   @override
   String get careTitle => 'יומן טיפול וטיפוח';

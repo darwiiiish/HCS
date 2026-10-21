@@ -3,23 +3,18 @@ import 'package:flutter/material.dart';
 import '../../controllers/camera_player.dart';
 import '../../theme/app_colors.dart';
 import '../../l10n/labels.dart';
-import '../../theme/app_fonts.dart';
-import '../../widgets/camera/camera_clock.dart';
 import '../../widgets/camera/stream_video.dart';
 import '../../widgets/motion.dart';
-import '../../widgets/tint_dot.dart';
 import 'dashboard_chrome.dart';
 
-/// The stall camera: the horse over its door, live, with what it is doing
-/// now. [player]'s feed is drawn over [frame], a still of the stall, which
+/// The stall camera: the horse over its door, live, and nothing else on the
+/// picture but the badge and the way to full screen. [player]'s feed is drawn over [frame], a still of the stall, which
 /// shows while the feed connects and stands in when the stall has no camera;
 /// the badge in the corner says which the member is looking at.
 class LiveFeed extends StatefulWidget {
   const LiveFeed({
     super.key,
     required this.frame,
-    required this.status,
-    required this.clock,
     required this.onExpand,
     this.player,
   });
@@ -29,8 +24,6 @@ class LiveFeed extends StatefulWidget {
   /// The stall camera's live feed; null when the stall has none.
   final CameraPlayer? player;
 
-  final String status;
-  final DateTime Function() clock;
   final VoidCallback onExpand;
 
   @override
@@ -145,21 +138,6 @@ class _LiveFeedState extends State<LiveFeed>
                     child: CameraBadge(player: widget.player),
                   ),
                   PositionedDirectional(
-                    top: 16,
-                    end: 16,
-                    child: CameraClock(
-                      camera:
-                          widget.player?.stream.name.toUpperCase() ??
-                          context.l10n.cameraDefault,
-                      clock: widget.clock,
-                    ),
-                  ),
-                  PositionedDirectional(
-                    start: 14,
-                    bottom: 14,
-                    child: StatusPill(label: widget.status),
-                  ),
-                  PositionedDirectional(
                     end: 14 - GlassSquareButton.inset,
                     bottom: 14 - GlassSquareButton.inset,
                     child: GlassSquareButton(
@@ -173,46 +151,6 @@ class _LiveFeedState extends State<LiveFeed>
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// What the horse is doing now, in the corner of the feed.
-class StatusPill extends StatelessWidget {
-  const StatusPill({super.key, required this.label});
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    // Over the footage, which is dark in either theme.
-    const colors = AppPalette.dark;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(
-          color: colors.primaryContainer.withValues(alpha: 0.7),
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TintDot(color: colors.primary, size: 6),
-          const SizedBox(width: 7),
-          Text(
-            label,
-            style: TextStyle(
-              fontFamily: AppFonts.sans,
-              fontSize: 12,
-              height: 16 / 12,
-              fontWeight: FontWeight.w600,
-              color: colors.primaryFixed,
-            ),
-          ),
-        ],
       ),
     );
   }

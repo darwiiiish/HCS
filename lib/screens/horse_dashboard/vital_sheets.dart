@@ -4,8 +4,11 @@ import '../../l10n/labels.dart';
 import '../../models/horse.dart';
 import '../../models/horse_day.dart';
 import '../../theme/app_colors.dart';
+import '../../theme/app_fonts.dart';
 import '../../theme/telemetry_text.dart';
 import '../../utils/formatters.dart';
+import '../../widgets/hcs_contact_sheet.dart';
+import '../../widgets/tint_dot.dart';
 import 'sheet_parts.dart';
 import 'vital.dart';
 
@@ -22,9 +25,17 @@ void showVitalSheet(
   PlayClip? onPlayClip,
 }) {
   final sheet = switch (vital) {
-    Vital.hydration => _HydrationSheet(horse: horse, day: day, onPlay: onPlayClip),
-    Vital.nutrition => _NutritionSheet(horse: horse, day: day, onPlay: onPlayClip),
-    Vital.activity => _ActivitySheet(horse: horse, day: day),
+    Vital.hydration => _HydrationSheet(
+      horse: horse,
+      day: day,
+      onPlay: onPlayClip,
+    ),
+    Vital.nutrition => _NutritionSheet(
+      horse: horse,
+      day: day,
+      onPlay: onPlayClip,
+    ),
+    Vital.activity => _ActivitySheet(day: day, onPlay: onPlayClip),
     Vital.care => _CareSheet(horse: horse, day: day, onPlay: onPlayClip),
   };
   showDashboardSheet(context, sheet);
@@ -69,7 +80,11 @@ class _HydrationSheet extends StatelessWidget {
               drink.seconds,
               (drink.litres / drink.seconds * 60).toStringAsFixed(1),
             ),
-            onWatch: _watch(onPlay, drink.clip, '${l.hydrationTitle} · ${drink.time}'),
+            onWatch: _watch(
+              onPlay,
+              drink.clip,
+              '${l.hydrationTitle} · ${drink.time}',
+            ),
           ),
       ],
     );
@@ -115,10 +130,12 @@ class _NutritionSheet extends StatelessWidget {
 }
 
 class _ActivitySheet extends StatelessWidget {
-  const _ActivitySheet({required this.horse, required this.day});
+  const _ActivitySheet({required this.day, this.onPlay});
 
-  final Horse horse;
   final HorseDay day;
+
+  /// Plays an outing's clips; a tile shows as playable only with one.
+  final PlayClip? onPlay;
 
   @override
   Widget build(BuildContext context) {
@@ -127,7 +144,7 @@ class _ActivitySheet extends StatelessWidget {
     final tint = Vital.activity.tint;
     return SheetFrame(
       title: l.activityTitle,
-      source: l.activitySource(horse.plate(l)),
+      description: l.activityDescription,
       tint: tint,
       children: [
         SummaryCard(
@@ -137,65 +154,40 @@ class _ActivitySheet extends StatelessWidget {
           sideValue: move.goalMet ? l.goalMet : l.goalNotYet,
           tint: tint,
           sideTint: move.goalMet ? Vital.care.tint : Vital.nutrition.tint,
-        ),
-        Row(
-          children: [
-            Expanded(
-              child: _PlaceStat(
-                icon: Icons.grid_view_rounded,
-                label: l.paddock,
-                hours: move.hoursIn(ActivityPlace.paddock),
-                tint: tint,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _PlaceStat(
-                icon: Icons.directions_walk,
-                label: l.stallMovement,
-                hours: move.hoursIn(ActivityPlace.stall),
-                tint: tint,
-              ),
-            ),
-          ],
-        ),
-        for (final session in move.sessions)
-          ClipCard(
-            title: session.name,
-            figure: minutesLabel(l, session.minutes),
-            tint: tint,
-            tags: [
-              session.place == ActivityPlace.paddock
-                  ? l.tagPaddock
-                  : horse.plate(l),
-              session.time,
-            ],
+          tapLabel: l.goalWhy,
+          onTap: () => showDashboardSheet(
+            context,
+            _GoalSheet(goalHours: move.goalHours),
+            height: 0.7,
           ),
+        ),
+        if (day.outings.isEmpty)
+          _Quiet(text: l.outingsNone)
+        else
+          for (final outing in day.outings)
+            _OutingCard(outing: outing, tint: tint, onPlay: onPlay),
       ],
     );
   }
 }
 
-class _PlaceStat extends StatelessWidget {
-  const _PlaceStat({
-    required this.icon,
-    required this.label,
-    required this.hours,
-    required this.tint,
-  });
+/// One spell out of the stall: how long it lasted, and the stall camera's
+/// clips of the horse walking out and walking back in.
+class _OutingCard extends StatelessWidget {
+  const _OutingCard({required this.outing, required this.tint, this.onPlay});
 
-  final IconData icon;
-  final String label;
-  final double hours;
+  final Outing outing;
   final Color tint;
+  final PlayClip? onPlay;
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return Container(
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppColors.surfaceContainer.withValues(alpha: 0.7),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(
           color: AppColors.surfaceContainerHigh.withValues(alpha: 0.9),
         ),
@@ -205,30 +197,307 @@ class _PlaceStat extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, size: 14, color: tint),
-              const SizedBox(width: 7),
+              TintDot(color: tint, size: 6),
+              const SizedBox(width: 9),
               Expanded(
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(
-                    label.toUpperCase(),
-                    maxLines: 1,
-                    style: TelemetryText.mono(
-                      9.5,
-                      color: AppColors.onSurfaceVariant,
-                    ),
+                child: Text(
+                  l.outingTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: AppFonts.sans,
+                    fontSize: 14,
+                    height: 18 / 14,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.onSurface,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Text(
+                minutesLabel(l, outing.minutes),
+                style: TelemetryText.mono(
+                  13,
+                  color: tint,
+                  weight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: _ClipTile(
+                  label: l.outingLeaving,
+                  time: outing.time,
+                  tint: tint,
+                  onPlay: _watch(
+                    onPlay,
+                    outing.clip,
+                    '${l.outingLeaving} · ${outing.time}',
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _ClipTile(
+                  label: l.outingBack,
+                  time: outing.backTime,
+                  tint: tint,
+                  onPlay: _watch(
+                    onPlay,
+                    outing.returnClip,
+                    '${l.outingBack} · ${outing.backTime}',
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
-          Text(
-            context.l10n.hoursValue(hours.toStringAsFixed(1)),
-            style: TelemetryText.serif(20),
-          ),
         ],
+      ),
+    );
+  }
+}
+
+/// A short clip to play: what it shows and when, over a play button; dimmed,
+/// saying so, when the camera kept none.
+class _ClipTile extends StatelessWidget {
+  const _ClipTile({
+    required this.label,
+    required this.time,
+    required this.tint,
+    this.onPlay,
+  });
+
+  final String label;
+  final String time;
+  final Color tint;
+  final VoidCallback? onPlay;
+
+  @override
+  Widget build(BuildContext context) {
+    final playable = onPlay != null;
+    return Semantics(
+      button: playable,
+      label: '$label $time',
+      child: Material(
+        color: AppColors.surfaceContainerLowest.withValues(alpha: 0.8),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: BorderSide(
+            color: playable
+                ? tint.withValues(alpha: 0.35)
+                : AppColors.surfaceContainerHigh,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onPlay,
+          child: AspectRatio(
+            aspectRatio: 16 / 11,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Center(
+                      child: Icon(
+                        playable
+                            ? Icons.play_circle_outline
+                            : Icons.videocam_off_outlined,
+                        size: playable ? 30 : 22,
+                        color: playable ? tint : AppColors.outline,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    label.toUpperCase(),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TelemetryText.mono(
+                      9.5,
+                      color: playable ? AppColors.onSurface : AppColors.outline,
+                      weight: FontWeight.w700,
+                      spacing: 1.2,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    playable ? time : '$time · ${context.l10n.outingNoVideo}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TelemetryText.mono(10, color: AppColors.outline),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A sheet's single line when there is nothing yet to list.
+class _Quiet extends StatelessWidget {
+  const _Quiet({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 12),
+      child: Text(
+        text,
+        textAlign: TextAlign.center,
+        style: TextStyle(
+          fontFamily: AppFonts.sans,
+          fontSize: 13,
+          height: 18 / 13,
+          color: AppColors.onSurfaceVariant,
+        ),
+      ),
+    );
+  }
+}
+
+/// Where the daily movement goal comes from, with the welfare guidance it
+/// rests on.
+class _GoalSheet extends StatelessWidget {
+  const _GoalSheet({required this.goalHours});
+
+  final double goalHours;
+
+  /// The guidance, by its publisher (a name of its own, never translated).
+  static const _sources = [
+    (
+      'British Horse Society',
+      'https://www.bhs.org.uk/horse-care-and-welfare/ownership-loaning/where-to-keep-your-horse/',
+    ),
+    (
+      'RSPCA UK',
+      'https://www.rspca.org.uk/en/adviceandwelfare/pets/horses/environment',
+    ),
+    (
+      'RSPCA Australia',
+      'https://kb.rspca.org.au/categories/sport-entertainment-and-work/recreational-horses/caring-for-your-horse/how-much-should-i-exercise-my-horse',
+    ),
+    (
+      'RSPCA Australia',
+      'https://kb.rspca.org.au/categories/sport-entertainment-and-work/recreational-horses/caring-for-your-horse/should-i-stable-my-horse',
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final tint = Vital.activity.tint;
+    // 4.0 reads as 4; 3.5 stays 3.5.
+    final hours = goalHours == goalHours.roundToDouble()
+        ? goalHours.toInt().toString()
+        : goalHours.toStringAsFixed(1);
+    final says = [
+      l.sourceBhs,
+      l.sourceRspcaUk,
+      l.sourceRspcaAuExercise,
+      l.sourceRspcaAuStabling,
+    ];
+    return SheetFrame(
+      title: l.goalWhyTitle(hours),
+      tint: tint,
+      children: [
+        Text(
+          l.goalWhyBody(hours),
+          style: TextStyle(
+            fontFamily: AppFonts.sans,
+            fontSize: 14,
+            height: 21 / 14,
+            color: AppColors.onSurface,
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsetsDirectional.only(start: 4, top: 6),
+          child: Text(
+            l.goalSources.toUpperCase(),
+            style: TelemetryText.mono(9.5, color: tint, spacing: 1.4),
+          ),
+        ),
+        for (final (i, (name, url)) in _sources.indexed)
+          _SourceRow(
+            name: name,
+            says: says[i],
+            onOpen: () => openExternal(context, Uri.parse(url)),
+          ),
+      ],
+    );
+  }
+}
+
+/// One piece of guidance: who published it and what it says, opening the
+/// page itself.
+class _SourceRow extends StatelessWidget {
+  const _SourceRow({
+    required this.name,
+    required this.says,
+    required this.onOpen,
+  });
+
+  final String name;
+  final String says;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surfaceContainer.withValues(alpha: 0.7),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(
+          color: AppColors.surfaceContainerHigh.withValues(alpha: 0.9),
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onOpen,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 12, 12),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      name,
+                      style: TextStyle(
+                        fontFamily: AppFonts.sans,
+                        fontSize: 13.5,
+                        height: 18 / 13.5,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      says,
+                      style: TextStyle(
+                        fontFamily: AppFonts.sans,
+                        fontSize: 12.5,
+                        height: 17 / 12.5,
+                        color: AppColors.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 10),
+              Icon(Icons.open_in_new, size: 16, color: AppColors.outline),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -271,7 +540,11 @@ class _CareSheet extends StatelessWidget {
               entry.time,
             ],
             note: entry.note,
-            onWatch: _watch(onPlay, entry.clip, '${entry.task} · ${entry.time}'),
+            onWatch: _watch(
+              onPlay,
+              entry.clip,
+              '${entry.task} · ${entry.time}',
+            ),
           ),
       ],
     );
