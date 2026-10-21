@@ -10,10 +10,31 @@ final HorseDay kFixtureHorseDay = HorseDay(
   hydration: Hydration(
     target: 38.5,
     events: [
-      DrinkEvent(at: _at(14, 22), seconds: 105, litres: 7.2),
-      DrinkEvent(at: _at(13, 5), seconds: 120, litres: 8.2),
-      DrinkEvent(at: _at(11, 15), seconds: 130, litres: 8.8),
-      DrinkEvent(at: _at(8, 30), seconds: 80, litres: 5.5),
+      DrinkEvent(
+        at: _at(14, 22),
+        seconds: 105,
+        litres: 7.2,
+        clip: 'cam-1422-water.mp4',
+      ),
+      DrinkEvent(
+        at: _at(13, 5),
+        seconds: 120,
+        litres: 8.2,
+        clip: 'cam-1305-water.mp4',
+      ),
+      DrinkEvent(
+        at: _at(11, 15),
+        seconds: 130,
+        litres: 8.8,
+        clip: 'cam-1115-water.mp4',
+      ),
+      DrinkEvent(
+        at: _at(8, 30),
+        seconds: 80,
+        litres: 5.5,
+        clip: 'cam-0830-water.mp4',
+      ),
+      // Before the camera kept clips.
       DrinkEvent(at: _at(6, 5), seconds: 92, litres: 6.3),
     ],
   ),
@@ -25,12 +46,14 @@ final HorseDay kFixtureHorseDay = HorseDay(
         at: _at(15, 25),
         minutes: 15,
         kilograms: 2.1,
+        clip: 'cam-1525-feed.mp4',
       ),
       FeedEvent(
         name: 'Midday Hay',
         at: _at(12, 30),
         minutes: 28,
         kilograms: 4.2,
+        clip: 'cam-1230-feed.mp4',
       ),
       FeedEvent(
         name: 'Morning Mash',

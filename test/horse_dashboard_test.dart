@@ -217,8 +217,8 @@ void main() {
   });
 
   for (final (card, title, headline) in [
-    ('HYDRATION', 'Hydration Telemetry', '36 Litres'),
-    ('NUTRITION', 'Nutrition Intake & Feeding', '98% Consumed'),
+    ('HYDRATION', 'Hydration', '8m 47s'),
+    ('NUTRITION', 'Nutrition Intake', '1h 1m'),
     ('ACTIVITY', 'Activity & Movement', '4.2 Hours'),
     ('DAILY CARE', 'Daily Care & Groom Log', '5 of 5 Done'),
   ]) {
@@ -312,6 +312,46 @@ void main() {
     await tester.tap(find.text('COMING BACK'));
     await _settle(tester);
     expect(find.text('Coming back · 11:30'), findsOneWidget);
+  });
+
+  testWidgets('the hydration sheet is the time spent drinking, and each '
+      'drink on video', (tester) async {
+    await _pumpDashboard(tester);
+    await tester.tap(find.text('HYDRATION').last);
+    await _settle(tester);
+
+    expect(find.text('DRINKING TIME'), findsOneWidget);
+    expect(find.text('8m 47s'), findsOneWidget);
+    expect(find.text('5 Drinking Events'), findsOneWidget);
+    // Just the clips: no litres, no tags, no notes.
+    expect(find.textContaining('L/min'), findsNothing);
+    expect(find.text('WATERER'), findsNothing);
+    // The drink the camera kept no clip of says so, under its time.
+    expect(find.text('1m 32s · No video'), findsOneWidget);
+
+    await tester.tap(find.text('14:22'));
+    await _settle(tester);
+    expect(find.text('Hydration · 14:22'), findsOneWidget);
+  });
+
+  testWidgets('the nutrition sheet is the time spent eating, and each '
+      'feed on video', (tester) async {
+    await _pumpDashboard(tester);
+    await tester.tap(find.text('NUTRITION').last);
+    await _settle(tester);
+
+    expect(find.text('EATING TIME'), findsOneWidget);
+    expect(find.text('1h 1m'), findsOneWidget);
+    expect(find.text('3 Eating Events'), findsOneWidget);
+    // Just the clips: no kilograms, names or tags.
+    expect(find.textContaining('kg'), findsNothing);
+    expect(find.text('Midday Hay'), findsNothing);
+    expect(find.text('MANGER'), findsNothing);
+    expect(find.text('18m · No video'), findsOneWidget);
+
+    await tester.tap(find.text('12:30'));
+    await _settle(tester);
+    expect(find.text('Nutrition Intake · 12:30'), findsOneWidget);
   });
 
   testWidgets('the active time card says why the goal is what it is', (

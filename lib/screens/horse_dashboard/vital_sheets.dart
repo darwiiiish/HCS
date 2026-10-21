@@ -6,7 +6,6 @@ import '../../models/horse_day.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_fonts.dart';
 import '../../theme/telemetry_text.dart';
-import '../../utils/formatters.dart';
 import '../../widgets/hcs_contact_sheet.dart';
 import '../../widgets/tint_dot.dart';
 import 'sheet_parts.dart';
@@ -25,16 +24,8 @@ void showVitalSheet(
   PlayClip? onPlayClip,
 }) {
   final sheet = switch (vital) {
-    Vital.hydration => _HydrationSheet(
-      horse: horse,
-      day: day,
-      onPlay: onPlayClip,
-    ),
-    Vital.nutrition => _NutritionSheet(
-      horse: horse,
-      day: day,
-      onPlay: onPlayClip,
-    ),
+    Vital.hydration => _HydrationSheet(day: day, onPlay: onPlayClip),
+    Vital.nutrition => _NutritionSheet(day: day, onPlay: onPlayClip),
     Vital.activity => _ActivitySheet(day: day, onPlay: onPlayClip),
     Vital.care => _CareSheet(horse: horse, day: day, onPlay: onPlayClip),
   };
@@ -46,10 +37,11 @@ VoidCallback? _watch(PlayClip? play, String? clip, String title) =>
     play == null || clip == null ? null : () => play(clip, title);
 
 class _HydrationSheet extends StatelessWidget {
-  const _HydrationSheet({required this.horse, required this.day, this.onPlay});
+  const _HydrationSheet({required this.day, this.onPlay});
 
-  final Horse horse;
   final HorseDay day;
+
+  /// Plays a drink's clip; a tile shows as playable only with one.
   final PlayClip? onPlay;
 
   @override
@@ -57,34 +49,39 @@ class _HydrationSheet extends StatelessWidget {
     final l = context.l10n;
     final water = day.hydration;
     final tint = Vital.hydration.tint;
+    final seconds = water.events.fold(0, (sum, e) => sum + e.seconds);
     return SheetFrame(
       title: l.hydrationTitle,
-      source: l.hydrationSource(horse.plate(l)),
+      description: l.hydrationDescription,
       tint: tint,
       children: [
         SummaryCard(
-          label: l.totalIntake,
-          value: l.litresTotal(water.litres.round()),
+          label: l.drinkingTime,
+          // An hour or more reads in hours and minutes, not 75m 3s.
+          value: seconds >= 3600
+              ? minutesLabel(l, seconds ~/ 60)
+              : secondsLabel(l, seconds),
           sideLabel: l.frequency,
           sideValue: l.drinkingEvents(water.events.length),
           tint: tint,
         ),
-        for (final drink in water.events)
-          ClipCard(
-            title: drink.time,
-            duration: secondsLabel(l, drink.seconds),
-            figure: l.litresSpaced(drink.litres.toStringAsFixed(1)),
-            tint: tint,
-            tags: [l.tagWaterer, drink.time],
-            note: l.drinkNote(
-              drink.seconds,
-              (drink.litres / drink.seconds * 60).toStringAsFixed(1),
-            ),
-            onWatch: _watch(
-              onPlay,
-              drink.clip,
-              '${l.hydrationTitle} · ${drink.time}',
-            ),
+        if (water.events.isEmpty)
+          _Quiet(text: l.drinksNone)
+        else
+          _TileGrid(
+            tiles: [
+              for (final drink in water.events)
+                _ClipTile(
+                  label: drink.time,
+                  detail: secondsLabel(l, drink.seconds),
+                  tint: tint,
+                  onPlay: _watch(
+                    onPlay,
+                    drink.clip,
+                    '${l.hydrationTitle} · ${drink.time}',
+                  ),
+                ),
+            ],
           ),
       ],
     );
@@ -92,10 +89,11 @@ class _HydrationSheet extends StatelessWidget {
 }
 
 class _NutritionSheet extends StatelessWidget {
-  const _NutritionSheet({required this.horse, required this.day, this.onPlay});
+  const _NutritionSheet({required this.day, this.onPlay});
 
-  final Horse horse;
   final HorseDay day;
+
+  /// Plays a feed's clip; a tile shows as playable only with one.
   final PlayClip? onPlay;
 
   @override
@@ -105,24 +103,36 @@ class _NutritionSheet extends StatelessWidget {
     final tint = Vital.nutrition.tint;
     return SheetFrame(
       title: l.nutritionTitle,
-      source: l.nutritionSource(horse.plate(l)),
+      description: l.nutritionDescription,
       tint: tint,
       children: [
         SummaryCard(
-          label: l.dailyIntake,
-          value: l.consumedPercent(percentLabel(food.consumed)),
-          sideLabel: l.rations,
-          sideValue: l.feedsComplete(food.feeds.length),
+          label: l.eatingTime,
+          value: minutesLabel(
+            l,
+            food.feeds.fold(0, (sum, feed) => sum + feed.minutes),
+          ),
+          sideLabel: l.frequency,
+          sideValue: l.eatingEvents(food.feeds.length),
           tint: tint,
         ),
-        for (final feed in food.feeds)
-          ClipCard(
-            title: feed.name,
-            duration: l.durationMinutes(feed.minutes),
-            figure: l.kilogramsValue(feed.kilograms.toStringAsFixed(1)),
-            tint: tint,
-            tags: [l.tagManger, feed.time],
-            onWatch: _watch(onPlay, feed.clip, '${feed.name} · ${feed.time}'),
+        if (food.feeds.isEmpty)
+          _Quiet(text: l.feedsNone)
+        else
+          _TileGrid(
+            tiles: [
+              for (final feed in food.feeds)
+                _ClipTile(
+                  label: feed.time,
+                  detail: minutesLabel(l, feed.minutes),
+                  tint: tint,
+                  onPlay: _watch(
+                    onPlay,
+                    feed.clip,
+                    '${l.nutritionTitle} · ${feed.time}',
+                  ),
+                ),
+            ],
           ),
       ],
     );
@@ -230,7 +240,7 @@ class _OutingCard extends StatelessWidget {
               Expanded(
                 child: _ClipTile(
                   label: l.outingLeaving,
-                  time: outing.time,
+                  detail: outing.time,
                   tint: tint,
                   onPlay: _watch(
                     onPlay,
@@ -243,7 +253,7 @@ class _OutingCard extends StatelessWidget {
               Expanded(
                 child: _ClipTile(
                   label: l.outingBack,
-                  time: outing.backTime,
+                  detail: outing.backTime,
                   tint: tint,
                   onPlay: _watch(
                     onPlay,
@@ -260,18 +270,48 @@ class _OutingCard extends StatelessWidget {
   }
 }
 
-/// A short clip to play: what it shows and when, over a play button; dimmed,
-/// saying so, when the camera kept none.
+/// Clip tiles two to a row; an odd last one keeps its half.
+class _TileGrid extends StatelessWidget {
+  const _TileGrid({required this.tiles});
+
+  final List<Widget> tiles;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        for (var i = 0; i < tiles.length; i += 2) ...[
+          if (i > 0) const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(child: tiles[i]),
+              const SizedBox(width: 10),
+              Expanded(
+                child: i + 1 < tiles.length
+                    ? tiles[i + 1]
+                    : const SizedBox.shrink(),
+              ),
+            ],
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// A short clip to play: what it shows ([label]) and a line more about it
+/// ([detail]: when, or how long), over a play button; dimmed, saying so,
+/// when the camera kept none.
 class _ClipTile extends StatelessWidget {
   const _ClipTile({
     required this.label,
-    required this.time,
+    required this.detail,
     required this.tint,
     this.onPlay,
   });
 
   final String label;
-  final String time;
+  final String detail;
   final Color tint;
   final VoidCallback? onPlay;
 
@@ -280,7 +320,7 @@ class _ClipTile extends StatelessWidget {
     final playable = onPlay != null;
     return Semantics(
       button: playable,
-      label: '$label $time',
+      label: '$label $detail',
       child: Material(
         color: AppColors.surfaceContainerLowest.withValues(alpha: 0.8),
         shape: RoundedRectangleBorder(
@@ -325,7 +365,9 @@ class _ClipTile extends StatelessWidget {
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    playable ? time : '$time · ${context.l10n.outingNoVideo}',
+                    playable
+                        ? detail
+                        : '$detail · ${context.l10n.outingNoVideo}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TelemetryText.mono(10, color: AppColors.outline),
