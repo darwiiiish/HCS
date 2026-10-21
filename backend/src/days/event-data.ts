@@ -92,15 +92,13 @@ function parseKindData(
   d: Record<string, unknown>,
 ): { data: EventData } | { error: string } {
   switch (kind) {
+    // Water and feed are measured by time (the event's start and end); a
+    // volume or weight, where the pipeline sends one, is kept but not needed.
     case EventKind.drink: {
-      const litres = positive(d.litres);
-      if (litres === null) return { error: 'drink needs litres > 0' };
-      return { data: { litres } };
+      return { data: { litres: positive(d.litres) ?? 0 } };
     }
     case EventKind.feed: {
-      const kilograms = positive(d.kilograms);
-      if (kilograms === null) return { error: 'feed needs kilograms > 0' };
-      return { data: { name: text(d.name) || 'Feed', kilograms } };
+      return { data: { name: text(d.name) || 'Feed', kilograms: positive(d.kilograms) ?? 0 } };
     }
     case EventKind.activity: {
       const place = d.place as ActivityPlace;

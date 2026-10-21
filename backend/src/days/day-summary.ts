@@ -64,13 +64,27 @@ export interface HorseDayDto {
   date: string;
   wellness: number;
   hydration: {
+    /** Litres: no longer shown; kept for older apps. */
     target: number;
+    /** A full day's drinking time, which the app measures it against. */
+    targetSeconds: number;
     events: { at: string; seconds: number; litres: number; clip: string | null }[];
   };
   nutrition: {
+    /** Share of a full day's eating time, 0-1. */
     consumed: number;
+    /** Kilograms: no longer shown; kept for older apps. */
     ration: number;
-    feeds: { name: string; at: string; minutes: number; kilograms: number; clip: string | null }[];
+    /** A full day's eating time, which the app measures it against. */
+    targetSeconds: number;
+    feeds: {
+      name: string;
+      at: string;
+      minutes: number;
+      seconds: number;
+      kilograms: number;
+      clip: string | null;
+    }[];
   };
   activity: {
     score: number;
@@ -133,6 +147,20 @@ export interface TimelineEntry {
   seconds: number | null;
   clip: string | null;
 }
+
+/**
+ * A day's drinking at its full: 5 to 6 minutes, in up to about 20 short drinks
+ * (Kentucky Equine Research; Iowa State University Extension).
+ */
+export const STANDARD_DRINKING_SECONDS = 6 * 60;
+
+/**
+ * A day's eating at its full, for a stabled horse fed meals: about 5 hours
+ * (5-6 h in Animals 2024, 14(8):1213; about 4 h on twice-daily meals). Time
+ * with the head in the feeder area drawn on the camera, so it reads true only
+ * where that area covers where the horse eats its hay.
+ */
+export const STANDARD_EATING_SECONDS = 5 * 3600;
 
 /** The day's figures, before they are laid out for the app. */
 export interface DayTotals {
@@ -220,10 +248,14 @@ export function summariseDay(
   const eaten = targets.feedKg > 0 ? clamp01(kilograms / targets.feedKg) : 0;
   const quality = weightedQuality(sessions, now);
   const activityScore = quality ?? clamp01(activeHours / (targets.activeHours || 1));
+  // Water and feed by the time spent, against a full day's standard.
+  const drinkingSeconds = sum(drinks, (e) => secondsOf(e, now));
+  const eatingSeconds = sum(feeds, (e) => secondsOf(e, now));
+  const eatingShare = share(eatingSeconds, STANDARD_EATING_SECONDS);
 
   const wellness = wellnessScore({
-    hydration: share(litres, targets.waterLitres),
-    nutrition: eaten,
+    hydration: share(drinkingSeconds, STANDARD_DRINKING_SECONDS),
+    nutrition: eatingShare,
     activity: activityScore,
     care: share(careVisits, targets.careVisits),
   });
@@ -233,6 +265,7 @@ export function summariseDay(
     wellness: round(wellness, 3),
     hydration: {
       target: targets.waterLitres,
+      targetSeconds: STANDARD_DRINKING_SECONDS,
       events: drinks.map((e) => ({
         at: e.startedAt.toISOString(),
         seconds: Math.round(secondsOf(e, now)),
@@ -241,14 +274,16 @@ export function summariseDay(
       })),
     },
     nutrition: {
-      consumed: round(eaten, 3),
+      consumed: round(eatingShare, 3),
       ration: targets.feedKg,
+      targetSeconds: STANDARD_EATING_SECONDS,
       feeds: feeds.map((e) => {
         const d = e.data as unknown as FeedData;
         return {
           name: d.name,
           at: e.startedAt.toISOString(),
           minutes: Math.round(minutesOf(e, now)),
+          seconds: Math.round(secondsOf(e, now)),
           kilograms: round(d.kilograms),
           clip: clipOf(e),
         };
@@ -309,9 +344,9 @@ export function summariseDay(
     totals: {
       litres: round(litres),
       kilograms: round(kilograms),
-      drinkingSeconds: Math.round(sum(drinks, (e) => secondsOf(e, now))),
+      drinkingSeconds: Math.round(drinkingSeconds),
       drinks: drinks.length,
-      eatingSeconds: Math.round(sum(feeds, (e) => secondsOf(e, now))),
+      eatingSeconds: Math.round(eatingSeconds),
       meals: feeds.length,
       sightings: events.filter(inDay).length,
       outMinutes: Math.round(sum(away, (e) => within(e).seconds / 60)),

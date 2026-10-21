@@ -101,7 +101,9 @@ describe('vision ingest', () => {
     expect(day.body.hydration.target).toBe(40);
     expect(day.body.hydration.events.map((e: { litres: number }) => e.litres)).toEqual([4, 6]);
     expect(day.body.hydration.events[1].seconds).toBe(120);
-    expect(day.body.nutrition).toMatchObject({ consumed: 0.25, ration: 10 });
+    // Feed by time: 15 minutes of a day's 5 hours.
+    expect(day.body.nutrition).toMatchObject({ consumed: 0.05, targetSeconds: 18000 });
+    expect(day.body.hydration.targetSeconds).toBe(360);
     // The standing spell was closed by the lie-down; the lie-down is current.
     expect(day.body.behaviour).toEqual([
       { kind: 'standing', at: todayAt(0, 10), minutes: 40, clip: null },
@@ -123,7 +125,7 @@ describe('vision ingest', () => {
       { kind: 'drink', startedAt: todayAt(0, 5), endedAt: todayAt(0, 7), data: { litres: 6 }, externalId: 'd1' },
       { kind: 'drink', startedAt: todayAt(0, 8), endedAt: todayAt(0, 9), data: { litres: 1 }, confidence: 0.2 },
       { kind: 'feed', startedAt: todayAt(0, 8), data: { name: 'Hay', kilograms: 1 } },
-      { kind: 'drink', startedAt: todayAt(0, 8), endedAt: todayAt(0, 9), data: {} },
+      { kind: 'activity', startedAt: todayAt(0, 8), endedAt: todayAt(0, 9), data: { name: 'Walk', place: 'moon' } },
     ]).expect(200);
     expect(res.body.accepted).toBe(0);
     expect(res.body.duplicates).toBe(1);

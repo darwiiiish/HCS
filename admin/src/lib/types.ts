@@ -113,8 +113,9 @@ export interface HorseEvent {
 export interface HorseDay {
   date: string;
   wellness: number;
-  hydration: { target: number; events: { at: string; seconds: number; litres: number }[] };
-  nutrition: { consumed: number; ration: number; feeds: { name: string; at: string; minutes: number; kilograms: number }[] };
+  /** Time spent drinking and eating, against a full day's standard (seconds). */
+  hydration: { targetSeconds: number; events: { at: string; seconds: number }[] };
+  nutrition: { targetSeconds: number; feeds: { name: string; at: string; minutes: number; seconds: number }[] };
   activity: { score: number; goalHours: number; sessions: { name: string; at: string; minutes: number; place: string }[] };
   care: { groom: string; scheduled: number; entries: { task: string; note: string; at: string; minutes: number }[] };
   behaviour: { kind: string; at: string; minutes: number | null }[];
@@ -138,10 +139,11 @@ export interface DailyReport {
   title: string;
   mood: string;
   wellness: number;
-  litres: number;
-  litresTarget: number;
-  kilograms: number;
-  eaten: number;
+  /** Time at the waterer and the feeder, and how many times. */
+  drinkingSeconds: number;
+  drinks: number;
+  eatingSeconds: number;
+  meals: number;
   activeHours: number;
   activeGoalHours: number;
   careVisits: number;

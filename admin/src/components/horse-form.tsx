@@ -164,28 +164,12 @@ export function HorseFormModal({
           </Field>
         </div>
 
-        <fieldset className="grid gap-4 rounded-xl border border-surface-high p-4 sm:grid-cols-5">
+        {/* Water and feed are measured by time against a standard day, so
+            the old litre and kilogram targets are no longer asked for. */}
+        <fieldset className="grid gap-4 rounded-xl border border-surface-high p-4 sm:grid-cols-3">
           <legend className="px-1 text-xs font-semibold uppercase tracking-wider text-muted">
             Daily targets
           </legend>
-          <Field label="Water (L)">
-            <Input
-              type="number"
-              step={0.5}
-              min={0}
-              value={form.dailyWaterTargetL}
-              onChange={(e) => set('dailyWaterTargetL', number(e.target.value))}
-            />
-          </Field>
-          <Field label="Feed (kg)">
-            <Input
-              type="number"
-              step={0.1}
-              min={0}
-              value={form.dailyFeedKg}
-              onChange={(e) => set('dailyFeedKg', number(e.target.value))}
-            />
-          </Field>
           <Field label="Active (h)">
             <Input
               type="number"

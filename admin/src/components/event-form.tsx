@@ -39,8 +39,6 @@ export function EventFormModal({ horseId, onClose }: { horseId: string; onClose:
     task: '',
     note: '',
     name: '',
-    litres: '',
-    kilograms: '',
     place: 'paddock',
     posture: 'standing',
   });
@@ -50,8 +48,9 @@ export function EventFormModal({ horseId, onClose }: { horseId: string; onClose:
     () => {
       const data: Record<string, unknown> = {
         care: { task: fields.task, note: fields.note },
-        drink: { litres: Number(fields.litres) },
-        feed: { name: fields.name, kilograms: Number(fields.kilograms) },
+        // Water and feed are measured by the start and end times.
+        drink: {},
+        feed: { name: fields.name },
         activity: { name: fields.name, place: fields.place },
         posture: { posture: fields.posture },
         away: {},
@@ -108,34 +107,10 @@ export function EventFormModal({ horseId, onClose }: { horseId: string; onClose:
             </Field>
           </>
         )}
-        {kind === 'drink' && (
-          <Field label="Litres">
-            <Input
-              type="number"
-              step={0.1}
-              min={0.1}
-              required
-              value={fields.litres}
-              onChange={(e) => set('litres', e.target.value)}
-            />
-          </Field>
-        )}
         {kind === 'feed' && (
-          <div className="grid grid-cols-2 gap-4">
-            <Field label="Feed">
-              <Input required value={fields.name} onChange={(e) => set('name', e.target.value)} />
-            </Field>
-            <Field label="Kilograms">
-              <Input
-                type="number"
-                step={0.1}
-                min={0.1}
-                required
-                value={fields.kilograms}
-                onChange={(e) => set('kilograms', e.target.value)}
-              />
-            </Field>
-          </div>
+          <Field label="Feed">
+            <Input required value={fields.name} onChange={(e) => set('name', e.target.value)} />
+          </Field>
         )}
         {kind === 'activity' && (
           <div className="grid grid-cols-2 gap-4">
