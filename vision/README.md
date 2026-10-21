@@ -42,7 +42,7 @@ Each camera gets its own thread:
    horse's Care vital.
 5. The head (class `head`) inside a feed/water area for `ZONE_CONFIRM`
    samples starts eating/drinking; out of it for `ZONE_GAP` (20 s) ends it.
-   A spell of `ZONE_MIN` (10 s) or more is posted as `feed` (kg) or `drink`
+   A spell of `ZONE_MIN` (30 s) or more is posted as `feed` (kg) or `drink`
    (litres): its minutes times the area's rate. The areas are read from the
    API (`GET /ingest/config`) every minute.
 6. No horse in view for `AWAY_AFTER` (120 s) means it is out of its stall;
@@ -111,7 +111,7 @@ cd vision && python -m unittest test_worker
 | `CONFIRM` | `5` | samples in a row before a change is accepted |
 | `VISIT_GAP` | `60` | seconds without a person that end a stall visit |
 | `VISIT_MIN` | `60` | shortest stall visit that counts as care |
-| `ZONE_CONFIRM` / `ZONE_GAP` / `ZONE_MIN` | `3` / `20` / `10` | eating/drinking spells |
+| `ZONE_CONFIRM` / `ZONE_GAP` / `ZONE_MIN` | `3` / `20` / `30` | eating/drinking spells |
 | `AWAY_AFTER` / `AWAY_BACK` | `120` / `10` | seconds unseen before out; seen before back |
 | `RECORD` | `1` | keep a video clip of each detection (`0`: none) |
 | `CLIP_KINDS` | `posture,feed,drink,away,care` | which detections get one |
