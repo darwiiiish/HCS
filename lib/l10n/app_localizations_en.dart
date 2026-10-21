@@ -320,6 +320,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postureLyingDown => 'Lying down';
 
   @override
+  String get timelineOut => 'Out';
+
+  @override
+  String get timelineDrinking => 'Drinking';
+
+  @override
+  String get timelineEating => 'Eating';
+
+  @override
   String get liveStanding => 'Resting upright';
 
   @override
@@ -406,7 +415,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get behaviourEmpty =>
-      'The stall camera has not seen this horse settle yet today.';
+      'The stall camera has not seen this horse yet today.';
 
   @override
   String behaviourNow(String time) {
@@ -855,7 +864,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourBehaviourBody =>
-      'When your horse stood, rested or rolled today; the lit circle is what it is doing now. More rolling than usual is worth a word with the HCS team.';
+      'What your horse has done today, from midnight: standing, lying down, rolling, out of the stall, drinking and eating. The lit circle is what it is doing now. More rolling than usual is worth a word with the HCS team.';
 
   @override
   String get tourReportsTabTitle => 'Daily reports';

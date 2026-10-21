@@ -408,7 +408,7 @@ class _HorseDashboardScreenState extends State<HorseDashboardScreen>
                   TourTarget(
                     stop: TourStop.behaviour,
                     child: BehaviourTimeline(
-                      postures: day.behaviour,
+                      entries: day.timeline,
                       onPlay: _playClip,
                     ),
                   ),

@@ -317,6 +317,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get postureLyingDown => 'مستلقٍ';
 
   @override
+  String get timelineOut => 'بالخارج';
+
+  @override
+  String get timelineDrinking => 'يشرب';
+
+  @override
+  String get timelineEating => 'يأكل';
+
+  @override
   String get liveStanding => 'يستريح واقفًا';
 
   @override
@@ -402,8 +411,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get behaviourEmpty =>
-      'لم ترَ كاميرا المربط هذا الحصان يهدأ بعد اليوم.';
+  String get behaviourEmpty => 'لم ترَ كاميرا المربط هذا الحصان بعد اليوم.';
 
   @override
   String behaviourNow(String time) {
@@ -867,7 +875,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tourBehaviourBody =>
-      'متى وقف حصانك أو استراح أو تمرّغ اليوم؛ والدائرة المضيئة هي ما يفعله الآن. وإن تمرّغ أكثر من المعتاد فالأمر يستحق كلمة مع فريق HCS.';
+      'ما فعله حصانك اليوم منذ منتصف الليل: الوقوف والاستلقاء والتمرّغ والخروج من المربط والشرب والأكل. والدائرة المضيئة هي ما يفعله الآن. وإن تمرّغ أكثر من المعتاد فالأمر يستحق كلمة مع فريق HCS.';
 
   @override
   String get tourReportsTabTitle => 'التقارير اليومية';

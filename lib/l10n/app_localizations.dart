@@ -664,6 +664,24 @@ abstract class AppLocalizations {
   /// **'Lying down'**
   String get postureLyingDown;
 
+  /// No description provided for @timelineOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Out'**
+  String get timelineOut;
+
+  /// No description provided for @timelineDrinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Drinking'**
+  String get timelineDrinking;
+
+  /// No description provided for @timelineEating.
+  ///
+  /// In en, this message translates to:
+  /// **'Eating'**
+  String get timelineEating;
+
   /// No description provided for @liveStanding.
   ///
   /// In en, this message translates to:
@@ -805,7 +823,7 @@ abstract class AppLocalizations {
   /// No description provided for @behaviourEmpty.
   ///
   /// In en, this message translates to:
-  /// **'The stall camera has not seen this horse settle yet today.'**
+  /// **'The stall camera has not seen this horse yet today.'**
   String get behaviourEmpty;
 
   /// No description provided for @behaviourNow.
@@ -1549,7 +1567,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourBehaviourBody.
   ///
   /// In en, this message translates to:
-  /// **'When your horse stood, rested or rolled today; the lit circle is what it is doing now. More rolling than usual is worth a word with the HCS team.'**
+  /// **'What your horse has done today, from midnight: standing, lying down, rolling, out of the stall, drinking and eating. The lit circle is what it is doing now. More rolling than usual is worth a word with the HCS team.'**
   String get tourBehaviourBody;
 
   /// No description provided for @tourReportsTabTitle.
