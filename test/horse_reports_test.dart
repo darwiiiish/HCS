@@ -148,11 +148,11 @@ void main() {
     final day = kFixtureHorseDay;
     final today = folio.first;
     expect(today.wellness, day.wellness);
-    expect(today.litres, closeTo(day.hydration.litres, 0.001));
-    expect(today.litresTarget, day.hydration.target);
-    expect(today.kilograms, closeTo(day.nutrition.kilograms, 0.001));
+    expect(today.drinkingSeconds, day.hydration.seconds);
+    expect(today.drinks, day.hydration.events.length);
+    expect(today.eatingSeconds, day.nutrition.seconds);
+    expect(today.meals, day.nutrition.feeds.length);
     expect(today.activeGoalHours, day.activity.goalHours);
-    expect(today.eaten, day.nutrition.consumed);
     expect(today.activeHours, closeTo(day.activity.hours, 0.001));
     expect(today.careVisits, day.care.entries.length);
     expect(today.careScheduled, day.care.scheduled);
@@ -203,9 +203,9 @@ void main() {
       findsOneWidget,
     );
     // Water and feed as the dashboard has them: time, and how many times.
-    expect(find.text('8m 47s', findRichText: true), findsOneWidget);
+    expect(find.text('5m 38s', findRichText: true), findsOneWidget);
     expect(find.text('5 drinks'), findsOneWidget);
-    expect(find.text('1h 1m', findRichText: true), findsOneWidget);
+    expect(find.text('4h 54m', findRichText: true), findsOneWidget);
     expect(find.text('3 times'), findsOneWidget);
     expect(find.textContaining(' L', findRichText: true), findsNothing);
     expect(find.textContaining('kg', findRichText: true), findsNothing);

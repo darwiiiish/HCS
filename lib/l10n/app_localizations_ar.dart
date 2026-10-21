@@ -371,17 +371,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String litresValue(String litres) {
-    return '$litres ل';
-  }
-
-  @override
-  String get unitLitres => 'ل';
-
-  @override
-  String get unitKilograms => 'كغ';
-
-  @override
   String get unitHours => 'س';
 
   @override

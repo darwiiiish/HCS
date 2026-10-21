@@ -155,7 +155,10 @@ void main() {
     expect(find.text('Resting'), findsNothing);
     expect(find.text('SCORE'), findsOneWidget);
     expect(find.text('Vitality'), findsOneWidget);
-    expect(find.text('36L'), findsOneWidget);
+    // Water and feed as time, never litres or kilograms.
+    expect(find.text('5m 38s'), findsOneWidget);
+    expect(find.text('4h 54m'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'\d\s?(L|kg)')), findsNothing);
     expect(find.text('5/5 Done'), findsOneWidget);
     expect(find.text('Behaviour Timeline'), findsOneWidget);
     expect(find.text('16:00 · Now'), findsOneWidget);
@@ -199,8 +202,11 @@ void main() {
     tester,
   ) async {
     final day = kFixtureHorseDay;
-    expect(day.hydration.litres, closeTo(36, 0.01));
+    // Time, against a day's 6 minutes of drinking and 5 hours of eating.
+    expect(day.hydration.seconds, 338);
     expect((day.hydration.progress * 100).round(), 94);
+    expect(day.nutrition.seconds, 294 * 60);
+    expect((day.nutrition.progress * 100).round(), 98);
     expect(day.activity.hours.toStringAsFixed(1), '4.2');
     expect(day.activity.hoursIn(ActivityPlace.paddock), 2.5);
     expect(day.activity.hoursIn(ActivityPlace.stall).toStringAsFixed(1), '1.7');
@@ -208,7 +214,7 @@ void main() {
     // The score is the average of the wellness card's four tiles.
     final tiles = [
       day.hydration.progress,
-      day.nutrition.consumed,
+      day.nutrition.progress,
       day.activity.score,
       day.care.progress,
     ];
@@ -219,8 +225,8 @@ void main() {
   });
 
   for (final (card, title, headline) in [
-    ('HYDRATION', 'Hydration', '8m 47s'),
-    ('NUTRITION', 'Nutrition Intake', '1h 1m'),
+    ('HYDRATION', 'Hydration', '5m 38s'),
+    ('NUTRITION', 'Nutrition Intake', '4h 54m'),
     ('ACTIVITY', 'Activity & Movement', '4.2 Hours'),
     ('DAILY CARE', 'Daily Care', '5 of 5 Done'),
   ]) {
@@ -234,7 +240,8 @@ void main() {
       await tester.tap(find.text(card).last);
       await _settle(tester);
       expect(find.text(title), findsOneWidget);
-      expect(find.text(headline), findsOneWidget);
+      // Water and feed show on the card behind the sheet too.
+      expect(find.text(headline), findsWidgets);
 
       await tester.tap(find.byIcon(Icons.close));
       await _settle(tester);
@@ -323,13 +330,14 @@ void main() {
     await _settle(tester);
 
     expect(find.text('DRINKING TIME'), findsOneWidget);
-    expect(find.text('8m 47s'), findsOneWidget);
+    // On the sheet, and on the card behind it.
+    expect(find.text('5m 38s'), findsNWidgets(2));
     expect(find.text('5 Drinking Events'), findsOneWidget);
     // Just the clips: no litres, no tags, no notes.
     expect(find.textContaining('L/min'), findsNothing);
     expect(find.text('WATERER'), findsNothing);
     // The drink the camera kept no clip of says so, under its time.
-    expect(find.text('1m 32s · No video'), findsOneWidget);
+    expect(find.text('58s · No video'), findsOneWidget);
 
     await tester.tap(find.text('14:22'));
     await _settle(tester);
@@ -343,13 +351,13 @@ void main() {
     await _settle(tester);
 
     expect(find.text('EATING TIME'), findsOneWidget);
-    expect(find.text('1h 1m'), findsOneWidget);
+    expect(find.text('4h 54m'), findsNWidgets(2));
     expect(find.text('3 Eating Events'), findsOneWidget);
     // Just the clips: no kilograms, names or tags.
     expect(find.textContaining('kg'), findsNothing);
     expect(find.text('Midday Hay'), findsNothing);
     expect(find.text('MANGER'), findsNothing);
-    expect(find.text('18m · No video'), findsOneWidget);
+    expect(find.text('2h 9m · No video'), findsOneWidget);
 
     await tester.tap(find.text('12:30'));
     await _settle(tester);

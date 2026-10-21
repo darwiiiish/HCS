@@ -127,46 +127,40 @@ enum NoticeTone {
       values.firstWhere((t) => t.name == name, orElse: () => NoticeTone.info);
 }
 
-/// Water, measured as time spent at the automatic waterer and converted to
-/// volume from its flow rate, one [DrinkEvent] per visit, newest first.
+/// Water, as time spent drinking at the automatic waterer, one [DrinkEvent]
+/// per visit, newest first, against a full day's drinking time.
 class Hydration {
-  const Hydration({required this.target, required this.events});
+  const Hydration({this.targetSeconds = 360, required this.events});
 
   factory Hydration.fromJson(Map<String, dynamic> json) => Hydration(
-    target: _double(json['target']),
+    targetSeconds: (json['targetSeconds'] as num?)?.toInt() ?? 360,
     events: [
       for (final e in json['events'] as List)
         DrinkEvent.fromJson(e as Map<String, dynamic>),
     ],
   );
 
-  /// The day's intake target, in litres.
-  final double target;
+  /// A full day's drinking: the standard 6 minutes, as the API gives it.
+  final int targetSeconds;
   final List<DrinkEvent> events;
 
-  double get litres => events.fold(0, (sum, e) => sum + e.litres);
+  /// Time spent drinking so far today.
+  int get seconds => events.fold(0, (sum, e) => sum + e.seconds);
 
-  double get progress => _share(litres, target);
+  double get progress => _share(seconds.toDouble(), targetSeconds.toDouble());
 }
 
 class DrinkEvent {
-  const DrinkEvent({
-    required this.at,
-    required this.seconds,
-    required this.litres,
-    this.clip,
-  });
+  const DrinkEvent({required this.at, required this.seconds, this.clip});
 
   factory DrinkEvent.fromJson(Map<String, dynamic> json) => DrinkEvent(
     at: _time(json['at']),
     seconds: (json['seconds'] as num).toInt(),
-    litres: _double(json['litres']),
     clip: json['clip'] as String?,
   );
 
   final DateTime at;
   final int seconds;
-  final double litres;
 
   /// The stall camera's clip of it, if it kept one.
   final String? clip;
@@ -175,23 +169,27 @@ class DrinkEvent {
   String get time => clockLabel(at);
 }
 
-/// Feeds at the manger, weighed by its scale, newest first.
+/// Feed, as time spent eating at the feeder, newest first, against a full
+/// day's eating time.
 class Nutrition {
-  const Nutrition({required this.consumed, required this.feeds});
+  const Nutrition({this.targetSeconds = 18000, required this.feeds});
 
   factory Nutrition.fromJson(Map<String, dynamic> json) => Nutrition(
-    consumed: _double(json['consumed']),
+    targetSeconds: (json['targetSeconds'] as num?)?.toInt() ?? 18000,
     feeds: [
       for (final f in json['feeds'] as List)
         FeedEvent.fromJson(f as Map<String, dynamic>),
     ],
   );
 
-  /// Share of the day's ration eaten so far, 0–1.
-  final double consumed;
+  /// A full day's eating: the standard 5 hours, as the API gives it.
+  final int targetSeconds;
   final List<FeedEvent> feeds;
 
-  double get kilograms => feeds.fold(0, (sum, f) => sum + f.kilograms);
+  /// Time spent eating so far today.
+  int get seconds => feeds.fold(0, (sum, f) => sum + f.seconds);
+
+  double get progress => _share(seconds.toDouble(), targetSeconds.toDouble());
 }
 
 class FeedEvent {
@@ -199,22 +197,24 @@ class FeedEvent {
     required this.name,
     required this.at,
     required this.minutes,
-    required this.kilograms,
+    int? seconds,
     this.clip,
-  });
+  }) : seconds = seconds ?? minutes * 60;
 
   factory FeedEvent.fromJson(Map<String, dynamic> json) => FeedEvent(
     name: json['name'] as String,
     at: _time(json['at']),
     minutes: (json['minutes'] as num).toInt(),
-    kilograms: _double(json['kilograms']),
+    seconds: (json['seconds'] as num?)?.toInt(),
     clip: json['clip'] as String?,
   );
 
   final String name;
   final DateTime at;
   final int minutes;
-  final double kilograms;
+
+  /// How long, to the second; an older API gives only [minutes].
+  final int seconds;
 
   /// The stall camera's clip of it, if it kept one.
   final String? clip;

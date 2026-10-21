@@ -2,64 +2,56 @@ import 'package:hcs_app/models/horse_day.dart';
 
 /// The day every fixture horse has had, laid out to agree with itself: the stall
 /// pacing in [activity] is the standing spell in [behaviour], nothing is
-/// logged after the horse lay down, and the drinks, feeds and care visits
-/// add up to the totals shown above them.
+/// logged after the horse lay down, and the drinks and feeds come to 94% of a
+/// day's 6 minutes of drinking (5m 38s) and 98% of its 5 hours of eating
+/// (4h 54m).
 final HorseDay kFixtureHorseDay = HorseDay(
   // The average of the four figures below, as the API reckons it.
   wellness: 0.96,
   hydration: Hydration(
-    target: 38.5,
     events: [
       DrinkEvent(
         at: _at(14, 22),
-        seconds: 105,
-        litres: 7.2,
+        seconds: 70,
         clip: 'cam-1422-water.mp4',
       ),
       DrinkEvent(
         at: _at(13, 5),
-        seconds: 120,
-        litres: 8.2,
+        seconds: 75,
         clip: 'cam-1305-water.mp4',
       ),
       DrinkEvent(
         at: _at(11, 15),
-        seconds: 130,
-        litres: 8.8,
+        seconds: 80,
         clip: 'cam-1115-water.mp4',
       ),
       DrinkEvent(
         at: _at(8, 30),
-        seconds: 80,
-        litres: 5.5,
+        seconds: 55,
         clip: 'cam-0830-water.mp4',
       ),
       // Before the camera kept clips.
-      DrinkEvent(at: _at(6, 5), seconds: 92, litres: 6.3),
+      DrinkEvent(at: _at(6, 5), seconds: 58),
     ],
   ),
   nutrition: Nutrition(
-    consumed: 0.98,
     feeds: [
       FeedEvent(
         name: 'Evening Flake',
         at: _at(15, 25),
         minutes: 15,
-        kilograms: 2.1,
         clip: 'cam-1525-feed.mp4',
       ),
       FeedEvent(
         name: 'Midday Hay',
         at: _at(12, 30),
-        minutes: 28,
-        kilograms: 4.2,
+        minutes: 150,
         clip: 'cam-1230-feed.mp4',
       ),
       FeedEvent(
         name: 'Morning Mash',
         at: _at(7, 15),
-        minutes: 18,
-        kilograms: 2.8,
+        minutes: 129,
       ),
     ],
   ),

@@ -118,9 +118,6 @@
   "durationMinutesSeconds": "{minutes} د {seconds} ث",
   "durationSeconds": "{seconds} ث",
   "hoursValue": "{hours} س",
-  "litresValue": "{litres} ل",
-  "unitLitres": "ل",
-  "unitKilograms": "كغ",
   "unitHours": "س",
 
   "sectionVitality": "الحيوية",

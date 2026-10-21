@@ -118,9 +118,6 @@
   "durationMinutesSeconds": "{minutes} ד' {seconds} שנ'",
   "durationSeconds": "{seconds} שנ'",
   "hoursValue": "{hours} ש'",
-  "litresValue": "{litres} ל'",
-  "unitLitres": "ל'",
-  "unitKilograms": "ק\"ג",
   "unitHours": "ש'",
 
   "sectionVitality": "חיוניות",
