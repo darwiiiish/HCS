@@ -93,11 +93,10 @@ export default async function BlogIndex({ params }: PageProps<"/[lang]/blog">) {
                 <Image className="blog-topic__art" src={CLUSTERS[key].art} alt="" width={960} height={720} sizes="(max-width: 760px) 80vw, 24rem" unoptimized />
                 <span className="blog-topic__name">{CLUSTERS[key].name[lang]}</span>
                 <span className="blog-topic__blurb">{CLUSTERS[key].blurb[lang]}</span>
-                {!href && <span className="blog-topic__soon">{t.soon}</span>}
               </>
             );
             return (
-              <li className="blog-topic" key={key} data-soon={!href || undefined}>
+              <li className="blog-topic" key={key}>
                 {href ? <a href={href}>{inner}</a> : <div>{inner}</div>}
               </li>
             );

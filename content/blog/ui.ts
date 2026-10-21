@@ -13,7 +13,6 @@ const en = {
     latest: "Latest articles",
     featured: "Featured",
     read: "Read the article",
-    soon: "Coming soon",
   },
   article: {
     by: "By",
@@ -55,7 +54,6 @@ const ar: typeof en = {
     latest: "أحدث المقالات",
     featured: "مقال مميز",
     read: "اقرأ المقال",
-    soon: "قريبًا",
   },
   article: {
     by: "بقلم",

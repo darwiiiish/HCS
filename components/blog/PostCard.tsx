@@ -19,7 +19,7 @@ export default function PostCard({ post, lang, featured }: PostCardProps) {
     <article className={featured ? "post-card post-card--featured" : "post-card"}>
       <a className="post-card__link" href={`/${lang}/blog/${post.slug}`}>
         <span className="post-card__plate">
-          <Image src={post.image.src} alt="" width={post.image.width} height={post.image.height} style={{ objectPosition: post.image.focus }} sizes={featured ? "(max-width: 900px) 92vw, 45vw" : "(max-width: 760px) 92vw, 30vw"} unoptimized />
+          <Image src={post.image.src} alt="" width={post.image.width} height={post.image.height} style={{ objectPosition: post.image.focus, transformOrigin: post.image.focus, "--zoom": post.image.zoom } as React.CSSProperties} sizes={featured ? "(max-width: 900px) 92vw, 45vw" : "(max-width: 760px) 92vw, 30vw"} unoptimized />
         </span>
         <span className="post-card__text">
           <span className="post-card__cluster">{featured ? `${t.featured} · ` : ""}{CLUSTERS[post.cluster].name[lang]}</span>

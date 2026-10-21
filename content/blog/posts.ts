@@ -21,8 +21,8 @@ export type Post = {
   reviewer?: Reviewer;
   /** Needs a vet's check before it goes live. */
   health: boolean;
-  /** focus: which part of the image to keep when it is cropped (CSS object-position). */
-  image: { src: string; width: number; height: number; focus?: string };
+  /** focus: which part of the image to keep when it is cropped (CSS object-position); zoom: crop in further, towards focus. */
+  image: { src: string; width: number; height: number; focus?: string; zoom?: number };
   title: Record<Lang, string>;
   description: Record<Lang, string>;
   imageAlt: Record<Lang, string>;
@@ -108,7 +108,7 @@ export const POSTS: Post[] = [
     published: "2026-10-21",
     author: "ahmed-el-agamy",
     health: false,
-    image: { src: "/assets/stall-dual-raw-poster.jpg", width: 1280, height: 714 },
+    image: { src: "/assets/stall-night.webp", width: 1672, height: 941, focus: "45% 90%", zoom: 1.35 },
     title: {
       en: "How to Choose a Stable Camera for Your Horse: Night Vision, Placement and Connection",
       ar: "كيف تختار كاميرا الإسطبل لحصانك: الرؤية الليلية والتركيب وطريقة الاتصال",
@@ -118,8 +118,8 @@ export const POSTS: Post[] = [
       ar: "ما الذي يجعل كاميرا البوكس جيدة: رؤية ليلية بالأشعة تحت الحمراء، وزاوية صحيحة، واتصال سلكي أو عبر 4G، وبث RTSP ليراقبها البرنامج نيابةً عنك.",
     },
     imageAlt: {
-      en: "A night view from a stall camera: a white horse standing in its stall.",
-      ar: "لقطة ليلية من كاميرا بوكس: حصان أبيض واقف داخل البوكس.",
+      en: "A stable stall at night, lit by a single lamp over fresh bedding.",
+      ar: "بوكس في الإسطبل ليلًا، يضيئه مصباح واحد فوق فرشة جديدة.",
     },
   },
 ];

@@ -148,7 +148,7 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/blog/[s
           </dl>
           </div>
           <figure className="article__plate">
-            <Image src={post.image.src} alt={post.imageAlt[lang]} width={post.image.width} height={post.image.height} style={{ objectPosition: post.image.focus ?? "center" }} sizes="(max-width: 900px) 80vw, 26rem" priority unoptimized />
+            <Image src={post.image.src} alt={post.imageAlt[lang]} width={post.image.width} height={post.image.height} style={{ objectPosition: post.image.focus, transformOrigin: post.image.focus, "--zoom": post.image.zoom } as React.CSSProperties} sizes="(max-width: 900px) 80vw, 26rem" priority unoptimized />
           </figure>
           </div>
         </header>
