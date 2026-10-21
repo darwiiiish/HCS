@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { DaysModule } from '../days/days.module';
 import { HorsesModule } from '../horses/horses.module';
+import { RecordingsModule } from '../recordings/recordings.module';
 import { AdminReportsController } from './admin-reports.controller';
 import { ReportsScheduler } from './reports.scheduler';
 import { ReportsService } from './reports.service';
@@ -10,7 +11,7 @@ import { ReportsService } from './reports.service';
  * and on late detections; today's is built live. Admins may reword them.
  */
 @Module({
-  imports: [DaysModule, HorsesModule],
+  imports: [DaysModule, HorsesModule, RecordingsModule],
   controllers: [AdminReportsController],
   providers: [ReportsService, ReportsScheduler],
   exports: [ReportsService],

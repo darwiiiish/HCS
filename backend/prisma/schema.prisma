@@ -224,6 +224,12 @@ model DailyReport {
   litres          Decimal  @db.Decimal(6, 2)
   litresTarget    Decimal  @map("litres_target") @db.Decimal(6, 2)
   kilograms       Decimal  @db.Decimal(6, 2)
+  /// Time at the waterer, and how many drinks: what the app shows of water.
+  drinkingSeconds Int      @default(0) @map("drinking_seconds")
+  drinks          Int      @default(0)
+  /// Time at the feeder, and how many meals: what the app shows of feed.
+  eatingSeconds   Int      @default(0) @map("eating_seconds")
+  meals           Int      @default(0)
   eaten           Decimal  @db.Decimal(4, 3)
   activeHours     Decimal  @map("active_hours") @db.Decimal(5, 2)
   activeGoalHours Decimal  @map("active_goal_hours") @db.Decimal(5, 2)

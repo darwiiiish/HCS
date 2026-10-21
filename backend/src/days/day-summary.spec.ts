@@ -66,6 +66,8 @@ describe('summariseDay', () => {
       afterTheDay,
     );
     expect(totals).toMatchObject({ litres: 40, kilograms: 10, eaten: 1, activeHours: 4, careVisits: 4, wellness: 1 });
+    // Two 2-minute drinks and a 20-minute meal.
+    expect(totals).toMatchObject({ drinkingSeconds: 240, drinks: 2, eatingSeconds: 1200, meals: 1 });
     expect(day.hydration.events[0].at).toBe('2026-05-01T14:00:00.000Z');
     expect(day.care.groom).toBe('Antoine L.');
   });
@@ -229,7 +231,20 @@ describe('summariseDay', () => {
 });
 
 describe('narrative', () => {
-  const base = { litres: 40, kilograms: 10, eaten: 1, activeHours: 4, careVisits: 4, rolls: 0, lyingMinutes: 0, wellness: 0.95 };
+  const base = {
+    litres: 40,
+    kilograms: 10,
+    drinkingSeconds: 600,
+    drinks: 5,
+    eatingSeconds: 3600,
+    meals: 3,
+    eaten: 1,
+    activeHours: 4,
+    careVisits: 4,
+    rolls: 0,
+    lyingMinutes: 0,
+    wellness: 0.95,
+  };
 
   it('flags a worrying day before praising a good one', () => {
     expect(narrate({ ...base, rolls: 3 }, targets).title).toBe('Restless & Rolling');
