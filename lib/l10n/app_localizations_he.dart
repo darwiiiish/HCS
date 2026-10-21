@@ -757,10 +757,22 @@ class AppLocalizationsHe extends AppLocalizations {
   String get narrativeOffFeedMood => 'בררן ליד האבוס';
 
   @override
-  String get narrativeHighEnergyTitle => 'דהירה ואנרגיה גבוהה';
+  String get narrativeNoCareTitle => 'ללא ביקור מטפל';
 
   @override
-  String get narrativeHighEnergyMood => 'מלא ריצה ולהוט לזוז';
+  String get narrativeNoCareMood => 'ללא ביקור של המטפל';
+
+  @override
+  String get narrativeLongOutingTitle => 'יום ארוך בחוץ';
+
+  @override
+  String get narrativeLongOutingMood => 'מחוץ לתא רוב היום';
+
+  @override
+  String get narrativeHighEnergyTitle => 'יום פעיל';
+
+  @override
+  String get narrativeHighEnergyMood => 'פעיל ובתנועה';
 
   @override
   String get narrativeDeepRestTitle => 'מנוחה עמוקה ושקט';

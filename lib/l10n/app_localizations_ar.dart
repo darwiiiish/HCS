@@ -783,10 +783,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get narrativeOffFeedMood => 'انتقائيًا عند المعلف';
 
   @override
-  String get narrativeHighEnergyTitle => 'خَبَب وطاقة عالية';
+  String get narrativeNoCareTitle => 'بلا زيارة من السائس';
 
   @override
-  String get narrativeHighEnergyMood => 'كثير الجري ومتحمّسًا للحركة';
+  String get narrativeNoCareMood => 'بلا زيارة من السائس';
+
+  @override
+  String get narrativeLongOutingTitle => 'يوم طويل في الخارج';
+
+  @override
+  String get narrativeLongOutingMood => 'خارج المربط معظم اليوم';
+
+  @override
+  String get narrativeHighEnergyTitle => 'يوم نشيط';
+
+  @override
+  String get narrativeHighEnergyMood => 'نشيطًا كثير الحركة';
 
   @override
   String get narrativeDeepRestTitle => 'راحة عميقة وهدوء';
