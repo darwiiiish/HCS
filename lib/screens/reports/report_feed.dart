@@ -111,22 +111,29 @@ class _ReportRow extends StatelessWidget {
           child: Row(
             children: [
               SizedBox(
-                width: 40,
+                // Wide enough for TODAY on one line, the same on every row so
+                // the dates stand in a column.
+                width: 50,
                 child: Column(
                   children: [
                     Text(
                       '${date.day}',
                       style: ReportsText.serif(22, height: 1.2),
                     ),
-                    Text(
-                      (isToday ? l.today : shortWeekday(date, locale))
-                          .toUpperCase(),
-                      style: ReportsText.label(
-                        10,
-                        color: isToday
-                            ? AppColors.primary
-                            : AppColors.onSurfaceVariant,
-                        weight: isToday ? FontWeight.w700 : FontWeight.w600,
+                    // One line always; a longer word shrinks to fit.
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        (isToday ? l.today : shortWeekday(date, locale))
+                            .toUpperCase(),
+                        maxLines: 1,
+                        style: ReportsText.label(
+                          10,
+                          color: isToday
+                              ? AppColors.primary
+                              : AppColors.onSurfaceVariant,
+                          weight: isToday ? FontWeight.w700 : FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],
