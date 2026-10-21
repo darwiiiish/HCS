@@ -239,6 +239,7 @@ describe('narrative', () => {
     eatingSeconds: 3600,
     meals: 3,
     sightings: 20,
+    outMinutes: 0,
     eaten: 1,
     activeHours: 4,
     careVisits: 4,
@@ -287,6 +288,26 @@ describe('narrative', () => {
     expect(key(dry, { normal: null, share: 1 })).toBe('light_on_water');
     expect(narrate({ ...base, ...dry }, targets, { normal: null, share: 1, watched: { water: false, feed: false } }).narrative).toBe('vibrant');
     expect(narrate({ ...base, ...dry }, targets, { normal: null, share: 1, watched: { water: false, feed: true } }).narrative).toBe('off_feed');
+  });
+
+  it('names a day without a groom visit before how much the horse moved', () => {
+    // Seven hours out, no visit: the visit is what the owner needs to know.
+    const sunday = { careVisits: 0, outMinutes: 420, activeHours: 7.5 };
+    expect(narrate({ ...base, ...sunday }, targets, day)).toEqual({
+      narrative: 'no_care',
+      title: 'No Groom Visit',
+      mood: 'without a groom visit',
+    });
+    // Not yet: a morning without one is no news.
+    expect(key({ careVisits: 0 }, { normal, share: 0.3 })).not.toBe('no_care');
+  });
+
+  it('calls a long spell outside what it was, and high activity calmly', () => {
+    expect(narrate({ ...base, outMinutes: 420, activeHours: 7.5 }, targets, day).title).toBe('Long Day Outside');
+    expect(narrate({ ...base, outMinutes: 30, activeHours: 6 }, targets, day)).toMatchObject({
+      title: 'Active Day',
+      mood: 'active and on the move',
+    });
   });
 
   it('says so when the cameras saw nothing, rather than blame the horse', () => {
