@@ -212,7 +212,7 @@ export class ReportsService {
 
   private async draft(horse: Horse, date: string): Promise<DailyReportDto> {
     const day = this.clock.day(date);
-    const [events, before] = await Promise.all([
+    const [events, before, cameras] = await Promise.all([
       this.days.eventsOn(horse.id, day),
       // The horse's normal, from the days filed before this one.
       this.prisma.dailyReport.findMany({
@@ -221,7 +221,17 @@ export class ReportsService {
         take: NORMAL_DAYS * 2,
         select: { drinks: true, meals: true, drinkingSeconds: true, eatingSeconds: true },
       }),
+      // What the stall's cameras can see: a waterer and a feeder drawn.
+      horse.stallId
+        ? this.prisma.camera.findMany({ where: { stallId: horse.stallId }, select: { zones: true } })
+        : Promise.resolve([]),
     ]);
-    return draftReport(day, events, targetsOf(horse), normalOf(before));
+    const kinds = new Set(
+      cameras.flatMap((c) => (c.zones as unknown as { kind: string }[] | null) ?? []).map((z) => z.kind),
+    );
+    return draftReport(day, events, targetsOf(horse), normalOf(before), {
+      water: kinds.has('water'),
+      feed: kinds.has('feed'),
+    });
   }
 }

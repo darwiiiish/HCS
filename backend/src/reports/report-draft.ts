@@ -15,6 +15,7 @@ export function draftReport(
   events: HorseEvent[],
   targets: DayTargets,
   normal: Normal | null,
+  watched: { water: boolean; feed: boolean },
   now: Date = new Date(),
 ): DailyReportDto {
   const { totals } = summariseDay(events, targets, day, now);
@@ -23,7 +24,7 @@ export function draftReport(
     1,
     Math.max(0.05, (now.getTime() - day.start.getTime()) / (day.end.getTime() - day.start.getTime())),
   );
-  const { narrative, title, mood } = narrate(totals, targets, { normal, share });
+  const { narrative, title, mood } = narrate(totals, targets, { normal, share, watched });
   return {
     id: null,
     date: day.date,

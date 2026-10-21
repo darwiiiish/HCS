@@ -71,12 +71,18 @@ export function normalOf(
  * is never headed "Vibrant & Calm" just because the horse also drank well.
  *
  * [share] is how much of the day has gone (1 for a finished day), so a day
- * still running is only expected to be that far along.
+ * still running is only expected to be that far along. [watched] says
+ * whether the stall's camera has a waterer and a feeder drawn on it: without
+ * one, it cannot see the horse drink or eat, and says nothing about it.
  */
 export function narrate(
   totals: DayTotals,
   targets: DayTargets,
-  { normal, share }: { normal: Normal | null; share: number },
+  {
+    normal,
+    share,
+    watched = { water: true, feed: true },
+  }: { normal: Normal | null; share: number; watched?: { water: boolean; feed: boolean } },
 ): Narrative {
   // Half the day gone and nothing seen at all: the camera, not the horse.
   if (totals.sightings === 0 && share >= 0.5) {
@@ -91,18 +97,20 @@ export function narrate(
   }
   // Well under its normal so far, where a minute or more was due; with no
   // normal yet, only a day without any drink or meal by midday counts.
-  const under = (actual: number, usual: number | undefined, count: number) =>
-    usual === undefined
-      ? count === 0 && share >= 0.5
-      : usual * share >= 60 && actual < 0.6 * usual * share;
-  if (under(totals.drinkingSeconds, normal?.drinkingSeconds, totals.drinks)) {
+  const under = (seen: boolean, actual: number, usual: number | undefined, count: number) =>
+    !seen
+      ? false
+      : usual === undefined
+        ? count === 0 && share >= 0.5
+        : usual * share >= 60 && actual < 0.6 * usual * share;
+  if (under(watched.water, totals.drinkingSeconds, normal?.drinkingSeconds, totals.drinks)) {
     return {
       narrative: 'light_on_water',
       title: 'Light on Water',
       mood: 'a little light on water',
     };
   }
-  if (under(totals.eatingSeconds, normal?.eatingSeconds, totals.meals)) {
+  if (under(watched.feed, totals.eatingSeconds, normal?.eatingSeconds, totals.meals)) {
     return {
       narrative: 'off_feed',
       title: 'Off the Feed',
