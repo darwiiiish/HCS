@@ -670,6 +670,12 @@ abstract class AppLocalizations {
   /// **'Out'**
   String get timelineOut;
 
+  /// No description provided for @timelineIn.
+  ///
+  /// In en, this message translates to:
+  /// **'In'**
+  String get timelineIn;
+
   /// No description provided for @timelineDrinking.
   ///
   /// In en, this message translates to:
