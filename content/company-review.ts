@@ -72,7 +72,7 @@ export const companyReview = {
     demo: { recorded: "Recorded model output", timeline: "Inspect the recorded sequence", jump: "Jump to", note: "Labels follow recorded model results as you play or seek. This is not live inference or a delivered alert.", source: "Model output is not a diagnosis or a vet-reviewed assessment." },
   },
   ar: {
-    navigation: [{ label: "ما يراه ساهر", href: "#dual-view" }, { label: "المنتج", href: "#features" }, { label: "شاهد التجربة", href: "#demo" }, { label: "القدرات", href: "#activity" }, { label: "التطبيق", href: "#app" }, { label: "الأجهزة", href: "#hardware" }, { label: "الخطط", href: "#plans" }, { label: "تواصل معنا", href: "#contact" }],
+    navigation: [{ label: "ما يراه HCS", href: "#dual-view" }, { label: "المنتج", href: "#features" }, { label: "شاهد التجربة", href: "#demo" }, { label: "القدرات", href: "#activity" }, { label: "التطبيق", href: "#app" }, { label: "الأجهزة", href: "#hardware" }, { label: "الخطط", href: "#plans" }, { label: "تواصل معنا", href: "#contact" }],
     heroAction: "تواصل معنا",
     readiness: {
       title: "صورة واضحة لما وصلنا إليه.",

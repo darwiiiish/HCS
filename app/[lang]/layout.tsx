@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Archivo, Aref_Ruqaa, Almarai, Bodoni_Moda } from "next/font/google";
 import { copy, LANGS, type Lang } from "@/content/copy";
+import { businessEmail } from "@/content/company-review";
+import { SITE_URL } from "@/content/site";
 import "../globals.css";
 import "../navigation.css";
 import "../contact-form.css";
@@ -46,19 +48,21 @@ export async function generateMetadata({
   const t = copy[(LANGS as string[]).includes(lang) ? (lang as Lang) : "en"];
   const active: Lang = (LANGS as string[]).includes(lang) ? (lang as Lang) : "en";
   return {
-    // Set NEXT_PUBLIC_SITE_URL in the deploy environment so shared links resolve absolutely.
-    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://hcs.example.com"),
-    // The browser tab reads just the brand; shared-link previews keep the full title below.
-    title: "HCS",
+    metadataBase: new URL(SITE_URL),
+    // Search results show this title; shared-link previews keep the shorter one below.
+    title: t.meta.searchTitle,
     description: t.meta.description,
     alternates: {
       canonical: `/${active}`,
-      languages: { en: "/en", ar: "/ar" },
+      // "/" sends each visitor to their browser's language, so it is the default.
+      languages: { en: "/en", ar: "/ar", "x-default": "/" },
     },
     openGraph: {
       type: "website",
       siteName: "HCS",
-      locale: active === "ar" ? "ar_EG" : "en_US",
+      // Plain Arabic, not one country's: the page is for Egypt and the Gulf alike.
+      locale: active === "ar" ? "ar_AR" : "en_US",
+      alternateLocale: active === "ar" ? "en_US" : "ar_AR",
       url: `/${active}`,
       title: t.meta.title,
       description: t.meta.description,
@@ -101,20 +105,53 @@ export default async function RootLayout({
         style={fontVars as React.CSSProperties}
       >
         {children}
-        {/* Only what is settled: the name, the two languages and the description. No
-            address, rating, founding date or price, because none of those are decided. */}
+        {/* Only what is settled: the name, the two languages, the description and the
+            email. No address, rating, founding date or price, because none of those are
+            decided. Search engines need absolute URLs here. */}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               "@context": "https://schema.org",
-              "@type": "Organization",
-              name: "HCS",
-              description: t.meta.description,
-              url: `/${active}`,
-              logo: "/assets/hcs-capital-horse-logo-v5.png",
-              image: "/assets/og-hcs.jpg",
-              }),
+              "@graph": [
+                {
+                  "@type": "Organization",
+                  "@id": `${SITE_URL}/#organization`,
+                  name: "HCS",
+                  alternateName: "Horse Care Solutions",
+                  description: t.meta.description,
+                  url: SITE_URL,
+                  logo: `${SITE_URL}/assets/hcs-capital-horse-logo-v5.png`,
+                  image: `${SITE_URL}/assets/og-hcs.jpg`,
+                  email: businessEmail,
+                  contactPoint: {
+                    "@type": "ContactPoint",
+                    contactType: "sales",
+                    email: businessEmail,
+                    availableLanguage: ["English", "Arabic"],
+                  },
+                },
+                {
+                  "@type": "WebSite",
+                  "@id": `${SITE_URL}/#website`,
+                  name: "HCS",
+                  url: SITE_URL,
+                  inLanguage: ["en", "ar"],
+                  publisher: { "@id": `${SITE_URL}/#organization` },
+                },
+                {
+                  "@type": "WebPage",
+                  "@id": `${SITE_URL}/${active}#webpage`,
+                  url: `${SITE_URL}/${active}`,
+                  name: t.meta.searchTitle,
+                  description: t.meta.description,
+                  inLanguage: active,
+                  isPartOf: { "@id": `${SITE_URL}/#website` },
+                  about: { "@id": `${SITE_URL}/#organization` },
+                  primaryImageOfPage: `${SITE_URL}/assets/og-hcs.jpg`,
+                },
+              ],
+            }),
           }}
         />
       </body>
