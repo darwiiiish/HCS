@@ -160,6 +160,7 @@ export class CamerasService {
       person: body.person ?? false,
       ...(body.horse !== undefined ? { horse: body.horse } : {}),
       ...(body.doing !== undefined ? { doing: body.doing } : {}),
+      ...(body.outSince ? { outSince: body.outSince } : {}),
       at: new Date().toISOString(),
     };
     await this.prisma.camera.update({
@@ -173,6 +174,14 @@ export class CamerasService {
       before?.doing !== status.doing
     ) {
       this.realtime.adminChanged('cameras');
+    }
+    // Gone out, or back: the owner's day counts the spell out as it runs.
+    if (before?.outSince !== status.outSince) {
+      const horse = await this.prisma.horse.findUnique({
+        where: { stallId: camera.stallId },
+        select: { id: true, ownerId: true },
+      });
+      if (horse) this.realtime.horseDayUpdated(horse.id, horse.ownerId);
     }
   }
 

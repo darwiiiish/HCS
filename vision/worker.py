@@ -711,7 +711,9 @@ class Watcher:
                 "confidence": round(self.debounce.conf, 3) if self.debounce.current and not self.away.present
                 else None,
                 "person": self.visits.present, "horse": not self.away.present,
-                "doing": self.zones.doing() if not self.away.present else None}
+                "doing": self.zones.doing() if not self.away.present else None,
+                # Out of the stall since when: the API counts the spell while it runs.
+                "outSince": utc_iso(self.away.start) if self.away.present else None}
 
     def see(self, ts: float, sight: Sight) -> list[dict]:
         events = []
