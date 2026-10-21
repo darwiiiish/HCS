@@ -9,14 +9,10 @@ class DailyReport {
     required this.title,
     required this.mood,
     required this.wellness,
-    required this.litres,
-    required this.litresTarget,
-    required this.kilograms,
     this.drinkingSeconds = 0,
     this.drinks = 0,
     this.eatingSeconds = 0,
     this.meals = 0,
-    required this.eaten,
     required this.activeHours,
     required this.activeGoalHours,
     required this.careVisits,
@@ -35,14 +31,10 @@ class DailyReport {
       mood: json['mood'] as String,
       narrative: ReportNarrative.fromApi(json['narrative'] as String?),
       wellness: _double(json['wellness']),
-      litres: _double(json['litres']),
-      litresTarget: _double(json['litresTarget']),
-      kilograms: _double(json['kilograms']),
       drinkingSeconds: (json['drinkingSeconds'] as num?)?.toInt() ?? 0,
       drinks: (json['drinks'] as num?)?.toInt() ?? 0,
       eatingSeconds: (json['eatingSeconds'] as num?)?.toInt() ?? 0,
       meals: (json['meals'] as num?)?.toInt() ?? 0,
-      eaten: _double(json['eaten']),
       activeHours: _double(json['activeHours']),
       activeGoalHours: _double(json['activeGoalHours']),
       careVisits: (json['careVisits'] as num).toInt(),
@@ -75,13 +67,6 @@ class DailyReport {
   /// The overall score, 0–1, as the dashboard's wellness ring showed it.
   final double wellness;
 
-  /// Water drunk, in litres, against the day's target.
-  final double litres;
-  final double litresTarget;
-
-  /// Feed weighed out of the manger, in kilograms.
-  final double kilograms;
-
   /// Time at the waterer, and how many drinks: what the report shows of
   /// water.
   final int drinkingSeconds;
@@ -90,9 +75,6 @@ class DailyReport {
   /// Time at the feeder, and how many meals: what the report shows of feed.
   final int eatingSeconds;
   final int meals;
-
-  /// Share of the day's ration eaten, 0–1.
-  final double eaten;
 
   /// Time on the move, paddock and stall together, against the day's goal.
   final double activeHours;
@@ -106,9 +88,6 @@ class DailyReport {
 
   /// The day's videos, earliest first.
   final List<ReportVideo> videos;
-
-  double get hydration =>
-      litresTarget > 0 ? (litres / litresTarget).clamp(0, 1).toDouble() : 0;
 }
 
 /// A clip the stall camera kept from the day.

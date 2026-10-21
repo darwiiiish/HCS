@@ -132,10 +132,6 @@
   "@durationSeconds": { "placeholders": { "seconds": { "type": "int" } } },
   "hoursValue": "{hours}h",
   "@hoursValue": { "placeholders": { "hours": { "type": "String" } } },
-  "litresValue": "{litres}L",
-  "@litresValue": { "placeholders": { "litres": { "type": "String" } } },
-  "unitLitres": "L",
-  "unitKilograms": "kg",
   "unitHours": "h",
 
   "sectionVitality": "Vitality",

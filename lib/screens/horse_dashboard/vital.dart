@@ -57,15 +57,16 @@ class VitalReading {
 Map<Vital, VitalReading> vitalReadings(HorseDay day, AppLocalizations l) {
   final hours = day.activity.hours.toStringAsFixed(1);
   return {
+    // Water and feed as time spent, against a full day's standard.
     Vital.hydration: VitalReading(
       progress: day.hydration.progress,
       ring: percentLabel(day.hydration.progress),
-      value: l.litresValue('${day.hydration.litres.round()}'),
+      value: spanLabel(l, day.hydration.seconds),
     ),
     Vital.nutrition: VitalReading(
-      progress: day.nutrition.consumed,
-      ring: percentLabel(day.nutrition.consumed),
-      value: percentLabel(day.nutrition.consumed),
+      progress: day.nutrition.progress,
+      ring: percentLabel(day.nutrition.progress),
+      value: spanLabel(l, day.nutrition.seconds),
     ),
     Vital.activity: VitalReading(
       progress: day.activity.score,

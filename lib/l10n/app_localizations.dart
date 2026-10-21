@@ -748,24 +748,6 @@ abstract class AppLocalizations {
   /// **'{hours}h'**
   String hoursValue(String hours);
 
-  /// No description provided for @litresValue.
-  ///
-  /// In en, this message translates to:
-  /// **'{litres}L'**
-  String litresValue(String litres);
-
-  /// No description provided for @unitLitres.
-  ///
-  /// In en, this message translates to:
-  /// **'L'**
-  String get unitLitres;
-
-  /// No description provided for @unitKilograms.
-  ///
-  /// In en, this message translates to:
-  /// **'kg'**
-  String get unitKilograms;
-
   /// No description provided for @unitHours.
   ///
   /// In en, this message translates to:
