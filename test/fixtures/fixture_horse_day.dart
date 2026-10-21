@@ -126,10 +126,17 @@ final HorseDay kFixtureHorseDay = HorseDay(
     Posture(kind: PostureKind.rolling, at: _at(15, 50), minutes: 8),
     Posture(kind: PostureKind.lyingDown, at: _at(16, 0)),
   ],
-  // The afternoon one thing at a time: the evening flake and the drink at
-  // 14:22 cut into the standing spell, and the horse lies down at 16:00.
+  // The day one thing at a time: out to the paddock and back in, the drink
+  // at 14:22 and the evening flake cutting into the standing spell, and the
+  // horse lying down at 16:00.
   timeline: [
-    TimelineEntry(kind: BehaviourKind.standing, at: _at(14, 10), seconds: 720),
+    TimelineEntry(kind: BehaviourKind.out, at: _at(9, 0), seconds: 9000),
+    TimelineEntry(kind: BehaviourKind.back, at: _at(11, 30), seconds: 0),
+    TimelineEntry(
+      kind: BehaviourKind.standing,
+      at: _at(11, 30),
+      seconds: 10320,
+    ),
     TimelineEntry(
       kind: BehaviourKind.drinking,
       at: _at(14, 22),

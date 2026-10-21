@@ -11,18 +11,15 @@ import '../../theme/telemetry_text.dart';
 import 'vital.dart';
 
 /// What the horse has done most recently today, left to right, the latest
-/// lit. A spell the stall camera kept a clip of plays it when tapped.
+/// lit. Only to read: the clips are in the vitality sheets.
 class BehaviourTimeline extends StatelessWidget {
-  const BehaviourTimeline({super.key, required this.entries, this.onPlay});
+  const BehaviourTimeline({super.key, required this.entries});
 
   /// How many spells fit across the panel.
   static const maxShown = 4;
 
   /// The day's timeline, oldest first; only the last [maxShown] are shown.
   final List<TimelineEntry> entries;
-
-  /// Plays a spell's clip, under a title.
-  final void Function(String clip, String title)? onPlay;
 
   @override
   Widget build(BuildContext context) {
@@ -65,11 +62,7 @@ class BehaviourTimeline extends StatelessWidget {
       children.add(
         Expanded(
           flex: 5,
-          child: _SpellNode(
-            entry: shown[i],
-            latest: i == shown.length - 1,
-            onPlay: onPlay,
-          ),
+          child: _SpellNode(entry: shown[i], latest: i == shown.length - 1),
         ),
       );
     }
@@ -105,11 +98,8 @@ class _KindIcon extends StatelessWidget {
         color: color,
       ),
       BehaviourKind.rolling => Icon(Icons.sync, size: 20, color: color),
-      BehaviourKind.out => Icon(
-        Icons.door_front_door_outlined,
-        size: 20,
-        color: color,
-      ),
+      BehaviourKind.out => Icon(Icons.logout_rounded, size: 20, color: color),
+      BehaviourKind.back => Icon(Icons.login_rounded, size: 20, color: color),
       BehaviourKind.drinking => Icon(
         Icons.water_drop_outlined,
         size: 20,
@@ -121,26 +111,23 @@ class _KindIcon extends StatelessWidget {
 }
 
 class _SpellNode extends StatelessWidget {
-  const _SpellNode({required this.entry, required this.latest, this.onPlay});
+  const _SpellNode({required this.entry, required this.latest});
 
   final TimelineEntry entry;
 
   /// The most recent spell, lit.
   final bool latest;
-  final void Function(String clip, String title)? onPlay;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final seconds = entry.seconds;
-    final when = seconds == null
+    // Back in is a moment: just when.
+    final when = entry.kind == BehaviourKind.back
+        ? entry.time
+        : seconds == null
         ? l.behaviourNow(entry.time)
         : '${entry.time} · ${seconds < 60 ? secondsLabel(l, seconds) : minutesLabel(l, (seconds / 60).round())}';
-
-    final clip = entry.clip;
-    final play = clip == null || onPlay == null
-        ? null
-        : () => onPlay!(clip, '${entry.kind.label(l)} · ${entry.time}');
 
     final iconColor = latest
         ? AppColors.onPrimary
@@ -148,61 +135,34 @@ class _SpellNode extends StatelessWidget {
         ? Vital.nutrition.tint
         : AppColors.onSurfaceVariant;
 
-    final node = Column(
+    return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: latest
-                    ? AppColors.primary
-                    : AppColors.surfaceContainerHigh.withValues(alpha: 0.8),
-                border: Border.all(
-                  color: latest
-                      ? AppColors.primaryFixed.withValues(alpha: 0.6)
-                      : AppColors.outline.withValues(alpha: 0.25),
-                ),
-                boxShadow: latest
-                    ? [
-                        BoxShadow(
-                          color: AppColors.primary.withValues(alpha: 0.35),
-                          blurRadius: 16,
-                          spreadRadius: -2,
-                        ),
-                      ]
-                    : null,
-              ),
-              child: _KindIcon(kind: entry.kind, color: iconColor),
+        Container(
+          width: 44,
+          height: 44,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: latest
+                ? AppColors.primary
+                : AppColors.surfaceContainerHigh.withValues(alpha: 0.8),
+            border: Border.all(
+              color: latest
+                  ? AppColors.primaryFixed.withValues(alpha: 0.6)
+                  : AppColors.outline.withValues(alpha: 0.25),
             ),
-            // A small play mark on the corner: there is a clip to watch.
-            if (play != null)
-              PositionedDirectional(
-                end: -3,
-                bottom: -3,
-                child: Container(
-                  width: 18,
-                  height: 18,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppColors.surfaceContainerLow,
-                    border: Border.all(
-                      color: AppColors.primary.withValues(alpha: 0.7),
+            boxShadow: latest
+                ? [
+                    BoxShadow(
+                      color: AppColors.primary.withValues(alpha: 0.35),
+                      blurRadius: 16,
+                      spreadRadius: -2,
                     ),
-                  ),
-                  child: Icon(
-                    Icons.play_arrow_rounded,
-                    size: 12,
-                    color: AppColors.primary,
-                  ),
-                ),
-              ),
-          ],
+                  ]
+                : null,
+          ),
+          child: _KindIcon(kind: entry.kind, color: iconColor),
         ),
         const SizedBox(height: 10),
         // Shrinks rather than cuts off, with four spells across a phone.
@@ -230,16 +190,6 @@ class _SpellNode extends StatelessWidget {
           ),
         ),
       ],
-    );
-    if (play == null) return node;
-    return Semantics(
-      button: true,
-      label: l.watchRecording,
-      child: InkWell(
-        onTap: play,
-        borderRadius: BorderRadius.circular(16),
-        child: node,
-      ),
     );
   }
 }

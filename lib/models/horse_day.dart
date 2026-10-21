@@ -424,6 +424,9 @@ enum BehaviourKind {
   rolling('rolling'),
   lyingDown('lying_down'),
   out('out'),
+
+  /// Back in the stall: a moment, not a spell; it always follows [out].
+  back('in'),
   drinking('drinking'),
   eating('eating');
 

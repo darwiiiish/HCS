@@ -320,6 +320,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get timelineOut => 'بالخارج';
 
   @override
+  String get timelineIn => 'بالداخل';
+
+  @override
   String get timelineDrinking => 'يشرب';
 
   @override

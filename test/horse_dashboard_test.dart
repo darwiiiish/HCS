@@ -9,6 +9,7 @@ import 'package:hcs_app/models/camera_stream.dart';
 import 'package:hcs_app/models/horse.dart';
 import 'package:hcs_app/models/horse_day.dart';
 import 'package:hcs_app/models/member.dart';
+import 'package:hcs_app/screens/horse_dashboard/behaviour_timeline.dart';
 import 'package:hcs_app/screens/horse_dashboard/vital.dart';
 import 'package:hcs_app/screens/horse_dashboard/wellness_card.dart';
 import 'package:hcs_app/screens/horse_dashboard_screen.dart';
@@ -388,6 +389,47 @@ void main() {
     expect(find.text('Drinking'), findsNothing); // earlier than the four
     expect(find.byType(HorseGlyph), findsNWidgets(2));
     expect(find.byIcon(Icons.directions_walk), findsNothing);
+    // Only to read: no videos play from it, though the eating has a clip.
+    expect(find.byIcon(Icons.play_arrow_rounded), findsNothing);
+    await tester.tap(find.text('Eating'));
+    await _settle(tester);
+    expect(find.text('Eating · 15:25'), findsNothing);
+  });
+
+  testWidgets('back in follows out on the timeline, with only its time', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: BehaviourTimeline(
+            entries: [
+              TimelineEntry(
+                kind: BehaviourKind.out,
+                at: DateTime(2026, 9, 27, 9),
+                seconds: 9000,
+              ),
+              TimelineEntry(
+                kind: BehaviourKind.back,
+                at: DateTime(2026, 9, 27, 11, 30),
+                seconds: 0,
+              ),
+              TimelineEntry(
+                kind: BehaviourKind.standing,
+                at: DateTime(2026, 9, 27, 11, 30),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Out'), findsOneWidget);
+    expect(find.text('09:00 · 2h 30m'), findsOneWidget);
+    expect(find.text('In'), findsOneWidget);
+    expect(find.text('11:30'), findsOneWidget);
+    expect(find.text('11:30 · Now'), findsOneWidget);
   });
 
   test('an older server, without a timeline, has its postures stand in', () {

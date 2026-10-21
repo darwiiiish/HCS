@@ -112,6 +112,7 @@
   "postureRolling": "Rolling",
   "postureLyingDown": "Lying down",
   "timelineOut": "Out",
+  "timelineIn": "In",
   "timelineDrinking": "Drinking",
   "timelineEating": "Eating",
   "liveStanding": "Resting upright",

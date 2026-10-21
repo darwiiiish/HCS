@@ -58,6 +58,7 @@ extension BehaviourKindLabel on BehaviourKind {
     BehaviourKind.rolling => l.postureRolling,
     BehaviourKind.lyingDown => l.postureLyingDown,
     BehaviourKind.out => l.timelineOut,
+    BehaviourKind.back => l.timelineIn,
     BehaviourKind.drinking => l.timelineDrinking,
     BehaviourKind.eating => l.timelineEating,
   };

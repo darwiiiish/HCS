@@ -318,6 +318,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get timelineOut => 'בחוץ';
 
   @override
+  String get timelineIn => 'בפנים';
+
+  @override
   String get timelineDrinking => 'שותה';
 
   @override
