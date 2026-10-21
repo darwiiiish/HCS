@@ -117,7 +117,15 @@ export interface HorseDayDto {
   vision: DayVision | null;
 }
 
-export type TimelineKind = PostureKind | 'out' | 'drinking' | 'eating';
+/** 'in' marks the horse back in its stall: always, and only, right after 'out'. */
+export type TimelineKind = PostureKind | 'out' | 'in' | 'drinking' | 'eating';
+
+/**
+ * The shortest drink or feed that counts, and the shortest spell the
+ * timeline shows: a flicker shorter than this folds into what was around it
+ * (a roll excepted, short as it may be: it is a colic warning sign).
+ */
+export const MIN_SPELL_SECONDS = 30;
 
 export interface TimelineEntry {
   kind: TimelineKind;
@@ -167,8 +175,10 @@ export function summariseDay(
     b.startedAt.getTime() - a.startedAt.getTime();
   const inDay = (e: HorseEvent) => e.startedAt >= window.start;
 
-  const drinks = of(EventKind.drink).filter(inDay).sort(newestFirst);
-  const feeds = of(EventKind.feed).filter(inDay).sort(newestFirst);
+  // A head in the waterer or feeder for less than MIN_SPELL_SECONDS is not a drink or a meal.
+  const lasts = (e: HorseEvent) => secondsOf(e, now) >= MIN_SPELL_SECONDS;
+  const drinks = of(EventKind.drink).filter(inDay).filter(lasts).sort(newestFirst);
+  const feeds = of(EventKind.feed).filter(inDay).filter(lasts).sort(newestFirst);
   const care = of(EventKind.care).filter(inDay).sort(newestFirst);
   const away = of(EventKind.away).filter(inDay).sort(newestFirst);
   // The stall camera cannot follow the horse outside, so each spell out of
@@ -355,9 +365,11 @@ function spanWithin(
 /**
  * The day cut into spells of one thing each, oldest first. At any moment the
  * horse is out of its stall if an away covers it, else drinking or eating if
- * a drink or feed does, else in the posture it was last seen in. A spell
- * keeps the clip of the event that starts it; one resumed after a drink or a
- * feed has none.
+ * a drink or feed does, else in the posture it was last seen in; nothing
+ * seen while it is out counts. Each spell out is followed by 'in', when it
+ * came back. A spell shorter than MIN_SPELL_SECONDS folds into the one
+ * before it, a roll excepted. A spell keeps the clip of the event that
+ * starts it; one resumed after a drink or a feed has none.
  */
 function timelineOf(
   postures: HorseEvent[],
@@ -367,12 +379,28 @@ function timelineOf(
 ): TimelineEntry[] {
   const running = now < window.end;
   const limit = (running ? now : window.end).getTime();
-  type Span = { kind: TimelineKind; rank: number; from: number; to: number; open: boolean; e: HorseEvent };
+  type Span = {
+    kind: TimelineKind;
+    rank: number;
+    from: number;
+    to: number;
+    open: boolean;
+    ended: boolean;
+    e: HorseEvent;
+  };
   const spans: Span[] = [];
   const add = (e: HorseEvent, kind: TimelineKind, rank: number) => {
     const { start, end } = spanWithin(e, window, now);
     if (end.getTime() > start.getTime()) {
-      spans.push({ kind, rank, from: start.getTime(), to: end.getTime(), open: !e.endedAt, e });
+      spans.push({
+        kind,
+        rank,
+        from: start.getTime(),
+        to: end.getTime(),
+        open: !e.endedAt,
+        ended: !!e.endedAt && end.getTime() === e.endedAt.getTime(),
+        e,
+      });
     }
   };
   for (const e of postures) add(e, (e.data as unknown as PostureData).posture, 0);
@@ -381,36 +409,63 @@ function timelineOf(
   for (const e of overlays.away) add(e, 'out', 2);
 
   const cuts = [...new Set(spans.flatMap((s) => [s.from, s.to]))].sort((a, b) => a - b);
-  const entries: (TimelineEntry & { to: number; open: boolean })[] = [];
+  type Entry = TimelineEntry & { to: number; open: boolean; ended: boolean };
+  const raw: Entry[] = [];
   for (let i = 0; i + 1 < cuts.length; i++) {
     const [from, to] = [cuts[i], cuts[i + 1]];
     const top = spans
       .filter((s) => s.from <= from && s.to >= to)
       .sort((a, b) => b.rank - a.rank || b.from - a.from)[0];
     if (!top) continue; // before the camera first saw the horse today
-    const last = entries.at(-1);
-    if (last && last.kind === top.kind && last.to === from) {
-      last.to = to;
-      last.open = top.open;
-      continue;
-    }
-    entries.push({
+    raw.push({
       kind: top.kind,
       at: new Date(from).toISOString(),
       seconds: 0,
       clip: from === top.e.startedAt.getTime() ? clipOf(top.e) : null,
       to,
       open: top.open,
+      ended: top.ended && to === top.to,
     });
   }
-  return entries.map(({ to, open, ...entry }, i) => ({
-    ...entry,
-    // Still going on: the last spell, reaching now, of an event not yet over.
-    seconds:
-      running && open && i === entries.length - 1 && to === limit
-        ? null
-        : Math.round((to - Date.parse(entry.at)) / 1000),
-  }));
+
+  // Joined where one thing runs on, and short flickers folded into the spell
+  // before them, unless they are a roll, or what the horse is doing now.
+  const entries: Entry[] = [];
+  raw.forEach((entry, i) => {
+    const last = entries.at(-1);
+    const from = Date.parse(entry.at);
+    const current = running && entry.open && i === raw.length - 1 && entry.to === limit;
+    const short =
+      (entry.to - from) / 1000 < MIN_SPELL_SECONDS &&
+      entry.kind !== 'rolling' &&
+      entry.kind !== 'out' &&
+      !current;
+    if (last && last.to === from && (last.kind === entry.kind || (short && last.kind !== 'out'))) {
+      last.to = entry.to;
+      last.open = entry.open;
+      last.ended = entry.ended;
+      return;
+    }
+    if (short) return;
+    entries.push({ ...entry });
+  });
+
+  const timeline: TimelineEntry[] = [];
+  entries.forEach(({ to, open, ended, ...entry }, i) => {
+    timeline.push({
+      ...entry,
+      // Still going on: the last spell, reaching now, of an event not yet over.
+      seconds:
+        running && open && i === entries.length - 1 && to === limit
+          ? null
+          : Math.round((to - Date.parse(entry.at)) / 1000),
+    });
+    // Back in: the only thing that can follow a spell out.
+    if (entry.kind === 'out' && ended) {
+      timeline.push({ kind: 'in', at: new Date(to).toISOString(), seconds: 0, clip: null });
+    }
+  });
+  return timeline;
 }
 
 /** Name of the activity session a spell out of the stall becomes. */

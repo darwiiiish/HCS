@@ -153,8 +153,60 @@ describe('summariseDay', () => {
       ['eating', '08:00', 1200, null],
       ['standing', '08:20', 2400, null],
       ['out', '09:00', 3600, 'a1.mp4'],
+      ['in', '10:00', 0, null],
       ['standing', '10:00', 7200, null],
       ['lying_down', '12:00', null, null], // still lying down: now
+    ]);
+  });
+
+  it('counts a drink or a meal only from 30 seconds, and folds flickers away', () => {
+    const at = (t: string) => new Date(`2026-05-01T${t}Z`);
+    const spell = (kind: EventKind, from: string, to: string | null, data: object) => ({
+      ...event(kind, '00:00', null, data),
+      startedAt: at(from),
+      endedAt: to ? at(to) : null,
+    });
+    const { day } = summariseDay(
+      [
+        spell(EventKind.posture, '06:00:00', '07:00:00', { posture: 'standing' }),
+        spell(EventKind.drink, '06:10:00', '06:10:20', { litres: 1 }), // 20 s: not a drink
+        spell(EventKind.feed, '06:20:00', '06:20:45', { name: 'Hay', kilograms: 0.1 }), // 45 s: a meal
+        spell(EventKind.posture, '07:00:00', '07:00:15', { posture: 'lying_down' }), // a 15 s flicker
+        spell(EventKind.posture, '07:00:15', '07:00:25', { posture: 'rolling' }), // short, but a roll
+        spell(EventKind.posture, '07:00:25', null, { posture: 'standing' }),
+      ],
+      targets,
+      window,
+      at('08:00:00'),
+    );
+    expect(day.hydration.events).toEqual([]);
+    expect(day.nutrition.feeds).toHaveLength(1);
+    expect(day.timeline.map((t) => [t.kind, t.at.slice(11, 19)])).toEqual([
+      ['standing', '06:00:00'],
+      ['eating', '06:20:00'],
+      ['standing', '06:20:45'],
+      ['rolling', '07:00:15'],
+      ['standing', '07:00:25'],
+    ]);
+  });
+
+  it('follows every spell out with "in", and sees nothing while the horse is out', () => {
+    const { day } = summariseDay(
+      [
+        event(EventKind.posture, '06:00', null, { posture: 'standing' }),
+        event(EventKind.away, '09:00', '10:00', {}),
+        // A false sighting while the stall was empty.
+        event(EventKind.drink, '09:20', '09:25', { litres: 2 }),
+      ],
+      targets,
+      window,
+      new Date('2026-05-01T11:00:00Z'),
+    );
+    expect(day.timeline.map((t) => [t.kind, t.at.slice(11, 16), t.seconds])).toEqual([
+      ['standing', '06:00', 10800],
+      ['out', '09:00', 3600],
+      ['in', '10:00', 0],
+      ['standing', '10:00', null],
     ]);
   });
 
