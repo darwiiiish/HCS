@@ -8,6 +8,7 @@ import 'package:pdf/widgets.dart' as pw;
 import '../l10n/labels.dart';
 import '../models/app_language.dart';
 import '../models/horse.dart';
+import '../data/video_links.dart';
 import '../models/horse_report.dart';
 import '../utils/formatters.dart';
 
@@ -115,34 +116,31 @@ abstract final class ReportPdf {
       );
     }
 
+    // Water and feed as the app has them: time spent, and how many times.
     final pillars = [
       (
         l.pillarHydration,
-        report.litres.round().toString(),
-        l.unitLitres,
-        percentLabel(report.hydration),
-        report.hydration >= 0.9,
+        spanLabel(l, report.drinkingSeconds),
+        '',
+        l.drinksCount(report.drinks),
       ),
       (
         l.pillarNutrition,
-        report.kilograms.toStringAsFixed(1),
-        l.unitKilograms,
-        percentLabel(report.eaten),
-        report.eaten >= 0.9,
+        spanLabel(l, report.eatingSeconds),
+        '',
+        l.mealsCount(report.meals),
       ),
       (
         l.pillarMovement,
         report.activeHours.toStringAsFixed(1),
         l.unitHours,
         report.movementIn(l),
-        false,
       ),
       (
         l.pillarCare,
         '${report.careVisits}',
         '',
         l.careVisits(report.careVisits),
-        false,
       ),
     ];
 
@@ -283,8 +281,7 @@ abstract final class ReportPdf {
           pw.Row(
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             children: [
-              for (final (i, (name, value, unit, note, good))
-                  in pillars.indexed) ...[
+              for (final (i, (name, value, unit, note)) in pillars.indexed) ...[
                 if (i > 0) pw.SizedBox(width: 10),
                 pw.Expanded(
                   child: pw.Container(
@@ -322,14 +319,7 @@ abstract final class ReportPdf {
                           ],
                         ),
                         pw.SizedBox(height: 4),
-                        line(
-                          note,
-                          style: sans(
-                            9,
-                            color: good ? _good : _gold,
-                            bold: true,
-                          ),
-                        ),
+                        line(note, style: sans(9, color: _gold, bold: true)),
                       ],
                     ),
                   ),
@@ -339,17 +329,22 @@ abstract final class ReportPdf {
           ),
           pw.SizedBox(height: 26),
 
-          // The day's highlights.
+          // The day's videos, each a link anyone can open to watch it.
           pw.Row(
             children: [
-              line(l.dayHighlights, style: label(8.5, color: _soft)),
+              line(l.reportVideos, style: label(8.5, color: _soft)),
               pw.Spacer(),
-              line(l.momentsCount(report.moments.length), style: label(8)),
+              line(l.videosCount(report.videos.length), style: label(8)),
             ],
           ),
           pw.SizedBox(height: 8),
           pw.Divider(color: _rule, thickness: 0.6, height: 1),
-          for (final moment in report.moments)
+          if (report.videos.isEmpty)
+            pw.Padding(
+              padding: const pw.EdgeInsets.symmetric(vertical: 10),
+              child: line(l.videosNone, style: sans(10, color: _muted)),
+            ),
+          for (final video in report.videos)
             pw.Container(
               padding: const pw.EdgeInsets.symmetric(vertical: 10),
               decoration: const pw.BoxDecoration(
@@ -358,25 +353,36 @@ abstract final class ReportPdf {
                 ),
               ),
               child: pw.Row(
-                crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
                   pw.SizedBox(
                     width: 48,
                     child: line(
-                      moment.time,
+                      video.time,
                       style: label(9.5, color: _gold),
                       textDirection: pw.TextDirection.ltr,
                     ),
                   ),
                   pw.SizedBox(width: 12),
                   pw.Expanded(
-                    child: pw.Column(
-                      crossAxisAlignment: pw.CrossAxisAlignment.start,
+                    child: pw.Row(
                       children: [
-                        line(moment.title, style: sans(12, bold: true)),
-                        pw.SizedBox(height: 2),
-                        line(moment.place, style: sans(9, color: _muted)),
+                        line(video.kind.label(l), style: sans(12, bold: true)),
+                        if (video.seconds != null) ...[
+                          pw.SizedBox(width: 8),
+                          line(
+                            spanLabel(l, video.seconds!),
+                            style: sans(9, color: _muted),
+                            textDirection: pw.TextDirection.ltr,
+                          ),
+                        ],
                       ],
+                    ),
+                  ),
+                  pw.UrlLink(
+                    destination: videoLink(video).toString(),
+                    child: line(
+                      l.watchVideo,
+                      style: sans(9.5, color: _gold, bold: true),
                     ),
                   ),
                 ],
@@ -422,7 +428,6 @@ const _ink = PdfColor.fromInt(0xFF201A15);
 const _soft = PdfColor.fromInt(0xFF51463B);
 const _muted = PdfColor.fromInt(0xFF766A5E);
 const _gold = PdfColor.fromInt(0xFF8D6937);
-const _good = PdfColor.fromInt(0xFF46703A);
 const _rule = PdfColor.fromInt(0xFFE2D7CB);
 const _panel = PdfColor.fromInt(0xFFF7F1EA);
 

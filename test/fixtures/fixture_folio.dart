@@ -30,7 +30,10 @@ class _Day {
     required this.eaten,
     required this.activeHours,
     this.careVisits = 5,
+    this.drinkingSeconds = 540,
+    this.eatingSeconds = 3600,
     required this.moments,
+    this.videos = const [],
   });
 
   final String title;
@@ -41,7 +44,10 @@ class _Day {
   final double eaten;
   final double activeHours;
   final int careVisits;
+  final int drinkingSeconds;
+  final int eatingSeconds;
   final List<_Moment> moments;
+  final List<_Video> videos;
 
   DailyReport on(DateTime date) => DailyReport(
     date: date,
@@ -51,12 +57,35 @@ class _Day {
     litres: litres,
     litresTarget: 38.5,
     kilograms: kilograms,
+    drinkingSeconds: drinkingSeconds,
+    drinks: 5,
+    eatingSeconds: eatingSeconds,
+    meals: 3,
     eaten: eaten,
     activeHours: activeHours,
     activeGoalHours: 4,
     careVisits: careVisits,
     careScheduled: 5,
     moments: [for (final m in moments) m.on(date)],
+    videos: [for (final v in videos) v.on(date)],
+  );
+}
+
+/// A video of the fixture folio before it is given a date.
+class _Video {
+  const _Video(this.kind, this.hour, this.minute, this.seconds, this.file);
+
+  final ReportVideoKind kind;
+  final int hour;
+  final int minute;
+  final int? seconds;
+  final String file;
+
+  ReportVideo on(DateTime date) => ReportVideo(
+    kind: kind,
+    at: DateTime(date.year, date.month, date.day, hour, minute),
+    seconds: seconds,
+    url: '/recordings/$file?exp=1&sig=s',
   );
 }
 
@@ -76,10 +105,9 @@ class _Moment {
   );
 }
 
-/// Newest first. The first day is [kFixtureHorseDay]: 36 litres from its five
-/// drinks against a 38.5 litre target, 9.1 kg from its three feeds and 98%
-/// of the ration, 250 minutes on the move and five care visits, with its
-/// moments at the times of the paddock spell and the midday hay.
+/// Newest first. The first day is [kFixtureHorseDay]: 8m 47s at the waterer
+/// over its five drinks, 1h 1m at the feeder over its three meals, 250
+/// minutes on the move and five care visits, with the videos its camera kept.
 const List<_Day> _kFortnight = [
   _Day(
     title: 'Vibrant & Calm',
@@ -89,9 +117,19 @@ const List<_Day> _kFortnight = [
     kilograms: 9.1,
     eaten: 0.98,
     activeHours: 250 / 60,
+    drinkingSeconds: 527,
+    eatingSeconds: 3660,
     moments: [
       _Moment(9, 0, 'Meadow Paddock', 'Morning Paddock Turnout'),
       _Moment(12, 30, 'Smart Stable', 'Midday Nutrition & Rest'),
+    ],
+    videos: [
+      _Video(ReportVideoKind.drinking, 8, 30, 80, 'cam-0830-water.mp4'),
+      _Video(ReportVideoKind.out, 9, 0, 9000, 'cam-9-away.mp4'),
+      _Video(ReportVideoKind.back, 11, 30, null, 'cam-9-away-returnClip.mp4'),
+      _Video(ReportVideoKind.eating, 12, 30, 1680, 'cam-1230-feed.mp4'),
+      _Video(ReportVideoKind.care, 13, 30, 1320, 'cam-1330-care.mp4'),
+      _Video(ReportVideoKind.drinking, 14, 22, 105, 'cam-1422-water.mp4'),
     ],
   ),
   _Day(

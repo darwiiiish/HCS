@@ -8,7 +8,7 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_fonts.dart';
 import '../../utils/formatters.dart';
 import 'daily_report_text.dart';
-import 'moment_card.dart';
+import 'video_row.dart';
 import 'vitality_ring.dart';
 
 class ReportBody extends StatelessWidget {
@@ -82,19 +82,17 @@ class ReportBody extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // Water and feed as the dashboard has them: time spent, and
+                // how many times.
                 _Pillar(
                   label: l.pillarHydration,
-                  value: report.litres.round().toString(),
-                  unit: l.unitLitres,
-                  note: percentLabel(report.hydration),
-                  noteColor: report.hydration >= 0.9 ? goodTint : null,
+                  value: spanLabel(l, report.drinkingSeconds),
+                  note: l.drinksCount(report.drinks),
                 ),
                 _Pillar(
                   label: l.pillarNutrition,
-                  value: report.kilograms.toStringAsFixed(1),
-                  unit: l.unitKilograms,
-                  note: percentLabel(report.eaten),
-                  noteColor: report.eaten >= 0.9 ? goodTint : null,
+                  value: spanLabel(l, report.eatingSeconds),
+                  note: l.mealsCount(report.meals),
                 ),
                 _Pillar(
                   label: l.pillarMovement,
@@ -118,7 +116,7 @@ class ReportBody extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                l.dayHighlights,
+                l.reportVideos,
                 style: DailyReportText.label(
                   11,
                   color: AppColors.onSurfaceVariant.withValues(alpha: 0.8),
@@ -127,7 +125,7 @@ class ReportBody extends StatelessWidget {
               ),
             ),
             Text(
-              l.momentsCount(report.moments.length),
+              l.videosCount(report.videos.length),
               style: DailyReportText.mono(
                 10,
                 color: AppColors.onSurfaceVariant.withValues(alpha: 0.6),
@@ -136,21 +134,26 @@ class ReportBody extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
-        for (final (i, moment) in report.moments.indexed) ...[
-          if (i > 0) const SizedBox(height: 16),
-          _firstMoment(
-            i,
-            MomentCard(moment: moment),
+        if (report.videos.isEmpty)
+          Text(
+            l.videosNone,
+            style: DailyReportText.mono(
+              11,
+              color: AppColors.onSurfaceVariant.withValues(alpha: 0.7),
+            ),
           ),
+        for (final (i, video) in report.videos.indexed) ...[
+          if (i > 0) const SizedBox(height: 10),
+          _firstVideo(i, VideoRow(video: video)),
         ],
       ],
     );
   }
 }
 
-/// The day's first highlight, [card] at index 0, marked out for the tour.
-Widget _firstMoment(int index, Widget card) =>
-    index == 0 ? TourTarget(stop: TourStop.reportMoments, child: card) : card;
+/// The day's first video, [row] at index 0, marked out for the tour.
+Widget _firstVideo(int index, Widget row) =>
+    index == 0 ? TourTarget(stop: TourStop.reportMoments, child: row) : row;
 
 /// The horse's name and breed, and its stall.
 class _Identity extends StatelessWidget {
@@ -239,16 +242,12 @@ class _Pillar extends StatelessWidget {
     required this.value,
     this.unit,
     required this.note,
-    this.noteColor,
   });
 
   final String label;
   final String value;
   final String? unit;
   final String note;
-
-  /// Defaults to the gold of a figure with no mark to meet.
-  final Color? noteColor;
 
   @override
   Widget build(BuildContext context) {
@@ -295,7 +294,7 @@ class _Pillar extends StatelessWidget {
               maxLines: 1,
               style: DailyReportText.mono(
                 10,
-                color: noteColor ?? AppColors.primary.withValues(alpha: 0.8),
+                color: AppColors.primary.withValues(alpha: 0.8),
                 spacing: 0.4,
               ),
             ),

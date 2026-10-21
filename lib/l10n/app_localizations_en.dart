@@ -680,23 +680,61 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get dayHighlights => 'DAY HIGHLIGHTS';
-
-  @override
-  String momentsCount(int count) {
+  String drinksCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count MOMENTS',
-      one: '1 MOMENT',
+      other: '$count drinks',
+      one: '1 drink',
     );
     return '$_temp0';
   }
 
   @override
-  String momentSemantics(String title, String time, String place) {
-    return '$title, $time at $place. Sample image, not footage';
+  String mealsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count meals',
+      one: '1 meal',
+    );
+    return '$_temp0';
   }
+
+  @override
+  String get reportVideos => 'VIDEOS';
+
+  @override
+  String videosCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count VIDEOS',
+      one: '1 VIDEO',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get videosNone => 'No videos kept for this day.';
+
+  @override
+  String get videoCare => 'Groom visit';
+
+  @override
+  String get videoOut => 'Left the stall';
+
+  @override
+  String get videoIn => 'Back in the stall';
+
+  @override
+  String get copyLink => 'Copy link';
+
+  @override
+  String get linkCopied => 'Link copied';
+
+  @override
+  String get watchVideo => 'Watch video';
 
   @override
   String get narrativeRestlessTitle => 'Restless & Rolling';
@@ -947,11 +985,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'How much your horse drank and ate, how long it moved and how many care visits it had, each with how the day went against its goal.';
 
   @override
-  String get tourReportMomentsTitle => 'Day highlights';
+  String get tourReportMomentsTitle => 'Videos';
 
   @override
   String get tourReportMomentsBody =>
-      'The moments the stall camera picked out from the day, each with the time and the place. Scroll down to see them all.';
+      'Every drink, meal, groom visit and outing the camera recorded that day. Tap one to watch it; each has a link anyone can open to see just that video.';
 
   @override
   String get tourReportBackTitle => 'Back to the reports';

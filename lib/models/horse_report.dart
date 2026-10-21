@@ -12,12 +12,17 @@ class DailyReport {
     required this.litres,
     required this.litresTarget,
     required this.kilograms,
+    this.drinkingSeconds = 0,
+    this.drinks = 0,
+    this.eatingSeconds = 0,
+    this.meals = 0,
     required this.eaten,
     required this.activeHours,
     required this.activeGoalHours,
     required this.careVisits,
     required this.careScheduled,
     required this.moments,
+    this.videos = const [],
     this.narrative,
   });
 
@@ -33,6 +38,10 @@ class DailyReport {
       litres: _double(json['litres']),
       litresTarget: _double(json['litresTarget']),
       kilograms: _double(json['kilograms']),
+      drinkingSeconds: (json['drinkingSeconds'] as num?)?.toInt() ?? 0,
+      drinks: (json['drinks'] as num?)?.toInt() ?? 0,
+      eatingSeconds: (json['eatingSeconds'] as num?)?.toInt() ?? 0,
+      meals: (json['meals'] as num?)?.toInt() ?? 0,
       eaten: _double(json['eaten']),
       activeHours: _double(json['activeHours']),
       activeGoalHours: _double(json['activeGoalHours']),
@@ -41,6 +50,10 @@ class DailyReport {
       moments: [
         for (final m in json['moments'] as List)
           ReportMoment.fromJson(m as Map<String, dynamic>),
+      ],
+      videos: [
+        for (final v in json['videos'] as List? ?? const [])
+          ReportVideo.fromJson(v as Map<String, dynamic>),
       ],
     );
   }
@@ -69,6 +82,15 @@ class DailyReport {
   /// Feed weighed out of the manger, in kilograms.
   final double kilograms;
 
+  /// Time at the waterer, and how many drinks: what the report shows of
+  /// water.
+  final int drinkingSeconds;
+  final int drinks;
+
+  /// Time at the feeder, and how many meals: what the report shows of feed.
+  final int eatingSeconds;
+  final int meals;
+
   /// Share of the day's ration eaten, 0–1.
   final double eaten;
 
@@ -81,6 +103,9 @@ class DailyReport {
 
   /// The day's highlights from the stall camera, earliest first.
   final List<ReportMoment> moments;
+
+  /// The day's videos, earliest first.
+  final List<ReportVideo> videos;
 
   double get hydration =>
       litresTarget > 0 ? (litres / litresTarget).clamp(0, 1).toDouble() : 0;
@@ -105,6 +130,53 @@ class ReportMoment {
   final String title;
 
   /// When, on the phone's clock: `09:00`.
+  String get time => clockLabel(at);
+}
+
+/// What a report's video shows.
+enum ReportVideoKind {
+  drinking('drinking'),
+  eating('eating'),
+  care('care'),
+  out('out'),
+  back('in');
+
+  const ReportVideoKind(this.apiName);
+
+  /// How the API spells it.
+  final String apiName;
+
+  static ReportVideoKind fromApi(String? name) => values.firstWhere(
+    (kind) => kind.apiName == name,
+    orElse: () => ReportVideoKind.care,
+  );
+}
+
+/// A clip of the day, with a link anyone can open to watch just it.
+class ReportVideo {
+  const ReportVideo({
+    required this.kind,
+    required this.at,
+    this.seconds,
+    required this.url,
+  });
+
+  factory ReportVideo.fromJson(Map<String, dynamic> json) => ReportVideo(
+    kind: ReportVideoKind.fromApi(json['kind'] as String?),
+    at: DateTime.parse(json['at'] as String).toLocal(),
+    seconds: (json['seconds'] as num?)?.toInt(),
+    url: json['url'] as String,
+  );
+
+  final ReportVideoKind kind;
+  final DateTime at;
+
+  /// How long it lasted; null for a moment (back in).
+  final int? seconds;
+
+  /// As the API gives it: relative to the API, for the caller to resolve.
+  final String url;
+
   String get time => clockLabel(at);
 }
 
