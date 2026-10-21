@@ -10,6 +10,8 @@ type PlanLedgerProps = {
 // Plans still marked "planned" are shown blacked out. Their real wording never leaves the server:
 // this component renders on the server only, and it swaps every word for nonsense of the same
 // length, so the blurred shape stays true while the page source and inspector reveal nothing.
+// The nonsense is drawn by CSS from a data attribute rather than written as text, so search
+// engines don't index it as the page's words (and the blacked-out name isn't a heading).
 const LATIN = "abcdefghijklmnopqrstuvwxyz";
 const ARABIC = "ابتثجحخدذرزسشصضطظعغفقكلمنهوي";
 
@@ -49,7 +51,8 @@ export default function PlanLedger({ plans }: PlanLedgerProps) {
         {plans.items.map((item, index) => {
           const soon = item.status === "planned";
           const random = seeded(index + 1);
-          const show = (text: string) => (soon ? scramble(text, random) : text);
+          const show = (text: string) => (soon ? <span data-redacted={scramble(text, random)} /> : text);
+          const Title = soon ? "div" : "h3";
           const hidden = soon || undefined;
           return (
             <article
@@ -73,22 +76,21 @@ export default function PlanLedger({ plans }: PlanLedgerProps) {
                   unoptimized
                 />
               </div>
-              <h3 id={`plan-${index}`} aria-hidden={hidden}>
+              <Title className="plans__title" id={`plan-${index}`} aria-hidden={hidden}>
                 <span className="plans__house">HCS</span>
                 <span className="plans__name">{show(item.name.replace(/^HCS\s+/, ""))}</span>
-              </h3>
+              </Title>
               {soon && <p className="plans__status" aria-hidden="true">{show(plans.statusLabels[item.status])}</p>}
               <p className="plans__body" aria-hidden={hidden}>{show(item.body)}</p>
               <ul className="plans__includes" aria-hidden={hidden}>
                 {item.includes.map((line, lineIndex) => {
                   // "Hydration: drinking times" — the part before the colon is the line's title.
-                  const text = show(line);
-                  const colon = text.indexOf(":");
+                  const colon = line.indexOf(":");
                   return (
                     <li key={lineIndex}>
                       {colon > 0
-                        ? <><span className="plans__include-title">{text.slice(0, colon + 1)}</span>{text.slice(colon + 1)}</>
-                        : text}
+                        ? <><span className="plans__include-title">{show(line.slice(0, colon + 1))}</span>{show(line.slice(colon + 1))}</>
+                        : show(line)}
                     </li>
                   );
                 })}

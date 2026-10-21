@@ -112,7 +112,9 @@ come from its entry in `content/blog/posts.ts`; the Markdown is only the body.
 4. **Health articles (`health: true`) need a vet's review before they go live.** Add the vet as
    `reviewer` (name and credentials in both languages); the page then shows "Reviewed by" and sends it
    as `reviewedBy` to search engines.
-5. Set `status: "published"`, commit, and deploy. The article joins the sitemap on its own.
+5. If the picture is WebP, add a 1200×630 JPEG of it as `public/assets/share/<same name>.jpg` for link
+   previews (some apps don't show WebP); the article uses it on its own when it exists.
+6. Set `status: "published"`, commit, and deploy. The article joins the sitemap on its own.
 
 Write for people, not for search: something an owner would keep or share, with sources for every
 health fact. Google rewards a few useful articles over many thin ones.

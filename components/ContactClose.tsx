@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { copy, Lang } from "@/content/copy";
+import { postsFor } from "@/lib/blog";
 import ContactDialog from "./ContactDialog";
 
 type Contact = (typeof copy)[Lang]["contact"];
@@ -69,6 +70,15 @@ export default function ContactClose({ contact, footer, navLabel, sections, lang
                 </ul>
               </div>
             ))}
+            {/* Links straight to each article, so the home page passes search engines on to them. */}
+            <div className="contact__footer-column contact__footer-column--guides">
+              <p className="contact__footer-heading">{footer.guides}</p>
+              <ul>
+                {postsFor(lang).map((post) => (
+                  <li key={post.slug}><a href={`/${lang}/blog/${post.slug}`}>{post.title[lang].split(":")[0]}</a></li>
+                ))}
+              </ul>
+            </div>
             <div className="contact__footer-column">
               <p className="contact__footer-heading">{footer.contact}</p>
               <ul>

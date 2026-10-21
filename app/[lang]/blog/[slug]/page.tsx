@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
@@ -33,11 +35,20 @@ function languageLinks(slug: string) {
   return links;
 }
 
+/** Link previews use a 1200×630 JPEG from public/assets/share/ when there is one: some apps don't show WebP. */
+function shareImage(post: { image: { src: string; width: number; height: number } }) {
+  const jpg = `/assets/share/${path.basename(post.image.src).replace(/\.\w+$/, ".jpg")}`;
+  return fs.existsSync(path.join(process.cwd(), "public", jpg))
+    ? { url: jpg, width: 1200, height: 630 }
+    : { url: post.image.src, width: post.image.width, height: post.image.height };
+}
+
 export async function generateMetadata({ params }: PageProps<"/[lang]/blog/[slug]">): Promise<Metadata> {
   const found = await load(params);
   if (!found) return {};
   const { lang, post } = found;
   const author = AUTHORS[post.author];
+  const share = shareImage(post);
   return {
     title: `${post.title[lang]} | HCS`,
     description: post.description[lang],
@@ -54,9 +65,9 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/blog/[slug
       modifiedTime: post.updated ?? post.published,
       authors: [`${SITE_URL}/${lang}/blog/authors/${author.id}`],
       section: CLUSTERS[post.cluster].name[lang],
-      images: [{ url: post.image.src, width: post.image.width, height: post.image.height, alt: post.imageAlt[lang] }],
+      images: [{ ...share, alt: post.imageAlt[lang] }],
     },
-    twitter: { card: "summary_large_image", title: post.title[lang], description: post.description[lang], images: [post.image.src] },
+    twitter: { card: "summary_large_image", title: post.title[lang], description: post.description[lang], images: [share.url] },
   };
 }
 

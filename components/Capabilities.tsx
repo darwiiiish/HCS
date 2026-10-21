@@ -109,20 +109,25 @@ export default function Capabilities({ capabilities }: { capabilities: Capabilit
           onPointerLeave={() => { interactionRef.current.hovered = false; }}
           onFocusCapture={() => { interactionRef.current.focused = true; }}
           onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) interactionRef.current.focused = false; }}>
-          {[...capabilities.items, ...capabilities.items].map((item, index) => (
-            <li className="capabilities__item" key={`${item.key}-${index}`} aria-hidden={index >= count ? true : undefined}>
-              <article>
-                <div className="capabilities__visual">
-                  <Image src={`/assets/capability-${item.key}-charcoal-v4.webp`} alt={item.alt} width={960} height={720} sizes="(max-width: 600px) 80vw, (max-width: 1000px) 45vw, 23vw" />
-                </div>
-                <div className="capabilities__copy">
-                  <span className="capabilities__status" data-current={item.current}>{item.status}</span>
-                  <h3>{item.title}</h3>
-                  <p>{item.body}</p>
-                </div>
-              </article>
-            </li>
-          ))}
+          {[...capabilities.items, ...capabilities.items].map((item, index) => {
+            // The second copy only fills the loop: no headings or image text, so search engines see each card once.
+            const clone = index >= count;
+            const Title = clone ? "p" : "h3";
+            return (
+              <li className="capabilities__item" key={`${item.key}-${index}`} aria-hidden={clone || undefined}>
+                <article>
+                  <div className="capabilities__visual">
+                    <Image src={`/assets/capability-${item.key}-charcoal-v4.webp`} alt={clone ? "" : item.alt} width={960} height={720} sizes="(max-width: 600px) 80vw, (max-width: 1000px) 45vw, 23vw" />
+                  </div>
+                  <div className="capabilities__copy">
+                    <span className="capabilities__status" data-current={item.current}>{item.status}</span>
+                    <Title className="capabilities__title">{item.title}</Title>
+                    <p>{item.body}</p>
+                  </div>
+                </article>
+              </li>
+            );
+          })}
         </ul>
       </div>
     </section>

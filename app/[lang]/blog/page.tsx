@@ -33,6 +33,8 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/blog">): P
       locale: lang === "ar" ? "ar_AR" : "en_US",
       images: [{ url: "/assets/og-hcs.jpg", width: 1200, height: 630 }],
     },
+    // Without this, link previews on X fall back to the home page's title and description.
+    twitter: { card: "summary_large_image", title: t.metaTitle, description: t.metaDescription, images: ["/assets/og-hcs.jpg"] },
   };
 }
 

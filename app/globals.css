@@ -278,7 +278,8 @@ html[data-intro="loading"] .hero-cue { visibility: hidden; }
 .plans__image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--focus, center); filter: saturate(0.82) contrast(1.02) brightness(0.9); transition: scale 1400ms cubic-bezier(0.16, 1, 0.3, 1), filter 800ms ease-out; }
 .plans__item:hover .plans__image { scale: 1.045; filter: saturate(0.92) contrast(1.04) brightness(0.98); }
 
-.plans__item h3 { display: grid; justify-items: center; gap: 0.35rem; margin: 1.8rem 0 0; font-weight: 400; }
+.plans__item .plans__title { display: grid; justify-items: center; gap: 0.35rem; margin: 1.8rem 0 0; font-weight: 400; }
+.plans__item [data-redacted]::before { content: attr(data-redacted); }
 .plans__house { color: color-mix(in srgb, var(--parchment) 55%, transparent); font-size: 0.66rem; font-weight: 600; letter-spacing: 0.42em; padding-inline-start: 0.42em; }
 .plans__name { font-family: var(--font-display), serif; font-size: clamp(2.3rem, 3.4vw, 3.3rem); font-style: italic; line-height: 1; letter-spacing: -0.02em; }
 .plans__status { display: flex; gap: 0.8rem; align-items: center; margin: 1.1rem 0 0; color: var(--honey); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.24em; text-transform: uppercase; }
@@ -309,7 +310,7 @@ html[data-intro="loading"] .hero-cue { visibility: hidden; }
   .plans__item { padding: clamp(0.9rem, 2.2vh, 1.8rem) clamp(1rem, 1.8vw, 1.8rem) clamp(1rem, 2.4vh, 2rem); }
   .plans__numeral { margin-bottom: clamp(0.4rem, 1.2vh, 0.9rem); font-size: 0.95rem; }
   .plans__plate { width: min(100%, 22rem, 28vh); }
-  .plans__item h3 { gap: 0.2rem; margin-top: clamp(0.7rem, 1.8vh, 1.3rem); }
+  .plans__item .plans__title { gap: 0.2rem; margin-top: clamp(0.7rem, 1.8vh, 1.3rem); }
   .plans__name { font-size: clamp(1.7rem, 3.6vh, 2.7rem); }
   .plans__status { margin-top: clamp(0.4rem, 1vh, 0.8rem); }
   .plans__body { margin-top: clamp(0.5rem, 1.3vh, 1rem); font-size: clamp(1.15rem, 2.5vh, 1.45rem); line-height: 1.4; }
@@ -344,8 +345,9 @@ html[data-intro="loading"] .hero-cue { visibility: hidden; }
 .contact__footer-main { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 2fr); gap: 3rem clamp(3rem, 8vw, 8rem); padding-block-end: clamp(2.5rem, 5vw, 3.5rem); }
 .contact__footer-brand p { max-width: 21rem; margin: 1.4rem 0 0; color: color-mix(in srgb, var(--parchment) 58%, transparent); font-size: 0.9rem; line-height: 1.7; }
 .contact__logo { display: block; width: 7.5rem; height: auto; }
-.contact__footer-nav { display: grid; grid-template-columns: repeat(3, minmax(0, auto)); justify-content: space-between; gap: 2.5rem 3rem; }
+.contact__footer-nav { display: grid; grid-template-columns: repeat(4, minmax(0, auto)); justify-content: space-between; gap: 2.5rem 3rem; }
 .contact__footer-heading { margin: 0 0 1.25rem; color: var(--honey); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; }
+.contact__footer-column--guides { max-width: 15rem; }
 .contact__footer-column ul { display: grid; gap: 0.85rem; margin: 0; padding: 0; list-style: none; }
 .contact__footer-column a { color: color-mix(in srgb, var(--parchment) 78%, transparent); font-size: 0.9rem; line-height: 1.4; text-decoration: none; text-underline-offset: 0.25em; transition: color 200ms ease-out; }
 .contact__footer-column a:hover, .contact__footer-column a:focus-visible { color: var(--sand); text-decoration: underline; }
@@ -358,7 +360,7 @@ html[data-intro="loading"] .hero-cue { visibility: hidden; }
 }
 @media (max-width: 560px) {
   .contact__footer-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); justify-content: stretch; }
-  .contact__footer-column:last-child { grid-column: 1 / -1; }
+  .contact__footer-column:last-child, .contact__footer-column--guides { grid-column: 1 / -1; max-width: none; }
   .contact__footer-bottom { flex-direction: column; }
 }
 [dir="rtl"] .contact__ask h2 { max-width: 14ch; line-height: 1.25; letter-spacing: normal; }
@@ -384,7 +386,7 @@ html[data-intro="loading"] .hero-cue { visibility: hidden; }
   .plans__item { scroll-snap-align: start; padding: 1.4rem 1.1rem 1.8rem; animation: none !important; }
   .plans__numeral { margin-bottom: 0.9rem; }
   .plans__plate { width: min(100%, 16rem); }
-  .plans__item h3 { margin-top: 1.3rem; }
+  .plans__item .plans__title { margin-top: 1.3rem; }
   .plans__name { font-size: 2.2rem; }
   .plans__body { font-size: 1.2rem; }
   .plans__includes { font-size: 1.05rem; }
