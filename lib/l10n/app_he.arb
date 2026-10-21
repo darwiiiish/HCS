@@ -206,7 +206,7 @@
   "movementRested": "נח",
   "careVisits": "{count, plural, =1{ביקור} other{ביקורים}}",
   "drinksCount": "{count, plural, =1{שתייה אחת} other{{count} שתיות}}",
-  "mealsCount": "{count, plural, =1{ארוחה אחת} other{{count} ארוחות}}",
+  "mealsCount": "{count, plural, =1{פעם אחת} =2{פעמיים} other{{count} פעמים}}",
   "reportVideos": "סרטונים",
   "videosCount": "{count, plural, =1{סרטון אחד} other{{count} סרטונים}}",
   "videosNone": "אין סרטונים שמורים ליום הזה.",

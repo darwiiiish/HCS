@@ -1261,7 +1261,7 @@ abstract class AppLocalizations {
   /// No description provided for @mealsCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 meal} other{{count} meals}}'**
+  /// **'{count, plural, =1{1 time} other{{count} times}}'**
   String mealsCount(int count);
 
   /// No description provided for @reportVideos.

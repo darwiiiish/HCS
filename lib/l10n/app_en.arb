@@ -237,7 +237,7 @@
   "careVisits": "{count, plural, =1{Visit} other{Visits}}",
   "drinksCount": "{count, plural, =1{1 drink} other{{count} drinks}}",
   "@drinksCount": { "placeholders": { "count": { "type": "int" } } },
-  "mealsCount": "{count, plural, =1{1 meal} other{{count} meals}}",
+  "mealsCount": "{count, plural, =1{1 time} other{{count} times}}",
   "@mealsCount": { "placeholders": { "count": { "type": "int" } } },
   "reportVideos": "VIDEOS",
   "videosCount": "{count, plural, =1{1 VIDEO} other{{count} VIDEOS}}",

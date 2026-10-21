@@ -206,7 +206,7 @@ void main() {
     expect(find.text('8m 47s', findRichText: true), findsOneWidget);
     expect(find.text('5 drinks'), findsOneWidget);
     expect(find.text('1h 1m', findRichText: true), findsOneWidget);
-    expect(find.text('3 meals'), findsOneWidget);
+    expect(find.text('3 times'), findsOneWidget);
     expect(find.textContaining(' L', findRichText: true), findsNothing);
     expect(find.textContaining('kg', findRichText: true), findsNothing);
     expect(find.text('4.2 h', findRichText: true), findsOneWidget);
