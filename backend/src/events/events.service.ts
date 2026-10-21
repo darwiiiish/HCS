@@ -7,6 +7,7 @@ import {
 import { Camera, EventKind, EventSource, HorseEvent, Prisma } from '@prisma/client';
 import { AppConfig } from '../core/app-config';
 import { ClubClock } from '../core/club-clock';
+import { ClipSlot } from '../days/event-data';
 import { PrismaService } from '../core/prisma.service';
 import { RealtimeService } from '../realtime/realtime.service';
 import { ReportsService } from '../reports/reports.service';
@@ -88,7 +89,10 @@ export class EventsService {
    * detections, found by externalId among the events of the camera's stall.
    */
   async attachClips(camera: Camera, body: AttachClipsDto): Promise<AttachClipsResult> {
-    const wanted = new Map(body.clips.map((c) => [c.externalId, c.clip]));
+    const wanted = new Map<string, Partial<Record<ClipSlot, string>>>();
+    for (const c of body.clips) {
+      wanted.set(c.externalId, { ...wanted.get(c.externalId), [c.slot ?? 'clip']: c.clip });
+    }
     const found = await this.prisma.horseEvent.findMany({
       where: {
         externalId: { in: [...wanted.keys()] },
@@ -98,13 +102,13 @@ export class EventsService {
     });
     const changed: HorseEvent[] = [];
     for (const event of found) {
-      const clip = wanted.get(event.externalId!)!;
+      const clips = wanted.get(event.externalId!)!;
       const data = event.data as Prisma.JsonObject;
-      if (data.clip === clip) continue;
+      if (Object.entries(clips).every(([slot, clip]) => data[slot] === clip)) continue;
       changed.push(
         await this.prisma.horseEvent.update({
           where: { id: event.id },
-          data: { data: { ...data, clip } },
+          data: { data: { ...data, ...clips } },
         }),
       );
     }

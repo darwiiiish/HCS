@@ -45,7 +45,13 @@ export const CLIP_NAME = /^[\w-]+\.mp4$/;
  */
 export interface Clipped {
   clip?: string;
+  /** An away's second clip: the horse coming back in, where [clip] is it going out. */
+  returnClip?: string;
 }
+
+/** The fields of an event's data that may hold one of its clips. */
+export const CLIP_SLOTS = ['clip', 'returnClip'] as const;
+export type ClipSlot = (typeof CLIP_SLOTS)[number];
 
 export type EventData = (
   | DrinkData
@@ -72,8 +78,12 @@ export function parseEventData(
   const d = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
   const parsed = parseKindData(kind, d);
   if ('error' in parsed) return parsed;
-  const clip = text(d.clip);
-  return { data: CLIP_NAME.test(clip) ? { ...parsed.data, clip } : parsed.data };
+  const data: EventData = { ...parsed.data };
+  for (const slot of CLIP_SLOTS) {
+    const clip = text(d[slot]);
+    if (CLIP_NAME.test(clip)) data[slot] = clip;
+  }
+  return { data };
 }
 
 /** The fields particular to [kind]. */
