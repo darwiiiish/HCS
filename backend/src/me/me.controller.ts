@@ -12,6 +12,7 @@ import { AuthUser } from '../core/auth-user';
 import { CurrentUser } from '../core/decorators';
 import { ParseDatePipe } from '../core/parse-date.pipe';
 import { PrismaService } from '../core/prisma.service';
+import { HorseDayDto } from '../days/day-summary';
 import { CLIP_SLOTS } from '../days/event-data';
 import { present } from '../days/presentation';
 import { RecordingsService } from '../recordings/recordings.service';
@@ -65,7 +66,29 @@ export class MeController {
     // Worded here, in the member's language, so the app shows new
     // detections without an update.
     const { language } = await this.users.get(user.id);
-    return { ...day, presentation: present(day, horse.name, language) };
+    return {
+      ...day,
+      presentation: present(day, horse.name, language),
+      thumbnails: this.thumbnails(day),
+    };
+  }
+
+  /** Each clip of [day] that has a thumbnail, with a link to it. */
+  private thumbnails(day: HorseDayDto): Record<string, string> {
+    const clips = [
+      ...day.hydration.events.map((e) => e.clip),
+      ...day.nutrition.feeds.map((e) => e.clip),
+      ...day.care.entries.map((e) => e.clip),
+      ...day.activity.sessions.map((e) => e.clip),
+      ...day.behaviour.map((e) => e.clip),
+      ...day.away.flatMap((e) => [e.clip, e.returnClip]),
+    ];
+    const links: Record<string, string> = {};
+    for (const clip of clips) {
+      const link = clip ? this.recordings.thumbnailLink(clip) : null;
+      if (clip && link) links[clip] = link;
+    }
+    return links;
   }
 
   /** A link to play the stall camera's clip of one of the horse's events. */

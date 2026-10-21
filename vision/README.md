@@ -56,7 +56,8 @@ Each camera gets its own thread:
    minutes, but a groom's visit (`care`) is kept whole, entry to exit, up to
    `CARE_RECORD_MAX`, 45 minutes; an `away` keeps two clips instead of one: the `AWAY_CLIP`, 15 s,
    of the horse walking out, and as much of it walking back in), saved to
-   `RECORDINGS_DIR` (shared with the API), and attached
+   `RECORDINGS_DIR` (shared with the API) with its middle frame beside it as
+   a thumbnail (`<clip>.jpg`, which the app shows), and attached
    to the detection (`POST /ingest/clips`). A spell too short to count, or
    a detection the API turned down, has its clip deleted. Clips older than
    `RECORDINGS_KEEP_DAYS` (14) are deleted.

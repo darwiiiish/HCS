@@ -396,6 +396,47 @@ class Buffer(threading.Thread):
         return False
 
 
+def make_thumbnail(clip: Path, at: float) -> bool:
+    """Saves the frame [at] seconds into [clip] as a small JPEG beside it
+    (same name, .jpg): the picture the app shows for the clip."""
+    out = clip.with_suffix(".jpg")
+    try:
+        subprocess.run(
+            ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-ss", f"{max(0.0, at):.2f}",
+             "-i", str(clip), "-frames:v", "1", "-vf", "scale=480:-2", "-q:v", "5", str(out)],
+            check=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+            timeout=30)
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError) as e:
+        log.warning("cannot make a thumbnail of %s: %s", clip.name, e)
+        out.unlink(missing_ok=True)
+        return False
+    return out.exists()
+
+
+def clip_length(clip: Path) -> float | None:
+    """How long [clip] runs, in seconds; None when it cannot be read."""
+    try:
+        probe = subprocess.run(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(clip)],
+            check=True, capture_output=True, text=True, timeout=30)
+        return float(probe.stdout.strip())
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError, ValueError):
+        return None
+
+
+def thumbnail_all() -> int:
+    """Makes the thumbnail of every kept clip that has none yet (once, for
+    clips cut before thumbnails were made). Returns how many it made."""
+    made = 0
+    for clip in sorted(RECORDINGS.glob("*.mp4")):
+        if clip.with_suffix(".jpg").exists():
+            continue
+        length = clip_length(clip)
+        if length and make_thumbnail(clip, length / 2):
+            made += 1
+    return made
+
+
 def piece_time(path: Path) -> int:
     try:
         return int(path.stem)
@@ -505,6 +546,8 @@ class Clipper(threading.Thread):
                     continue
                 clip.cut = True
                 log.info("%s: clip %s, %.0f s", self.cam, clip.file, clip.end - clip.start)
+                # The middle of the clip: the horse at the waterer, walking out.
+                make_thumbnail(RECORDINGS / clip.file, (clip.end - clip.start) / 2)
             if clip.closed:
                 ready.append(clip)
             elif now - clip.opened > self.OPEN_FOR:
@@ -532,13 +575,14 @@ class Clipper(threading.Thread):
         with self.lock:
             self.clips.pop(clip.key, None)
         (RECORDINGS / clip.file).unlink(missing_ok=True)
+        (RECORDINGS / clip.file).with_suffix(".jpg").unlink(missing_ok=True)
 
 
 def prune_recordings():
     """Deletes recordings older than KEEP_DAYS, every hour."""
     while True:
         cutoff = time.time() - KEEP_DAYS * 86400
-        for f in RECORDINGS.glob("*.mp4"):
+        for f in [*RECORDINGS.glob("*.mp4"), *RECORDINGS.glob("*.jpg")]:
             try:
                 if f.stat().st_mtime < cutoff:
                     f.unlink()
@@ -846,6 +890,10 @@ def main():
         raise SystemExit("CAMERAS is empty: see vision/README.md")
     if RECORD:
         threading.Thread(target=prune_recordings, daemon=True, name="prune").start()
+        # Clips cut before thumbnails were made get theirs, once, in the background.
+        threading.Thread(
+            target=lambda: log.info("made %d thumbnail(s) of earlier clips", thumbnail_all()),
+            daemon=True, name="thumbnails").start()
     for cam in cameras:
         threading.Thread(target=watch, args=(model, cam), daemon=True, name=f"watch-{cam['name']}").start()
     log.info("watching %d camera(s), %.1f fps each, API %s", len(cameras), FPS, API_URL)
