@@ -673,23 +673,61 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get dayHighlights => 'רגעי היום';
-
-  @override
-  String momentsCount(int count) {
+  String drinksCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count רגעים',
-      one: 'רגע אחד',
+      other: '$count שתיות',
+      one: 'שתייה אחת',
     );
     return '$_temp0';
   }
 
   @override
-  String momentSemantics(String title, String time, String place) {
-    return '$title, $time ב$place. תמונה להמחשה, לא צילום';
+  String mealsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ארוחות',
+      one: 'ארוחה אחת',
+    );
+    return '$_temp0';
   }
+
+  @override
+  String get reportVideos => 'סרטונים';
+
+  @override
+  String videosCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count סרטונים',
+      one: 'סרטון אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get videosNone => 'אין סרטונים שמורים ליום הזה.';
+
+  @override
+  String get videoCare => 'ביקור מטפל';
+
+  @override
+  String get videoOut => 'יצא מהתא';
+
+  @override
+  String get videoIn => 'חזר לתא';
+
+  @override
+  String get copyLink => 'העתקת קישור';
+
+  @override
+  String get linkCopied => 'הקישור הועתק';
+
+  @override
+  String get watchVideo => 'צפייה בסרטון';
 
   @override
   String get narrativeRestlessTitle => 'חסר מנוחה ומתגלגל';
@@ -938,11 +976,11 @@ class AppLocalizationsHe extends AppLocalizations {
       'כמה הסוס שתה ואכל, כמה זמן הוא זז וכמה ביקורי טיפול היו לו, ולכל אחד מהם איך היום עבר מול היעד.';
 
   @override
-  String get tourReportMomentsTitle => 'רגעי היום';
+  String get tourReportMomentsTitle => 'סרטונים';
 
   @override
   String get tourReportMomentsBody =>
-      'הרגעים שמצלמת התא בחרה מהיום, כל אחד עם השעה והמקום. גלול למטה כדי לראות את כולם.';
+      'כל שתייה, ארוחה, ביקור מטפל ויציאה שהמצלמה תיעדה באותו יום. הקישו על אחד כדי לצפות בו; לכל אחד קישור שכל אחד יכול לפתוח כדי לראות רק את הסרטון.';
 
   @override
   String get tourReportBackTitle => 'חזרה לדוחות';

@@ -688,27 +688,73 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get dayHighlights => 'أبرز لحظات اليوم';
-
-  @override
-  String momentsCount(int count) {
+  String drinksCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count لحظة',
-      many: '$count لحظة',
-      few: '$count لحظات',
-      two: 'لحظتان',
-      one: 'لحظة واحدة',
-      zero: 'لا لحظات',
+      other: '$count مرة شرب',
+      many: '$count مرة شرب',
+      few: '$count مرات شرب',
+      two: 'مرتا شرب',
+      one: 'مرة شرب',
+      zero: 'لا شرب',
     );
     return '$_temp0';
   }
 
   @override
-  String momentSemantics(String title, String time, String place) {
-    return '$title، $time في $place. صورة توضيحية، وليست تصويرًا';
+  String mealsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count وجبة',
+      many: '$count وجبة',
+      few: '$count وجبات',
+      two: 'وجبتان',
+      one: 'وجبة واحدة',
+      zero: 'لا وجبات',
+    );
+    return '$_temp0';
   }
+
+  @override
+  String get reportVideos => 'الفيديوهات';
+
+  @override
+  String videosCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count فيديو',
+      many: '$count فيديو',
+      few: '$count فيديوهات',
+      two: 'فيديوهان',
+      one: 'فيديو واحد',
+      zero: 'لا فيديو',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get videosNone => 'لا توجد فيديوهات محفوظة لهذا اليوم.';
+
+  @override
+  String get videoCare => 'زيارة السائس';
+
+  @override
+  String get videoOut => 'خرج من المربط';
+
+  @override
+  String get videoIn => 'عاد إلى المربط';
+
+  @override
+  String get copyLink => 'نسخ الرابط';
+
+  @override
+  String get linkCopied => 'تم نسخ الرابط';
+
+  @override
+  String get watchVideo => 'مشاهدة الفيديو';
 
   @override
   String get narrativeRestlessTitle => 'قلق وكثير التمرّغ';
@@ -957,11 +1003,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'كم شرب حصانك وأكل، وكم تحرّك، وكم زيارة رعاية حظي بها، ولكلٍّ منها كيف كان اليوم مقارنةً بهدفه.';
 
   @override
-  String get tourReportMomentsTitle => 'أبرز لحظات اليوم';
+  String get tourReportMomentsTitle => 'الفيديوهات';
 
   @override
   String get tourReportMomentsBody =>
-      'اللحظات التي التقطتها كاميرا المربط من اليوم، لكلٍّ منها الوقت والمكان. مرّر للأسفل لتراها كلها.';
+      'كل شرب ووجبة وزيارة للسائس وخروج سجّلته الكاميرا ذلك اليوم. اضغط على أيّ منها لمشاهدته؛ ولكلٍّ رابط يستطيع أي شخص فتحه لمشاهدة الفيديو وحده.';
 
   @override
   String get tourReportBackTitle => 'العودة إلى التقارير';

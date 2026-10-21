@@ -1246,23 +1246,71 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Visit} other{Visits}}'**
   String careVisits(int count);
 
-  /// No description provided for @dayHighlights.
+  /// No description provided for @drinksCount.
   ///
   /// In en, this message translates to:
-  /// **'DAY HIGHLIGHTS'**
-  String get dayHighlights;
+  /// **'{count, plural, =1{1 drink} other{{count} drinks}}'**
+  String drinksCount(int count);
 
-  /// No description provided for @momentsCount.
+  /// No description provided for @mealsCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 MOMENT} other{{count} MOMENTS}}'**
-  String momentsCount(int count);
+  /// **'{count, plural, =1{1 meal} other{{count} meals}}'**
+  String mealsCount(int count);
 
-  /// No description provided for @momentSemantics.
+  /// No description provided for @reportVideos.
   ///
   /// In en, this message translates to:
-  /// **'{title}, {time} at {place}. Sample image, not footage'**
-  String momentSemantics(String title, String time, String place);
+  /// **'VIDEOS'**
+  String get reportVideos;
+
+  /// No description provided for @videosCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 VIDEO} other{{count} VIDEOS}}'**
+  String videosCount(int count);
+
+  /// No description provided for @videosNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No videos kept for this day.'**
+  String get videosNone;
+
+  /// No description provided for @videoCare.
+  ///
+  /// In en, this message translates to:
+  /// **'Groom visit'**
+  String get videoCare;
+
+  /// No description provided for @videoOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Left the stall'**
+  String get videoOut;
+
+  /// No description provided for @videoIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Back in the stall'**
+  String get videoIn;
+
+  /// No description provided for @copyLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get copyLink;
+
+  /// No description provided for @linkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get linkCopied;
+
+  /// No description provided for @watchVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch video'**
+  String get watchVideo;
 
   /// No description provided for @narrativeRestlessTitle.
   ///
@@ -1711,13 +1759,13 @@ abstract class AppLocalizations {
   /// No description provided for @tourReportMomentsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Day highlights'**
+  /// **'Videos'**
   String get tourReportMomentsTitle;
 
   /// No description provided for @tourReportMomentsBody.
   ///
   /// In en, this message translates to:
-  /// **'The moments the stall camera picked out from the day, each with the time and the place. Scroll down to see them all.'**
+  /// **'Every drink, meal, groom visit and outing the camera recorded that day. Tap one to watch it; each has a link anyone can open to see just that video.'**
   String get tourReportMomentsBody;
 
   /// No description provided for @tourReportBackTitle.

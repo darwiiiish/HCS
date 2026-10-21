@@ -8,6 +8,7 @@ import 'package:hcs_app/config/stall_camera.dart';
 import 'package:hcs_app/models/horse.dart';
 import 'package:hcs_app/models/horse_report.dart';
 import 'package:hcs_app/models/member.dart';
+import 'package:hcs_app/screens/daily_report/video_row.dart';
 import 'package:hcs_app/screens/daily_report_screen.dart';
 import 'package:hcs_app/screens/horse_dashboard_screen.dart';
 import 'package:hcs_app/screens/horse_reports_screen.dart';
@@ -201,16 +202,21 @@ void main() {
       find.text('"Marzouk was vibrant, calm, and in peak form today."'),
       findsOneWidget,
     );
-    expect(find.text('36 L', findRichText: true), findsOneWidget);
-    expect(find.text('94%'), findsOneWidget);
-    expect(find.text('9.1 kg', findRichText: true), findsOneWidget);
-    expect(find.text('98%'), findsOneWidget);
+    // Water and feed as the dashboard has them: time, and how many times.
+    expect(find.text('8m 47s', findRichText: true), findsOneWidget);
+    expect(find.text('5 drinks'), findsOneWidget);
+    expect(find.text('1h 1m', findRichText: true), findsOneWidget);
+    expect(find.text('3 meals'), findsOneWidget);
+    expect(find.textContaining(' L', findRichText: true), findsNothing);
+    expect(find.textContaining('kg', findRichText: true), findsNothing);
     expect(find.text('4.2 h', findRichText: true), findsOneWidget);
     expect(find.text('Active'), findsOneWidget);
     expect(find.text('Visits'), findsOneWidget);
-    expect(find.text('2 MOMENTS'), findsOneWidget);
-    expect(find.text('09:00 • Meadow Paddock'), findsOneWidget);
-    expect(find.text('Morning Paddock Turnout'), findsOneWidget);
+    // The day's videos in place of the highlights.
+    expect(find.text('6 VIDEOS'), findsOneWidget);
+    expect(find.text('08:30 · 1m 20s'), findsOneWidget);
+    expect(find.text('Groom visit'), findsOneWidget);
+    expect(find.text('Morning Paddock Turnout'), findsNothing);
   });
 
   testWidgets('a past day shows only that day\'s report', (tester) async {
@@ -251,18 +257,39 @@ void main() {
     expect(find.textContaining('out in the sun on Wednesday.'), findsOneWidget);
   });
 
-  testWidgets('a highlight shows no stand-in picture, and nothing to play', (
+  testWidgets('the link to a video can be copied, to watch it anywhere', (
     tester,
   ) async {
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String;
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
     await _pumpDaily(tester);
 
-    expect(find.text('SAMPLE IMAGE'), findsNothing);
-    expect(find.byType(Image), findsNothing);
-    expect(find.byIcon(Icons.play_arrow_rounded), findsNothing);
-
-    await tester.tap(find.text('Morning Paddock Turnout'));
-    await tester.pumpAndSettle();
-    expect(find.byType(InteractiveViewer), findsNothing);
+    await tester.ensureVisible(find.text('Groom visit'));
+    final row = find.ancestor(
+      of: find.text('Groom visit'),
+      matching: find.byType(VideoRow),
+    );
+    await tester.tap(
+      find.descendant(of: row, matching: find.byIcon(Icons.link)),
+    );
+    await tester.pump();
+    expect(copied, endsWith('/recordings/cam-1330-care.mp4?exp=1&sig=s'));
+    expect(Uri.parse(copied!).isAbsolute, isTrue);
+    expect(find.text('Link copied'), findsOneWidget);
   });
 
   testWidgets('every horse\'s daily report fits a narrow phone', (

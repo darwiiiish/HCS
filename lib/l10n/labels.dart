@@ -64,6 +64,23 @@ extension BehaviourKindLabel on BehaviourKind {
   };
 }
 
+extension ReportVideoKindLabel on ReportVideoKind {
+  /// What the video shows, in the report's list.
+  String label(AppLocalizations l) => switch (this) {
+    ReportVideoKind.drinking => l.timelineDrinking,
+    ReportVideoKind.eating => l.timelineEating,
+    ReportVideoKind.care => l.videoCare,
+    ReportVideoKind.out => l.videoOut,
+    ReportVideoKind.back => l.videoIn,
+  };
+}
+
+/// `8m 47s` under an hour, `28m` on the minute, `1h 2m` from an hour on.
+String spanLabel(AppLocalizations l, int seconds) =>
+    seconds < 3600 && seconds % 60 != 0
+    ? secondsLabel(l, seconds)
+    : minutesLabel(l, (seconds / 60).round());
+
 extension ThemeModeLabel on ThemeMode {
   /// The appearance, as the menu offers it.
   String label(AppLocalizations l) => switch (this) {
