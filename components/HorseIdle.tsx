@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import HorseSequence from "@/components/HorseSequence";
+import { BLANK, MOBILE, WIDE } from "@/components/heroMedia";
 
 const POSTER = "/assets/hero-arabian-ultrawide-21x9-v4-horse.webp";
 // The cutout's drop shadow, baked: same offset and softness, so no filter runs per frame.
@@ -22,6 +23,9 @@ export default function HorseIdle() {
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
+    // The phone layout hides this layer; a poster on a hidden <video> is still fetched, so it is set here.
+    if (window.matchMedia(MOBILE).matches) return;
+    v.poster = POSTER;
     const ua = navigator.userAgent;
     const webkit = /AppleWebKit/.test(ua) && !/Chrome|Chromium|Android/.test(ua);
     if (webkit || window.matchMedia("(prefers-reduced-motion: reduce), (max-width: 720px)").matches) return;
@@ -50,12 +54,15 @@ export default function HorseIdle() {
     <>
       {/* The horse's shadow as a still image. A drop-shadow filter on the video re-blurred the
           whole frame on every video frame and every scroll frame. */}
-      {/* eslint-disable-next-line @next/next/no-img-element -- a plain still layer; next/image adds nothing here */}
-      <img className="horse-reveal__image horse-reveal__shadow" src={SHADOW} alt="" aria-hidden="true" decoding="async" />
+      <picture>
+        <source media={MOBILE} srcSet={BLANK} />
+        <img className="horse-reveal__image horse-reveal__shadow" src={SHADOW} alt="" aria-hidden="true" decoding="async" />
+      </picture>
+      {/* The still cutout, early, for the layouts that show it. */}
+      <link rel="preload" as="image" href={POSTER} media={WIDE} />
       <video
         ref={ref}
         className="horse-reveal__image horse-reveal__cutout"
-        poster={POSTER}
         aria-hidden="true"
         muted
         loop

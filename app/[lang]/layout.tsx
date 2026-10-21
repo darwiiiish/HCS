@@ -10,15 +10,16 @@ import "../faq.css";
 
 const archivo = Archivo({
   subsets: ["latin"],
-  axes: ["wdth"],
   display: "swap",
   variable: "--font-archivo",
 });
 
+// The Arabic faces are only used on /ar; preloading them made every English visit fetch them too.
 const arefRuqaa = Aref_Ruqaa({
   subsets: ["arabic"],
   weight: ["400", "700"],
   display: "swap",
+  preload: false,
   variable: "--font-aref",
 });
 
@@ -26,6 +27,7 @@ const almarai = Almarai({
   subsets: ["arabic"],
   weight: ["300", "400", "700"],
   display: "swap",
+  preload: false,
   variable: "--font-almarai",
 });
 

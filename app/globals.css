@@ -85,6 +85,15 @@ html[data-intro="loading"] .horse-reveal__wordmark-ink > span { opacity: 0; tran
 html[data-intro="loading"] .site-nav { opacity: 0; translate: 0 -1.25rem; }
 html[data-intro="loading"] .hero-quote { opacity: 0; translate: 0 1.25rem; }
 html[data-intro="loading"] .hero-end-rule { opacity: 0; }
+/* Phones skip the intro: their layout hides the layers it stages (room, cutout, wordmark), so the
+   curtain only held back the hero photo, and its per-frame counter and reveal cost seconds of main
+   thread on a mid-range phone. Preloader.tsx ends it on the same breakpoint. */
+@media (max-width: 720px) {
+  html[data-intro="loading"] { overflow: auto; }
+  .preloader { display: none; }
+  html[data-intro] .horse-reveal__image { scale: 1; filter: none; transition: none; }
+  html[data-intro] :is(.site-nav, .hero-quote, .hero-end-rule) { opacity: 1; translate: none; transition: none; }
+}
 
 /* Hero */
 .folio-hero { position: relative; height: 320svh; background: var(--night); }

@@ -9,6 +9,7 @@ type DualViewCopy = (typeof copy)[Lang]["dualView"];
  * The same stall clip twice: as the owner sees it, and with what HCS reads off it burned in.
  * Both files are the same encode length and frame rate (see public/assets/stall-dual.source.txt),
  * so the raw feed drives the clock and the overlay is nudged back whenever it drifts.
+ * Neither file is fetched until the pair scrolls into view (preload="none"); only the posters load with the page.
  */
 export default function DualView({ dualView }: { dualView: DualViewCopy }) {
   const sectionRef = useRef<HTMLElement>(null);
@@ -62,13 +63,13 @@ export default function DualView({ dualView }: { dualView: DualViewCopy }) {
         <figure className="dual-view__panel">
           <figcaption><i aria-hidden="true" />{dualView.youLabel}</figcaption>
           <div className="dual-view__screen">
-            <video ref={rawRef} src="/assets/stall-dual-raw.mp4" poster="/assets/stall-dual-raw-poster.jpg" muted loop playsInline preload="auto" aria-label={dualView.youAlt} />
+            <video ref={rawRef} src="/assets/stall-dual-raw.mp4" poster="/assets/stall-dual-raw-poster.jpg" muted loop playsInline preload="none" aria-label={dualView.youAlt} />
           </div>
         </figure>
         <figure className="dual-view__panel dual-view__panel--hcs">
           <figcaption><i aria-hidden="true" />{dualView.hcsLabel}</figcaption>
           <div className="dual-view__screen">
-            <video ref={hcsRef} src="/assets/stall-dual-hcs.mp4" poster="/assets/stall-dual-hcs-poster.jpg" muted loop playsInline preload="auto" aria-label={dualView.hcsAlt} />
+            <video ref={hcsRef} src="/assets/stall-dual-hcs.mp4" poster="/assets/stall-dual-hcs-poster.jpg" muted loop playsInline preload="none" aria-label={dualView.hcsAlt} />
           </div>
         </figure>
       </div>

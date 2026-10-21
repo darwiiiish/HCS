@@ -59,8 +59,19 @@ export default function HardwareStage({ hardware }: HardwareStageProps) {
   const [handled, setHandled] = useState(false);
   const { products } = hardware;
 
+  // model-viewer brings three.js (~1MB); parse it only when the section is about to be seen,
+  // not during page load where it blocked the main thread for seconds on phones.
+  const sectionRef = useRef<HTMLElement>(null);
   useEffect(() => {
-    import("@google/model-viewer");
+    const section = sectionRef.current;
+    if (!section) return;
+    const io = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      io.disconnect();
+      import("@google/model-viewer");
+    }, { rootMargin: "800px 0px" });
+    io.observe(section);
+    return () => io.disconnect();
   }, []);
 
   // Feature selection changes the viewing angle; page scroll never changes the selection.
@@ -98,7 +109,7 @@ export default function HardwareStage({ hardware }: HardwareStageProps) {
   const current = products[active.product];
 
   return (
-    <section className="hardware" id="hardware" aria-labelledby="hardware-title">
+    <section className="hardware" id="hardware" aria-labelledby="hardware-title" ref={sectionRef}>
       <div className="hardware__track">
         <div className="hardware__stage">
           {/* Copy and feature controls follow the explicitly selected device. */}
@@ -136,7 +147,7 @@ export default function HardwareStage({ hardware }: HardwareStageProps) {
                       environment-image="neutral"
                       exposure="1.15"
                       shadow-intensity="0.4"
-                      loading="eager"
+                      loading="lazy"
                       disable-zoom=""
                       disable-pan=""
                       disable-tap=""

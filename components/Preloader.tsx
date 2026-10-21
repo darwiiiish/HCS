@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { BLANK, MOBILE } from "@/components/heroMedia";
 
 const MIN_MS = 1400;
 const MAX_MS = 7000;
@@ -18,6 +19,11 @@ export default function Preloader({ label }: PreloaderProps) {
 
   useEffect(() => {
     const root = document.documentElement;
+    // The phone layout has no intro: globals.css already hides the curtain there.
+    if (window.matchMedia(MOBILE).matches) {
+      root.dataset.intro = "done";
+      return;
+    }
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const start = performance.now();
     const images = Array.from(document.querySelectorAll<HTMLImageElement>(".horse-reveal img"))
@@ -82,7 +88,8 @@ export default function Preloader({ label }: PreloaderProps) {
   return (
     <div className="preloader" role="status" aria-live="polite" aria-label={label}>
       <picture className="preloader__frame">
-        <source media="(max-width: 720px)" srcSet="/assets/preloader-frame-mobile-v2.webp" />
+        {/* Hidden on phones, where a hidden <img> would still download. */}
+        <source media={MOBILE} srcSet={BLANK} />
         <img src="/assets/preloader-frame-wide-v2.webp" alt="" width={1915} height={821} fetchPriority="high" />
       </picture>
       <div className="preloader__inner">

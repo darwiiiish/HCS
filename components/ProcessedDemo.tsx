@@ -83,6 +83,21 @@ export default function ProcessedDemo({ demo, evidence }: ProcessedDemoProps) {
     };
   }, [clip]);
 
+  // Play only while on screen. Autoplay made browsers fetch the 5MB clip during page load.
+  const inViewRef = useRef(false);
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (inViewRef.current) video.play().catch(() => {});
+    const io = new IntersectionObserver(([entry]) => {
+      inViewRef.current = entry.isIntersecting;
+      if (entry.isIntersecting) video.play().catch(() => {});
+      else video.pause();
+    }, { threshold: 0.25 });
+    io.observe(video);
+    return () => io.disconnect();
+  }, [clip]);
+
   return (
     <section className="demo" id="demo" aria-labelledby="demo-title">
       <header className="demo__intro">
@@ -102,13 +117,12 @@ export default function ProcessedDemo({ demo, evidence }: ProcessedDemoProps) {
               className="demo__video"
               src={clip.src}
               poster={clip.poster}
-              autoPlay
               muted
               // No player bar on the clip; a click pauses or resumes it instead.
               onClick={(event) => (event.currentTarget.paused ? event.currentTarget.play() : event.currentTarget.pause())}
               onEnded={() => setActive((current) => (current + 1) % demo.clips.length)}
               playsInline
-              preload="metadata"
+              preload="none"
               aria-label={`${demo.title} ${clipCopy.tab}`}
             />
             {/* Top-left of the screen, where a stall monitor puts its channel readout. */}

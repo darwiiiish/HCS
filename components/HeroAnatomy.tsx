@@ -57,8 +57,10 @@ export default function HeroAnatomy() {
   const ringRef = useRef<HTMLSpanElement>(null);
   const [ready, setReady] = useState(false);
 
-  // The plate is not needed for first paint; fetch it once the page has settled.
+  // The plate is not needed for first paint; fetch it once the page has settled, and only where
+  // the lens can open (pointer devices), so phones never download it.
   useEffect(() => {
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     let timer = 0;
     const later = () => { timer = window.setTimeout(() => setReady(true), 900); };
     if (document.readyState === "complete") later();
