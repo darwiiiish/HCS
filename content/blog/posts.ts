@@ -125,7 +125,7 @@ export const POSTS: Post[] = [
   {
     slug: "find-your-camera-rtsp-link",
     cluster: "cameras",
-    status: "review",
+    status: "published",
     published: "2026-10-21",
     author: "ahmed-el-agamy",
     health: false,
