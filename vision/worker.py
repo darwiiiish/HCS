@@ -66,11 +66,12 @@ CLIP_AFTER = float(os.environ.get("CLIP_AFTER", "5"))    # and after it ends
 POSTURE_CLIP = float(os.environ.get("POSTURE_CLIP", "30"))  # seconds kept after a posture change
 AWAY_CLIP = float(os.environ.get("AWAY_CLIP", "15"))     # seconds of the horse walking out, and of it walking back in
 CLIP_MAX = float(os.environ.get("RECORD_MAX", "600"))    # longest clip: a longer spell keeps its start
+CARE_CLIP_MAX = float(os.environ.get("CARE_RECORD_MAX", "2700"))  # a groom's visit: entry to exit, up to 45 min
 SEGMENT = int(os.environ.get("SEGMENT_SECONDS", "10"))   # length of the buffer's pieces
 KEEP_DAYS = float(os.environ.get("RECORDINGS_KEEP_DAYS", "14"))
 # How far back the buffer reaches: the longest clip, with room to spare for
 # spells confirmed late (AWAY_AFTER) and pieces still being written.
-BUFFER_SECONDS = CLIP_MAX + CLIP_BEFORE + CLIP_AFTER + AWAY_AFTER + 4 * SEGMENT
+BUFFER_SECONDS = max(CLIP_MAX, CARE_CLIP_MAX) + CLIP_BEFORE + CLIP_AFTER + AWAY_AFTER + 4 * SEGMENT
 BATCH_SECONDS = float(os.environ.get("BATCH_SECONDS", "15"))
 HEARTBEAT_SECONDS = float(os.environ.get("HEARTBEAT_SECONDS", "60"))
 CONFIG_SECONDS = float(os.environ.get("CONFIG_SECONDS", "60"))
@@ -413,6 +414,7 @@ class Clip:
     attempts: int = 0
     opened: float = field(default_factory=time.time)
     fixed: bool = False          # [end] was set at the start, and the detection's own end does not move it
+    most: float = CLIP_MAX       # the longest this clip runs: a longer spell keeps its start
     slot: str = "clip"           # which of the detection's clips: "clip", or "returnClip" for an away's coming back
 
     @property
@@ -438,10 +440,11 @@ class Clipper(threading.Thread):
         self.lock = threading.Lock()
 
     # Called by the Watcher, from the camera's thread.
-    def begin(self, external_id: str, start: float):
-        """A spell has begun; its end is not known yet."""
+    def begin(self, external_id: str, start: float, most: float = CLIP_MAX):
+        """A spell has begun; its end is not known yet. Its clip runs to its
+        end, or [most] seconds at the longest."""
         with self.lock:
-            self.clips.setdefault(external_id, Clip(external_id, start - CLIP_BEFORE))
+            self.clips.setdefault(external_id, Clip(external_id, start - CLIP_BEFORE, most=most))
 
     def hold(self, external_id: str, start: float, end: float):
         """A spell has begun, but only [start] to [end] of it is kept: cut as
@@ -460,7 +463,7 @@ class Clipper(threading.Thread):
                 (RECORDINGS / clip.file).unlink(missing_ok=True)
                 return
             if not clip.cut and not clip.fixed:
-                clip.end = min(end + CLIP_AFTER, clip.start + CLIP_BEFORE + CLIP_MAX + CLIP_AFTER)
+                clip.end = min(end + CLIP_AFTER, clip.start + CLIP_BEFORE + clip.most + CLIP_AFTER)
             clip.closed = True
 
     def moment(self, external_id: str, at: float, after: float, slot: str = "clip"):
@@ -490,7 +493,7 @@ class Clipper(threading.Thread):
         for clip in clips:
             if not clip.cut:
                 if clip.end is None:
-                    longest = clip.start + CLIP_BEFORE + CLIP_MAX + CLIP_AFTER
+                    longest = clip.start + CLIP_BEFORE + clip.most + CLIP_AFTER
                     if now < longest:
                         continue
                     clip.end = longest  # still going on: keep its start
@@ -745,7 +748,9 @@ class Watcher:
         spell = spells.update(ts, yes)
         if self._clips(kind):
             if not was and spells.present:
-                self.clipper.begin(external_id(spells.start), spells.start)
+                # A groom's visit is kept whole, from going in to coming out.
+                most = CARE_CLIP_MAX if kind == "care" else CLIP_MAX
+                self.clipper.begin(external_id(spells.start), spells.start, most)
             elif was and not spells.present:
                 self.clipper.finish(external_id(start), spell[1] if spell else None)
         return spell

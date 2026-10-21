@@ -49,11 +49,12 @@ Each camera gets its own thread:
    back in view for `AWAY_BACK` (10 s) ends that, posted as `away`.
 7. ffmpeg copies the stream nonstop (no re-encoding, so little CPU) into
    `SEGMENT_SECONDS` (10 s) pieces under `RECORDINGS_DIR/.buffer/<camera>/`,
-   keeping only the last ~15 minutes. When a detection is over, its clip is
+   keeping only the last ~50 minutes (enough for the longest clip). When a detection is over, its clip is
    cut from those pieces, from `CLIP_BEFORE` (5 s) before it to
    `CLIP_AFTER` (5 s) after it (a posture change keeps `POSTURE_CLIP`, 30 s,
    of what follows; a spell longer than `RECORD_MAX` keeps its first 10
-   minutes; an `away` keeps two clips instead of one: the `AWAY_CLIP`, 15 s,
+   minutes, but a groom's visit (`care`) is kept whole, entry to exit, up to
+   `CARE_RECORD_MAX`, 45 minutes; an `away` keeps two clips instead of one: the `AWAY_CLIP`, 15 s,
    of the horse walking out, and as much of it walking back in), saved to
    `RECORDINGS_DIR` (shared with the API), and attached
    to the detection (`POST /ingest/clips`). A spell too short to count, or
@@ -118,6 +119,7 @@ cd vision && python -m unittest test_worker
 | `POSTURE_CLIP` | `30` | seconds kept after a posture change |
 | `AWAY_CLIP` | `15` | seconds of the horse walking out of its stall, and back in |
 | `RECORD_MAX` | `600` | longest clip, seconds |
+| `CARE_RECORD_MAX` | `2700` | longest clip of a groom's visit, seconds (the buffer holds this much video) |
 | `SEGMENT_SECONDS` | `10` | length of the buffer's pieces |
 | `RECORDINGS_KEEP_DAYS` | `14` | |
 | `OV_THREADS` | `0` | CPU threads for OpenVINO (0 = it decides) |

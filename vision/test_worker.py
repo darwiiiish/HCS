@@ -191,8 +191,9 @@ class FakeClipper:
     def __init__(self):
         self.calls = []
 
-    def begin(self, external_id, start):
-        self.calls.append(("begin", external_id, start))
+    def begin(self, external_id, start, most=worker.CLIP_MAX):
+        self.calls.append(("begin", external_id, start) if most == worker.CLIP_MAX
+                          else ("begin", external_id, start, most))
 
     def hold(self, external_id, start, end):
         self.calls.append(("hold", external_id, start, end))
@@ -216,7 +217,8 @@ class WatcherTest(unittest.TestCase):
         care = [e for e in events if e["kind"] == "care"]
         self.assertEqual(len(care), 1)
         visit = [c for c in clips.calls if c[1] == care[0]["externalId"]]
-        self.assertEqual(visit, [("begin", "cam-0-care", 0), ("finish", "cam-0-care", VISIT_MIN + 9)])
+        self.assertEqual(visit, [("begin", "cam-0-care", 0, worker.CARE_CLIP_MAX),
+                                 ("finish", "cam-0-care", VISIT_MIN + 9)])
 
     def test_a_short_visit_throws_its_clip_away(self):
         clips = FakeClipper()
@@ -355,6 +357,18 @@ class ClipperTest(unittest.TestCase):
             {"externalId": "cam-0-away", "clip": "cam-0-away-returnClip.mp4", "slot": "returnClip"},
         ])
         self.assertEqual(c.clips, {})
+
+    def test_a_groom_visit_is_kept_whole_past_the_usual_longest_clip(self):
+        buffer, api = FakeBuffer(), FakeApi()
+        c = worker.Clipper("cam", buffer, api)
+        c.begin("cam-0-care", 0, most=worker.CARE_CLIP_MAX)
+        c.begin("cam-0-w1", 0)
+        end = worker.CLIP_MAX + 900  # a visit 25 minutes long
+        c.finish("cam-0-care", end)
+        c.finish("cam-0-w1", end)
+        self.round(c, now=end + 60)
+        self.assertIn((-worker.CLIP_BEFORE, end + worker.CLIP_AFTER, "cam-0-care.mp4"), buffer.cuts)
+        self.assertIn((-worker.CLIP_BEFORE, worker.CLIP_MAX + worker.CLIP_AFTER, "cam-0-w1.mp4"), buffer.cuts)
 
     def test_waits_for_the_video(self):
         buffer, api = FakeBuffer(ready=False), FakeApi()
