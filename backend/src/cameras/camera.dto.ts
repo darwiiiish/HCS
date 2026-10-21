@@ -5,6 +5,7 @@ import {
   IsArray,
   IsBoolean,
   IsIn,
+  IsISO8601,
   IsNumber,
   IsOptional,
   IsString,
@@ -100,6 +101,11 @@ export class HeartbeatDto {
   @IsOptional()
   @IsIn(['eating', 'drinking'])
   doing?: 'eating' | 'drinking' | null;
+
+  /** While the horse is out of the stall: since when. */
+  @IsOptional()
+  @IsISO8601()
+  outSince?: string | null;
 }
 
 /**
@@ -163,6 +169,8 @@ export interface VisionStatus {
   /** Whether the horse is in view; absent from older pipelines. */
   horse?: boolean;
   doing?: 'eating' | 'drinking' | null;
+  /** While the horse is out: since when; absent from older pipelines. */
+  outSince?: string | null;
   at: string;
 }
 

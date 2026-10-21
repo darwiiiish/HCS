@@ -79,7 +79,7 @@ describe('summariseDay', () => {
         // 90 s of the day's 6 minutes, 75 of its 300 at the hay.
         { ...event(EventKind.drink, '05:00', null, { litres: 10 }), endedAt: new Date('2026-05-01T05:01:30Z') },
         event(EventKind.feed, '04:45', '06:00', { name: 'Hay', kilograms: 2.5 }),
-        event(EventKind.activity, '04:00', '05:00', { name: 'Walk', place: 'stall' }),
+        event(EventKind.activity, '03:00', '04:00', { name: 'Walk', place: 'paddock' }),
         event(EventKind.care, '05:30', '05:40', { task: 'Muck-out', note: '' }),
       ],
       targets,
@@ -90,7 +90,7 @@ describe('summariseDay', () => {
     expect(totals.wellness).toBe(0.25);
   });
 
-  it('counts time out of the stall as activity outside it', () => {
+  it('counts only time out of the stall as activity, never movement inside it', () => {
     const { totals, day } = summariseDay(
       [
         event(EventKind.activity, '06:00', '06:30', { name: 'Stall Movement', place: 'stall' }),
@@ -103,21 +103,158 @@ describe('summariseDay', () => {
       window,
       afterTheDay,
     );
-    expect(totals.activeHours).toBe(2.5);
-    expect(day.activity.score).toBe(0.625);
-    expect(day.activity.sessions[0]).toMatchObject({
-      name: 'Out of the Stall',
-      place: 'paddock',
-      minutes: 120,
-      clip: 'stall-1-1-away.mp4',
-    });
+    expect(totals.activeHours).toBe(2);
+    expect(day.activity.score).toBe(0.5);
+    expect(day.activity.sessions).toEqual([
+      expect.objectContaining({
+        name: 'Out of the Stall',
+        place: 'paddock',
+        minutes: 120,
+        seconds: 7200,
+        clip: 'stall-1-1-away.mp4',
+      }),
+    ]);
     expect(day.away).toEqual([
       expect.objectContaining({
         minutes: 120,
+        seconds: 7200,
+        ongoing: false,
         clip: 'stall-1-1-away.mp4',
         returnClip: 'stall-1-1-away-returnClip.mp4',
       }),
     ]);
+  });
+
+  it('reads no active time on a day the horse only moved about its stall', () => {
+    const { totals, day } = summariseDay(
+      [event(EventKind.activity, '06:00', '06:18', { name: 'Stall Movement', place: 'stall' })],
+      targets,
+      window,
+      afterTheDay,
+    );
+    expect(totals.activeHours).toBe(0);
+    expect(day.activity).toMatchObject({ score: 0, sessions: [] });
+    expect(day.away).toEqual([]);
+  });
+
+  it('lists paddock time logged by hand as an outing, once where it overlaps a detected one', () => {
+    const { totals, day } = summariseDay(
+      [
+        event(EventKind.away, '09:00', '10:00', { clip: 'out.mp4', returnClip: 'in1.mp4' }),
+        event(EventKind.activity, '09:30', '11:00', { name: 'Lunge', place: 'paddock' }),
+        event(EventKind.activity, '14:00', '15:00', { name: 'Hack', place: 'paddock', location: 'Trail' }),
+      ],
+      targets,
+      window,
+      afterTheDay,
+    );
+    // 09:00-11:00 and 14:00-15:00: three hours, not three and a half.
+    expect(totals.activeHours).toBe(3);
+    expect(day.away.map((a) => [a.at.slice(11, 16), a.until.slice(11, 16), a.clip, a.returnClip])).toEqual([
+      ['14:00', '15:00', null, null],
+      ['09:00', '11:00', 'out.mp4', null],
+    ]);
+    expect(day.activity.sessions.map((s) => [s.name, s.location, s.minutes])).toEqual([
+      ['Hack', 'Trail', 60],
+      ['Out of the Stall', null, 120],
+    ]);
+  });
+
+  it('splits a spell out across midnight between the two days', () => {
+    const night = {
+      ...event(EventKind.away, '22:00', null, { clip: 'left.mp4', returnClip: 'back.mp4' }),
+      endedAt: new Date('2026-05-02T06:00:00Z'),
+    };
+    const first = summariseDay([night], targets, window, afterTheDay);
+    expect(first.totals.activeHours).toBe(2);
+    expect(first.day.away).toEqual([
+      expect.objectContaining({
+        at: '2026-05-01T22:00:00.000Z',
+        until: '2026-05-02T00:00:00.000Z',
+        minutes: 120,
+        clip: 'left.mp4',
+        returnClip: null,
+      }),
+    ]);
+    // The timeline does not bring it back in at midnight.
+    expect(first.day.timeline.map((t) => t.kind)).toEqual(['out']);
+
+    const next = {
+      date: '2026-05-02',
+      start: new Date('2026-05-02T00:00:00Z'),
+      end: new Date('2026-05-03T00:00:00Z'),
+    };
+    const second = summariseDay([night], targets, next, new Date('2026-05-03T06:00:00Z'));
+    expect(second.totals.activeHours).toBe(6);
+    expect(second.day.away).toEqual([
+      expect.objectContaining({
+        at: '2026-05-02T00:00:00.000Z',
+        until: '2026-05-02T06:00:00.000Z',
+        clip: null,
+        returnClip: 'back.mp4',
+      }),
+    ]);
+  });
+
+  it('counts a spell out still going on up to now', () => {
+    const { totals, day } = summariseDay(
+      [
+        event(EventKind.posture, '06:00', null, { posture: 'standing' }),
+        event(EventKind.away, '08:00', null, {}),
+      ],
+      targets,
+      window,
+      new Date('2026-05-01T09:30:00Z'),
+    );
+    expect(totals.activeHours).toBe(1.5);
+    expect(day.away).toEqual([
+      expect.objectContaining({ until: '2026-05-01T09:30:00.000Z', minutes: 90, ongoing: true }),
+    ]);
+    expect(day.timeline.at(-1)).toMatchObject({ kind: 'out', seconds: null });
+  });
+
+  it('counts a spell seen by two cameras once, in every vital', () => {
+    const twice = (kind: EventKind, from: string, to: string, data: object, other: string, otherTo: string) => [
+      event(kind, from, to, data),
+      event(kind, other, otherTo, data),
+    ];
+    const { totals, day } = summariseDay(
+      [
+        ...twice(EventKind.drink, '06:00', '06:02', { litres: 2, clip: 'd.mp4' }, '06:00', '06:03'),
+        ...twice(EventKind.feed, '07:00', '07:30', { name: 'Hay', kilograms: 1 }, '07:10', '07:40'),
+        ...twice(EventKind.care, '08:00', '08:20', { task: 'Stall visit', note: '' }, '08:05', '08:20'),
+        ...twice(EventKind.away, '10:00', '11:00', {}, '10:00', '11:00'),
+      ],
+      targets,
+      window,
+      afterTheDay,
+    );
+    expect(day.hydration.events).toEqual([expect.objectContaining({ seconds: 180, clip: 'd.mp4' })]);
+    expect(totals).toMatchObject({ drinkingSeconds: 180, eatingSeconds: 40 * 60, careVisits: 1, activeHours: 1 });
+    expect(day.care.entries[0]).toMatchObject({ minutes: 20, seconds: 1200 });
+  });
+
+  it('counts no drink or meal while the horse is out of its stall', () => {
+    const { totals } = summariseDay(
+      [
+        event(EventKind.away, '09:00', '10:00', {}),
+        event(EventKind.drink, '09:20', '09:25', { litres: 2 }),
+        event(EventKind.feed, '09:30', '09:40', { name: 'Hay', kilograms: 1 }),
+        event(EventKind.drink, '10:05', '10:06', { litres: 1 }),
+      ],
+      targets,
+      window,
+      afterTheDay,
+    );
+    expect(totals).toMatchObject({ drinks: 1, drinkingSeconds: 60, meals: 0, eatingSeconds: 0 });
+  });
+
+  it('reads a vital with nothing due as done, not as missed', () => {
+    const none = { ...targets, activeHours: 0, careVisits: 0 };
+    const { day } = summariseDay([], none, window, afterTheDay);
+    expect(day.activity.score).toBe(1);
+    // Water and feed still to do; movement and care, nothing asked.
+    expect(day.wellness).toBe(0.5);
   });
 
   it('starts the day afresh: a posture carried over counts from midnight', () => {

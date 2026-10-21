@@ -57,6 +57,8 @@ export interface DayVision {
   person: boolean;
   /** At a feeder or waterer now. */
   doing: 'eating' | 'drinking' | null;
+  /** Since when the horse has been out of its stall, while every camera says it is. */
+  outSince: string | null;
 }
 
 /** One horse's day, in the shape the app's dashboard reads (HorseDay). */
@@ -86,13 +88,19 @@ export interface HorseDayDto {
       clip: string | null;
     }[];
   };
+  /**
+   * Time out of the stall, the same spells as [away]: movement the stall
+   * camera sees inside the stall does not count.
+   */
   activity: {
+    /** Share of the day's goal, 0-1; 1 when there is no goal to reach. */
     score: number;
     goalHours: number;
     sessions: {
       name: string;
       at: string;
       minutes: number;
+      seconds: number;
       place: ActivityData['place'];
       location: string | null;
       clip: string | null;
@@ -101,7 +109,14 @@ export interface HorseDayDto {
   care: {
     groom: string;
     scheduled: number;
-    entries: { task: string; note: string; at: string; minutes: number; clip: string | null }[];
+    entries: {
+      task: string;
+      note: string;
+      at: string;
+      minutes: number;
+      seconds: number;
+      clip: string | null;
+    }[];
   };
   /**
    * The day's postures, oldest first; the last entry is what the horse is
@@ -116,12 +131,16 @@ export interface HorseDayDto {
   timeline: TimelineEntry[];
   /**
    * When the horse was out of its stall, newest first: left at [at], back at
-   * [until]; [clip] is it going out, [returnClip] it coming back in.
+   * [until]; [clip] is it going out, [returnClip] it coming back in. A spell
+   * across midnight counts from, or to, midnight, without the clip of its
+   * end on the other day. [ongoing]: still out; [until] is now.
    */
   away: {
     at: string;
     until: string;
     minutes: number;
+    seconds: number;
+    ongoing: boolean;
     clip: string | null;
     returnClip: string | null;
   }[];
@@ -212,32 +231,52 @@ export function summariseDay(
   const newestFirst = (a: HorseEvent, b: HorseEvent) =>
     b.startedAt.getTime() - a.startedAt.getTime();
   const inDay = (e: HorseEvent) => e.startedAt >= window.start;
+  // Clipped to the day: a horse lying down, or out, since yesterday has been so long today.
+  const within = (e: HorseEvent) => spanWithin(e, window, now);
 
-  // A head in the waterer or feeder for less than MIN_SPELL_SECONDS is not a drink or a meal.
+  // Time out of the stall, as the stall camera saw it go and come back, or
+  // as an admin logged it: the day's activity. Movement the stall camera
+  // sees inside the stall is not activity. A spell across midnight counts
+  // on each day for its part of it.
+  const away = joined(
+    [
+      ...of(EventKind.away),
+      ...of(EventKind.activity)
+        .filter((e) => (e.data as unknown as ActivityData).place === 'paddock')
+        .map((e): HorseEvent => ({ ...e, kind: EventKind.away })),
+    ],
+    now,
+  )
+    .filter((e) => within(e).seconds > 0)
+    .sort(newestFirst);
+  const outAt = (t: Date) =>
+    away.some((e) => e.startedAt <= t && t < (e.endedAt ?? now));
+
+  // A head in the waterer or feeder for less than MIN_SPELL_SECONDS is not a
+  // drink or a meal, and none is seen while the horse is out of its stall.
   const lasts = (e: HorseEvent) => secondsOf(e, now) >= MIN_SPELL_SECONDS;
-  const drinks = of(EventKind.drink).filter(inDay).filter(lasts).sort(newestFirst);
-  const feeds = of(EventKind.feed).filter(inDay).filter(lasts).sort(newestFirst);
-  const care = of(EventKind.care).filter(inDay).sort(newestFirst);
-  const away = of(EventKind.away).filter(inDay).sort(newestFirst);
-  // The stall camera cannot follow the horse outside, so each spell out of
-  // the stall counts as time on the move there, beside the movement it saw.
-  const sessions = [...of(EventKind.activity).filter(inDay), ...away.map(asOuting)].sort(
-    newestFirst,
-  );
+  const atHome = (e: HorseEvent) => !outAt(e.startedAt);
+  const drinks = joined(of(EventKind.drink).filter(inDay), now)
+    .filter(lasts)
+    .filter(atHome)
+    .sort(newestFirst);
+  const feeds = joined(of(EventKind.feed).filter(inDay), now)
+    .filter(lasts)
+    .filter(atHome)
+    .sort(newestFirst);
+  const care = joined(of(EventKind.care).filter(inDay), now).sort(newestFirst);
   const postures = of(EventKind.posture).sort(
     (a, b) => a.startedAt.getTime() - b.startedAt.getTime(),
   );
 
   const litres = sum(drinks, (e) => (e.data as unknown as DrinkData).litres);
   const kilograms = sum(feeds, (e) => (e.data as unknown as FeedData).kilograms);
-  const activeMinutes = sum(sessions, (e) => minutesOf(e, now));
-  const activeHours = activeMinutes / 60;
+  const activeSeconds = sum(away, (e) => within(e).seconds);
+  const activeHours = activeSeconds / 3600;
   const careVisits = care.length;
   const rolls = postures.filter(
     (e) => inDay(e) && (e.data as unknown as PostureData).posture === 'rolling',
   ).length;
-  // Clipped to the day: a horse lying down since yesterday has lain so long today.
-  const within = (e: HorseEvent) => spanWithin(e, window, now);
   const lyingMinutes = sum(
     postures.filter(
       (e) => (e.data as unknown as PostureData).posture === 'lying_down',
@@ -246,8 +285,7 @@ export function summariseDay(
   );
 
   const eaten = targets.feedKg > 0 ? clamp01(kilograms / targets.feedKg) : 0;
-  const quality = weightedQuality(sessions, now);
-  const activityScore = quality ?? clamp01(activeHours / (targets.activeHours || 1));
+  const activityScore = share(activeHours, targets.activeHours);
   // Water and feed by the time spent, against a full day's standard.
   const drinkingSeconds = sum(drinks, (e) => secondsOf(e, now));
   const eatingSeconds = sum(feeds, (e) => secondsOf(e, now));
@@ -292,15 +330,17 @@ export function summariseDay(
     activity: {
       score: round(activityScore, 3),
       goalHours: targets.activeHours,
-      sessions: sessions.map((e) => {
-        const d = e.data as unknown as ActivityData;
+      sessions: away.map((e) => {
+        const d = e.data as unknown as Partial<ActivityData>;
+        const { start, seconds } = within(e);
         return {
-          name: d.name,
-          at: e.startedAt.toISOString(),
-          minutes: Math.round(minutesOf(e, now)),
-          place: d.place,
+          name: d.name ?? OUTING_NAME,
+          at: start.toISOString(),
+          minutes: Math.round(seconds / 60),
+          seconds: Math.round(seconds),
+          place: 'paddock' as const,
           location: d.location ?? null,
-          clip: clipOf(e),
+          clip: start.getTime() === e.startedAt.getTime() ? clipOf(e) : null,
         };
       }),
     },
@@ -315,6 +355,7 @@ export function summariseDay(
           clip: clipOf(e),
           at: e.startedAt.toISOString(),
           minutes: Math.round(minutesOf(e, now)),
+          seconds: Math.round(secondsOf(e, now)),
         };
       }),
     },
@@ -328,13 +369,19 @@ export function summariseDay(
       };
     }),
     timeline: timelineOf(postures, { away, drinks, feeds }, window, now),
-    away: away.map((e) => ({
-      at: e.startedAt.toISOString(),
-      until: (e.endedAt ?? now).toISOString(),
-      minutes: Math.round(minutesOf(e, now)),
-      clip: clipOf(e),
-      returnClip: (e.data as unknown as Clipped).returnClip ?? null,
-    })),
+    away: away.map((e) => {
+      const { start, end, seconds } = within(e);
+      const back = !!e.endedAt && end.getTime() === e.endedAt.getTime();
+      return {
+        at: start.toISOString(),
+        until: end.toISOString(),
+        minutes: Math.round(seconds / 60),
+        seconds: Math.round(seconds),
+        ongoing: !e.endedAt,
+        clip: start.getTime() === e.startedAt.getTime() ? clipOf(e) : null,
+        returnClip: back ? ((e.data as unknown as Clipped).returnClip ?? null) : null,
+      };
+    }),
     alerts: now < window.end ? alertsOf(postures.at(-1), now, longLieMinutes) : [],
     vision: null,
   };
@@ -349,7 +396,7 @@ export function summariseDay(
       eatingSeconds: Math.round(eatingSeconds),
       meals: feeds.length,
       sightings: events.filter(inDay).length,
-      outMinutes: Math.round(sum(away, (e) => within(e).seconds / 60)),
+      outMinutes: Math.round(activeSeconds / 60),
       eaten: round(eaten, 3),
       activeHours: round(activeHours),
       careVisits,
@@ -386,9 +433,12 @@ function alertsOf(
   return [{ kind: 'long_lie', since: current.startedAt.toISOString(), minutes }];
 }
 
-/** How much of [whole] [part] is, 0-1; 0 with no target to reach (as the app reckons it). */
+/**
+ * How much of [whole] [part] is, 0-1; with no target to reach nothing is
+ * due, so it is all done (as the app reckons it).
+ */
 function share(part: number, whole: number): number {
-  return whole > 0 ? clamp01(part / whole) : 0;
+  return whole > 0 ? clamp01(part / whole) : 1;
 }
 
 function secondsOf(e: HorseEvent, now: Date): number {
@@ -522,12 +572,35 @@ function timelineOf(
 /** Name of the activity session a spell out of the stall becomes. */
 export const OUTING_NAME = 'Out of the Stall';
 
-/** A spell out of the stall, as an activity session outside it. */
-function asOuting(e: HorseEvent): HorseEvent {
-  const data: ActivityData & Clipped = { name: OUTING_NAME, place: 'paddock' };
-  const clip = clipOf(e);
-  if (clip) data.clip = clip;
-  return { ...e, kind: EventKind.activity, data: data as unknown as Prisma.JsonObject };
+/**
+ * [events] of one kind, oldest first, with those that overlap or touch
+ * joined into one, so the same spell counts once: seen by two cameras on
+ * one stall, or logged by an admin over a detection. The joined event keeps
+ * the first one's data and the first clip, and the return clip of the one
+ * that ends it; it is open if any of them is.
+ */
+function joined(events: HorseEvent[], now: Date): HorseEvent[] {
+  const end = (e: HorseEvent) => (e.endedAt ?? now).getTime();
+  const out: HorseEvent[] = [];
+  for (const e of [...events].sort((a, b) => a.startedAt.getTime() - b.startedAt.getTime())) {
+    const last = out.at(-1);
+    if (!last || e.startedAt.getTime() > end(last)) {
+      out.push(e);
+      continue;
+    }
+    const data = { ...(last.data as Prisma.JsonObject) } as Clipped;
+    const next = e.data as unknown as Clipped;
+    data.clip ??= next.clip;
+    let endedAt = last.endedAt;
+    if (last.endedAt && (!e.endedAt || e.endedAt > last.endedAt)) {
+      endedAt = e.endedAt;
+      if (next.returnClip) data.returnClip = next.returnClip;
+      else delete data.returnClip;
+    }
+    if (!data.clip) delete data.clip;
+    out[out.length - 1] = { ...last, endedAt, data: data as unknown as Prisma.JsonObject };
+  }
+  return out;
 }
 
 /** The stall camera's clip of [e], played through /me/horses/:id/recordings. */
@@ -537,18 +610,4 @@ function clipOf(e: HorseEvent): string | null {
 
 function sum<T>(items: T[], value: (item: T) => number): number {
   return items.reduce((total, item) => total + (Number(value(item)) || 0), 0);
-}
-
-/** Duration-weighted mean of the sessions' quality, or null if none has one. */
-function weightedQuality(sessions: HorseEvent[], now: Date): number | null {
-  let weight = 0;
-  let total = 0;
-  for (const e of sessions) {
-    const q = (e.data as unknown as ActivityData).quality;
-    if (q === undefined) continue;
-    const w = Math.max(1, minutesOf(e, now));
-    weight += w;
-    total += q * w;
-  }
-  return weight > 0 ? clamp01(total / weight) : null;
 }

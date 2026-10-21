@@ -279,10 +279,12 @@ class WatcherTest(unittest.TestCase):
         for t in range(CONFIRM):
             w.see(t, Sight(posture="standing", conf=0.9))
         self.assertEqual(w.status()["posture"], "standing")
+        self.assertIsNone(w.status()["outSince"])
         for t in range(CONFIRM, CONFIRM + int(AWAY_AFTER) + 1):
             w.see(t, Sight())
+        # Out since the first moment it was missed, not since it was believed gone.
         self.assertEqual(w.status(), {"posture": None, "confidence": None, "person": False, "horse": False,
-                                      "doing": None})
+                                      "doing": None, "outSince": worker.utc_iso(CONFIRM)})
 
     def test_status_says_when_the_horse_is_drinking(self):
         w = Watcher("cam")

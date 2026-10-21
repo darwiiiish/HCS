@@ -205,8 +205,33 @@ describe('vision ingest', () => {
     expect(camera.visionStatus).toMatchObject({ posture: 'lying_down', person: true });
 
     const day = await h.http().get(`/me/horses/${horseId}/day`).set(bearer(member)).expect(200);
-    expect(day.body.vision).toMatchObject({ watching: true, inStall: true });
+    expect(day.body.vision).toMatchObject({ watching: true, inStall: true, outSince: null });
     expect(Array.isArray(day.body.alerts)).toBe(true);
+
+    // Out of the stall now: the spell counts while it runs, and the owner is told.
+    const realtime = h.app.get(RealtimeService);
+    const told = jest.spyOn(realtime, 'horseDayUpdated');
+    const since = new Date(Date.now() - 20 * 60_000).toISOString();
+    await h
+      .http()
+      .post('/ingest/heartbeat')
+      .set('x-api-key', apiKey)
+      .send({ posture: null, person: false, horse: false, outSince: since })
+      .expect(204);
+    expect(told).toHaveBeenCalledWith(horseId, expect.any(String));
+    told.mockRestore();
+    const out = await h.http().get(`/me/horses/${horseId}/day`).set(bearer(member)).expect(200);
+    expect(out.body.vision).toMatchObject({ inStall: false, outSince: since });
+    expect(out.body.away[0]).toMatchObject({ ongoing: true });
+    expect(out.body.away[0].minutes).toBeLessThanOrEqual(20);
+    await h
+      .http()
+      .post('/ingest/heartbeat')
+      .set('x-api-key', apiKey)
+      .send({ posture: 'lying_down', confidence: 0.87, person: true, horse: true, outSince: null })
+      .expect(204);
+    const back = await h.http().get(`/me/horses/${horseId}/day`).set(bearer(member)).expect(200);
+    expect(back.body.away.filter((a: { ongoing: boolean }) => a.ongoing)).toEqual([]);
     const past = await h
       .http()
       .get(`/me/horses/${horseId}/day?date=${yesterdayAt(0).slice(0, 10)}`)
@@ -288,8 +313,9 @@ describe('vision ingest', () => {
     ]).expect(200);
     const day = await h.http().get(`/me/horses/${horseId}/day`).set(bearer(member)).expect(200);
     expect(day.body.away).toEqual([
-      { at: todayAt(0, 1), until: todayAt(0, 4), minutes: 3, clip: null, returnClip: null },
+      { at: todayAt(0, 1), until: todayAt(0, 4), minutes: 3, seconds: 180, ongoing: false, clip: null, returnClip: null },
     ]);
+    expect(day.body.activity.sessions).toEqual([expect.objectContaining({ at: todayAt(0, 1), seconds: 180 })]);
     // The dashboard carries alerts only, never information notices: not the
     // outings, nor the horse out, a visitor or the camera AI quiet.
     expect(day.body.presentation.notices.map((n: { tone: string }) => n.tone)).toEqual(
@@ -403,7 +429,7 @@ describe('vision ingest', () => {
       .expect(201);
     let day = await h.http().get(`/me/horses/${horseId}/day`).set(bearer(member));
     expect(day.body.care.entries).toEqual([
-      { task: 'Hoof Pick', note: 'All good', clip: null, at: todayAt(0, 20), minutes: 20 },
+      { task: 'Hoof Pick', note: 'All good', clip: null, at: todayAt(0, 20), minutes: 20, seconds: 1200 },
     ]);
 
     await h.http().delete(`/admin/events/${created.body.id}`).set(bearer(admin)).expect(204);

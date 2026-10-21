@@ -183,12 +183,16 @@ export class EventsService {
 
   /** Tells apps and admins, and rebuilds reports for finished days. */
   private async announce(
-    rows: { horseId: string; kind: EventKind; startedAt: Date }[],
+    rows: { horseId: string; kind: EventKind; startedAt: Date; endedAt?: Date | string | null }[],
   ): Promise<void> {
     const datesByHorse = new Map<string, Set<string>>();
     for (const row of rows) {
       const dates = datesByHorse.get(row.horseId) ?? new Set<string>();
       dates.add(this.clock.dayOf(row.startedAt).date);
+      // A spell out of the stall across midnight counts on both days.
+      if (row.endedAt && (row.kind === EventKind.away || row.kind === EventKind.activity)) {
+        dates.add(this.clock.dayOf(new Date(row.endedAt)).date);
+      }
       datesByHorse.set(row.horseId, dates);
       this.realtime.ingested(row);
     }
