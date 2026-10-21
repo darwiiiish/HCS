@@ -787,6 +787,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String get narrativeQuietMood => 'שקט מהרגיל';
 
   @override
+  String get narrativeUnseenTitle => 'מחוץ לטווח';
+
+  @override
+  String get narrativeUnseenMood => 'מחוץ לטווח מצלמת התא';
+
+  @override
   String get drawerAcademy => 'אקדמיה';
 
   @override

@@ -1420,6 +1420,18 @@ abstract class AppLocalizations {
   /// **'quieter than usual'**
   String get narrativeQuietMood;
 
+  /// No description provided for @narrativeUnseenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of Sight'**
+  String get narrativeUnseenTitle;
+
+  /// No description provided for @narrativeUnseenMood.
+  ///
+  /// In en, this message translates to:
+  /// **'out of the stall camera\'s sight'**
+  String get narrativeUnseenMood;
+
   /// No description provided for @drawerAcademy.
   ///
   /// In en, this message translates to:

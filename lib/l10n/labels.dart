@@ -172,6 +172,7 @@ extension ReportWords on DailyReport {
 
 extension ReportNarrativeWords on ReportNarrative {
   String title(AppLocalizations l) => switch (this) {
+    ReportNarrative.unseen => l.narrativeUnseenTitle,
     ReportNarrative.restless => l.narrativeRestlessTitle,
     ReportNarrative.lightOnWater => l.narrativeLightOnWaterTitle,
     ReportNarrative.offFeed => l.narrativeOffFeedTitle,
@@ -183,6 +184,7 @@ extension ReportNarrativeWords on ReportNarrative {
   };
 
   String mood(AppLocalizations l) => switch (this) {
+    ReportNarrative.unseen => l.narrativeUnseenMood,
     ReportNarrative.restless => l.narrativeRestlessMood,
     ReportNarrative.lightOnWater => l.narrativeLightOnWaterMood,
     ReportNarrative.offFeed => l.narrativeOffFeedMood,

@@ -793,6 +793,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get narrativeQuietMood => 'quieter than usual';
 
   @override
+  String get narrativeUnseenTitle => 'Out of Sight';
+
+  @override
+  String get narrativeUnseenMood => 'out of the stall camera\'s sight';
+
+  @override
   String get drawerAcademy => 'Academy';
 
   @override

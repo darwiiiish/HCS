@@ -813,6 +813,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get narrativeQuietMood => 'أهدأ من المعتاد';
 
   @override
+  String get narrativeUnseenTitle => 'بعيد عن الكاميرا';
+
+  @override
+  String get narrativeUnseenMood => 'بعيدًا عن نظر كاميرا المربط';
+
+  @override
   String get drawerAcademy => 'الأكاديمية';
 
   @override
