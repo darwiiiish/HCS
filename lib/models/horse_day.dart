@@ -13,6 +13,7 @@ class HorseDay {
     required this.behaviour,
     this.timeline = const [],
     this.outings = const [],
+    this.thumbnails = const {},
     this.presentation = Presentation.none,
   });
 
@@ -43,6 +44,11 @@ class HorseDay {
       for (final o in json['away'] as List? ?? const [])
         Outing.fromJson(o as Map<String, dynamic>),
     ],
+    thumbnails: {
+      for (final MapEntry(:key, :value)
+          in (json['thumbnails'] as Map<String, dynamic>? ?? const {}).entries)
+        key: value as String,
+    },
     presentation: switch (json['presentation']) {
       final Map<String, dynamic> p => Presentation.fromJson(p),
       _ => Presentation.none,
@@ -71,6 +77,10 @@ class HorseDay {
 
   /// The horse's spells out of its stall, newest first.
   final List<Outing> outings;
+
+  /// Each clip of the day that has a thumbnail, by its file name, with the
+  /// link to it, relative to the API.
+  final Map<String, String> thumbnails;
 
   /// How the server words the horse's state right now.
   final Presentation presentation;

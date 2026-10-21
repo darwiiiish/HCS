@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -17,6 +18,7 @@ import 'package:hcs_app/screens/login_screen.dart';
 import 'package:hcs_app/theme/app_colors.dart';
 import 'package:hcs_app/widgets/horse_glyph.dart';
 
+import 'fixtures/fake_network_images.dart';
 import 'fixtures/fixture_app.dart';
 import 'fixtures/fixture_horse_day.dart';
 import 'fixtures/fixture_horses.dart';
@@ -142,6 +144,9 @@ void main() {
   // Once for the file: registering the families again in a later test hangs
   // the golden capture.
   setUpAll(_loadFonts);
+  // Clip thumbnails load as a stall still, as they would from the API.
+  setUp(() async => HttpOverrides.global = await FakeNetworkImages.load());
+  tearDown(() => HttpOverrides.global = null);
 
   testWidgets('shows the horse and every section', (tester) async {
     await _pumpDashboard(tester);
@@ -504,6 +509,25 @@ void main() {
     );
   });
 
+  testWidgets('a clip tile shows the clip thumbnail, and one without a '
+      'clip shows none', (tester) async {
+    await _pumpDashboard(tester);
+    await tester.tap(find.text('HYDRATION').last);
+    await _settle(tester);
+
+    final pictures = tester
+        .widgetList<Image>(find.byType(Image))
+        .map((i) => (i.image as NetworkImage).url)
+        .toList();
+    // Four drinks have clips and thumbnails; the earliest has neither.
+    expect(pictures, hasLength(4));
+    expect(
+      pictures,
+      contains(endsWith('/recordings/cam-1422-water.jpg?exp=1&sig=s')),
+    );
+    expect(Uri.parse(pictures.first).isAbsolute, isTrue);
+  });
+
   testWidgets('the active time card says why the goal is what it is', (
     tester,
   ) async {
@@ -588,6 +612,7 @@ void main() {
         await _pumpDashboard(tester);
         await tester.tap(find.text(card).last);
         await _settle(tester);
+        await letPicturesLoad(tester);
         await expectLater(
           find.byType(MaterialApp),
           matchesGoldenFile('goldens/horse_dashboard_$file.png'),

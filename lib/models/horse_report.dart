@@ -138,6 +138,7 @@ class ReportVideo {
     required this.at,
     this.seconds,
     required this.url,
+    this.thumb,
   });
 
   factory ReportVideo.fromJson(Map<String, dynamic> json) => ReportVideo(
@@ -145,6 +146,7 @@ class ReportVideo {
     at: DateTime.parse(json['at'] as String).toLocal(),
     seconds: (json['seconds'] as num?)?.toInt(),
     url: json['url'] as String,
+    thumb: json['thumb'] as String?,
   );
 
   final ReportVideoKind kind;
@@ -155,6 +157,9 @@ class ReportVideo {
 
   /// As the API gives it: relative to the API, for the caller to resolve.
   final String url;
+
+  /// Its thumbnail, the same way; null when it has none.
+  final String? thumb;
 
   String get time => clockLabel(at);
 }

@@ -5,6 +5,7 @@ import '../../models/horse_day.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_fonts.dart';
 import '../../theme/telemetry_text.dart';
+import '../../data/video_links.dart';
 import '../../widgets/hcs_contact_sheet.dart';
 import '../../widgets/tint_dot.dart';
 import 'sheet_parts.dart';
@@ -29,6 +30,13 @@ void showVitalSheet(
   };
   showDashboardSheet(context, sheet);
 }
+
+/// The thumbnail of [clip] from [day], if it has one.
+Uri? _thumb(HorseDay day, String? clip) =>
+    switch (clip == null ? null : day.thumbnails[clip]) {
+      final String url => recordingLink(url),
+      null => null,
+    };
 
 /// What a card's watch button does: plays [clip], if there is one to play.
 VoidCallback? _watch(PlayClip? play, String? clip, String title) =>
@@ -73,6 +81,7 @@ class _HydrationSheet extends StatelessWidget {
                   label: drink.time,
                   detail: secondsLabel(l, drink.seconds),
                   tint: tint,
+                  thumbnail: _thumb(day, drink.clip),
                   onPlay: _watch(
                     onPlay,
                     drink.clip,
@@ -122,8 +131,9 @@ class _NutritionSheet extends StatelessWidget {
               for (final feed in food.feeds)
                 _ClipTile(
                   label: feed.time,
-                  detail: minutesLabel(l, feed.minutes),
+                  detail: spanLabel(l, feed.seconds),
                   tint: tint,
+                  thumbnail: _thumb(day, feed.clip),
                   onPlay: _watch(
                     onPlay,
                     feed.clip,
@@ -173,7 +183,7 @@ class _ActivitySheet extends StatelessWidget {
           _Quiet(text: l.outingsNone)
         else
           for (final outing in day.outings)
-            _OutingCard(outing: outing, tint: tint, onPlay: onPlay),
+            _OutingCard(outing: outing, day: day, tint: tint, onPlay: onPlay),
       ],
     );
   }
@@ -182,9 +192,15 @@ class _ActivitySheet extends StatelessWidget {
 /// One spell out of the stall: how long it lasted, and the stall camera's
 /// clips of the horse walking out and walking back in.
 class _OutingCard extends StatelessWidget {
-  const _OutingCard({required this.outing, required this.tint, this.onPlay});
+  const _OutingCard({
+    required this.outing,
+    required this.day,
+    required this.tint,
+    this.onPlay,
+  });
 
   final Outing outing;
+  final HorseDay day;
   final Color tint;
   final PlayClip? onPlay;
 
@@ -240,6 +256,7 @@ class _OutingCard extends StatelessWidget {
                   label: l.outingLeaving,
                   detail: outing.time,
                   tint: tint,
+                  thumbnail: _thumb(day, outing.clip),
                   onPlay: _watch(
                     onPlay,
                     outing.clip,
@@ -253,6 +270,7 @@ class _OutingCard extends StatelessWidget {
                   label: l.outingBack,
                   detail: outing.backTime,
                   tint: tint,
+                  thumbnail: _thumb(day, outing.returnClip),
                   onPlay: _watch(
                     onPlay,
                     outing.returnClip,
@@ -298,29 +316,36 @@ class _TileGrid extends StatelessWidget {
 }
 
 /// A short clip to play: what it shows ([label]) and a line more about it
-/// ([detail]: when, or how long), over a play button; dimmed, saying so,
-/// when the camera kept none.
+/// ([detail]: when, or how long), over a play button and the clip's
+/// [thumbnail] where it has one; dimmed, saying so, when the camera kept none.
 class _ClipTile extends StatelessWidget {
   const _ClipTile({
     required this.label,
     required this.detail,
     required this.tint,
+    this.thumbnail,
     this.onPlay,
   });
 
   final String label;
   final String detail;
   final Color tint;
+  final Uri? thumbnail;
   final VoidCallback? onPlay;
 
   @override
   Widget build(BuildContext context) {
     final playable = onPlay != null;
+    // Over a picture the tile is a dark screen, whatever the theme, so its
+    // words stay light and readable while the picture loads, or if it fails.
+    final picture = playable ? thumbnail : null;
     return Semantics(
       button: playable,
       label: '$label $detail',
       child: Material(
-        color: AppColors.surfaceContainerLowest.withValues(alpha: 0.8),
+        color: picture != null
+            ? Colors.black
+            : AppColors.surfaceContainerLowest.withValues(alpha: 0.8),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
           side: BorderSide(
@@ -334,44 +359,90 @@ class _ClipTile extends StatelessWidget {
           onTap: onPlay,
           child: AspectRatio(
             aspectRatio: 16 / 11,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Center(
-                      child: Icon(
-                        playable
-                            ? Icons.play_circle_outline
-                            : Icons.videocam_off_outlined,
-                        size: playable ? 30 : 22,
-                        color: playable ? tint : AppColors.outline,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                if (picture != null) ...[
+                  Image.network(
+                    picture.toString(),
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                  ),
+                  // Shade at the foot, under the words.
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0x14000000), Color(0xB3000000)],
+                        stops: [0.35, 1],
                       ),
                     ),
                   ),
-                  Text(
-                    label.toUpperCase(),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TelemetryText.mono(
-                      9.5,
-                      color: playable ? AppColors.onSurface : AppColors.outline,
-                      weight: FontWeight.w700,
-                      spacing: 1.2,
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    playable
-                        ? detail
-                        : '$detail · ${context.l10n.outingNoVideo}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TelemetryText.mono(10, color: AppColors.outline),
-                  ),
                 ],
-              ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Center(
+                          child: Icon(
+                            picture != null
+                                ? Icons.play_circle_fill
+                                : playable
+                                ? Icons.play_circle_outline
+                                : Icons.videocam_off_outlined,
+                            size: playable ? 30 : 22,
+                            color: picture != null
+                                ? Colors.white.withValues(alpha: 0.92)
+                                : playable
+                                ? tint
+                                : AppColors.outline,
+                            shadows: picture != null
+                                ? const [
+                                    Shadow(
+                                      color: Color(0x99000000),
+                                      blurRadius: 10,
+                                    ),
+                                  ]
+                                : null,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        label.toUpperCase(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TelemetryText.mono(
+                          9.5,
+                          color: picture != null
+                              ? Colors.white
+                              : playable
+                              ? AppColors.onSurface
+                              : AppColors.outline,
+                          weight: FontWeight.w700,
+                          spacing: 1.2,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        playable
+                            ? detail
+                            : '$detail · ${context.l10n.outingNoVideo}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TelemetryText.mono(
+                          10,
+                          color: picture != null
+                              ? Colors.white.withValues(alpha: 0.8)
+                              : AppColors.outline,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -578,6 +649,7 @@ class _CareSheet extends StatelessWidget {
                   label: entry.time,
                   detail: minutesLabel(l, entry.minutes),
                   tint: tint,
+                  thumbnail: _thumb(day, entry.clip),
                   onPlay: _watch(
                     onPlay,
                     entry.clip,
