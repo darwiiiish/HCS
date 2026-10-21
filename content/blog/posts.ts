@@ -30,10 +30,29 @@ export type Post = {
 
 export type ClusterKey = "colic" | "behaviour" | "cameras";
 
-export const CLUSTERS: Record<ClusterKey, Record<Lang, string>> = {
-  colic: { en: "Colic", ar: "المغص" },
-  behaviour: { en: "Horse behaviour", ar: "سلوك الخيل" },
-  cameras: { en: "Stable cameras", ar: "كاميرات الإسطبل" },
+export type Cluster = {
+  name: Record<Lang, string>;
+  blurb: Record<Lang, string>;
+  /** One of the gold line drawings from the landing page's capabilities. */
+  art: string;
+};
+
+export const CLUSTERS: Record<ClusterKey, Cluster> = {
+  colic: {
+    name: { en: "Colic", ar: "المغص" },
+    blurb: { en: "The early signs, what to do before the vet arrives, and how to lower the risk.", ar: "العلامات المبكرة، وماذا تفعل قبل وصول الطبيب، وكيف تقلّل الخطر." },
+    art: "/assets/capability-behavior-gold-v3.webp",
+  },
+  behaviour: {
+    name: { en: "Horse behaviour", ar: "سلوك الخيل" },
+    blurb: { en: "Sleep, rest and movement: what is normal for a horse, and what is a warning.", ar: "النوم والراحة والحركة: ما الطبيعي عند الحصان، وما الذي يُعدّ إنذارًا." },
+    art: "/assets/capability-activity-gold-v3.webp",
+  },
+  cameras: {
+    name: { en: "Stable cameras", ar: "كاميرات الإسطبل" },
+    blurb: { en: "Choosing, mounting and connecting the camera that watches your horse at night.", ar: "اختيار الكاميرا التي تراقب حصانك ليلًا، وتركيبها وتوصيلها." },
+    art: "/assets/capability-clips-gold-v3.webp",
+  },
 };
 
 export const POSTS: Post[] = [

@@ -10,7 +10,7 @@ type BlogChromeProps = {
   children: React.ReactNode;
 };
 
-/** The header and footer around every blog page. Plain links, no script. */
+/** The header and footer around every blog page. The header floats over each page's banner. */
 export default function BlogChrome({ lang, otherHref, children }: BlogChromeProps) {
   const t = BLOG_UI[lang];
   const other: Lang = lang === "en" ? "ar" : "en";
@@ -31,9 +31,10 @@ export default function BlogChrome({ lang, otherHref, children }: BlogChromeProp
       <main id="main">{children}</main>
 
       <footer className="blog-footer">
+        <Image className="blog-footer__backdrop" src="/assets/watch-night-courtyard-bg-v1.webp" alt="" fill sizes="100vw" unoptimized />
         <div className="blog-footer__inner">
-          <a href={`/${lang}`} aria-label="HCS">
-            <Image src="/assets/hcs-capital-horse-logo-v5.webp" alt="" width={120} height={65} unoptimized />
+          <a className="blog-footer__brand" href={`/${lang}`} aria-label="HCS">
+            <Image src="/assets/hcs-capital-horse-logo-v5.webp" alt="" width={160} height={86} unoptimized />
           </a>
           <p>{t.footer.about}</p>
           <ul>

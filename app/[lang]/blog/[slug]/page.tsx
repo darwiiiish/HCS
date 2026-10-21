@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import BlogChrome from "@/components/blog/BlogChrome";
+import CtaBand from "@/components/blog/CtaBand";
 import PostCard from "@/components/blog/PostCard";
 import { LANGS, type Lang } from "@/content/copy";
 import { AUTHORS } from "@/content/blog/authors";
@@ -52,7 +53,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/blog/[slug
       publishedTime: post.published,
       modifiedTime: post.updated ?? post.published,
       authors: [`${SITE_URL}/${lang}/blog/authors/${author.id}`],
-      section: CLUSTERS[post.cluster][lang],
+      section: CLUSTERS[post.cluster].name[lang],
       images: [{ url: post.image.src, width: post.image.width, height: post.image.height, alt: post.imageAlt[lang] }],
     },
     twitter: { card: "summary_large_image", title: post.title[lang], description: post.description[lang], images: [post.image.src] },
@@ -87,7 +88,7 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/blog/[s
         datePublished: post.published,
         dateModified: post.updated ?? post.published,
         inLanguage: lang,
-        articleSection: CLUSTERS[post.cluster][lang],
+        articleSection: CLUSTERS[post.cluster].name[lang],
         author: { "@type": "Person", name: author.name[lang], jobTitle: author.role[lang], url: `${SITE_URL}${authorUrl}`, ...(author.links.length ? { sameAs: author.links } : {}) },
         publisher: { "@id": `${SITE_URL}/#organization` },
         mainEntityOfPage: { "@id": `${url}#webpage` },
@@ -111,13 +112,17 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/blog/[s
   return (
     <BlogChrome lang={lang} otherHref={languagesOf(post.slug).includes(other) ? `/${other}/blog/${post.slug}` : `/${other}/blog`}>
       <article className="article">
-        <header className="article__header">
+        <header className="article__banner">
+          <Image className="article__backdrop" src="/assets/hero-background-room-v1.webp" alt="" fill priority sizes="100vw" unoptimized />
+          <Image className="article__roses" src="/assets/preloader-frame-wide-v2.webp" alt="" width={1915} height={821} priority unoptimized />
+          <div className="article__banner-inner">
+          <div className="article__header">
           <nav className="article__crumbs" aria-label="Breadcrumb">
             <a href={`/${lang}`}>HCS</a>
             <span aria-hidden="true">/</span>
             <a href={`/${lang}/blog`}>{BLOG_UI[lang].nav.blog}</a>
             <span aria-hidden="true">/</span>
-            <span>{CLUSTERS[post.cluster][lang]}</span>
+            <span>{CLUSTERS[post.cluster].name[lang]}</span>
           </nav>
           <h1>{post.title[lang]}</h1>
           <p className="article__lede">{post.description[lang]}</p>
@@ -141,11 +146,12 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/blog/[s
               <dd>{t.minutes(body.minutes)}</dd>
             </div>
           </dl>
+          </div>
+          <figure className="article__plate">
+            <Image src={post.image.src} alt={post.imageAlt[lang]} width={post.image.width} height={post.image.height} style={{ objectPosition: post.image.focus ?? "center" }} sizes="(max-width: 900px) 80vw, 26rem" priority unoptimized />
+          </figure>
+          </div>
         </header>
-
-        <figure className="article__hero">
-          <Image src={post.image.src} alt={post.imageAlt[lang]} width={post.image.width} height={post.image.height} style={{ objectPosition: post.image.focus }} sizes="(max-width: 1100px) 100vw, 1100px" priority unoptimized />
-        </figure>
 
         <div className="article__layout">
           {body.toc.length > 2 && (
@@ -171,21 +177,15 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/blog/[s
               <span>{author.role[lang]}</span>
               <p>{author.bio[lang]}</p>
             </aside>
-
-            <aside className="article__cta">
-              <p className="article__cta-title">{t.cta.title}</p>
-              <p>{t.cta.body}</p>
-              <div>
-                <a className="article__cta-action" href={`/${lang}#contact`}>{t.cta.action}</a>
-                <a href={`/${lang}`}>{t.cta.more}</a>
-              </div>
-            </aside>
           </div>
         </div>
 
         {related.length > 0 && (
           <section className="article__related" aria-labelledby="related-title">
-            <h2 id="related-title">{t.related}</h2>
+            <header className="blog-section-head">
+              <span className="blog-ornament" aria-hidden="true"><i /></span>
+              <h2 id="related-title">{t.related}</h2>
+            </header>
             <div className="blog-index__grid">
               {related.map((p) => <PostCard key={p.slug} post={p} lang={lang} />)}
             </div>
@@ -193,6 +193,7 @@ export default async function ArticlePage({ params }: PageProps<"/[lang]/blog/[s
           </section>
         )}
       </article>
+      <CtaBand lang={lang} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />
     </BlogChrome>
   );

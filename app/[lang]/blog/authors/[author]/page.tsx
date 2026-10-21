@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import BlogChrome from "@/components/blog/BlogChrome";
+import CtaBand from "@/components/blog/CtaBand";
 import PostCard from "@/components/blog/PostCard";
 import { LANGS, type Lang } from "@/content/copy";
 import { AUTHORS } from "@/content/blog/authors";
@@ -71,21 +73,27 @@ export default async function AuthorPage({ params }: PageProps<"/[lang]/blog/aut
 
   return (
     <BlogChrome lang={lang} otherHref={`/${other}/blog/authors/${author.id}`}>
-      <section className="blog-index">
-        <header className="blog-index__intro">
+      <section className="blog-hero blog-hero--short">
+        <Image className="blog-hero__backdrop" src="/assets/hero-background-room-v1.webp" alt="" fill priority sizes="100vw" unoptimized />
+        <Image className="blog-hero__roses" src="/assets/preloader-frame-wide-v2.webp" alt="" width={1915} height={821} priority unoptimized />
+        <div className="blog-hero__text">
           <p className="blog-eyebrow">{author.role[lang]}</p>
           <h1>{author.name[lang]}</h1>
-          <p className="blog-index__lede">{author.bio[lang]}</p>
-        </header>
-        {posts.length > 0 && (
-          <>
-            <h2 className="blog-index__heading">{BLOG_UI[lang].author.articles}</h2>
-            <div className="blog-index__grid">
-              {posts.map((post) => <PostCard key={post.slug} post={post} lang={lang} />)}
-            </div>
-          </>
-        )}
+          <p className="blog-hero__lede">{author.bio[lang]}</p>
+        </div>
       </section>
+      {posts.length > 0 && (
+        <section className="blog-latest" aria-labelledby="author-articles">
+          <header className="blog-section-head">
+            <span className="blog-ornament" aria-hidden="true"><i /></span>
+            <h2 id="author-articles">{BLOG_UI[lang].author.articles}</h2>
+          </header>
+          <div className="blog-index__grid">
+            {posts.map((post) => <PostCard key={post.slug} post={post} lang={lang} />)}
+          </div>
+        </section>
+      )}
+      <CtaBand lang={lang} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />
     </BlogChrome>
   );

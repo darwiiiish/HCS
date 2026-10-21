@@ -9,6 +9,11 @@ const en = {
     title: "Horse health, behaviour and stable cameras",
     lede: "Practical guides for owners and stable managers, written from what we see on stall cameras every night.",
     empty: "The first articles are on their way.",
+    topics: "What we write about",
+    latest: "Latest articles",
+    featured: "Featured",
+    read: "Read the article",
+    soon: "Coming soon",
   },
   article: {
     by: "By",
@@ -46,6 +51,11 @@ const ar: typeof en = {
     title: "صحة الخيل وسلوكها وكاميرات الإسطبل",
     lede: "أدلة عملية للمُلّاك ومديري الإسطبلات، مكتوبة مما نراه على كاميرات البوكس كل ليلة.",
     empty: "المقالات الأولى في الطريق.",
+    topics: "عمّا نكتب",
+    latest: "أحدث المقالات",
+    featured: "مقال مميز",
+    read: "اقرأ المقال",
+    soon: "قريبًا",
   },
   article: {
     by: "بقلم",
