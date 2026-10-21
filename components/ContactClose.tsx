@@ -16,8 +16,11 @@ type ContactCloseProps = {
 // The page's sections, grouped into the footer's two link columns; Contact gets a column of its own.
 const FOOTER_GROUPS = [
   ["#dual-view", "#features", "#demo", "#activity"],
-  ["#app", "#hardware", "#plans"],
+  ["#app", "#hardware", "#plans", "#faq", "/blog"],
 ];
+
+/** "/en/blog" → "/blog", so one list serves both languages. */
+const unprefixed = (href: string) => href.replace(/^\/(en|ar)(?=\/)/, "");
 
 export default function ContactClose({ contact, footer, navLabel, sections, lang }: ContactCloseProps) {
   return (
@@ -60,7 +63,7 @@ export default function ContactClose({ contact, footer, navLabel, sections, lang
               <div className="contact__footer-column" key={footer.groups[index]}>
                 <p className="contact__footer-heading">{footer.groups[index]}</p>
                 <ul>
-                  {sections.filter((item) => hrefs.includes(item.href)).map((item) => (
+                  {sections.filter((item) => hrefs.includes(unprefixed(item.href))).map((item) => (
                     <li key={item.href}><a href={item.href}>{item.label}</a></li>
                   ))}
                 </ul>

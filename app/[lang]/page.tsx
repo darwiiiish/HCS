@@ -15,6 +15,7 @@ import ShowcaseStage from "@/components/ShowcaseStage";
 import VisionStory from "@/components/VisionStory";
 import { copy, LANGS, type Lang } from "@/content/copy";
 import { companyReview } from "@/content/company-review";
+import { SITE_URL } from "@/content/site";
 
 export default async function Page({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
@@ -101,6 +102,24 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
         />
 
       </main>
+      {/* The home page itself; the layout carries the organisation and site every page shares. */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebPage",
+            "@id": `${SITE_URL}/${active}#webpage`,
+            url: `${SITE_URL}/${active}`,
+            name: t.meta.searchTitle,
+            description: t.meta.description,
+            inLanguage: active,
+            isPartOf: { "@id": `${SITE_URL}/#website` },
+            about: { "@id": `${SITE_URL}/#organization` },
+            primaryImageOfPage: `${SITE_URL}/assets/og-hcs.jpg`,
+          }),
+        }}
+      />
     </>
   );
 }

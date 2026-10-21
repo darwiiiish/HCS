@@ -1,0 +1,106 @@
+import type { Lang } from "@/content/copy";
+import type { Reviewer } from "./authors";
+
+/**
+ * Every article, in both languages. The text lives in content/blog/<lang>/<slug>.md; this list holds
+ * what the page and search engines need around it. Both languages share one slug, so /en/blog/x and
+ * /ar/blog/x are each other's translation.
+ *
+ * status "review": built only for previews (BLOG_DRAFTS=1). Health articles stay here until a vet
+ * has checked them and `reviewer` is filled in.
+ */
+export type Post = {
+  slug: string;
+  cluster: ClusterKey;
+  /** The cluster's main guide; the others link up to it. */
+  pillar?: boolean;
+  status: "published" | "review";
+  published: string;
+  updated?: string;
+  author: string;
+  reviewer?: Reviewer;
+  /** Needs a vet's check before it goes live. */
+  health: boolean;
+  /** focus: which part of the image to keep when it is cropped (CSS object-position). */
+  image: { src: string; width: number; height: number; focus?: string };
+  title: Record<Lang, string>;
+  description: Record<Lang, string>;
+  imageAlt: Record<Lang, string>;
+};
+
+export type ClusterKey = "colic" | "behaviour" | "cameras";
+
+export const CLUSTERS: Record<ClusterKey, Record<Lang, string>> = {
+  colic: { en: "Colic", ar: "المغص" },
+  behaviour: { en: "Horse behaviour", ar: "سلوك الخيل" },
+  cameras: { en: "Stable cameras", ar: "كاميرات الإسطبل" },
+};
+
+export const POSTS: Post[] = [
+  {
+    slug: "colic-signs-in-horses",
+    cluster: "colic",
+    pillar: true,
+    status: "review",
+    published: "2026-10-21",
+    author: "ahmed-el-agamy",
+    health: true,
+    image: { src: "/assets/hcs-clinic-rolling-poster.jpg", width: 1280, height: 640, focus: "50% 80%" },
+    title: {
+      en: "Colic in Horses: Early Signs, Especially at Night, and What to Do",
+      ar: "المغص عند الخيل: العلامات المبكرة خاصة في الليل، وماذا تفعل",
+    },
+    description: {
+      en: "How to recognise colic early — pawing, rolling, looking at the flank, lying down and getting up — what to do while you wait for the vet, and why night is the hardest time to catch it.",
+      ar: "كيف تتعرف على المغص مبكرًا: ضرب الأرض بالحافر، والتمرّغ، والالتفات نحو البطن، والرقود والنهوض المتكرر. وماذا تفعل حتى يصل الطبيب البيطري، ولماذا يصعب اكتشافه ليلًا.",
+    },
+    imageAlt: {
+      en: "A horse rolling on its back in a stall, a common sign of colic.",
+      ar: "حصان يتمرّغ على ظهره داخل البوكس، وهي علامة شائعة على المغص.",
+    },
+  },
+  {
+    slug: "how-long-should-a-horse-lie-down",
+    cluster: "behaviour",
+    pillar: true,
+    status: "review",
+    published: "2026-10-21",
+    author: "ahmed-el-agamy",
+    health: true,
+    image: { src: "/assets/hcs-clinic-recumbency-poster.jpg", width: 960, height: 480 },
+    title: {
+      en: "How Long Should a Horse Lie Down? Normal Rest vs. Signs of Trouble",
+      ar: "كم يجب أن يرقد الحصان؟ الراحة الطبيعية مقابل علامات المشكلة",
+    },
+    description: {
+      en: "Horses need to lie down to get REM sleep, but too much lying, or lying the wrong way, can mean pain or a cast horse. What is normal, what is not, and how to tell on camera.",
+      ar: "يحتاج الحصان إلى الرقود ليحصل على نوم الأحلام، لكن الرقود الزائد أو بطريقة غير معتادة قد يعني ألمًا أو حصانًا عالقًا. ما الطبيعي وما غير الطبيعي، وكيف تميّزه على الكاميرا.",
+    },
+    imageAlt: {
+      en: "A horse lying flat on its side in a stall with its head down in the bedding.",
+      ar: "حصان ممدّد على جنبه داخل البوكس ورأسه في الفرشة.",
+    },
+  },
+  {
+    slug: "choosing-a-stable-camera",
+    cluster: "cameras",
+    pillar: true,
+    status: "published",
+    published: "2026-10-21",
+    author: "ahmed-el-agamy",
+    health: false,
+    image: { src: "/assets/stall-dual-raw-poster.jpg", width: 1280, height: 714 },
+    title: {
+      en: "How to Choose a Stable Camera for Your Horse: Night Vision, Placement and Connection",
+      ar: "كيف تختار كاميرا الإسطبل لحصانك: الرؤية الليلية والتركيب وطريقة الاتصال",
+    },
+    description: {
+      en: "What makes a good horse stall camera: infrared night vision, the right angle, a wired or 4G connection, and an RTSP stream so software can watch it for you.",
+      ar: "ما الذي يجعل كاميرا البوكس جيدة: رؤية ليلية بالأشعة تحت الحمراء، وزاوية صحيحة، واتصال سلكي أو عبر 4G، وبث RTSP ليراقبها البرنامج نيابةً عنك.",
+    },
+    imageAlt: {
+      en: "A night view from a stall camera: a white horse standing in its stall.",
+      ar: "لقطة ليلية من كاميرا بوكس: حصان أبيض واقف داخل البوكس.",
+    },
+  },
+];

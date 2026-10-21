@@ -140,17 +140,6 @@ export default async function RootLayout({
                   inLanguage: ["en", "ar"],
                   publisher: { "@id": `${SITE_URL}/#organization` },
                 },
-                {
-                  "@type": "WebPage",
-                  "@id": `${SITE_URL}/${active}#webpage`,
-                  url: `${SITE_URL}/${active}`,
-                  name: t.meta.searchTitle,
-                  description: t.meta.description,
-                  inLanguage: active,
-                  isPartOf: { "@id": `${SITE_URL}/#website` },
-                  about: { "@id": `${SITE_URL}/#organization` },
-                  primaryImageOfPage: `${SITE_URL}/assets/og-hcs.jpg`,
-                },
               ],
             }),
           }}
