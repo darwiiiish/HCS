@@ -220,7 +220,7 @@ void main() {
     ('HYDRATION', 'Hydration', '8m 47s'),
     ('NUTRITION', 'Nutrition Intake', '1h 1m'),
     ('ACTIVITY', 'Activity & Movement', '4.2 Hours'),
-    ('DAILY CARE', 'Daily Care & Groom Log', '5 of 5 Done'),
+    ('DAILY CARE', 'Daily Care', '5 of 5 Done'),
   ]) {
     testWidgets('the $card card opens its sheet, and it closes', (
       tester,
@@ -352,6 +352,27 @@ void main() {
     await tester.tap(find.text('12:30'));
     await _settle(tester);
     expect(find.text('Nutrition Intake · 12:30'), findsOneWidget);
+  });
+
+  testWidgets('the daily care sheet is the visits, each on video from '
+      'the groom going in to coming out', (tester) async {
+    await _pumpDashboard(tester);
+    await tester.tap(find.text('DAILY CARE').last);
+    await _settle(tester);
+
+    expect(
+      find.text('Each groom visit to the box, recorded from entry to exit.'),
+      findsOneWidget,
+    );
+    expect(find.text('5 of 5 Done'), findsOneWidget);
+    // Just the clips: no tasks, notes or entry numbers.
+    expect(find.text('Hoof Pick & Coronet Check'), findsNothing);
+    expect(find.textContaining('ENTRY'), findsNothing);
+    expect(find.text('26m · No video'), findsOneWidget);
+
+    await tester.tap(find.text('13:30'));
+    await _settle(tester);
+    expect(find.text('Daily Care · 13:30'), findsOneWidget);
   });
 
   testWidgets('the active time card says why the goal is what it is', (

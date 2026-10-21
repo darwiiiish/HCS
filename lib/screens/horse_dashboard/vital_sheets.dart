@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../l10n/labels.dart';
-import '../../models/horse.dart';
 import '../../models/horse_day.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_fonts.dart';
@@ -14,12 +13,11 @@ import 'vital.dart';
 /// Plays the stall camera's [clip] of an event, under [title].
 typedef PlayClip = void Function(String clip, String title);
 
-/// Opens [vital]'s sheet for [horse] over the dashboard, breaking [day] down
-/// event by event.
+/// Opens [vital]'s sheet over the dashboard, breaking [day] down event by
+/// event.
 void showVitalSheet(
   BuildContext context, {
   required Vital vital,
-  required Horse horse,
   required HorseDay day,
   PlayClip? onPlayClip,
 }) {
@@ -27,7 +25,7 @@ void showVitalSheet(
     Vital.hydration => _HydrationSheet(day: day, onPlay: onPlayClip),
     Vital.nutrition => _NutritionSheet(day: day, onPlay: onPlayClip),
     Vital.activity => _ActivitySheet(day: day, onPlay: onPlayClip),
-    Vital.care => _CareSheet(horse: horse, day: day, onPlay: onPlayClip),
+    Vital.care => _CareSheet(day: day, onPlay: onPlayClip),
   };
   showDashboardSheet(context, sheet);
 }
@@ -546,12 +544,11 @@ class _SourceRow extends StatelessWidget {
 }
 
 class _CareSheet extends StatelessWidget {
-  const _CareSheet({required this.horse, required this.day, this.onPlay});
+  const _CareSheet({required this.day, this.onPlay});
 
-  final Horse horse;
   final HorseDay day;
 
-  /// Plays a visit's clip; the button shows only for visits that have one.
+  /// Plays a visit's clip; a tile shows as playable only with one.
   final PlayClip? onPlay;
 
   @override
@@ -559,34 +556,35 @@ class _CareSheet extends StatelessWidget {
     final l = context.l10n;
     final care = day.care;
     final tint = Vital.care.tint;
-    final total = care.entries.length;
     return SheetFrame(
       title: l.careTitle,
-      source: l.careSource(horse.plate(l), care.groom),
+      description: l.careDescription,
       tint: tint,
       children: [
         SummaryCard(
           label: l.boxEntries,
-          value: l.careOf(total, care.scheduled),
+          value: l.careOf(care.entries.length, care.scheduled),
           sideLabel: l.timeInBox,
           sideValue: minutesLabel(l, care.minutes),
           tint: tint,
         ),
-        for (final (i, entry) in care.entries.indexed)
-          ClipCard(
-            title: entry.task,
-            duration: l.durationMinutes(entry.minutes),
-            tint: tint,
-            tags: [
-              l.tagEntry((total - i).toString().padLeft(2, '0')),
-              entry.time,
+        if (care.entries.isEmpty)
+          _Quiet(text: l.careNone)
+        else
+          _TileGrid(
+            tiles: [
+              for (final entry in care.entries)
+                _ClipTile(
+                  label: entry.time,
+                  detail: minutesLabel(l, entry.minutes),
+                  tint: tint,
+                  onPlay: _watch(
+                    onPlay,
+                    entry.clip,
+                    '${l.careTitle} · ${entry.time}',
+                  ),
+                ),
             ],
-            note: entry.note,
-            onWatch: _watch(
-              onPlay,
-              entry.clip,
-              '${entry.task} · ${entry.time}',
-            ),
           ),
       ],
     );
