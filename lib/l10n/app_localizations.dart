@@ -736,6 +736,12 @@ abstract class AppLocalizations {
   /// **'{minutes}m {seconds}s'**
   String durationMinutesSeconds(int minutes, int seconds);
 
+  /// No description provided for @durationSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds}s'**
+  String durationSeconds(int seconds);
+
   /// No description provided for @hoursValue.
   ///
   /// In en, this message translates to:
@@ -1281,6 +1287,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Groom visit'**
   String get videoCare;
+
+  /// No description provided for @videoGroupOutings.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of the stall'**
+  String get videoGroupOutings;
 
   /// No description provided for @videoOut.
   ///

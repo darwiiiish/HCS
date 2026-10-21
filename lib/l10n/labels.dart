@@ -75,6 +75,30 @@ extension ReportVideoKindLabel on ReportVideoKind {
   };
 }
 
+/// The groups a report's videos are filed under, in the order shown: what
+/// each is called and the kinds of video in it.
+List<(String, Set<ReportVideoKind>)> videoGroups(AppLocalizations l) => [
+  (l.pillarHydration, {ReportVideoKind.drinking}),
+  (l.pillarNutrition, {ReportVideoKind.eating}),
+  (l.videoGroupOutings, {ReportVideoKind.out, ReportVideoKind.back}),
+  (l.pillarCare, {ReportVideoKind.care}),
+];
+
+/// [videos] filed under [videoGroups], leaving out the groups with none.
+List<(String, List<ReportVideo>)> groupVideos(
+  AppLocalizations l,
+  List<ReportVideo> videos,
+) => [
+  for (final (title, kinds) in videoGroups(l))
+    (
+      title,
+      [
+        for (final v in videos)
+          if (kinds.contains(v.kind)) v,
+      ],
+    ),
+].where((group) => group.$2.isNotEmpty).toList();
+
 /// `8m 47s` under an hour, `28m` on the minute, `1h 2m` from an hour on.
 String spanLabel(AppLocalizations l, int seconds) =>
     seconds < 3600 && seconds % 60 != 0
@@ -179,6 +203,7 @@ String minutesLabel(AppLocalizations l, int minutes) {
   return l.durationHoursMinutes(h, m);
 }
 
-/// `105` → `1m 45s`.
-String secondsLabel(AppLocalizations l, int seconds) =>
-    l.durationMinutesSeconds(seconds ~/ 60, seconds % 60);
+/// `105` → `1m 45s`; under a minute just the seconds: `55` → `55s`.
+String secondsLabel(AppLocalizations l, int seconds) => seconds < 60
+    ? l.durationSeconds(seconds)
+    : l.durationMinutesSeconds(seconds ~/ 60, seconds % 60);

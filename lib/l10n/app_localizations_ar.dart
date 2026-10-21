@@ -361,6 +361,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String durationSeconds(int seconds) {
+    return '$seconds ث';
+  }
+
+  @override
   String hoursValue(String hours) {
     return '$hours س';
   }
@@ -740,6 +745,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get videoCare => 'زيارة السائس';
+
+  @override
+  String get videoGroupOutings => 'خارج المربط';
 
   @override
   String get videoOut => 'خرج من المربط';

@@ -79,33 +79,38 @@ class ReportBody extends StatelessWidget {
           stop: TourStop.reportPillars,
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 24),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Water and feed as the dashboard has them: time spent, and
-                // how many times.
-                _Pillar(
-                  label: l.pillarHydration,
-                  value: spanLabel(l, report.drinkingSeconds),
-                  note: l.drinksCount(report.drinks),
-                ),
-                _Pillar(
-                  label: l.pillarNutrition,
-                  value: spanLabel(l, report.eatingSeconds),
-                  note: l.mealsCount(report.meals),
-                ),
-                _Pillar(
-                  label: l.pillarMovement,
-                  value: hours.toStringAsFixed(1),
-                  unit: l.unitHours,
-                  note: report.movementIn(l),
-                ),
-                _Pillar(
-                  label: l.pillarCare,
-                  value: '${report.careVisits}',
-                  note: l.careVisits(report.careVisits),
-                ),
-              ],
+            // Each figure in a tile of its own, so the four read apart; the
+            // tiles share the tallest one's height.
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 8,
+                children: [
+                  // Water and feed as the dashboard has them: time spent, and
+                  // how many times.
+                  _Pillar(
+                    label: l.pillarHydration,
+                    value: spanLabel(l, report.drinkingSeconds),
+                    note: l.drinksCount(report.drinks),
+                  ),
+                  _Pillar(
+                    label: l.pillarNutrition,
+                    value: spanLabel(l, report.eatingSeconds),
+                    note: l.mealsCount(report.meals),
+                  ),
+                  _Pillar(
+                    label: l.pillarMovement,
+                    value: hours.toStringAsFixed(1),
+                    unit: l.unitHours,
+                    note: report.movementIn(l),
+                  ),
+                  _Pillar(
+                    label: l.pillarCare,
+                    value: '${report.careVisits}',
+                    note: l.careVisits(report.careVisits),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -142,18 +147,30 @@ class ReportBody extends StatelessWidget {
               color: AppColors.onSurfaceVariant.withValues(alpha: 0.7),
             ),
           ),
-        for (final (i, video) in report.videos.indexed) ...[
+        // Filed by what they show, a group a card that opens on its videos.
+        for (final (i, (title, videos)) in groupVideos(
+          l,
+          report.videos,
+        ).indexed) ...[
           if (i > 0) const SizedBox(height: 10),
-          _firstVideo(i, VideoRow(video: video)),
+          _firstVideo(
+            i,
+            VideoGroup(
+              title: title,
+              icon: videoGroupIcon({videos.first.kind}),
+              videos: videos,
+            ),
+          ),
         ],
       ],
     );
   }
 }
 
-/// The day's first video, [row] at index 0, marked out for the tour.
-Widget _firstVideo(int index, Widget row) =>
-    index == 0 ? TourTarget(stop: TourStop.reportMoments, child: row) : row;
+/// The day's first group of videos, [card] at index 0, marked out for the
+/// tour.
+Widget _firstVideo(int index, Widget card) =>
+    index == 0 ? TourTarget(stop: TourStop.reportMoments, child: card) : card;
 
 /// The horse's name and breed, and its stall.
 class _Identity extends StatelessWidget {
@@ -252,8 +269,15 @@ class _Pillar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 2),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(6, 12, 6, 12),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceContainer.withValues(alpha: 0.5),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: AppColors.surfaceContainerHigh.withValues(alpha: 0.9),
+          ),
+        ),
         child: Column(
           children: [
             FittedBox(
@@ -289,13 +313,16 @@ class _Pillar extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 4),
-            Text(
-              note,
-              maxLines: 1,
-              style: DailyReportText.mono(
-                10,
-                color: AppColors.primary.withValues(alpha: 0.8),
-                spacing: 0.4,
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                note,
+                maxLines: 1,
+                style: DailyReportText.mono(
+                  10,
+                  color: AppColors.primary.withValues(alpha: 0.8),
+                  spacing: 0.4,
+                ),
               ),
             ),
           ],

@@ -359,6 +359,11 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String durationSeconds(int seconds) {
+    return '$seconds שנ\'';
+  }
+
+  @override
   String hoursValue(String hours) {
     return '$hours ש\'';
   }
@@ -713,6 +718,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get videoCare => 'ביקור מטפל';
+
+  @override
+  String get videoGroupOutings => 'מחוץ לתא';
 
   @override
   String get videoOut => 'יצא מהתא';

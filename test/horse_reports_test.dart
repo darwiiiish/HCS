@@ -212,11 +212,32 @@ void main() {
     expect(find.text('4.2 h', findRichText: true), findsOneWidget);
     expect(find.text('Active'), findsOneWidget);
     expect(find.text('Visits'), findsOneWidget);
-    // The day's videos in place of the highlights.
+    // The day's videos in place of the highlights, filed in groups.
     expect(find.text('6 VIDEOS'), findsOneWidget);
-    expect(find.text('08:30 · 1m 20s'), findsOneWidget);
-    expect(find.text('Groom visit'), findsOneWidget);
+    for (final group in [
+      'Hydration',
+      'Nutrition',
+      'Out of the stall',
+      'Care',
+    ]) {
+      expect(find.text(group), findsOneWidget);
+    }
     expect(find.text('Morning Paddock Turnout'), findsNothing);
+    // A group opens on its videos: when, and for how long.
+    expect(find.text('08:30'), findsNothing);
+    await tester.ensureVisible(find.text('Hydration'));
+    await tester.tap(find.text('Hydration'));
+    await tester.pumpAndSettle();
+    expect(find.text('08:30'), findsOneWidget);
+    expect(find.text('1m 20s'), findsOneWidget);
+    expect(find.text('14:22'), findsOneWidget);
+    // An outing's rows say which way.
+    await tester.ensureVisible(find.text('Out of the stall'));
+    await tester.tap(find.text('Out of the stall'));
+    await tester.pumpAndSettle();
+    expect(find.text('Left the stall'), findsOneWidget);
+    expect(find.text('09:00 · 2h 30m'), findsOneWidget);
+    expect(find.text('Back in the stall'), findsOneWidget);
   });
 
   testWidgets('a past day shows only that day\'s report', (tester) async {
@@ -278,9 +299,12 @@ void main() {
     );
     await _pumpDaily(tester);
 
-    await tester.ensureVisible(find.text('Groom visit'));
+    await tester.ensureVisible(find.text('Care'));
+    await tester.tap(find.text('Care'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('13:30'));
     final row = find.ancestor(
-      of: find.text('Groom visit'),
+      of: find.text('13:30'),
       matching: find.byType(VideoRow),
     );
     await tester.tap(
@@ -369,6 +393,21 @@ void main() {
       await expectLater(
         find.byType(DailyReportScreen),
         matchesGoldenFile('goldens/daily_report.png'),
+      );
+    });
+
+    testWidgets('daily report, groups open', (tester) async {
+      await _pumpDaily(tester);
+      for (final group in ['Hydration', 'Out of the stall']) {
+        await tester.ensureVisible(find.text(group));
+        await tester.tap(find.text(group));
+        await tester.pumpAndSettle();
+      }
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -420));
+      await tester.pumpAndSettle();
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('goldens/daily_report_groups.png'),
       );
     });
   });
