@@ -9,6 +9,13 @@ import { CLIP_NAME } from '../days/event-data';
 export const LINK_TTL_SECONDS = 15 * 60;
 
 /**
+ * How long a report's link to a clip plays for: as long as the pipeline
+ * keeps recordings (RECORDINGS_KEEP_DAYS, 14 days), so a report shared on
+ * keeps working while its clips exist.
+ */
+export const SHARE_TTL_SECONDS = 14 * 24 * 3600;
+
+/**
  * The clips the YOLO pipeline cuts of what it detects in a stall
  * (RECORDINGS_DIR, shared with it), handed out as signed, short-lived links
  * a video player can stream and seek without sending a token.
@@ -26,6 +33,16 @@ export class RecordingsService {
     this.assertExists(file);
     const exp = Math.floor(Date.now() / 1000) + LINK_TTL_SECONDS;
     return { url: `/recordings/${file}?exp=${exp}&sig=${this.sign(file, exp)}` };
+  }
+
+  /**
+   * A link to [file] that anyone can open to watch just the clip, for
+   * SHARE_TTL_SECONDS; null when the clip is no longer kept.
+   */
+  shareLink(file: string): string | null {
+    if (!CLIP_NAME.test(file) || !existsSync(join(this.dir, file))) return null;
+    const exp = Math.floor(Date.now() / 1000) + SHARE_TTL_SECONDS;
+    return `/recordings/${file}?exp=${exp}&sig=${this.sign(file, exp)}`;
   }
 
   /** Whether [sig] is this server's signature of [file] until [exp], not yet passed. */

@@ -138,6 +138,12 @@ export interface TimelineEntry {
 export interface DayTotals {
   litres: number;
   kilograms: number;
+  /** Time at the waterer, and how many drinks. */
+  drinkingSeconds: number;
+  drinks: number;
+  /** Time at the feeder, and how many meals. */
+  eatingSeconds: number;
+  meals: number;
   eaten: number;
   activeHours: number;
   careVisits: number;
@@ -299,6 +305,10 @@ export function summariseDay(
     totals: {
       litres: round(litres),
       kilograms: round(kilograms),
+      drinkingSeconds: Math.round(sum(drinks, (e) => secondsOf(e, now))),
+      drinks: drinks.length,
+      eatingSeconds: Math.round(sum(feeds, (e) => secondsOf(e, now))),
+      meals: feeds.length,
       eaten: round(eaten, 3),
       activeHours: round(activeHours),
       careVisits,

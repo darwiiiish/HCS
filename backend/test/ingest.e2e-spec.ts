@@ -132,7 +132,9 @@ describe('vision ingest', () => {
 
   it('files a report for a finished day when late detections arrive', async () => {
     await ingest([
-      { kind: 'drink', startedAt: yesterdayAt(9), endedAt: yesterdayAt(9, 2), data: { litres: 30 } },
+      { kind: 'drink', startedAt: yesterdayAt(9), endedAt: yesterdayAt(9, 2), data: { litres: 30, clip: 'late-drink.mp4' } },
+      // Too short to be a drink: in neither the figures nor the videos.
+      { kind: 'drink', startedAt: yesterdayAt(9, 30), endedAt: new Date(Date.parse(yesterdayAt(9, 30)) + 20_000).toISOString(), data: { litres: 1, clip: 'late-sip.mp4' } },
       { kind: 'activity', startedAt: yesterdayAt(10), endedAt: yesterdayAt(12), data: { name: 'Paddock Free Roam', place: 'paddock', location: 'Meadow Paddock' } },
     ]).expect(200);
 
@@ -141,11 +143,27 @@ describe('vision ingest', () => {
     expect(today.provisional).toBe(true);
     expect(yesterday).toMatchObject({
       provisional: false,
-      litres: 30,
       litresTarget: 40,
+      drinkingSeconds: 120,
+      drinks: 1,
       activeHours: 2,
       moments: [{ place: 'Meadow Paddock', title: 'Paddock Free Roam' }],
     });
+    // Only clips still kept get a video: none of these files exist yet.
+    expect(yesterday.videos).toEqual([]);
+
+    const dir = process.env.RECORDINGS_DIR!;
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'late-drink.mp4'), 'the horse drinking');
+    writeFileSync(join(dir, 'late-sip.mp4'), 'a sip');
+    const again = await h.http().get(`/me/horses/${horseId}/reports`).set(bearer(member)).expect(200);
+    const videos = again.body[1].videos;
+    expect(videos).toEqual([
+      { kind: 'drinking', at: yesterdayAt(9), seconds: 120, url: expect.stringMatching(/^\/recordings\/late-drink\.mp4\?exp=\d+&sig=/) },
+    ]);
+    // Anyone with the link watches the clip: no sign-in.
+    const watched = await h.http().get(videos[0].url).expect(200);
+    expect(watched.body.toString()).toBe('the horse drinking');
   });
 
   it('keeps what the camera sees now, and tells the owner the AI is watching', async () => {
