@@ -60,7 +60,6 @@ export default async function BlogIndex({ params }: PageProps<"/[lang]/blog">) {
     ],
   };
 
-  const [featured, ...rest] = posts;
   // Each topic opens its main guide, or its newest article until it has one.
   const topicLink = (key: ClusterKey) => {
     const inTopic = posts.filter((post) => post.cluster === key);
@@ -109,15 +108,10 @@ export default async function BlogIndex({ params }: PageProps<"/[lang]/blog">) {
           <span className="blog-ornament" aria-hidden="true"><i /></span>
           <h2 id="latest-title">{t.latest}</h2>
         </header>
-        {featured ? (
-          <>
-            <PostCard post={featured} lang={lang} featured />
-            {rest.length > 0 && (
-              <div className="blog-index__grid">
-                {rest.map((post) => <PostCard key={post.slug} post={post} lang={lang} />)}
-              </div>
-            )}
-          </>
+        {posts.length ? (
+          <div className="blog-index__grid">
+            {posts.map((post) => <PostCard key={post.slug} post={post} lang={lang} />)}
+          </div>
         ) : (
           <p className="blog-index__empty">{t.empty}</p>
         )}

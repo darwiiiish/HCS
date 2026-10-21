@@ -11,7 +11,6 @@ const en = {
     empty: "The first articles are on their way.",
     topics: "What we write about",
     latest: "Latest articles",
-    featured: "Featured",
     read: "Read the article",
   },
   article: {
@@ -52,7 +51,6 @@ const ar: typeof en = {
     empty: "المقالات الأولى في الطريق.",
     topics: "عمّا نكتب",
     latest: "أحدث المقالات",
-    featured: "مقال مميز",
     read: "اقرأ المقال",
   },
   article: {

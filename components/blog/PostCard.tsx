@@ -7,22 +7,20 @@ import { formatDate } from "@/lib/blog";
 type PostCardProps = {
   post: Post;
   lang: Lang;
-  /** The wide, first card on the blog home. */
-  featured?: boolean;
 };
 
 // Each card is a framed plate under an arch, like the landing page's plans.
-export default function PostCard({ post, lang, featured }: PostCardProps) {
+export default function PostCard({ post, lang }: PostCardProps) {
   const t = BLOG_UI[lang].index;
   const date = post.updated ?? post.published;
   return (
-    <article className={featured ? "post-card post-card--featured" : "post-card"}>
+    <article className="post-card">
       <a className="post-card__link" href={`/${lang}/blog/${post.slug}`}>
         <span className="post-card__plate">
-          <Image src={post.image.src} alt="" width={post.image.width} height={post.image.height} style={{ objectPosition: post.image.focus, transformOrigin: post.image.focus, "--zoom": post.image.zoom } as React.CSSProperties} sizes={featured ? "(max-width: 900px) 92vw, 45vw" : "(max-width: 760px) 92vw, 30vw"} unoptimized />
+          <Image src={post.image.src} alt="" width={post.image.width} height={post.image.height} style={{ objectPosition: post.image.focus, transformOrigin: post.image.focus, "--zoom": post.image.zoom } as React.CSSProperties} sizes="(max-width: 760px) 92vw, 25rem" unoptimized />
         </span>
         <span className="post-card__text">
-          <span className="post-card__cluster">{featured ? `${t.featured} · ` : ""}{CLUSTERS[post.cluster].name[lang]}</span>
+          <span className="post-card__cluster">{CLUSTERS[post.cluster].name[lang]}</span>
           <h3 className="post-card__title">{post.title[lang]}</h3>
           <span className="post-card__description">{post.description[lang]}</span>
           <span className="post-card__foot">
