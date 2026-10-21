@@ -189,6 +189,7 @@
   "outingLeaving": "Leaving",
   "outingBack": "Coming back",
   "outingNoVideo": "No video",
+  "outingStillOut": "Still out",
   "outingsNone": "The horse hasn't left its stall yet today.",
   "activeTime": "Active time",
   "hoursTotal": "{hours} Hours",

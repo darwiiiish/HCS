@@ -553,6 +553,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get outingNoVideo => 'لا يوجد فيديو';
 
   @override
+  String get outingStillOut => 'ما زال بالخارج';
+
+  @override
   String get outingsNone => 'لم يخرج الحصان من المربط بعد اليوم.';
 
   @override

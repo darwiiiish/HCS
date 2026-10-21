@@ -232,7 +232,9 @@ class FeedEvent {
   String get time => clockLabel(at);
 }
 
-/// Movement picked up by the stall and paddock cameras, newest first.
+/// Time out of the stall, one session per spell out, newest first: the
+/// same spells as [HorseDay.outings]. Moving about inside the stall is not
+/// activity.
 class Activity {
   const Activity({
     required this.score,
@@ -249,19 +251,18 @@ class Activity {
     ],
   );
 
-  /// How good the movement was — gait, variety, no signs of distress — 0–1.
-  /// Separate from time on the move, which is [hours].
+  /// Share of the day's goal, 0–1; 1 when there is no goal to reach.
   final double score;
   final double goalHours;
   final List<ActivitySession> sessions;
 
-  double get hours => sessions.fold(0, (sum, s) => sum + s.minutes) / 60;
+  double get hours => sessions.fold(0, (sum, s) => sum + s.seconds) / 3600;
 
   double hoursIn(ActivityPlace place) =>
       sessions
           .where((s) => s.place == place)
-          .fold(0, (sum, s) => sum + s.minutes) /
-      60;
+          .fold(0, (sum, s) => sum + s.seconds) /
+      3600;
 
   bool get goalMet => hours >= goalHours;
 }
@@ -273,14 +274,16 @@ class ActivitySession {
     required this.name,
     required this.at,
     required this.minutes,
+    int? seconds,
     required this.place,
-  });
+  }) : seconds = seconds ?? minutes * 60;
 
   factory ActivitySession.fromJson(Map<String, dynamic> json) =>
       ActivitySession(
         name: json['name'] as String,
         at: _time(json['at']),
         minutes: (json['minutes'] as num).toInt(),
+        seconds: (json['seconds'] as num?)?.toInt(),
         place: json['place'] == 'paddock'
             ? ActivityPlace.paddock
             : ActivityPlace.stall,
@@ -289,33 +292,49 @@ class ActivitySession {
   final String name;
   final DateTime at;
   final int minutes;
+
+  /// How long, to the second; an older API gives only [minutes].
+  final int seconds;
   final ActivityPlace place;
 
   String get time => clockLabel(at);
 }
 
 /// A spell of the horse out of its stall: it left at [at] and came back at
-/// [until], each caught by the stall camera.
+/// [until], each caught by the stall camera. One across midnight starts, or
+/// ends, at midnight, without the clip of its end on the other day.
 class Outing {
   const Outing({
     required this.at,
     required this.until,
     required this.minutes,
+    int? seconds,
+    this.ongoing = false,
     this.clip,
     this.returnClip,
-  });
+  }) : seconds = seconds ?? minutes * 60;
 
   factory Outing.fromJson(Map<String, dynamic> json) => Outing(
     at: _time(json['at']),
     until: _time(json['until']),
     minutes: (json['minutes'] as num).toInt(),
+    seconds: (json['seconds'] as num?)?.toInt(),
+    ongoing: json['ongoing'] as bool? ?? false,
     clip: json['clip'] as String?,
     returnClip: json['returnClip'] as String?,
   );
 
   final DateTime at;
+
+  /// When it came back; while it is still out ([ongoing]), now.
   final DateTime until;
   final int minutes;
+
+  /// How long, to the second; an older API gives only [minutes].
+  final int seconds;
+
+  /// Still out of its stall.
+  final bool ongoing;
 
   /// The stall camera's clip of the horse walking out, if it kept one.
   final String? clip;
@@ -354,7 +373,9 @@ class DailyCare {
   double get progress =>
       _share(entries.length.toDouble(), scheduled.toDouble());
 
-  int get minutes => entries.fold(0, (sum, e) => sum + e.minutes);
+  /// Time in the box, all visits together, to the nearest minute.
+  int get minutes =>
+      (entries.fold(0, (sum, e) => sum + e.seconds) / 60).round();
 }
 
 class CareEntry {
@@ -363,14 +384,16 @@ class CareEntry {
     required this.note,
     required this.at,
     required this.minutes,
+    int? seconds,
     this.clip,
-  });
+  }) : seconds = seconds ?? minutes * 60;
 
   factory CareEntry.fromJson(Map<String, dynamic> json) => CareEntry(
     task: json['task'] as String,
     note: json['note'] as String? ?? '',
     at: _time(json['at']),
     minutes: (json['minutes'] as num).toInt(),
+    seconds: (json['seconds'] as num?)?.toInt(),
     clip: json['clip'] as String?,
   );
 
@@ -381,6 +404,9 @@ class CareEntry {
   final String? clip;
   final DateTime at;
   final int minutes;
+
+  /// How long, to the second; an older API gives only [minutes].
+  final int seconds;
 
   String get time => clockLabel(at);
 }
@@ -491,6 +517,7 @@ double _double(Object? value) => (value as num?)?.toDouble() ?? 0;
 /// An instant from the API, on the phone's clock.
 DateTime _time(Object? value) => DateTime.parse(value! as String).toLocal();
 
-/// [part] of [whole], 0–1; 0 when there is no whole to measure against.
+/// [part] of [whole], 0–1; with no whole to reach nothing is due, so it is
+/// all done.
 double _share(double part, double whole) =>
-    whole > 0 ? (part / whole).clamp(0, 1).toDouble() : 0;
+    whole > 0 ? (part / whole).clamp(0, 1).toDouble() : 1;

@@ -97,24 +97,25 @@ class _Moment {
 }
 
 /// Newest first. The first day is [kFixtureHorseDay]: 8m 47s at the waterer
-/// over its five drinks, 1h 1m at the feeder over its three meals, 250
-/// minutes on the move and five care visits, with the videos its camera kept.
+/// over its five drinks, 1h 1m at the feeder over its three meals, 221
+/// minutes out of the stall and five care visits, with the videos its camera
+/// kept.
 const List<_Day> _kFortnight = [
   _Day(
     title: 'Vibrant & Calm',
     mood: 'vibrant, calm, and in peak form',
     wellness: 0.96,
-    activeHours: 250 / 60,
+    activeHours: 221 / 60,
     drinkingSeconds: 338,
     eatingSeconds: 17640,
     moments: [
-      _Moment(9, 0, 'Meadow Paddock', 'Morning Paddock Turnout'),
+      _Moment(8, 40, 'Meadow Paddock', 'Morning Paddock Turnout'),
       _Moment(12, 30, 'Smart Stable', 'Midday Nutrition & Rest'),
     ],
     videos: [
       _Video(ReportVideoKind.drinking, 8, 30, 80, 'cam-0830-water.mp4'),
-      _Video(ReportVideoKind.out, 9, 0, 9000, 'cam-9-away.mp4'),
-      _Video(ReportVideoKind.back, 11, 30, null, 'cam-9-away-returnClip.mp4'),
+      _Video(ReportVideoKind.out, 8, 40, 13260, 'cam-9-away.mp4'),
+      _Video(ReportVideoKind.back, 12, 21, null, 'cam-9-away-returnClip.mp4'),
       _Video(ReportVideoKind.eating, 12, 30, 1680, 'cam-1230-feed.mp4'),
       _Video(ReportVideoKind.care, 13, 30, 1320, 'cam-1330-care.mp4'),
       _Video(ReportVideoKind.drinking, 14, 22, 105, 'cam-1422-water.mp4'),

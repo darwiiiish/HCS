@@ -214,8 +214,9 @@ void main() {
     expect(find.text('3 times'), findsOneWidget);
     expect(find.textContaining(' L', findRichText: true), findsNothing);
     expect(find.textContaining('kg', findRichText: true), findsNothing);
-    expect(find.text('4.2 h', findRichText: true), findsOneWidget);
-    expect(find.text('Active'), findsOneWidget);
+    expect(find.text('3.7 h', findRichText: true), findsOneWidget);
+    // 3h 41m of a 4-hour goal: past half of it.
+    expect(find.text('Steady'), findsOneWidget);
     expect(find.text('Visits'), findsOneWidget);
     // The day's videos in place of the highlights, filed in groups.
     expect(find.text('6 VIDEOS'), findsOneWidget);
@@ -241,7 +242,7 @@ void main() {
     await tester.tap(find.text('Out of the stall'));
     await tester.pumpAndSettle();
     expect(find.text('Left the stall'), findsOneWidget);
-    expect(find.text('09:00 · 2h 30m'), findsOneWidget);
+    expect(find.text('08:40 · 3h 41m'), findsOneWidget);
     expect(find.text('Back in the stall'), findsOneWidget);
   });
 

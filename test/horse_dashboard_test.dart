@@ -12,6 +12,7 @@ import 'package:hcs_app/models/horse_day.dart';
 import 'package:hcs_app/models/member.dart';
 import 'package:hcs_app/screens/horse_dashboard/behaviour_timeline.dart';
 import 'package:hcs_app/screens/horse_dashboard/vital.dart';
+import 'package:hcs_app/screens/horse_dashboard/vital_sheets.dart';
 import 'package:hcs_app/screens/horse_dashboard/wellness_card.dart';
 import 'package:hcs_app/screens/horse_dashboard_screen.dart';
 import 'package:hcs_app/screens/login_screen.dart';
@@ -212,9 +213,14 @@ void main() {
     expect((day.hydration.progress * 100).round(), 94);
     expect(day.nutrition.seconds, 294 * 60);
     expect((day.nutrition.progress * 100).round(), 98);
-    expect(day.activity.hours.toStringAsFixed(1), '4.2');
-    expect(day.activity.hoursIn(ActivityPlace.paddock), 2.5);
-    expect(day.activity.hoursIn(ActivityPlace.stall).toStringAsFixed(1), '1.7');
+    // Time out of the stall, all of it the one outing the sheet lists.
+    expect(day.activity.hours.toStringAsFixed(1), '3.7');
+    expect(day.activity.hoursIn(ActivityPlace.stall), 0);
+    expect(
+      day.outings.fold(0, (sum, o) => sum + o.seconds),
+      day.activity.sessions.fold(0, (sum, s) => sum + s.seconds),
+    );
+    expect(day.activity.score, closeTo(day.activity.hours / 4, 0.005));
     expect(day.care.progress, 1);
     // The score is the average of the wellness card's four tiles.
     final tiles = [
@@ -232,7 +238,7 @@ void main() {
   for (final (card, title, headline) in [
     ('HYDRATION', 'Hydration', '5m 38s'),
     ('NUTRITION', 'Nutrition Intake', '4h 54m'),
-    ('ACTIVITY', 'Activity & Movement', '4.2 Hours'),
+    ('ACTIVITY', 'Activity & Movement', '3.7 Hours'),
     ('DAILY CARE', 'Daily Care', '5 of 5 Done'),
   ]) {
     testWidgets('the $card card opens its sheet, and it closes', (
@@ -318,14 +324,14 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Out of the stall'), findsOneWidget);
-    expect(find.text('2h 30m'), findsOneWidget);
+    expect(find.text('3h 41m'), findsOneWidget);
     // Only the active time and the outings: no more breakdown by place.
     expect(find.text('PADDOCK'), findsNothing);
     expect(find.text('STALL MOVEMENT'), findsNothing);
 
     await tester.tap(find.text('COMING BACK'));
     await _settle(tester);
-    expect(find.text('Coming back · 11:30'), findsOneWidget);
+    expect(find.text('Coming back · 12:21'), findsOneWidget);
   });
 
   testWidgets('the hydration sheet is the time spent drinking, and each '
@@ -535,7 +541,7 @@ void main() {
     await tester.tap(find.text('ACTIVITY').last);
     await _settle(tester);
 
-    await tester.tap(find.text('4.2 Hours'));
+    await tester.tap(find.text('3.7 Hours'));
     await _settle(tester);
     expect(find.text('Why 4 hours?'), findsOneWidget);
     expect(find.textContaining('4 hours is a proposed'), findsOneWidget);
@@ -563,6 +569,120 @@ void main() {
     );
     // A server from before outings were sent still reads.
     expect(HorseDay.fromJson(_emptyDayJson).outings, isEmpty);
+  });
+
+  /// Opens [vital]'s sheet for [day] on its own.
+  Future<void> openSheet(WidgetTester tester, Vital vital, HorseDay day) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(
+              onPressed: () =>
+                  showVitalSheet(context, vital: vital, day: day),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await _settle(tester);
+  }
+
+  // 18 minutes out, and still out: the horse left at 09:00.
+  final outNow = HorseDay.fromJson({
+    ..._emptyDayJson,
+    'activity': {
+      'score': 0.075,
+      'goalHours': 4,
+      'sessions': [
+        {
+          'name': 'Out of the Stall',
+          'at': '2026-09-27T09:00:00.000Z',
+          'minutes': 18,
+          'seconds': 1080,
+          'place': 'paddock',
+        },
+      ],
+    },
+    'away': [
+      {
+        'at': '2026-09-27T09:00:00.000Z',
+        'until': '2026-09-27T09:18:00.000Z',
+        'minutes': 18,
+        'seconds': 1080,
+        'ongoing': true,
+        'clip': null,
+        'returnClip': null,
+      },
+    ],
+  });
+
+  testWidgets('under an hour, active time reads in minutes, and an outing '
+      'still going on says so', (tester) async {
+    final l = lookupAppLocalizations(const Locale('en'));
+    final reading = vitalReadings(outNow, l)[Vital.activity]!;
+    expect((reading.ring, reading.value), ('18m', '18m'));
+
+    await openSheet(tester, Vital.activity, outNow);
+    // The active time and the one outing it is made of.
+    expect(find.text('18m'), findsNWidgets(2));
+    expect(find.text('0.3 Hours'), findsNothing);
+    expect(find.text('Still out'), findsOneWidget);
+    expect(find.text('Not yet'), findsOneWidget);
+  });
+
+  testWidgets('the nutrition sheet totals its meals to the second, as the '
+      'card does', (tester) async {
+    final day = HorseDay.fromJson({
+      ..._emptyDayJson,
+      'nutrition': {
+        'targetSeconds': 18000,
+        'feeds': [
+          for (final (at, seconds) in [('09:00', 40), ('12:00', 85)])
+            {
+              'name': 'Hay',
+              'at': '2026-09-27T$at:00.000Z',
+              'minutes': (seconds / 60).round(),
+              'seconds': seconds,
+            },
+        ],
+      },
+    });
+    final l = lookupAppLocalizations(const Locale('en'));
+    expect(vitalReadings(day, l)[Vital.nutrition]!.value, '2m 5s');
+
+    await openSheet(tester, Vital.nutrition, day);
+    expect(find.text('2m 5s'), findsOneWidget);
+  });
+
+  test('a vital with nothing due is done, and times add up to the second', () {
+    final day = HorseDay.fromJson({
+      ..._emptyDayJson,
+      'activity': {'score': 1, 'goalHours': 0, 'sessions': []},
+      'care': {
+        'groom': '',
+        'scheduled': 0,
+        'entries': [
+          for (final at in ['08:00', '10:00'])
+            {
+              'task': 'Stall visit',
+              'at': '2026-09-27T$at:00.000Z',
+              'minutes': 1,
+              'seconds': 89,
+            },
+        ],
+      },
+    });
+    expect(day.care.progress, 1);
+    expect(day.activity.goalMet, isTrue);
+    // 2 × 89 s is 3 minutes, not the 2 its rounded minutes make.
+    expect(day.care.minutes, 3);
+    expect(outNow.activity.hours, 0.3);
+    expect(outNow.outings.single.ongoing, isTrue);
   });
 
   testWidgets('the full-screen button opens the live camera', (tester) async {
@@ -624,7 +744,7 @@ void main() {
       await _pumpDashboard(tester);
       await tester.tap(find.text('ACTIVITY').last);
       await _settle(tester);
-      await tester.tap(find.text('4.2 Hours'));
+      await tester.tap(find.text('3.7 Hours'));
       await _settle(tester);
       await expectLater(
         find.byType(MaterialApp),
