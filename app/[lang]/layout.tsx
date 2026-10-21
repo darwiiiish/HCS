@@ -6,6 +6,7 @@ import { SITE_URL } from "@/content/site";
 import "../globals.css";
 import "../navigation.css";
 import "../contact-form.css";
+import "../faq.css";
 
 const archivo = Archivo({
   subsets: ["latin"],

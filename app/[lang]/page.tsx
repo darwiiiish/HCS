@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import Capabilities from "@/components/Capabilities";
 import ContactClose from "@/components/ContactClose";
 import DualView from "@/components/DualView";
+import FaqSection from "@/components/FaqSection";
 import HardwareStage from "@/components/HardwareStage";
 import HeroParallax from "@/components/HeroParallax";
 import HorseReveal from "@/components/HorseReveal";
@@ -88,6 +89,8 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
         <HardwareStage hardware={t.hardware} />
 
         <PlanLedger plans={t.plans} />
+
+        <FaqSection faq={t.faq} lang={active} />
 
         <ContactClose
           contact={t.contact}

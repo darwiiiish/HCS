@@ -357,6 +357,59 @@ export const copy = {
         { key: "complete", name: "HCS Complete", status: "planned" as CapabilityStatus, body: "Behaviour and body together. The planned wearable adds what is happening under the coat.", includes: ["Everything in HCS Care", "Heart rate, breathing and location from the band", "Both readings on one timeline"] },
       ],
     },
+    faq: {
+      eyebrow: "Questions",
+      title: "Questions owners ask",
+      intro: "Straight answers about AI horse monitoring, stable cameras and colic alerts. If yours isn’t here, ask us.",
+      more: "Still have a question?",
+      action: "Contact us",
+      items: [
+        {
+          q: "What is HCS?",
+          a: "HCS is an AI horse monitoring system. It watches your stable camera day and night, reads your horse’s posture and movement, and alerts you on your phone when something needs a look, with the clip that shows why.",
+        },
+        {
+          q: "How does HCS spot the signs of colic?",
+          a: "Colic often shows in behaviour first: repeated rolling, pawing, lying down and getting up again, turning to look at the flank. HCS tracks your horse’s body on the camera and names these behaviours as they happen. When a colic-related pattern keeps going, you get an alert.",
+        },
+        {
+          q: "Does HCS replace my vet?",
+          a: "No. HCS is a monitoring aid, not a diagnosis. It tells you when to go and check, so you or your vet see the horse sooner. Repeated rolling or restless lying always warrants a call to your vet.",
+        },
+        {
+          q: "Can I use the cameras my stable already has?",
+          a: "Usually, yes. IP cameras such as Hikvision, Dahua and Reolink connect with their RTSP link. If some cameras aren’t up to it, such as Ring, Arlo, Nest or old DVRs, we keep the good ones and replace the rest. No cameras yet? We are building an HCS camera that streams over 4G.",
+        },
+        {
+          q: "Does it work at night, in the dark?",
+          a: "Night is when it matters most. With a camera that has infrared night vision, HCS keeps watching after the stable lights go off. The HCS camera is designed with an infrared ring for exactly that.",
+        },
+        {
+          q: "How will I be alerted?",
+          a: "Through the HCS Watch app on your phone. Each alert says what HCS noticed, in which stall and since when, and opens the clip so you can see the moment for yourself before you decide what to do.",
+        },
+        {
+          q: "What else does HCS keep track of?",
+          a: "Alongside behaviour alerts, HCS Watch gives you a daily report for every horse: when it drank and ate, how it rested and moved, and who visited. Planned next are alerts for unexpected visitors at night, and a girth band that adds heart rate, breathing and location.",
+        },
+        {
+          q: "Is HCS for one horse or a whole stable?",
+          a: "Both. A private owner can watch a single stall. A stud, club or yard can follow every stall from one night board and see at a glance which horse needs them.",
+        },
+        {
+          q: "Who can see the footage?",
+          a: "The footage stays under your control. Recording visits requires staff to be told and to agree, access is restricted to the people you choose, and you decide how long clips are kept.",
+        },
+        {
+          q: "Do you work with stables in Egypt and the Gulf?",
+          a: "Yes. We are building HCS for stables in Egypt and the Gulf, and we work in Arabic and English. Wherever your stable is, get in touch.",
+        },
+        {
+          q: "Can I get HCS now, and what does it cost?",
+          a: "HCS is in development, and we are building it with a first group of stables. Prices aren’t set yet. Tell us about your yard and we’ll tell you how and when HCS can work for you.",
+        },
+      ],
+    },
     contact: {
       title: "Call us before your horse does.",
       lede: "Our suited support horses are all ears. We're looking for stables to build HCS with. Tell us about your yard and what happens overnight.",
@@ -731,6 +784,59 @@ export const copy = {
         { key: "watch", name: "HCS Watch", status: "current_focus" as CapabilityStatus, body: "قراءة يومية لصحة كل حصان من كاميرا الإسطبل.", includes: ["الترطيب: أوقات الشرب", "التغذية: أوقات الأكل", "النشاط: الحركة خارج الإسطبل", "زيارات الرعاية: من حضر ومتى", "تقرير يومي لكل حصان"] },
         { key: "care", name: "HCS Care", status: "planned" as CapabilityStatus, body: "كل ما في Watch، ومعه سجل لمن حضر وماذا فعل، تحت سيطرة المالك.", includes: ["كل ما في HCS Watch", "مقاطع زيارات القائمين على الرعاية على خط زمني خاص", "موافقة ووصول مقيّد ومدة حفظ قابلة للضبط"] },
         { key: "complete", name: "HCS Complete", status: "planned" as CapabilityStatus, body: "السلوك والجسد معًا. يضيف الجهاز المخطط له ما يجري تحت الفرو.", includes: ["كل ما في HCS Care", "نبض القلب والتنفس والموقع من الحزام", "القراءتان على خط زمني واحد"] },
+      ],
+    },
+    faq: {
+      eyebrow: "أسئلة",
+      title: "أسئلة يطرحها المُلّاك",
+      intro: "إجابات واضحة عن مراقبة الخيول بالذكاء الاصطناعي وكاميرات الإسطبل وتنبيهات المغص. وإن لم تجد سؤالك هنا، اسألنا.",
+      more: "لديك سؤال آخر؟",
+      action: "تواصل معنا",
+      items: [
+        {
+          q: "ما هو HCS؟",
+          a: "HCS نظام لمراقبة الخيول بالذكاء الاصطناعي. يراقب كاميرا الإسطبل ليلًا ونهارًا، ويقرأ وضعية جسم حصانك وحركته، وينبّهك على هاتفك حين يستدعي أمرٌ ما أن تتفقّده، ومعه المقطع الذي يُظهر السبب.",
+        },
+        {
+          q: "كيف يكتشف HCS علامات المغص؟",
+          a: "كثيرًا ما يظهر المغص في السلوك أولًا: تمرّغ متكرر، وضرب الأرض بالحافر، والرقود ثم النهوض مرارًا، والالتفات نحو البطن. يتتبع HCS جسم حصانك عبر الكاميرا ويسمّي هذه السلوكيات لحظة حدوثها، وحين يستمر نمط مرتبط بالمغص يصلك تنبيه.",
+        },
+        {
+          q: "هل يغني HCS عن الطبيب البيطري؟",
+          a: "لا. HCS أداة مساعدة للمراقبة وليس تشخيصًا. يخبرك متى تذهب لتتفقّد حصانك، لتراه أنت أو طبيبك في وقت أبكر. وتكرار التمرّغ أو الرقود القلق يستدعي دائمًا الاتصال بالطبيب البيطري.",
+        },
+        {
+          q: "هل يمكنني استخدام كاميرات الإسطبل الموجودة لديّ؟",
+          a: "غالبًا نعم. كاميرات IP مثل Hikvision و Dahua و Reolink تُربط عبر رابط RTSP. وإن كانت بعض كاميراتك لا تكفي، مثل Ring و Arlo و Nest وأجهزة DVR القديمة، نُبقي الصالح منها ونستبدل الباقي. وإن لم تكن لديك كاميرات بعد، فنحن نطوّر كاميرا HCS تبث عبر شريحة 4G.",
+        },
+        {
+          q: "هل يعمل ليلًا وفي الظلام؟",
+          a: "الليل هو أهم الأوقات. مع كاميرا مزوّدة برؤية ليلية بالأشعة تحت الحمراء، يواصل HCS المراقبة بعد إطفاء أنوار الإسطبل، وقد صُممت كاميرا HCS بحلقة من الأضواء تحت الحمراء لهذا الغرض تحديدًا.",
+        },
+        {
+          q: "كيف يصلني التنبيه؟",
+          a: "عبر تطبيق HCS Watch على هاتفك. يذكر كل تنبيه ما لاحظه HCS، وفي أي بوكس، ومنذ متى، ويفتح لك المقطع لترى اللحظة بنفسك قبل أن تقرر ما تفعل.",
+        },
+        {
+          q: "ماذا يتابع HCS أيضًا؟",
+          a: "إلى جانب تنبيهات السلوك، يقدّم HCS Watch تقريرًا يوميًا لكل حصان: متى شرب وأكل، وكيف ارتاح وتحرّك، ومن زاره. والمخطط له بعد ذلك تنبيهات بالزيارات غير المتوقعة ليلًا، وحزام حول صدر الحصان يضيف نبض القلب والتنفس والموقع.",
+        },
+        {
+          q: "هل HCS لحصان واحد أم لإسطبل كامل؟",
+          a: "للاثنين. يمكن للمالك أن يراقب بوكسًا واحدًا، ويمكن لمزرعة الخيول أو النادي أو الإسطبل أن يتابع كل البوكسات من لوحة ليلية واحدة، ويعرف بنظرة أيّ حصان يحتاجه.",
+        },
+        {
+          q: "من يستطيع رؤية التسجيلات؟",
+          a: "تبقى التسجيلات تحت سيطرتك. يتطلب تسجيل الزيارات إخطار العاملين وموافقتهم، ويقتصر الوصول على من تختارهم، وأنت من يحدد مدة حفظ المقاطع.",
+        },
+        {
+          q: "هل تعملون مع إسطبلات في مصر والخليج؟",
+          a: "نعم. نبني HCS لإسطبلات مصر والخليج، ونعمل بالعربية والإنجليزية. وأينما كان إسطبلك، تواصل معنا.",
+        },
+        {
+          q: "هل يمكنني الحصول على HCS الآن، وكم يكلّف؟",
+          a: "HCS قيد التطوير، ونبنيه مع مجموعة أولى من الإسطبلات. لم تُحدَّد الأسعار بعد. حدّثنا عن إسطبلك، وسنخبرك كيف ومتى يمكن أن يناسبك HCS.",
+        },
       ],
     },
     contact: {

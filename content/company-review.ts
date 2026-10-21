@@ -4,7 +4,7 @@ export const businessEmail = "HCS@horsecaresolutions.com";
 
 export const companyReview = {
   en: {
-    navigation: [{ label: "What HCS sees", href: "#dual-view" }, { label: "Product", href: "#features" }, { label: "See it work", href: "#demo" }, { label: "Capabilities", href: "#activity" }, { label: "App", href: "#app" }, { label: "Hardware", href: "#hardware" }, { label: "Plans", href: "#plans" }, { label: "Contact", href: "#contact" }],
+    navigation: [{ label: "What HCS sees", href: "#dual-view" }, { label: "Product", href: "#features" }, { label: "See it work", href: "#demo" }, { label: "Capabilities", href: "#activity" }, { label: "App", href: "#app" }, { label: "Hardware", href: "#hardware" }, { label: "Plans", href: "#plans" }, { label: "FAQ", href: "#faq" }, { label: "Contact", href: "#contact" }],
     heroAction: "Contact us",
     readiness: {
       title: "A clear view of where we are.",
@@ -72,7 +72,7 @@ export const companyReview = {
     demo: { recorded: "Recorded model output", timeline: "Inspect the recorded sequence", jump: "Jump to", note: "Labels follow recorded model results as you play or seek. This is not live inference or a delivered alert.", source: "Model output is not a diagnosis or a vet-reviewed assessment." },
   },
   ar: {
-    navigation: [{ label: "ما يراه HCS", href: "#dual-view" }, { label: "المنتج", href: "#features" }, { label: "شاهد التجربة", href: "#demo" }, { label: "القدرات", href: "#activity" }, { label: "التطبيق", href: "#app" }, { label: "الأجهزة", href: "#hardware" }, { label: "الخطط", href: "#plans" }, { label: "تواصل معنا", href: "#contact" }],
+    navigation: [{ label: "ما يراه HCS", href: "#dual-view" }, { label: "المنتج", href: "#features" }, { label: "شاهد التجربة", href: "#demo" }, { label: "القدرات", href: "#activity" }, { label: "التطبيق", href: "#app" }, { label: "الأجهزة", href: "#hardware" }, { label: "الخطط", href: "#plans" }, { label: "الأسئلة الشائعة", href: "#faq" }, { label: "تواصل معنا", href: "#contact" }],
     heroAction: "تواصل معنا",
     readiness: {
       title: "صورة واضحة لما وصلنا إليه.",
