@@ -150,11 +150,7 @@ class VideoRow extends StatelessWidget {
           padding: const EdgeInsetsDirectional.fromSTEB(14, 8, 4, 8),
           child: Row(
             children: [
-              Icon(
-                Icons.play_circle_outline,
-                size: 20,
-                color: AppColors.primary.withValues(alpha: 0.85),
-              ),
+              _Preview(video: video),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -190,6 +186,50 @@ class VideoRow extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The video's thumbnail, small, with a play mark over it; the play mark
+/// alone where the clip has none.
+class _Preview extends StatelessWidget {
+  const _Preview({required this.video});
+
+  final ReportVideo video;
+
+  @override
+  Widget build(BuildContext context) {
+    final thumb = video.thumb;
+    final play = Icon(
+      thumb == null ? Icons.play_circle_outline : Icons.play_circle_fill,
+      size: 20,
+      color: thumb == null
+          ? AppColors.primary.withValues(alpha: 0.85)
+          : Colors.white.withValues(alpha: 0.92),
+      shadows: thumb == null
+          ? null
+          : const [Shadow(color: Color(0x99000000), blurRadius: 8)],
+    );
+    if (thumb == null) return play;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(8),
+      child: SizedBox(
+        width: 64,
+        height: 40,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            // A dark screen under the picture while it loads, or if it fails.
+            const ColoredBox(color: Colors.black),
+            Image.network(
+              recordingLink(thumb).toString(),
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+            ),
+            Center(child: play),
+          ],
         ),
       ),
     );

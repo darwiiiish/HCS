@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -14,6 +15,7 @@ import 'package:hcs_app/screens/horse_dashboard_screen.dart';
 import 'package:hcs_app/screens/horse_reports_screen.dart';
 import 'package:hcs_app/theme/app_colors.dart';
 
+import 'fixtures/fake_network_images.dart';
 import 'fixtures/fixture_app.dart';
 import 'fixtures/fixture_folio.dart';
 import 'fixtures/fixture_horse_day.dart';
@@ -132,6 +134,9 @@ void main() {
   // Once for the file: registering the families again in a later test hangs
   // the golden capture.
   setUpAll(_loadFonts);
+  // Clip thumbnails load as a stall still, as they would from the API.
+  setUp(() async => HttpOverrides.global = await FakeNetworkImages.load());
+  tearDown(() => HttpOverrides.global = null);
 
   test('the fixture folio agrees with the design and with the dashboard', () {
     final folio = fixtureFolio(_clock());
@@ -405,6 +410,7 @@ void main() {
       }
       await tester.drag(find.byType(Scrollable).first, const Offset(0, -420));
       await tester.pumpAndSettle();
+      await letPicturesLoad(tester);
       await expectLater(
         find.byType(MaterialApp),
         matchesGoldenFile('goldens/daily_report_groups.png'),

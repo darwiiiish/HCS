@@ -76,6 +76,7 @@ class _Video {
     at: DateTime(date.year, date.month, date.day, hour, minute),
     seconds: seconds,
     url: '/recordings/$file?exp=1&sig=s',
+    thumb: '/recordings/${file.replaceAll('.mp4', '.jpg')}?exp=1&sig=s',
   );
 }
 
