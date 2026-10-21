@@ -321,8 +321,9 @@ body says what is being asked.
 
 ### A horse's day and its reports
 - **Today** is computed on every request from `horse_events`
-  (`days/day-summary.ts`). Nothing is cached. Targets are pro-rated by how
-  much of the day has passed.
+  (`days/day-summary.ts`). Nothing is cached. Each figure is measured
+  against its full-day target, and the wellness score is the plain average
+  of the four (water, nutrition, activity, daily care), as the app shows them.
 - **Finished days** are stored in `daily_reports`. At 00:15 club time
   (`ReportsScheduler`) yesterday's report is built for every horse. A late
   detection rebuilds its day. An admin can regenerate a report, or reword

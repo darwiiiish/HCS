@@ -91,8 +91,17 @@ export interface HorseDayDto {
   };
   /** Oldest first; the last entry is what the horse is doing now. */
   behaviour: { kind: PostureKind; at: string; minutes: number | null; clip: string | null }[];
-  /** When the horse was out of its stall, newest first: left at [at], back at [until]. */
-  away: { at: string; until: string; minutes: number; clip: string | null }[];
+  /**
+   * When the horse was out of its stall, newest first: left at [at], back at
+   * [until]; [clip] is it going out, [returnClip] it coming back in.
+   */
+  away: {
+    at: string;
+    until: string;
+    minutes: number;
+    clip: string | null;
+    returnClip: string | null;
+  }[];
   /** Only while the day is running; empty once it is over. */
   alerts: DayAlert[];
   /** Today only, and only for a stall with a keyed camera; else null. */
@@ -123,10 +132,9 @@ export const DEFAULT_LONG_LIE_MINUTES = 180;
  * Lays [events] out as the horse's day [date], running [start] to [end].
  *
  * [events] are the day's events, plus optionally the posture the horse was
- * already in when the day began. While the day is still running (now <
- * end) the targets are pro-rated by how much of it has gone, so a horse that
- * has drunk a third of its water by 8am is on track, not failing, and a
- * horse lying down for [longLieMinutes] or more raises an alert.
+ * already in when the day began. Each figure is measured against its
+ * full-day target, as the app shows it; while the day is still running (now
+ * < end), a horse lying down for [longLieMinutes] or more raises an alert.
  */
 export function summariseDay(
   events: HorseEvent[],
@@ -173,14 +181,11 @@ export function summariseDay(
   const quality = weightedQuality(sessions, now);
   const activityScore = quality ?? clamp01(activeHours / (targets.activeHours || 1));
 
-  const share = dayShareElapsed(window, now);
   const wellness = wellnessScore({
-    hydration: ratio(litres, targets.waterLitres * share),
-    nutrition: ratio(kilograms, targets.feedKg * share),
-    activityTime: ratio(activeHours, targets.activeHours * share),
-    activityQuality: quality,
-    care: ratio(careVisits, targets.careVisits * share),
-    rolls,
+    hydration: share(litres, targets.waterLitres),
+    nutrition: eaten,
+    activity: activityScore,
+    care: share(careVisits, targets.careVisits),
   });
 
   const day: HorseDayDto = {
@@ -249,6 +254,7 @@ export function summariseDay(
       until: (e.endedAt ?? now).toISOString(),
       minutes: Math.round(minutesOf(e, now)),
       clip: clipOf(e),
+      returnClip: (e.data as unknown as Clipped).returnClip ?? null,
     })),
     alerts: now < window.end ? alertsOf(postures.at(-1), now, longLieMinutes) : [],
     vision: null,
@@ -270,29 +276,16 @@ export function summariseDay(
 }
 
 /**
- * The overall 0-1 score: how close the horse came to each of its targets,
- * weighted, less a little for repeated rolling (a colic warning sign).
- * Each part is already 0-1.
+ * The overall 0-1 score: the plain average of the four figures the app shows
+ * beside it, each already 0-1 against its full-day target.
  */
 export function wellnessScore(parts: {
   hydration: number;
   nutrition: number;
-  activityTime: number;
-  activityQuality: number | null;
+  activity: number;
   care: number;
-  rolls: number;
 }): number {
-  const activity =
-    parts.activityQuality === null
-      ? parts.activityTime
-      : 0.6 * parts.activityTime + 0.4 * parts.activityQuality;
-  const base =
-    0.3 * parts.hydration +
-    0.3 * parts.nutrition +
-    0.25 * activity +
-    0.15 * parts.care;
-  const rollingPenalty = Math.min(0.2, Math.max(0, parts.rolls - 2) * 0.05);
-  return clamp01(base - rollingPenalty);
+  return clamp01((parts.hydration + parts.nutrition + parts.activity + parts.care) / 4);
 }
 
 /** The alerts raised by [current], the posture the horse is in now. */
@@ -308,16 +301,9 @@ function alertsOf(
   return [{ kind: 'long_lie', since: current.startedAt.toISOString(), minutes }];
 }
 
-/** How much of the day has gone, 0.05-1; 1 for a day that is over. */
-function dayShareElapsed(window: { start: Date; end: Date }, now: Date): number {
-  if (now >= window.end) return 1;
-  const total = window.end.getTime() - window.start.getTime();
-  const gone = now.getTime() - window.start.getTime();
-  return Math.min(1, Math.max(0.05, gone / total));
-}
-
-function ratio(actual: number, expected: number): number {
-  return expected > 0 ? clamp01(actual / expected) : 1;
+/** How much of [whole] [part] is, 0-1; 0 with no target to reach (as the app reckons it). */
+function share(part: number, whole: number): number {
+  return whole > 0 ? clamp01(part / whole) : 0;
 }
 
 function secondsOf(e: HorseEvent, now: Date): number {

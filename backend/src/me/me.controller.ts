@@ -13,6 +13,7 @@ import { CurrentUser } from '../core/decorators';
 import { ClubClock } from '../core/club-clock';
 import { ParseDatePipe } from '../core/parse-date.pipe';
 import { PrismaService } from '../core/prisma.service';
+import { CLIP_SLOTS } from '../days/event-data';
 import { present } from '../days/presentation';
 import { RecordingsService } from '../recordings/recordings.service';
 import { DaysService } from '../days/days.service';
@@ -78,7 +79,10 @@ export class MeController {
   ) {
     const horse = await this.horses.readableBy(id, user);
     const event = await this.prisma.horseEvent.findFirst({
-      where: { horseId: horse.id, data: { path: ['clip'], equals: file } },
+      where: {
+        horseId: horse.id,
+        OR: CLIP_SLOTS.map((slot) => ({ data: { path: [slot], equals: file } })),
+      },
       select: { id: true },
     });
     if (!event) throw new NotFoundException('Recording not found');

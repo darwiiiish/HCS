@@ -244,7 +244,9 @@ describe('vision ingest', () => {
       { kind: 'care', startedAt: todayAt(0, 2), endedAt: todayAt(0, 3), data: { task: 'Visit', clip: '../etc/passwd' }, externalId: 'c2' },
     ]).expect(200);
     const day = await h.http().get(`/me/horses/${horseId}/day`).set(bearer(member)).expect(200);
-    expect(day.body.away).toEqual([{ at: todayAt(0, 1), until: todayAt(0, 4), minutes: 3, clip: null }]);
+    expect(day.body.away).toEqual([
+      { at: todayAt(0, 1), until: todayAt(0, 4), minutes: 3, clip: null, returnClip: null },
+    ]);
 
     const events = await h.http().get(`/admin/horses/${horseId}/events`).set(bearer(admin)).expect(200);
     const care = events.body.filter((e: { kind: string }) => e.kind === 'care');
@@ -304,6 +306,25 @@ describe('vision ingest', () => {
     expect(drink).toMatchObject({ litres: 4, clip: 'cd1.mp4' });
     expect(day.body.behaviour.find((p: { at: string }) => p.at === todayAt(0, 14))?.clip).toBe('cp1.mp4');
 
+    // An away's coming back is attached beside its going out, and its owner may play both.
+    await ingest([
+      { kind: 'away', startedAt: todayAt(0, 15), endedAt: todayAt(0, 16), data: {}, externalId: 'ca1' },
+    ]).expect(200);
+    await attach([{ externalId: 'ca1', clip: 'ca1.mp4', slot: 'elsewhere' }]).expect(400);
+    await attach([
+      { externalId: 'ca1', clip: 'ca1.mp4' },
+      { externalId: 'ca1', clip: 'ca1-returnClip.mp4', slot: 'returnClip' },
+    ]).expect(200);
+    const outing = await h.http().get(`/me/horses/${horseId}/day`).set(bearer(member)).expect(200);
+    expect(outing.body.away.find((a: { at: string }) => a.at === todayAt(0, 15))).toMatchObject({
+      clip: 'ca1.mp4',
+      returnClip: 'ca1-returnClip.mp4',
+    });
+    const dir = process.env.RECORDINGS_DIR!;
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'ca1-returnClip.mp4'), 'the horse coming back');
+    await h.http().get(`/me/horses/${horseId}/recordings/ca1-returnClip.mp4`).set(bearer(member)).expect(200);
+
     // Another stall's camera cannot touch this stall's detections.
     const as = (path: string, body: object) =>
       h.http().post(path).set(bearer(admin)).send(body).expect(201);
@@ -313,7 +334,7 @@ describe('vision ingest', () => {
     const theirs = await attach([{ externalId: 'cd1', clip: 'evil.mp4' }], otherKey).expect(200);
     expect(theirs.body).toEqual({ attached: [], missing: ['cd1'] });
 
-    await h.prisma.horseEvent.deleteMany({ where: { externalId: { in: ['cd1', 'cp1'] } } });
+    await h.prisma.horseEvent.deleteMany({ where: { externalId: { in: ['cd1', 'cp1', 'ca1'] } } });
   });
 
   it('lets an admin correct the record', async () => {

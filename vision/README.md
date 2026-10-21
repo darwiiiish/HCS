@@ -53,7 +53,9 @@ Each camera gets its own thread:
    cut from those pieces, from `CLIP_BEFORE` (5 s) before it to
    `CLIP_AFTER` (5 s) after it (a posture change keeps `POSTURE_CLIP`, 30 s,
    of what follows; a spell longer than `RECORD_MAX` keeps its first 10
-   minutes), saved to `RECORDINGS_DIR` (shared with the API), and attached
+   minutes; an `away` keeps two clips instead of one: the `AWAY_CLIP`, 15 s,
+   of the horse walking out, and as much of it walking back in), saved to
+   `RECORDINGS_DIR` (shared with the API), and attached
    to the detection (`POST /ingest/clips`). A spell too short to count, or
    a detection the API turned down, has its clip deleted. Clips older than
    `RECORDINGS_KEEP_DAYS` (14) are deleted.
@@ -114,6 +116,7 @@ cd vision && python -m unittest test_worker
 | `CLIP_KINDS` | `posture,feed,drink,away,care` | which detections get one |
 | `CLIP_BEFORE` / `CLIP_AFTER` | `5` / `5` | seconds of video before and after a detection |
 | `POSTURE_CLIP` | `30` | seconds kept after a posture change |
+| `AWAY_CLIP` | `15` | seconds of the horse walking out of its stall, and back in |
 | `RECORD_MAX` | `600` | longest clip, seconds |
 | `SEGMENT_SECONDS` | `10` | length of the buffer's pieces |
 | `RECORDINGS_KEEP_DAYS` | `14` | |

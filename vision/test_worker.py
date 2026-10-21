@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 
 import worker
-from worker import (AWAY_AFTER, CONFIRM, MOVE_GAP, MOVE_MIN, MOVE_STEP, VISIT_GAP, VISIT_MIN, ZONE_GAP, Away,
+from worker import (AWAY_AFTER, AWAY_CLIP, CLIP_AFTER, CONFIRM, MOVE_GAP, MOVE_MIN, MOVE_STEP, VISIT_GAP, VISIT_MIN, ZONE_GAP, Away,
                     Debounce, Moving, Sight, Visits, Watcher, Zones, best_of)
 
 
@@ -194,11 +194,14 @@ class FakeClipper:
     def begin(self, external_id, start):
         self.calls.append(("begin", external_id, start))
 
+    def hold(self, external_id, start, end):
+        self.calls.append(("hold", external_id, start, end))
+
     def finish(self, external_id, end):
         self.calls.append(("finish", external_id, end))
 
-    def moment(self, external_id, at, after):
-        self.calls.append(("moment", external_id, at))
+    def moment(self, external_id, at, after, slot="clip"):
+        self.calls.append(("moment", external_id, at) if slot == "clip" else ("moment", external_id, at, after, slot))
 
 
 class WatcherTest(unittest.TestCase):
@@ -237,6 +240,25 @@ class WatcherTest(unittest.TestCase):
         self.assertIn(("begin", drink["externalId"], 0), clips.calls)
         self.assertIn(("finish", drink["externalId"], 59), clips.calls)
         self.assertIn(("moment", posture["externalId"], 0), clips.calls)
+
+    def test_an_outing_gets_a_clip_of_leaving_and_one_of_coming_back(self):
+        clips = FakeClipper()
+        w, events = Watcher("cam", clips), []
+        horse = Sight(posture="standing", conf=0.9)
+        for t in range(10):
+            events += w.see(t, horse)
+        back = 10 + int(AWAY_AFTER) + 300
+        for t in range(10, back):
+            events += w.see(t, Sight())
+        for t in range(back, back + 30):
+            events += w.see(t, horse)
+        away, = [e for e in events if e["kind"] == "away"]
+        self.assertEqual(away["externalId"], "cam-10-away")
+        self.assertEqual([c for c in clips.calls if c[1] == "cam-10-away"], [
+            ("hold", "cam-10-away", 10 - AWAY_CLIP, 10 + CLIP_AFTER),
+            ("finish", "cam-10-away", back - 1),
+            ("moment", "cam-10-away", back - 1, AWAY_CLIP, "returnClip"),
+        ])
 
     def test_kinds_left_out_of_clip_kinds_get_none(self):
         clips = FakeClipper()
@@ -315,6 +337,23 @@ class ClipperTest(unittest.TestCase):
         self.round(c)
         self.assertEqual(buffer.cuts, [(100 - worker.CLIP_BEFORE, 160 + worker.CLIP_AFTER, "cam-100-w1.mp4")])
         self.assertEqual(api.attached, [{"externalId": "cam-100-w1", "clip": "cam-100-w1.mp4"}])
+        self.assertEqual(c.clips, {})
+
+    def test_an_outing_keeps_only_its_leaving_and_its_coming_back(self):
+        buffer, api = FakeBuffer(), FakeApi()
+        c = worker.Clipper("cam", buffer, api)
+        c.hold("cam-0-away", -15, 5)
+        self.round(c, now=200)
+        self.assertEqual(buffer.cuts, [(-15, 5, "cam-0-away.mp4")])  # cut while the video is still there
+        self.assertEqual(api.attached, [])  # still out: not posted yet
+        c.finish("cam-0-away", 5000)
+        c.moment("cam-0-away", 5000, 15, slot="returnClip")
+        self.round(c, now=5100)
+        self.assertEqual(buffer.cuts[1:], [(5000 - worker.CLIP_BEFORE, 5015, "cam-0-away-returnClip.mp4")])
+        self.assertEqual(api.attached, [
+            {"externalId": "cam-0-away", "clip": "cam-0-away.mp4"},
+            {"externalId": "cam-0-away", "clip": "cam-0-away-returnClip.mp4", "slot": "returnClip"},
+        ])
         self.assertEqual(c.clips, {})
 
     def test_waits_for_the_video(self):

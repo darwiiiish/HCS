@@ -41,16 +41,11 @@ function event(
 
 describe('wellnessScore', () => {
   it('is 1 when every target is met', () => {
-    expect(
-      wellnessScore({ hydration: 1, nutrition: 1, activityTime: 1, activityQuality: null, care: 1, rolls: 0 }),
-    ).toBe(1);
+    expect(wellnessScore({ hydration: 1, nutrition: 1, activity: 1, care: 1 })).toBe(1);
   });
 
-  it('takes a little off for repeated rolling', () => {
-    const calm = wellnessScore({ hydration: 1, nutrition: 1, activityTime: 1, activityQuality: 1, care: 1, rolls: 2 });
-    const restless = wellnessScore({ hydration: 1, nutrition: 1, activityTime: 1, activityQuality: 1, care: 1, rolls: 4 });
-    expect(calm).toBe(1);
-    expect(restless).toBeCloseTo(0.9);
+  it('is the plain average of the four', () => {
+    expect(wellnessScore({ hydration: 0.09, nutrition: 0, activity: 0.19, care: 0 })).toBeCloseTo(0.07);
   });
 });
 
@@ -75,7 +70,7 @@ describe('summariseDay', () => {
     expect(day.care.groom).toBe('Antoine L.');
   });
 
-  it('pro-rates targets while the day is still running', () => {
+  it('measures a running day against the full-day targets, as the app shows them', () => {
     const sixAm = new Date('2026-05-01T06:00:00Z');
     const { totals } = summariseDay(
       [
@@ -88,14 +83,18 @@ describe('summariseDay', () => {
       window,
       sixAm,
     );
-    expect(totals.wellness).toBe(1);
+    // A quarter of each target: the tiles read 25%, and so does the score.
+    expect(totals.wellness).toBe(0.25);
   });
 
   it('counts time out of the stall as activity outside it', () => {
     const { totals, day } = summariseDay(
       [
         event(EventKind.activity, '06:00', '06:30', { name: 'Stall Movement', place: 'stall' }),
-        event(EventKind.away, '09:00', '11:00', { clip: 'stall-1-1-away.mp4' }),
+        event(EventKind.away, '09:00', '11:00', {
+          clip: 'stall-1-1-away.mp4',
+          returnClip: 'stall-1-1-away-returnClip.mp4',
+        }),
       ],
       targets,
       window,
@@ -109,7 +108,13 @@ describe('summariseDay', () => {
       minutes: 120,
       clip: 'stall-1-1-away.mp4',
     });
-    expect(day.away).toHaveLength(1);
+    expect(day.away).toEqual([
+      expect.objectContaining({
+        minutes: 120,
+        clip: 'stall-1-1-away.mp4',
+        returnClip: 'stall-1-1-away-returnClip.mp4',
+      }),
+    ]);
   });
 
   it('alerts while the horse has been lying down too long, and only then', () => {
