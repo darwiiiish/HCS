@@ -205,6 +205,7 @@ double _double(Object? value) => (value as num?)?.toDouble() ?? 0;
 /// The stock narratives HCS's API names a day with
 /// (backend/src/reports/narrative.ts).
 enum ReportNarrative {
+  unseen('unseen'),
   restless('restless'),
   lightOnWater('light_on_water'),
   offFeed('off_feed'),

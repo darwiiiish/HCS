@@ -234,6 +234,8 @@
   "narrativeSettledMood": "مستقرًا وثابتًا وراضيًا",
   "narrativeQuietTitle": "يوم أهدأ",
   "narrativeQuietMood": "أهدأ من المعتاد",
+  "narrativeUnseenTitle": "بعيد عن الكاميرا",
+  "narrativeUnseenMood": "بعيدًا عن نظر كاميرا المربط",
 
   "drawerAcademy": "الأكاديمية",
   "academyTitle": "أكاديمية HCS",
