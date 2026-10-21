@@ -21,8 +21,7 @@ export interface Notice {
 
 type Words = Record<
   | 'standing' | 'lying' | 'rolling' | 'eating' | 'drinking' | 'out'
-  | 'longLieTitle' | 'longLieBody' | 'outTitle' | 'outBody' | 'visitorTitle' | 'visitorBody'
-  | 'offlineTitle' | 'offlineBody' | 'h' | 'min',
+  | 'longLieTitle' | 'longLieBody' | 'h' | 'min',
   string
 >;
 
@@ -36,12 +35,6 @@ const WORDS: Record<Language, Words> = {
     out: 'Out of the stall',
     longLieTitle: 'Lying down for {d}',
     longLieBody: 'Longer than usual. Please ask HCS to check on {name}.',
-    outTitle: 'Out of the stall',
-    outBody: '{name} left the stall at {t}.',
-    visitorTitle: 'Someone is in the stall',
-    visitorBody: 'The camera sees a person with {name} now.',
-    offlineTitle: 'Camera AI offline',
-    offlineBody: 'Not heard from since {t}. What you see may be out of date.',
     h: 'h',
     min: 'min',
   },
@@ -54,12 +47,6 @@ const WORDS: Record<Language, Words> = {
     out: 'خارج المربط',
     longLieTitle: 'مستلقٍ منذ {d}',
     longLieBody: 'أطول من المعتاد. يُرجى أن تطلب من فريق HCS الاطمئنان على {name}.',
-    outTitle: 'خارج المربط',
-    outBody: 'خرج {name} من المربط الساعة {t}.',
-    visitorTitle: 'يوجد شخص في المربط',
-    visitorBody: 'ترى الكاميرا شخصًا مع {name} الآن.',
-    offlineTitle: 'ذكاء الكاميرا متوقف',
-    offlineBody: 'لم يصل منه شيء منذ {t}. قد لا يكون ما تراه محدّثًا.',
     h: 'س',
     min: 'د',
   },
@@ -72,12 +59,6 @@ const WORDS: Record<Language, Words> = {
     out: 'מחוץ לתא',
     longLieTitle: 'שוכב כבר {d}',
     longLieBody: 'יותר מהרגיל. כדאי לבקש מצוות HCS לבדוק את {name}.',
-    outTitle: 'מחוץ לתא',
-    outBody: '{name} יצא מהתא בשעה {t}.',
-    visitorTitle: 'יש מישהו בתא',
-    visitorBody: 'המצלמה רואה אדם עם {name} עכשיו.',
-    offlineTitle: 'הבינה של המצלמה מנותקת',
-    offlineBody: 'אין ממנה עדכון מאז {t}. ייתכן שהמידע אינו עדכני.',
     h: 'ש׳',
     min: 'ד׳',
   },
@@ -88,13 +69,10 @@ export function present(
   day: HorseDayDto,
   horseName: string,
   language: Language,
-  timeZone: string,
 ): Presentation {
   const w = WORDS[language] ?? WORDS.en;
   const fill = (text: string, values: Record<string, string>) =>
     text.replace(/\{(\w+)\}/g, (_, key: string) => values[key] ?? '');
-  const clock = (iso: string) =>
-    new Intl.DateTimeFormat(language, { hour: '2-digit', minute: '2-digit', timeZone }).format(new Date(iso));
   const span = (minutes: number) => {
     const h = Math.floor(minutes / 60);
     const m = Math.round(minutes % 60);
@@ -102,6 +80,8 @@ export function present(
   };
 
   const vision = day.vision;
+  // Only what needs the owner to act: the dashboard carries no information
+  // notices (out of the stall, a visitor, the camera AI quiet).
   const notices: Notice[] = [];
   for (const alert of day.alerts) {
     if (alert.kind === 'long_lie') {
@@ -112,27 +92,8 @@ export function present(
       });
     }
   }
-  if (vision && !vision.watching && vision.lastSeenAt) {
-    notices.push({
-      tone: 'warn',
-      title: w.offlineTitle,
-      body: fill(w.offlineBody, { t: clock(vision.lastSeenAt) }),
-    });
-  }
   const watching = !!vision?.watching;
   const out = watching && vision?.inStall === false;
-  if (out) {
-    // The spell still going started when the camera last saw the horse.
-    const since = day.behaviour.at(-1)?.at ?? vision?.lastSeenAt;
-    notices.push({
-      tone: 'info',
-      title: w.outTitle,
-      body: since ? fill(w.outBody, { name: horseName, t: clock(since) }) : '',
-    });
-  }
-  if (watching && vision?.person) {
-    notices.push({ tone: 'info', title: w.visitorTitle, body: fill(w.visitorBody, { name: horseName }) });
-  }
 
   let live: string | null = null;
   if (watching) {
