@@ -209,6 +209,8 @@ enum ReportNarrative {
   restless('restless'),
   lightOnWater('light_on_water'),
   offFeed('off_feed'),
+  noCare('no_care'),
+  longOuting('long_outing'),
   highEnergy('high_energy'),
   deepRest('deep_rest'),
   vibrant('vibrant'),

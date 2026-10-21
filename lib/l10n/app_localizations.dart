@@ -1360,16 +1360,40 @@ abstract class AppLocalizations {
   /// **'picky at the manger'**
   String get narrativeOffFeedMood;
 
+  /// No description provided for @narrativeNoCareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Groom Visit'**
+  String get narrativeNoCareTitle;
+
+  /// No description provided for @narrativeNoCareMood.
+  ///
+  /// In en, this message translates to:
+  /// **'without a groom visit'**
+  String get narrativeNoCareMood;
+
+  /// No description provided for @narrativeLongOutingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Long Day Outside'**
+  String get narrativeLongOutingTitle;
+
+  /// No description provided for @narrativeLongOutingMood.
+  ///
+  /// In en, this message translates to:
+  /// **'out of the stall for much of the day'**
+  String get narrativeLongOutingMood;
+
   /// No description provided for @narrativeHighEnergyTitle.
   ///
   /// In en, this message translates to:
-  /// **'Canter & High Energy'**
+  /// **'Active Day'**
   String get narrativeHighEnergyTitle;
 
   /// No description provided for @narrativeHighEnergyMood.
   ///
   /// In en, this message translates to:
-  /// **'full of running and eager on the move'**
+  /// **'active and on the move'**
   String get narrativeHighEnergyMood;
 
   /// No description provided for @narrativeDeepRestTitle.

@@ -763,10 +763,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get narrativeOffFeedMood => 'picky at the manger';
 
   @override
-  String get narrativeHighEnergyTitle => 'Canter & High Energy';
+  String get narrativeNoCareTitle => 'No Groom Visit';
 
   @override
-  String get narrativeHighEnergyMood => 'full of running and eager on the move';
+  String get narrativeNoCareMood => 'without a groom visit';
+
+  @override
+  String get narrativeLongOutingTitle => 'Long Day Outside';
+
+  @override
+  String get narrativeLongOutingMood => 'out of the stall for much of the day';
+
+  @override
+  String get narrativeHighEnergyTitle => 'Active Day';
+
+  @override
+  String get narrativeHighEnergyMood => 'active and on the move';
 
   @override
   String get narrativeDeepRestTitle => 'Deep Rest & Cadence';
