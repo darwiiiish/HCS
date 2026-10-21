@@ -8,6 +8,7 @@ import { Clipped } from '../days/event-data';
 import { RecordingsService } from '../recordings/recordings.service';
 import { DaysService } from '../days/days.service';
 import { RealtimeService } from '../realtime/realtime.service';
+import { NORMAL_DAYS, normalOf } from './narrative';
 import { draftReport } from './report-draft';
 import {
   dateColumn,
@@ -211,7 +212,16 @@ export class ReportsService {
 
   private async draft(horse: Horse, date: string): Promise<DailyReportDto> {
     const day = this.clock.day(date);
-    const events = await this.days.eventsOn(horse.id, day);
-    return draftReport(day, events, targetsOf(horse));
+    const [events, before] = await Promise.all([
+      this.days.eventsOn(horse.id, day),
+      // The horse's normal, from the days filed before this one.
+      this.prisma.dailyReport.findMany({
+        where: { horseId: horse.id, date: { lt: dateColumn(date) } },
+        orderBy: { date: 'desc' },
+        take: NORMAL_DAYS * 2,
+        select: { drinks: true, meals: true, drinkingSeconds: true, eatingSeconds: true },
+      }),
+    ]);
+    return draftReport(day, events, targetsOf(horse), normalOf(before));
   }
 }
