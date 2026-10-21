@@ -524,12 +524,56 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tagManger => 'MANGER';
 
   @override
-  String get activityTitle => 'Daily Movement & Activity';
+  String get activityTitle => 'Activity & Movement';
 
   @override
-  String activitySource(String plate) {
-    return '$plate & paddock • Vision AI';
+  String get activityDescription =>
+      'Any movement the horse makes outside its stall (box).';
+
+  @override
+  String get goalWhy => 'Why this goal?';
+
+  @override
+  String goalWhyTitle(String hours) {
+    return 'Why $hours hours?';
   }
+
+  @override
+  String goalWhyBody(String hours) {
+    return 'The goal is to give horses daily freedom to move, graze and socialize, supporting their physical and mental well-being and reducing the risks of prolonged confinement. $hours hours is a proposed stable-management target, not a scientifically established minimum.';
+  }
+
+  @override
+  String get goalSources => 'Sources';
+
+  @override
+  String get sourceBhs => 'Daily turnout and social contact.';
+
+  @override
+  String get sourceRspcaUk => 'Daily exercise and access to a paddock.';
+
+  @override
+  String get sourceRspcaAuExercise =>
+      'Movement supports circulation and helps prevent fluid buildup in the legs.';
+
+  @override
+  String get sourceRspcaAuStabling =>
+      'Prolonged confinement restricts movement, grazing and social interaction.';
+
+  @override
+  String get outingTitle => 'Out of the stall';
+
+  @override
+  String get outingLeaving => 'Leaving';
+
+  @override
+  String get outingBack => 'Coming back';
+
+  @override
+  String get outingNoVideo => 'No video';
+
+  @override
+  String get outingsNone => 'The horse hasn\'t left its stall yet today.';
 
   @override
   String get activeTime => 'Active time';
@@ -549,15 +593,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goalNotYet => 'Not yet';
-
-  @override
-  String get paddock => 'Paddock';
-
-  @override
-  String get stallMovement => 'Stall movement';
-
-  @override
-  String get tagPaddock => 'PADDOCK';
 
   @override
   String get careTitle => 'Daily Care & Groom Log';

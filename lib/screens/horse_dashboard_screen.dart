@@ -15,7 +15,6 @@ import '../navigation/app_routes.dart';
 import '../navigation/route_visibility.dart';
 import '../services/app_tour.dart';
 import '../theme/app_colors.dart';
-import '../utils/formatters.dart';
 import '../widgets/app_nav_bar.dart';
 import '../widgets/camera/footage_viewer.dart';
 import '../widgets/camera/recording_viewer.dart';
@@ -228,13 +227,6 @@ class _HorseDashboardScreenState extends State<HorseDashboardScreen>
     _syncPlayer();
   }
 
-  /// What the camera says the horse is doing, before anything is seen today.
-  /// The server's words when it has any, so new detections need no update.
-  String _liveStatus(HorseDay day) =>
-      day.presentation.live ??
-      day.currentPosture?.kind.liveLabel(context.l10n) ??
-      context.l10n.liveWatching;
-
   DateTime Function() get _clock => widget.clock ?? DateTime.now;
 
   @override
@@ -280,16 +272,13 @@ class _HorseDashboardScreenState extends State<HorseDashboardScreen>
         .openReports(_horse, member: widget.member, clock: widget.clock);
   }
 
-  void _openLiveFeed(HorseDay day) {
+  void _openLiveFeed() {
     HapticFeedback.selectionClick();
     _fullScreen = true;
     Navigator.of(context).push(
       FootageViewer.route(
         frame: _horse.liveFrame,
-        title: '${_horse.name} · ${sentenceCase(_horse.plate(context.l10n))}',
-        detail:
-            '${_player?.stream.name.toUpperCase() ?? context.l10n.cameraDefault} · '
-            '${_liveStatus(day).toUpperCase()}',
+        title: _horse.name,
         player: _player,
         clock: _clock,
       ),
@@ -391,9 +380,7 @@ class _HorseDashboardScreenState extends State<HorseDashboardScreen>
                     child: LiveFeed(
                       frame: _horse.liveFrame,
                       player: _player,
-                      status: _liveStatus(day),
-                      clock: _clock,
-                      onExpand: () => _openLiveFeed(day),
+                      onExpand: _openLiveFeed,
                     ),
                   ),
                 ),
@@ -406,11 +393,7 @@ class _HorseDashboardScreenState extends State<HorseDashboardScreen>
                   2,
                   TourTarget(
                     stop: TourStop.wellness,
-                    child: WellnessCard(
-                      score: day.wellness,
-                      vitals: vitals,
-                      onOpen: open,
-                    ),
+                    child: WellnessCard(vitals: vitals),
                   ),
                 ),
                 const SizedBox(height: 26),

@@ -529,12 +529,56 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tagManger => 'المعلف';
 
   @override
-  String get activityTitle => 'الحركة والنشاط اليومي';
+  String get activityTitle => 'النشاط والحركة';
 
   @override
-  String activitySource(String plate) {
-    return '$plate والمرعى • الرؤية بالذكاء الاصطناعي';
+  String get activityDescription =>
+      'أي حركة يقوم بها الحصان خارج المربط (البوكس).';
+
+  @override
+  String get goalWhy => 'لماذا هذا الهدف؟';
+
+  @override
+  String goalWhyTitle(String hours) {
+    return 'لماذا $hours ساعات؟';
   }
+
+  @override
+  String goalWhyBody(String hours) {
+    return 'الهدف هو منح الخيول حرية يومية للحركة والرعي والتواصل مع غيرها، بما يدعم صحتها الجسدية والنفسية ويقلل المخاطر المرتبطة بالحبس لفترات طويلة. $hours ساعات هدف مقترح لإدارة الإسطبل، وليس حدًّا أدنى مثبتًا علميًا.';
+  }
+
+  @override
+  String get goalSources => 'المصادر';
+
+  @override
+  String get sourceBhs => 'الخروج اليومي إلى المرعى والتواصل مع الخيول الأخرى.';
+
+  @override
+  String get sourceRspcaUk => 'التمرين اليومي وإتاحة الوصول إلى المرعى.';
+
+  @override
+  String get sourceRspcaAuExercise =>
+      'الحركة تدعم الدورة الدموية وتساعد على منع تجمّع السوائل في الأرجل.';
+
+  @override
+  String get sourceRspcaAuStabling =>
+      'الحبس الطويل يقيّد الحركة والرعي والتواصل مع الخيول الأخرى.';
+
+  @override
+  String get outingTitle => 'خارج المربط';
+
+  @override
+  String get outingLeaving => 'الخروج';
+
+  @override
+  String get outingBack => 'العودة';
+
+  @override
+  String get outingNoVideo => 'لا يوجد فيديو';
+
+  @override
+  String get outingsNone => 'لم يخرج الحصان من المربط بعد اليوم.';
 
   @override
   String get activeTime => 'وقت النشاط';
@@ -554,15 +598,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get goalNotYet => 'ليس بعد';
-
-  @override
-  String get paddock => 'المرعى';
-
-  @override
-  String get stallMovement => 'الحركة في المربط';
-
-  @override
-  String get tagPaddock => 'المرعى';
 
   @override
   String get careTitle => 'سجل الرعاية والعناية اليومية';
