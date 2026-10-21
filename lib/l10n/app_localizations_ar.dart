@@ -712,12 +712,12 @@ class AppLocalizationsAr extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count وجبة',
-      many: '$count وجبة',
-      few: '$count وجبات',
-      two: 'وجبتان',
-      one: 'وجبة واحدة',
-      zero: 'لا وجبات',
+      other: '$count مرة',
+      many: '$count مرة',
+      few: '$count مرات',
+      two: 'مرتان',
+      one: 'مرة واحدة',
+      zero: 'لا مرات',
     );
     return '$_temp0';
   }
