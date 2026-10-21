@@ -5,6 +5,12 @@ import { join } from 'node:path';
 import { AppConfig } from '../core/app-config';
 import { CLIP_NAME } from '../days/event-data';
 
+/** A clip, or the thumbnail the pipeline saves beside it (same name, .jpg). */
+const RECORDING_NAME = /^[\w-]+\.(mp4|jpg)$/;
+
+/** The thumbnail of [clip]: its middle frame, saved beside it. */
+export const thumbnailOf = (clip: string): string => clip.replace(/\.mp4$/, '.jpg');
+
 /** How long a link to a recording plays for. */
 export const LINK_TTL_SECONDS = 15 * 60;
 
@@ -36,13 +42,19 @@ export class RecordingsService {
   }
 
   /**
-   * A link to [file] that anyone can open to watch just the clip, for
-   * SHARE_TTL_SECONDS; null when the clip is no longer kept.
+   * A link to [file] that anyone can open to watch just the clip (or see
+   * just its thumbnail), for SHARE_TTL_SECONDS; null when it is no longer
+   * kept.
    */
   shareLink(file: string): string | null {
-    if (!CLIP_NAME.test(file) || !existsSync(join(this.dir, file))) return null;
+    if (!RECORDING_NAME.test(file) || !existsSync(join(this.dir, file))) return null;
     const exp = Math.floor(Date.now() / 1000) + SHARE_TTL_SECONDS;
     return `/recordings/${file}?exp=${exp}&sig=${this.sign(file, exp)}`;
+  }
+
+  /** A link to [clip]'s thumbnail; null when it has none. */
+  thumbnailLink(clip: string): string | null {
+    return CLIP_NAME.test(clip) ? this.shareLink(thumbnailOf(clip)) : null;
   }
 
   /** Whether [sig] is this server's signature of [file] until [exp], not yet passed. */
@@ -58,7 +70,7 @@ export class RecordingsService {
   }
 
   assertExists(file: string): void {
-    if (!CLIP_NAME.test(file) || !existsSync(join(this.dir, file))) {
+    if (!RECORDING_NAME.test(file) || !existsSync(join(this.dir, file))) {
       throw new NotFoundException('Recording not found');
     }
   }

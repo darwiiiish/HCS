@@ -80,10 +80,11 @@ export class ReportsService {
     const seconds = (e: HorseEvent) =>
       e.endedAt ? Math.round((e.endedAt.getTime() - e.startedAt.getTime()) / 1000) : null;
     const byDay = new Map<string, ReportVideo[]>();
-    const add = (day: string, video: Omit<ReportVideo, 'url'>, file?: string) => {
+    const add = (day: string, video: Omit<ReportVideo, 'url' | 'thumb'>, file?: string) => {
       const url = file ? this.recordings.shareLink(file) : null;
       if (!url) return;
-      byDay.set(day, [...(byDay.get(day) ?? []), { ...video, url }]);
+      const thumb = this.recordings.thumbnailLink(file!);
+      byDay.set(day, [...(byDay.get(day) ?? []), { ...video, url, thumb }]);
     };
     for (const e of events) {
       const data = e.data as unknown as Clipped;

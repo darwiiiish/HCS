@@ -59,6 +59,8 @@ export interface ReportVideo {
   seconds: number | null;
   /** Relative to the API: /recordings/<file>?exp=..&sig=.. */
   url: string;
+  /** Its thumbnail the same way; null when it has none. */
+  thumb: string | null;
 }
 
 export function toReportDto(report: DailyReport): DailyReportDto {

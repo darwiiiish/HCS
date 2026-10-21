@@ -426,6 +426,18 @@ class BufferTest(unittest.TestCase):
                                        "csv=p=0", str(out)], capture_output=True, text=True).stdout)
         self.assertAlmostEqual(length, 10, delta=1.5)
 
+    def test_a_cut_clip_gets_a_thumbnail_and_a_dropped_one_loses_it(self):
+        out = self.tmp / "cam-1005-w1.mp4"
+        self.assertTrue(self.buffer.cut(1005, 1015, out))
+        self.assertTrue(worker.make_thumbnail(out, 5))
+        self.assertGreater(out.with_suffix(".jpg").stat().st_size, 0)
+        self.assertEqual(worker.thumbnail_all(), 0)  # it already has one
+        out.with_suffix(".jpg").unlink()
+        self.assertEqual(worker.thumbnail_all(), 1)  # an earlier clip gets one
+        clipper = worker.Clipper("cam", self.buffer, FakeApi())
+        clipper._drop(worker.Clip("cam-1005-w1", 0))
+        self.assertFalse(out.exists() or out.with_suffix(".jpg").exists())
+
     def test_waits_until_the_end_is_written(self):
         self.assertIsNone(self.buffer.cut(1015, 1025, self.tmp / "clip.mp4"))
 

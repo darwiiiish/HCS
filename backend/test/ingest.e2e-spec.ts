@@ -153,19 +153,29 @@ describe('vision ingest', () => {
     });
     // Only clips still kept get a video: with the files gone, none.
     const dir = process.env.RECORDINGS_DIR!;
-    const clips = ['late-drink.mp4', 'late-sip.mp4'].map((f) => join(dir, f));
+    const clips = ['late-drink.mp4', 'late-drink.jpg', 'late-sip.mp4'].map((f) => join(dir, f));
     clips.forEach((c) => rmSync(c, { force: true }));
     const without = await h.http().get(`/me/horses/${horseId}/reports`).set(bearer(member)).expect(200);
     expect(without.body[1].videos).toEqual([]);
 
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, 'late-drink.mp4'), 'the horse drinking');
+    writeFileSync(join(dir, 'late-drink.jpg'), 'its middle frame');
     writeFileSync(join(dir, 'late-sip.mp4'), 'a sip');
     const again = await h.http().get(`/me/horses/${horseId}/reports`).set(bearer(member)).expect(200);
     const videos = again.body[1].videos;
     expect(videos).toEqual([
-      { kind: 'drinking', at: yesterdayAt(9), seconds: 120, url: expect.stringMatching(/^\/recordings\/late-drink\.mp4\?exp=\d+&sig=/) },
+      {
+        kind: 'drinking',
+        at: yesterdayAt(9),
+        seconds: 120,
+        url: expect.stringMatching(/^\/recordings\/late-drink\.mp4\?exp=\d+&sig=/),
+        thumb: expect.stringMatching(/^\/recordings\/late-drink\.jpg\?exp=\d+&sig=/),
+      },
     ]);
+    // Its thumbnail shows for anyone with the link too.
+    const frame = await h.http().get(videos[0].thumb).expect(200);
+    expect(frame.headers['content-type']).toMatch(/image\/jpeg/);
     // Anyone with the link watches the clip: no sign-in.
     const watched = await h.http().get(videos[0].url).expect(200);
     expect(watched.body.toString()).toBe('the horse drinking');
@@ -343,6 +353,15 @@ describe('vision ingest', () => {
     const drink = day.body.hydration.events.find((e: { at: string }) => e.at === todayAt(0, 12));
     expect(drink).toMatchObject({ litres: 4, clip: 'cd1.mp4' });
     expect(day.body.behaviour.find((p: { at: string }) => p.at === todayAt(0, 14))?.clip).toBe('cp1.mp4');
+    // A clip with a thumbnail beside it comes with a link to it; one without, none.
+    const recordings = process.env.RECORDINGS_DIR!;
+    mkdirSync(recordings, { recursive: true });
+    writeFileSync(join(recordings, 'cd1.jpg'), 'the drink, mid-way');
+    const withThumbs = await h.http().get(`/me/horses/${horseId}/day`).set(bearer(member)).expect(200);
+    expect(withThumbs.body.thumbnails).toEqual({
+      'cd1.mp4': expect.stringMatching(/^\/recordings\/cd1\.jpg\?exp=\d+&sig=/),
+    });
+    rmSync(join(recordings, 'cd1.jpg'), { force: true });
 
     // An away's coming back is attached beside its going out, and its owner may play both.
     await ingest([
