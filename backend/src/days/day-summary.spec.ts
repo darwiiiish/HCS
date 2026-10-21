@@ -282,6 +282,13 @@ describe('narrative', () => {
     expect(key({ drinkingSeconds: 0, drinks: 0, activeHours: 1.2 }, { normal: null, share: 0.3 })).toBe('vibrant');
   });
 
+  it('says nothing of water or feed where the camera has no waterer or feeder drawn', () => {
+    const dry = { drinks: 0, meals: 0, drinkingSeconds: 0, eatingSeconds: 0 };
+    expect(key(dry, { normal: null, share: 1 })).toBe('light_on_water');
+    expect(narrate({ ...base, ...dry }, targets, { normal: null, share: 1, watched: { water: false, feed: false } }).narrative).toBe('vibrant');
+    expect(narrate({ ...base, ...dry }, targets, { normal: null, share: 1, watched: { water: false, feed: true } }).narrative).toBe('off_feed');
+  });
+
   it('says so when the cameras saw nothing, rather than blame the horse', () => {
     const blank = { sightings: 0, drinks: 0, meals: 0, drinkingSeconds: 0, eatingSeconds: 0, activeHours: 0 };
     expect(key(blank)).toBe('unseen');
