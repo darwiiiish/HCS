@@ -107,6 +107,15 @@ describe('vision ingest', () => {
       { kind: 'standing', at: todayAt(0, 10), minutes: 40, clip: null },
       { kind: 'lying_down', at: todayAt(0, 50), minutes: null, clip: null },
     ]);
+    // The timeline: one thing at a time, the feed over the start of the lie-down.
+    expect(day.body.timeline.map((t: { kind: string; at: string; seconds: number | null }) => [t.kind, t.at, t.seconds])).toEqual([
+      ['drinking', todayAt(0, 5), 120],
+      ['standing', todayAt(0, 10), 1200],
+      ['drinking', todayAt(0, 30), 60],
+      ['standing', todayAt(0, 31), 540],
+      ['eating', todayAt(0, 40), 900],
+      ['lying_down', todayAt(0, 55), null],
+    ]);
   });
 
   it('ignores repeats and explains what it skipped', async () => {
