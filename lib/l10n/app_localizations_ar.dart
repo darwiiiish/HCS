@@ -570,12 +570,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get goalNotYet => 'ليس بعد';
 
   @override
-  String get careTitle => 'سجل الرعاية والعناية اليومية';
+  String get careTitle => 'الرعاية اليومية';
 
   @override
-  String careSource(String plate, String groom) {
-    return '$plate • السائس $groom';
-  }
+  String get careDescription =>
+      'كل زيارة للسائس إلى المربط، مسجّلة من دخوله حتى خروجه.';
+
+  @override
+  String get careNone => 'لم تُسجَّل أي زيارة للسائس بعد اليوم.';
 
   @override
   String get boxEntries => 'زيارات المربط';
@@ -587,11 +589,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get timeInBox => 'الوقت في المربط';
-
-  @override
-  String tagEntry(String number) {
-    return 'زيارة $number';
-  }
 
   @override
   String get verified => 'مؤكَّد';

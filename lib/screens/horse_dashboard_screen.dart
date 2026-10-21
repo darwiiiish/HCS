@@ -242,13 +242,7 @@ class _HorseDashboardScreenState extends State<HorseDashboardScreen>
 
   void _openVital(HorseDay day, Vital vital) {
     HapticFeedback.selectionClick();
-    showVitalSheet(
-      context,
-      vital: vital,
-      horse: _horse,
-      day: day,
-      onPlayClip: _playClip,
-    );
+    showVitalSheet(context, vital: vital, day: day, onPlayClip: _playClip);
   }
 
   /// Plays the stall camera's [clip] of an event.

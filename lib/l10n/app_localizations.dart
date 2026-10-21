@@ -1057,14 +1057,20 @@ abstract class AppLocalizations {
   /// No description provided for @careTitle.
   ///
   /// In en, this message translates to:
-  /// **'Daily Care & Groom Log'**
+  /// **'Daily Care'**
   String get careTitle;
 
-  /// No description provided for @careSource.
+  /// No description provided for @careDescription.
   ///
   /// In en, this message translates to:
-  /// **'{plate} • Groom {groom}'**
-  String careSource(String plate, String groom);
+  /// **'Each groom visit to the box, recorded from entry to exit.'**
+  String get careDescription;
+
+  /// No description provided for @careNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No groom visits recorded yet today.'**
+  String get careNone;
 
   /// No description provided for @boxEntries.
   ///
@@ -1083,12 +1089,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Time in box'**
   String get timeInBox;
-
-  /// No description provided for @tagEntry.
-  ///
-  /// In en, this message translates to:
-  /// **'ENTRY {number}'**
-  String tagEntry(String number);
 
   /// No description provided for @verified.
   ///

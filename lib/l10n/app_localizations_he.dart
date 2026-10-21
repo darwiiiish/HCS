@@ -558,12 +558,14 @@ class AppLocalizationsHe extends AppLocalizations {
   String get goalNotYet => 'עוד לא';
 
   @override
-  String get careTitle => 'יומן טיפול וטיפוח';
+  String get careTitle => 'טיפול יומי';
 
   @override
-  String careSource(String plate, String groom) {
-    return '$plate • מטפל $groom';
-  }
+  String get careDescription =>
+      'כל ביקור של המטפל בתא, מתועד מהכניסה ועד היציאה.';
+
+  @override
+  String get careNone => 'עוד לא נרשמו ביקורי מטפל היום.';
 
   @override
   String get boxEntries => 'כניסות לתא';
@@ -575,11 +577,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get timeInBox => 'זמן בתא';
-
-  @override
-  String tagEntry(String number) {
-    return 'כניסה $number';
-  }
 
   @override
   String get verified => 'מאומת';

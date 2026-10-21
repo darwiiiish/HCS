@@ -565,12 +565,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goalNotYet => 'Not yet';
 
   @override
-  String get careTitle => 'Daily Care & Groom Log';
+  String get careTitle => 'Daily Care';
 
   @override
-  String careSource(String plate, String groom) {
-    return '$plate • Groom $groom';
-  }
+  String get careDescription =>
+      'Each groom visit to the box, recorded from entry to exit.';
+
+  @override
+  String get careNone => 'No groom visits recorded yet today.';
 
   @override
   String get boxEntries => 'Box entries';
@@ -582,11 +584,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timeInBox => 'Time in box';
-
-  @override
-  String tagEntry(String number) {
-    return 'ENTRY $number';
-  }
 
   @override
   String get verified => 'Verified';

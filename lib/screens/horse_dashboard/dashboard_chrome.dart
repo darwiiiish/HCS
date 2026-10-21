@@ -149,44 +149,6 @@ class DashboardPanel extends StatelessWidget {
   }
 }
 
-/// A small label in a rounded box, in the telemetry type: the bay plate in
-/// the header, and the place and time on a clip.
-class MonoChip extends StatelessWidget {
-  const MonoChip({super.key, required this.label, this.dark = false});
-
-  final String label;
-
-  /// Drawn over a camera frame rather than on the page.
-  final bool dark;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: dark
-            ? Colors.black.withValues(alpha: 0.6)
-            : AppColors.surfaceContainerHigh.withValues(alpha: 0.7),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: dark
-              ? Colors.white.withValues(alpha: 0.1)
-              : AppColors.outline.withValues(alpha: 0.25),
-        ),
-      ),
-      child: Text(
-        label,
-        style: TelemetryText.mono(
-          9.5,
-          color: dark ? Colors.white : AppColors.onSurfaceVariant,
-          weight: FontWeight.w700,
-          spacing: 1,
-        ),
-      ),
-    );
-  }
-}
-
 /// A square button laid over the camera frame, drawn 36px and laid out in a
 /// [kMinTapTarget] box, [inset] wider on each side.
 class GlassSquareButton extends StatelessWidget {

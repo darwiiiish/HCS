@@ -90,24 +90,28 @@ final HorseDay kFixtureHorseDay = HorseDay(
         note: 'Medium thermal turnout secured',
         at: _at(15, 20),
         minutes: 14,
+        clip: 'cam-1520-care.mp4',
       ),
       CareEntry(
         task: 'Hoof Pick & Coronet Check',
         note: 'Shoes firmly seated, no digital pulse',
         at: _at(13, 30),
         minutes: 22,
+        clip: 'cam-1330-care.mp4',
       ),
       CareEntry(
         task: 'Curry Comb & Mane Detangling',
         note: 'Coat brushed to a high sheen',
         at: _at(11, 0),
         minutes: 28,
+        clip: 'cam-1100-care.mp4',
       ),
       CareEntry(
         task: 'Morning Mash & Water Check',
         note: 'Waterer flow tested and clear',
         at: _at(7, 10),
         minutes: 12,
+        clip: 'cam-0710-care.mp4',
       ),
       CareEntry(
         task: 'Muck-Out & Fresh Bedding',
