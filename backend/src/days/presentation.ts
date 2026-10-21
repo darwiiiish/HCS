@@ -22,7 +22,7 @@ export interface Notice {
 type Words = Record<
   | 'standing' | 'lying' | 'rolling' | 'eating' | 'drinking' | 'out'
   | 'longLieTitle' | 'longLieBody' | 'outTitle' | 'outBody' | 'visitorTitle' | 'visitorBody'
-  | 'offlineTitle' | 'offlineBody' | 'awayTitle' | 'h' | 'min',
+  | 'offlineTitle' | 'offlineBody' | 'h' | 'min',
   string
 >;
 
@@ -42,7 +42,6 @@ const WORDS: Record<Language, Words> = {
     visitorBody: 'The camera sees a person with {name} now.',
     offlineTitle: 'Camera AI offline',
     offlineBody: 'Not heard from since {t}. What you see may be out of date.',
-    awayTitle: 'In and out today',
     h: 'h',
     min: 'min',
   },
@@ -61,7 +60,6 @@ const WORDS: Record<Language, Words> = {
     visitorBody: 'ترى الكاميرا شخصًا مع {name} الآن.',
     offlineTitle: 'ذكاء الكاميرا متوقف',
     offlineBody: 'لم يصل منه شيء منذ {t}. قد لا يكون ما تراه محدّثًا.',
-    awayTitle: 'الدخول والخروج اليوم',
     h: 'س',
     min: 'د',
   },
@@ -80,7 +78,6 @@ const WORDS: Record<Language, Words> = {
     visitorBody: 'המצלמה רואה אדם עם {name} עכשיו.',
     offlineTitle: 'הבינה של המצלמה מנותקת',
     offlineBody: 'אין ממנה עדכון מאז {t}. ייתכן שהמידע אינו עדכני.',
-    awayTitle: 'כניסות ויציאות היום',
     h: 'ש׳',
     min: 'ד׳',
   },
@@ -135,16 +132,6 @@ export function present(
   }
   if (watching && vision?.person) {
     notices.push({ tone: 'info', title: w.visitorTitle, body: fill(w.visitorBody, { name: horseName }) });
-  }
-  if (day.away.length) {
-    notices.push({
-      tone: 'info',
-      title: w.awayTitle,
-      body: [...day.away]
-        .reverse()
-        .map((a) => `${clock(a.at)}–${clock(a.until)} (${span(a.minutes)})`)
-        .join(' · '),
-    });
   }
 
   let live: string | null = null;
