@@ -3,6 +3,7 @@ import 'package:flutter_3d_controller/flutter_3d_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hcs_app/l10n/app_localizations.dart';
 
+import 'package:hcs_app/screens/horse_selection/stable_wordmark.dart';
 import 'package:hcs_app/screens/horse_selection_screen.dart';
 import 'package:hcs_app/theme/stable_look.dart';
 
@@ -37,6 +38,26 @@ class _LoadedViewerState extends State<_LoadedViewer> {
 }
 
 void main() {
+  testWidgets(
+    'the stable wordmark keeps its size under the Arabic text scale',
+    (tester) async {
+      Future<Size> hcsAt(double scale) async {
+        await tester.pumpWidget(
+          MediaQuery(
+            data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+            child: const Directionality(
+              textDirection: TextDirection.rtl,
+              child: Center(child: StableWordmark(compact: false)),
+            ),
+          ),
+        );
+        return tester.getSize(find.text('HCS'));
+      }
+
+      expect(await hcsAt(1.12), await hcsAt(1));
+    },
+  );
+
   group('stableTimeFor', () {
     test('is daylight from 06:00 up to 19:00', () {
       expect(stableTimeFor(DateTime(2026, 1, 1, 6, 0)), StableTime.day);
