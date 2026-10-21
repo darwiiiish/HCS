@@ -73,6 +73,8 @@ function clipHtml(key: string, lang: Lang): string {
   return `<figure class="article__figure"><video controls muted playsinline preload="none" poster="${clip.poster}" width="${clip.width}" height="${clip.height}"><source src="${clip.src}" type="video/mp4"></video><figcaption>${clip.caption[lang]}${credit}</figcaption></figure>`;
 }
 
+const ENTITIES: Record<string, string> = { quot: '"', "#39": "'", lt: "<", gt: ">", amp: "&" };
+
 export type Rendered = { html: string; toc: { id: string; text: string }[]; minutes: number };
 
 /** The article body as HTML, with ids on its sections for the table of contents. */
@@ -85,7 +87,9 @@ export function renderPost(lang: Lang, slug: string): Rendered {
         const text = this.parser.parseInline(tokens);
         if (depth !== 2) return `<h${depth}>${text}</h${depth}>\n`;
         const id = `s${toc.length + 1}`;
-        toc.push({ id, text: text.replace(/<[^>]+>/g, "") });
+        // Plain text for React, which escapes it again: undo marked's entities, or "can't" shows as "can&#39;t".
+        const plain = text.replace(/<[^>]+>/g, "").replace(/&(quot|#39|lt|gt|amp);/g, (_, e: string) => ENTITIES[e]);
+        toc.push({ id, text: plain });
         return `<h2 id="${id}">${text}</h2>\n`;
       },
       link({ href, title, tokens }) {

@@ -46,7 +46,7 @@ html[data-intro]:has(.blog-page) { overflow: auto; }
 
 /* Topics: the gold line drawings in double-ruled frames */
 .blog-topics { padding: clamp(4rem, 8vw, 7rem) var(--gutter) 0; }
-.blog-topics__list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2.4vw, 2.2rem); max-width: 80rem; margin: 0 auto; padding: 0; list-style: none; }
+.blog-topics__list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(1rem, 2.4vw, 2.2rem); max-width: 80rem; margin: 0 auto; padding: 0; list-style: none; }
 .blog-topic > a, .blog-topic > div { position: relative; display: grid; align-content: start; justify-items: center; gap: 0.7rem; height: 100%; padding: clamp(1.2rem, 2.4vw, 2rem) clamp(1.2rem, 2.4vw, 2rem) clamp(1.6rem, 3vw, 2.4rem); border: 1px solid color-mix(in srgb, var(--parchment) 14%, transparent); color: inherit; text-align: center; text-decoration: none; background: radial-gradient(70% 60% at 50% 30%, rgb(209 139 81 / 7%), transparent 70%); transition: border-color 400ms ease-out; }
 .blog-topic > a::before, .blog-topic > div::before { position: absolute; inset: 0.45rem; border: 1px solid color-mix(in srgb, var(--parchment) 6%, transparent); content: ""; pointer-events: none; transition: border-color 400ms ease-out; }
 .blog-topic > a:hover, .blog-topic > a:focus-visible { border-color: color-mix(in srgb, var(--honey) 70%, transparent); }
@@ -196,6 +196,9 @@ html[data-intro]:has(.blog-page) { overflow: auto; }
 .blog-footer__inner a { color: var(--parchment); text-decoration-color: color-mix(in srgb, var(--honey) 50%, transparent); }
 .blog-footer__fine { margin-top: 1rem !important; color: color-mix(in srgb, var(--parchment) 45%, transparent); font-size: 0.82rem; }
 
+@media (max-width: 1240px) {
+  .blog-topics__list { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 52rem; }
+}
 @media (max-width: 980px) {
   .blog-topics__list { grid-template-columns: minmax(0, 1fr); max-width: 32rem; }
   .article__banner-inner { grid-template-columns: minmax(0, 1fr); }
@@ -218,6 +221,8 @@ html[data-intro]:has(.blog-page) { overflow: auto; }
   .blog-hero__roses, .article__roses { content: url("/assets/preloader-frame-mobile-v2.webp"); opacity: 0.55; -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 22%, transparent 85%, #000 100%); mask-image: linear-gradient(180deg, #000 0%, transparent 22%, transparent 85%, #000 100%); }
   .article__meta { gap: 0.5rem 1.2rem; font-size: 0.85rem; }
   .prose table { display: block; overflow-x: auto; }
+  /* Wide tables scroll sideways with readable columns rather than squeezing to a word per line. */
+  .prose table:has(th:nth-child(4)) :is(th, td) { min-width: 10rem; }
   .prose pre { padding: 0.8rem 0.9rem; font-size: 0.82em; }
 }
 @media (prefers-reduced-motion: reduce) {
