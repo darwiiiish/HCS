@@ -556,9 +556,9 @@ void main() {
       'GOAL 6M',
       'Why 6 minutes?',
       [
+        'Giannone et al., 2026 · Veterinary Quarterly',
         'Nyman & Dahlborn, 2001 · Physiology & Behavior',
-        'McDonnell et al., 1999 · American Journal of Veterinary Research',
-        'NFACC Equine Code Scientists’ Committee, 2012',
+        'Iowa State University Extension',
       ],
     ),
     (

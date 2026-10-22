@@ -548,7 +548,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String drinkingGoalBody(String minutes) {
-    return 'Horses drink in short bouts: studies of stabled horses measured 2 to 21 drinks a day, of 10 to 60 seconds each, which comes to anywhere from under a minute to about 18 minutes a day. $minutes minutes sits within that range. How long a horse drinks also depends on its waterer, so $minutes minutes is a proposed stable-management target, not a scientifically established minimum. What a horse needs is about 5 litres of water per 100 kg of body weight a day at rest, and more in heat, at work or when nursing.';
+    return 'Horses drink in short bouts of under a minute, several times a day: about $minutes minutes in all. It is a stable-management target, not a scientifically established minimum, as the waterer also affects how long a horse drinks.';
   }
 
   @override
@@ -557,16 +557,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get sourceGiannone =>
+      'The latest study: an AI camera watched a stabled horse for 24 days. It drank in short bouts, mostly between 4 and 10 pm, and its drinking varied from day to day.';
+
+  @override
   String get sourceNymanDahlborn =>
-      'Stabled horses drank 16 to 21 times a day, 10 to 52 seconds each; the waterer changed how long and how much they drank.';
+      'Stabled horses drank 16 to 21 times a day, 10 to 52 seconds each.';
 
   @override
-  String get sourceMcDonnell =>
-      'Stabled horses drank 2 to 8 times a day, 10 to 60 seconds each.';
-
-  @override
-  String get sourceWaterNeed =>
-      'Review of the research: about 5 litres per 100 kg of body weight a day at rest (NRC 2007).';
+  String get sourceIowaState =>
+      'A horse spends 5 to 6 minutes a day drinking, over several visits to the water.';
 
   @override
   String get sourceRagnarsson =>
