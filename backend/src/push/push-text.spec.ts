@@ -8,7 +8,10 @@ describe('push text', () => {
         const { title, body } = vitalFullText(vital, 'Saffron', language);
         expect(title).toContain('Saffron');
         expect(title + body).not.toMatch(/[{}]/);
-        expect(body.length).toBeGreaterThan(20);
+        // Short enough to read at a glance on a lock screen.
+        expect(title.length).toBeLessThan(40);
+        expect(body.length).toBeGreaterThan(10);
+        expect(body.length).toBeLessThan(50);
       }
     }
   });

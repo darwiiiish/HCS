@@ -105,7 +105,7 @@ describe('push notifications', () => {
     expect(push.sent).toHaveLength(1);
     const [sent] = push.sent;
     expect(sent.tokens).toEqual(['t1']);
-    expect(sent.title).toBe('Saffron has been fully pampered ✨');
+    expect(sent.title).toBe('Saffron hit 100% care ✨');
     expect(sent.data).toEqual({
       type: 'vital',
       vital: 'care',
@@ -124,7 +124,7 @@ describe('push notifications', () => {
     await h.prisma.vitalAlert.deleteMany();
     await h.http().patch('/me/language').set(bearer(member)).send({ language: 'ar' }).expect(200);
     await h.app.get(VitalAlerts).sweep();
-    expect(push.sent.map((p) => p.title)).toEqual(['عناية Saffron اكتملت 100% ✨']);
+    expect(push.sent.map((p) => p.title)).toEqual(['عناية Saffron 100% ✨']);
     await h.http().patch('/me/language').set(bearer(member)).send({ language: 'en' }).expect(200);
   });
 

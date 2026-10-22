@@ -9,81 +9,36 @@ export interface PushText {
 }
 
 /**
- * What a horse's owner is told, worded light but to the point: the title
- * says what happened, the body smiles about it. {name} is the horse;
- * {day} the weekday a report is about (in Hebrew
- * "יום שלישי", so it takes no "יום" of its own).
+ * What a horse's owner is told, short and light: the title says what
+ * happened, one line smiles about it. {name} is the horse; {day} the
+ * weekday a report is about (in Hebrew "יום שלישי", so it takes no "יום"
+ * of its own).
  */
 const VITAL_FULL: Record<Language, Record<VitalName, PushText>> = {
   en: {
-    hydration: {
-      title: '{name} hit 100% hydration 💧',
-      body: "A full day's drinking, done. Someone here takes staying hydrated very seriously.",
-    },
-    nutrition: {
-      title: '{name} cleared the plate 🌾',
-      body: "Nutrition is at 100%: a full day's eating, done with total dedication and zero table manners.",
-    },
-    activity: {
-      title: "{name} smashed today's activity goal 🏇",
-      body: 'Activity is at 100%. Legs well stretched, and very possibly some showing off.',
-    },
-    care: {
-      title: '{name} has been fully pampered ✨',
-      body: "Every care visit planned for today is done. Spa day complete; the mane looks fantastic.",
-    },
+    hydration: { title: '{name} hit 100% hydration 💧', body: 'Water goal done. Cheers!' },
+    nutrition: { title: '{name} hit 100% nutrition 🌾', body: 'Plate cleared. Not a crumb left.' },
+    activity: { title: '{name} hit 100% activity 🏇', body: 'Goal smashed. Showing off likely.' },
+    care: { title: '{name} hit 100% care ✨', body: 'Fully pampered. The mane looks great.' },
   },
   ar: {
-    hydration: {
-      title: 'ترطيب {name} اكتمل 100% 💧',
-      body: 'اكتمل وقت الشرب الكامل لليوم. هناك من يأخذ الترطيب بجدية تامة.',
-    },
-    nutrition: {
-      title: 'تغذية {name} اكتملت 100% 🌾',
-      body: 'يوم أكل كامل، بإخلاص تام ومن دون أي آداب للمائدة.',
-    },
-    activity: {
-      title: 'نشاط {name} اكتمل 100% 🏇',
-      body: 'تحقق هدف اليوم. هناك من مدّد ساقيه جيدًا… وربما استعرض قليلًا.',
-    },
-    care: {
-      title: 'عناية {name} اكتملت 100% ✨',
-      body: 'تمت كل زيارات العناية المخططة لليوم. انتهى يوم السبا، والعُرف يبدو رائعًا.',
-    },
+    hydration: { title: 'ترطيب {name} 100% 💧', body: 'هدف الماء تحقق. في صحتك!' },
+    nutrition: { title: 'تغذية {name} 100% 🌾', body: 'الطبق نظيف تمامًا. ولا فتات.' },
+    activity: { title: 'نشاط {name} 100% 🏇', body: 'الهدف تحقق، مع قليل من الاستعراض.' },
+    care: { title: 'عناية {name} 100% ✨', body: 'دلال كامل. والعُرف في أبهى حال.' },
   },
   he: {
-    hydration: {
-      title: 'השתייה של {name} הגיעה ל-100% 💧',
-      body: 'זמן השתייה המלא של היום הושלם. מישהו פה לוקח הידרציה ברצינות.',
-    },
-    nutrition: {
-      title: 'התזונה של {name} הגיעה ל-100% 🌾',
-      body: 'יום אכילה מלא, במסירות מלאה ובלי שום נימוסי שולחן.',
-    },
-    activity: {
-      title: 'הפעילות של {name} הגיעה ל-100% 🏇',
-      body: 'יעד הפעילות של היום הושג. הרגליים נמתחו כמו שצריך, וכנראה היה גם קצת שוויץ.',
-    },
-    care: {
-      title: 'הטיפוח של {name} הגיע ל-100% ✨',
-      body: 'כל ביקורי הטיפול שתוכננו להיום בוצעו. יום הספא הסתיים, והרעמה נראית מעולה.',
-    },
+    hydration: { title: 'השתייה של {name}: 100% 💧', body: 'יעד המים הושג. לחיים!' },
+    nutrition: { title: 'התזונה של {name}: 100% 🌾', body: 'הצלחת נקייה. אף פירור.' },
+    activity: { title: 'הפעילות של {name}: 100% 🏇', body: 'היעד הושג, עם קצת שוויץ.' },
+    care: { title: 'הטיפוח של {name}: 100% ✨', body: 'פינוק מלא. הרעמה מושלמת.' },
   },
 };
 
 const REPORT_READY: Record<Language, PushText> = {
-  en: {
-    title: "{name}'s {day} report is ready 📋",
-    body: "The whole day on one page: water, feed, activity and care. Spoiler: there's hay involved.",
-  },
-  ar: {
-    title: 'تقرير {name} ليوم {day} جاهز 📋',
-    body: 'اليوم كله في صفحة واحدة: الماء والعلف والنشاط والعناية. تنبيه: القصة فيها الكثير من التبن.',
-  },
-  he: {
-    title: 'הדוח של {name} ל{day} מוכן 📋',
-    body: 'כל היום בעמוד אחד: מים, מזון, פעילות וטיפול. ספוילר: יש בו הרבה חציר.',
-  },
+  en: { title: "{name}'s {day} report is ready 📋", body: 'The whole day on one page. Hay features heavily.' },
+  ar: { title: 'تقرير {name} ليوم {day} جاهز 📋', body: 'اليوم كله في صفحة واحدة. البطولة للتبن.' },
+  he: { title: 'הדוח של {name} ל{day} מוכן 📋', body: 'כל היום בעמוד אחד. החציר בתפקיד הראשי.' },
 };
 
 /** [horse] has filled [vital] to 100% today. */
