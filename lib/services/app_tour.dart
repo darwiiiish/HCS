@@ -9,6 +9,11 @@ import 'app_preferences.dart';
 /// open over the stable.
 enum TourPage { stable, dashboard, reports, report, menu }
 
+/// A mark the icon fonts do not have, drawn for the stops that are about
+/// the horse and its stable: the horse itself, lying down, neighing, and its
+/// shoe (the dashboard tab's icon).
+enum TourGlyph { horse, horseLying, horseNeighing, horseshoe }
+
 /// The stops of the Academy's tour, in the order it walks the member through
 /// the app: around the stable yard, into a horse's dashboard, on to its
 /// reports and into one of them, back home, and through the menu.
@@ -20,26 +25,31 @@ enum TourPage { stable, dashboard, reports, report, menu }
 /// marked out on it with a [TourTarget]. An [action] stop is passed by doing
 /// it — tapping the button that takes the member to the next page — rather
 /// than with NEXT, so the member finds their own way through.
+///
+/// Each has a mark from the stable world where one fits ([glyph], or a
+/// stable [icon]: the barn, hay, the record book, a rosette); a stop that
+/// lights a particular control keeps that control's own icon, so the card
+/// shows what is lit.
 enum TourStop {
   language(TourPage.stable, Icons.translate),
-  welcome(TourPage.stable, Icons.waving_hand_outlined),
-  stage(TourPage.stable, Icons.view_in_ar_outlined, tryIt: true),
-  card(TourPage.stable, Icons.badge_outlined),
-  translator(TourPage.stable, Icons.forum_outlined),
+  welcome.drawn(TourPage.stable, TourGlyph.horse),
+  stage(TourPage.stable, Icons.warehouse_outlined, tryIt: true),
+  card.drawn(TourPage.stable, TourGlyph.horse),
+  translator.drawn(TourPage.stable, TourGlyph.horseNeighing),
   sound(TourPage.stable, Icons.volume_up_outlined),
-  enter(TourPage.stable, Icons.door_sliding_outlined, action: true),
+  enter.drawn(TourPage.stable, TourGlyph.horseshoe, action: true),
   camera(TourPage.dashboard, Icons.videocam_outlined),
-  wellness(TourPage.dashboard, Icons.monitor_heart_outlined),
-  vitals(TourPage.dashboard, Icons.water_drop_outlined),
-  behaviour(TourPage.dashboard, Icons.timeline),
+  wellness.drawn(TourPage.dashboard, TourGlyph.horse),
+  vitals(TourPage.dashboard, Icons.grass),
+  behaviour.drawn(TourPage.dashboard, TourGlyph.horseLying),
   reportsTab(TourPage.dashboard, Icons.history_edu_outlined, action: true),
   mean(TourPage.reports, Icons.insights),
   calendar(TourPage.reports, Icons.calendar_today),
-  feed(TourPage.reports, Icons.article_outlined, action: true),
+  feed(TourPage.reports, Icons.history_edu_outlined, action: true),
   reportDay(TourPage.report, Icons.nightlight_outlined),
-  reportVitality(TourPage.report, Icons.donut_large),
-  reportPillars(TourPage.report, Icons.view_week_outlined),
-  reportMoments(TourPage.report, Icons.photo_camera_outlined),
+  reportVitality.drawn(TourPage.report, TourGlyph.horse),
+  reportPillars(TourPage.report, Icons.grass),
+  reportMoments(TourPage.report, Icons.videocam_outlined),
   reportShare(TourPage.report, Icons.ios_share),
   reportBack(TourPage.report, Icons.arrow_back, action: true),
   homeTab(TourPage.reports, Icons.warehouse_outlined, action: true),
@@ -51,17 +61,24 @@ enum TourStop {
   drawerSupport(TourPage.menu, Icons.support_agent_outlined),
   drawerPrivacy(TourPage.menu, Icons.privacy_tip_outlined),
   drawerLogOut(TourPage.menu, Icons.logout),
-  finish(TourPage.menu, Icons.emoji_events_outlined);
+  finish(TourPage.menu, Icons.military_tech_outlined);
 
   const TourStop(
     this.page,
-    this.icon, {
+    IconData this.icon, {
     this.action = false,
     this.tryIt = false,
-  });
+  }) : glyph = null;
+
+  const TourStop.drawn(this.page, TourGlyph this.glyph, {this.action = false})
+    : icon = null,
+      tryIt = false;
 
   final TourPage page;
-  final IconData icon;
+
+  /// Its mark: an [icon], or else a drawn [glyph].
+  final IconData? icon;
+  final TourGlyph? glyph;
 
   /// Passed by tapping what is lit, which leads on to the next stop's part
   /// of the app.

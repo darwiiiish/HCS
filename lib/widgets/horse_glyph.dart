@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 /// A horse's posture, drawn as a small side-on silhouette facing right.
@@ -11,26 +13,35 @@ class HorseGlyph extends StatelessWidget {
     required this.pose,
     this.size = 24,
     required this.color,
+    this.neighing = false,
   });
 
   final HorsePose pose;
   final double size;
   final Color color;
 
+  /// Sound coming from its muzzle: the horse neighing.
+  final bool neighing;
+
   @override
   Widget build(BuildContext context) {
     return SizedBox.square(
       dimension: size,
-      child: CustomPaint(painter: _HorsePainter(pose, color)),
+      child: CustomPaint(painter: _HorsePainter(pose, color, neighing)),
     );
   }
 }
 
 class _HorsePainter extends CustomPainter {
-  _HorsePainter(this.pose, this.color);
+  _HorsePainter(this.pose, this.color, this.neighing);
 
   final HorsePose pose;
   final Color color;
+  final bool neighing;
+
+  /// How much smaller the horse is drawn when it neighs, to leave room
+  /// before its muzzle for the sound; it keeps its feet on the ground.
+  static const double _neighScale = 0.82;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -39,10 +50,38 @@ class _HorsePainter extends CustomPainter {
     final paint = Paint()
       ..color = color
       ..isAntiAlias = true;
-    canvas.drawPath(
-      pose == HorsePose.standing ? _standing() : _lyingDown(),
-      paint,
-    );
+    final horse = pose == HorsePose.standing ? _standing() : _lyingDown();
+    if (!neighing) {
+      canvas.drawPath(horse, paint);
+      return;
+    }
+    canvas
+      ..save()
+      ..translate(0, 24 * (1 - _neighScale))
+      ..scale(_neighScale)
+      ..drawPath(horse, paint)
+      ..restore();
+    // Two arcs spreading out from the muzzle, the outer one fainter.
+    final muzzle =
+        (pose == HorsePose.standing
+                ? const Offset(21.6, 6.4)
+                : const Offset(21.7, 8.6)) *
+            _neighScale +
+        const Offset(0, 24 * (1 - _neighScale));
+    final arc = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.4
+      ..strokeCap = StrokeCap.round
+      ..isAntiAlias = true;
+    for (final (radius, alpha) in [(2.2, 1.0), (4.2, 0.6)]) {
+      canvas.drawArc(
+        Rect.fromCircle(center: muzzle, radius: radius),
+        -math.pi / 4 - 0.6,
+        1.2,
+        false,
+        arc..color = color.withValues(alpha: color.a * alpha),
+      );
+    }
   }
 
   static Path _standing() => Path()
@@ -114,5 +153,5 @@ class _HorsePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_HorsePainter old) =>
-      old.pose != pose || old.color != color;
+      old.pose != pose || old.color != color || old.neighing != neighing;
 }

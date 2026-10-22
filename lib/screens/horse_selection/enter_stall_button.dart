@@ -66,11 +66,7 @@ class EnterStallButton extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            // Light gold under the dark theme's near-black label; on the
-            // light theme the label is near-white, so the gold deepens.
-            colors: AppColors.isDark
-                ? const [Color(0xFFD3A469), Color(0xFFB88B50)]
-                : [AppColors.primaryContainer, AppColors.primary],
+            colors: AppColors.actionGradient,
           ),
           boxShadow: [
             BoxShadow(
