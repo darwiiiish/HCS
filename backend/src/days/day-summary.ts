@@ -426,6 +426,27 @@ export function wellnessScore(parts: {
   return clamp01((parts.hydration + parts.nutrition + parts.activity + parts.care) / 4);
 }
 
+export type VitalName = 'hydration' | 'nutrition' | 'activity' | 'care';
+
+/**
+ * How full each of the dashboard's four rings is for [day], 0-1, worked out
+ * as the app works it out from the same figures; null for a vital with no
+ * target set (no activity goal, no care visits planned), which it can
+ * therefore not fill.
+ */
+export function vitalsOf(day: HorseDayDto): Record<VitalName, number | null> {
+  const seconds = (items: { seconds: number }[]) => sum(items, (i) => i.seconds);
+  return {
+    hydration: share(seconds(day.hydration.events), day.hydration.targetSeconds),
+    nutrition: share(seconds(day.nutrition.feeds), day.nutrition.targetSeconds),
+    activity: day.activity.goalHours > 0 ? day.activity.score : null,
+    care: day.care.scheduled > 0 ? share(day.care.entries.length, day.care.scheduled) : null,
+  };
+}
+
+/** Full, as the app's rings round it: from 99.5%, they read 100%. */
+export const VITAL_FULL = 0.995;
+
 /** The alerts raised by [current], the posture the horse is in now. */
 function alertsOf(
   current: HorseEvent | undefined,

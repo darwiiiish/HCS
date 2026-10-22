@@ -1,6 +1,6 @@
 import { EventKind, EventSource, HorseEvent, Prisma } from '@prisma/client';
 import { narrate, normalOf, pickMoments } from '../reports/narrative';
-import { DayTargets, summariseDay, wellnessScore } from './day-summary';
+import { DayTargets, summariseDay, VITAL_FULL, vitalsOf, wellnessScore } from './day-summary';
 
 const targets: DayTargets = {
   waterLitres: 40,
@@ -46,6 +46,30 @@ describe('wellnessScore', () => {
 
   it('is the plain average of the four', () => {
     expect(wellnessScore({ hydration: 0.09, nutrition: 0, activity: 0.19, care: 0 })).toBeCloseTo(0.07);
+  });
+});
+
+describe('vitalsOf', () => {
+  it('fills each ring as the app does, and has none for a vital with no target', () => {
+    const { day } = summariseDay(
+      [
+        event(EventKind.drink, '06:00', '06:03', {}),
+        event(EventKind.drink, '14:00', '14:03', {}),
+        event(EventKind.feed, '07:00', '09:30', { name: 'Hay' }),
+        event(EventKind.activity, '10:00', '11:00', { name: 'Roam', place: 'paddock' }),
+      ],
+      { ...targets, careVisits: 0 },
+      window,
+      afterTheDay,
+    );
+    const vitals = vitalsOf(day);
+    expect(vitals).toEqual({ hydration: 1, nutrition: 0.5, activity: 0.25, care: null });
+    expect(vitals.hydration! >= VITAL_FULL).toBe(true);
+  });
+
+  it('reads a ring at 99.5% as full, as the app rounds it to 100%', () => {
+    expect(Math.round(VITAL_FULL * 100)).toBe(100);
+    expect(Math.round((VITAL_FULL - 0.001) * 100)).toBe(99);
   });
 });
 
