@@ -8,7 +8,7 @@ import { isUniqueViolation } from '../core/prisma-errors';
 import { VITAL_FULL, vitalsOf } from '../days/day-summary';
 import { DaysService } from '../days/days.service';
 import { dateColumn } from '../reports/report.dto';
-import { vitalFullText } from './push-text';
+import { variantOf, vitalFullText } from './push-text';
 import { PushService } from './push.service';
 
 /**
@@ -80,7 +80,8 @@ export class VitalAlerts implements OnApplicationBootstrap {
         if (!(await this.claim(horse.id, date, vital))) continue;
         await this.push.toUser(
           horse.ownerId,
-          (language) => vitalFullText(vital, horse.name, language),
+          (language) =>
+            vitalFullText(vital, horse.name, language, variantOf(horse.id, day.date, vital)),
           { type: 'vital', vital, horseId: horse.id, date: day.date },
         );
       }

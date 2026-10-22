@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../core/prisma.service';
 import { dateColumn } from '../reports/report.dto';
-import { reportReadyText } from './push-text';
+import { reportReadyText, variantOf } from './push-text';
 import { PushService } from './push.service';
 
 /**
@@ -39,7 +39,8 @@ export class ReportAlerts {
       if (!count) continue;
       const sent = await this.push.toUser(
         horse.ownerId,
-        (language) => reportReadyText(horse.name, date, language),
+        (language) =>
+          reportReadyText(horse.name, date, language, variantOf(horse.id, date, 'report')),
         { type: 'report', horseId: horse.id, date },
       );
       if (sent) told++;

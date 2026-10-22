@@ -6,7 +6,8 @@
  *   docker compose exec api node dist/cli/push-test.js owner@example.com hydration
  *
  * The kind is hydration, nutrition, activity, care, report, or all for the
- * five one after another. --horse "Name" picks one of several horses. It
+ * five one after another. --horse "Name" picks one of several horses. Each
+ * run picks one of the wordings at random; --variant 0-4 picks one. It
  * records nothing, so the real notifications still come when they happen.
  */
 import { ConfigService } from '@nestjs/config';
@@ -15,7 +16,7 @@ import { AppConfig } from '../core/app-config';
 import { ClubClock } from '../core/club-clock';
 import { normaliseEmail } from '../core/email';
 import { VitalName } from '../days/day-summary';
-import { PushText, reportReadyText, vitalFullText } from '../push/push-text';
+import { PushText, reportReadyText, VARIANTS, vitalFullText } from '../push/push-text';
 import { FcmPushTransport } from '../push/push-transport';
 
 const VITALS: VitalName[] = ['hydration', 'nutrition', 'activity', 'care'];
@@ -26,9 +27,17 @@ async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const horseAt = args.indexOf('--horse');
   const horseName = horseAt >= 0 ? args.splice(horseAt, 2)[1] : undefined;
+  const variantAt = args.indexOf('--variant');
+  const chosen = variantAt >= 0 ? Number(args.splice(variantAt, 2)[1]) : undefined;
+  if (chosen !== undefined && !(chosen >= 0 && chosen < VARIANTS)) {
+    throw new Error(`--variant is 0 to ${VARIANTS - 1}`);
+  }
+  const variant = () => chosen ?? Math.floor(Math.random() * VARIANTS);
   const [email, kind = 'all'] = args as [string?, string?];
   if (!email || !KINDS.includes(kind as Kind)) {
-    throw new Error(`Usage: push-test.js <member email> [${KINDS.join('|')}] [--horse "Name"]`);
+    throw new Error(
+      `Usage: push-test.js <member email> [${KINDS.join('|')}] [--horse "Name"] [--variant 0-${VARIANTS - 1}]`,
+    );
   }
 
   const config = new AppConfig(new ConfigService());
@@ -61,14 +70,14 @@ async function main(): Promise<void> {
     for (const vital of VITALS) {
       if (kind === vital || kind === 'all') {
         pushes.push({
-          text: vitalFullText(vital, horse.name, user.language),
+          text: vitalFullText(vital, horse.name, user.language, variant()),
           data: { type: 'vital', vital, horseId: horse.id, date: today },
         });
       }
     }
     if (kind === 'report' || kind === 'all') {
       pushes.push({
-        text: reportReadyText(horse.name, yesterday, user.language),
+        text: reportReadyText(horse.name, yesterday, user.language, variant()),
         data: { type: 'report', horseId: horse.id, date: yesterday },
       });
     }

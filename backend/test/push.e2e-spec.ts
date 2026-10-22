@@ -1,5 +1,6 @@
 import { Role } from '@prisma/client';
 import { OutgoingPush, PushResult, PushTransport } from '../src/push/push-transport';
+import { wordingsOf } from '../src/push/push-text';
 import { ReportAlerts } from '../src/push/report-alerts';
 import { ReportsService } from '../src/reports/reports.service';
 import { VitalAlerts } from '../src/push/vital-alerts';
@@ -105,7 +106,9 @@ describe('push notifications', () => {
     expect(push.sent).toHaveLength(1);
     const [sent] = push.sent;
     expect(sent.tokens).toEqual(['t1']);
-    expect(sent.title).toBe('Saffron hit 100% care ✨');
+    // One of care's wordings, with the horse's name in it.
+    const careTitles = wordingsOf('care', 'en').map((w) => w.title.replace('{name}', 'Saffron'));
+    expect(careTitles).toContain(sent.title);
     expect(sent.data).toEqual({
       type: 'vital',
       vital: 'care',
@@ -124,7 +127,9 @@ describe('push notifications', () => {
     await h.prisma.vitalAlert.deleteMany();
     await h.http().patch('/me/language').set(bearer(member)).send({ language: 'ar' }).expect(200);
     await h.app.get(VitalAlerts).sweep();
-    expect(push.sent.map((p) => p.title)).toEqual(['عناية Saffron 100% ✨']);
+    const careTitles = wordingsOf('care', 'ar').map((w) => w.title.replace('{name}', 'Saffron'));
+    expect(push.sent).toHaveLength(1);
+    expect(careTitles).toContain(push.sent[0].title);
     await h.http().patch('/me/language').set(bearer(member)).send({ language: 'en' }).expect(200);
   });
 
@@ -133,7 +138,8 @@ describe('push notifications', () => {
     await h.app.get(ReportsService).buildYesterday();
     expect(await h.app.get(ReportAlerts).announce(yesterday)).toBe(1);
     expect(push.sent).toHaveLength(1);
-    expect(push.sent[0].title).toMatch(/^Saffron's \w+day report is ready 📋$/);
+    expect(push.sent[0].title).toMatch(/Saffron/);
+    expect(push.sent[0].title + push.sent[0].body).toMatch(/\w+day/);
     expect(push.sent[0].data).toEqual({ type: 'report', horseId, date: yesterday });
 
     // Rebuilt later (a late detection): not announced again.
