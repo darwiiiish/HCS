@@ -8,17 +8,23 @@ import '../../services/auth_service.dart';
 import '../stable_update.dart';
 import 'api_client.dart';
 import 'api_errors.dart';
+import 'api_phone.dart';
 
 /// Signs members in against HCS's API, and follows the signed-in member
 /// as HCS changes them: [member] carries each session's member, and the
 /// member read again whenever HCS says they changed.
 class ApiAuthService implements AuthService {
-  ApiAuthService(this._api, {required Stream<StableUpdate> updates}) {
+  ApiAuthService(
+    this._api, {
+    required Stream<StableUpdate> updates,
+    this._phone,
+  }) {
     _api.session.members.listen(_member.add);
     updates.where((update) => update.touchesProfile).listen((_) => _reload());
   }
 
   final ApiClient _api;
+  final ApiPhone? _phone;
   final _member = StreamController<Member>.broadcast();
 
   @override
@@ -75,6 +81,8 @@ class ApiAuthService implements AuthService {
 
   @override
   Future<void> signOut() async {
+    // While still signed in: HCS stops notifying this phone.
+    await _phone?.forget();
     final token = _api.session.refreshToken;
     await _api.session.close();
     if (token == null) return;

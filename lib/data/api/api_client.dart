@@ -44,6 +44,11 @@ class ApiClient {
     return response.data;
   }
 
+  Future<T?> delete<T>(String path, {Object? data}) async {
+    final response = await dio.delete<T>(path, data: data);
+    return response.data;
+  }
+
   void _authorise(RequestOptions options, RequestInterceptorHandler handler) {
     final token = session.accessToken;
     if (token != null) options.headers['Authorization'] = 'Bearer $token';

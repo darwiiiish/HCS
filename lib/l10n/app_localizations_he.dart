@@ -1180,6 +1180,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get supportChannel => 'הודעות מתמיכת HCS';
 
   @override
+  String get horseAlertsChannel => 'היום של הסוס שלך';
+
+  @override
   String supportUnread(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

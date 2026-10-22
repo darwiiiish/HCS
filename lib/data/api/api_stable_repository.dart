@@ -7,15 +7,22 @@ import '../stable_repository.dart';
 import '../stable_update.dart';
 import 'api_client.dart';
 import 'api_config.dart';
+import 'api_phone.dart';
 import 'realtime_client.dart';
 
 /// The member's stable, read from HCS's API, with updates pushed over
 /// its socket.
 class ApiStableRepository implements StableRepository {
-  ApiStableRepository(this._api, this._realtime, {required this.mediaBaseUrl});
+  ApiStableRepository(
+    this._api,
+    this._realtime, {
+    required this.mediaBaseUrl,
+    ApiPhone? phone,
+  }) : _phone = phone ?? ApiPhone(_api);
 
   final ApiClient _api;
   final RealtimeClient _realtime;
+  final ApiPhone _phone;
 
   /// Where the media relay is; camera tickets carry paths relative to it.
   final Uri mediaBaseUrl;
@@ -100,6 +107,10 @@ class ApiStableRepository implements StableRepository {
       // Only a hint for support; the message itself is what matters.
     }
   }
+
+  @override
+  Future<void> registerPhone(String token, String platform) =>
+      _phone.register(token, platform);
 
   @override
   Stream<StableUpdate> get updates => _realtime.updates;

@@ -358,5 +358,6 @@
   "supportStatusFailed": "לא נשלחה. הקישו לניסיון חוזר.",
   "supportReactWith": "תגובה עם {emoji}",
   "supportChannel": "הודעות מתמיכת HCS",
+  "horseAlertsChannel": "היום של הסוס שלך",
   "supportUnread": "{count, plural, =1{הודעה אחת שלא נקראה מתמיכת HCS} other{{count} הודעות שלא נקראו מתמיכת HCS}}"
 }

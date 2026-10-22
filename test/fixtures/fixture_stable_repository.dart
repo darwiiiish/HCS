@@ -137,6 +137,13 @@ class FixtureStableRepository implements StableRepository {
   @override
   Future<void> typingToSupport() async => typingPings++;
 
+  /// The phones registered for notifications, token → platform.
+  final phones = <String, String>{};
+
+  @override
+  Future<void> registerPhone(String token, String platform) async =>
+      phones[token] = platform;
+
   /// The API's automatic answer to the first message of a conversation.
   static const supportReceivedText =
       'We have received your message and will respond as soon as possible.';

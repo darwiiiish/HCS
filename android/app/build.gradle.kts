@@ -4,6 +4,13 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// HCS's notifications about a member's horse come through Firebase Cloud
+// Messaging, set up from google-services.json (see lib/firebase_options.dart).
+// Without the file the app still builds and runs, without those notifications.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 android {
     namespace = "com.hcs.hcs_app"
     compileSdk = flutter.compileSdkVersion

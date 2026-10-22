@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
+import 'phone_notifications.dart';
+
 /// The phone's notification for a new answer from HCS support. Shown by the
 /// app itself while it runs (in front or in the background), when the API
 /// says over its socket that support has written: nothing reaches a phone
@@ -28,62 +30,25 @@ abstract interface class SupportAlerts {
 /// Notifications on Android and iPhone; anywhere else (the desktop preview,
 /// the web) there are none and these do nothing.
 class PhoneSupportAlerts implements SupportAlerts {
-  final _plugin = FlutterLocalNotificationsPlugin();
-  Future<bool>? _ready;
+  PhoneSupportAlerts() {
+    // Support's notifications are the ones without a payload.
+    _phone.taps.where((payload) => payload == null).listen((_) => _onTap?.call());
+  }
+
+  final _phone = PhoneNotifications.instance;
   VoidCallback? _onTap;
 
   /// The one notification support's answers share, replaced each time.
   static const _id = 1;
   static const _channel = 'support';
 
-  static bool get _supported =>
-      !kIsWeb &&
-      (defaultTargetPlatform == TargetPlatform.android ||
-          defaultTargetPlatform == TargetPlatform.iOS);
+  FlutterLocalNotificationsPlugin get _plugin => _phone.plugin;
 
   @override
   set onTap(VoidCallback? callback) => _onTap = callback;
 
-  Future<bool> _setUp() => _ready ??= () async {
-    if (!_supported) return false;
-    try {
-      await _plugin.initialize(
-        settings: const InitializationSettings(
-          android: AndroidInitializationSettings('ic_notification'),
-          iOS: DarwinInitializationSettings(
-            // Asked for in askPermission, after sign-in, not at launch.
-            requestAlertPermission: false,
-            requestBadgePermission: false,
-            requestSoundPermission: false,
-          ),
-        ),
-        onDidReceiveNotificationResponse: (_) => _onTap?.call(),
-      );
-      return true;
-    } catch (error) {
-      debugPrint('Notifications could not be set up: $error');
-      return false;
-    }
-  }();
-
   @override
-  Future<void> askPermission() async {
-    if (!await _setUp()) return;
-    try {
-      await _plugin
-          .resolvePlatformSpecificImplementation<
-            AndroidFlutterLocalNotificationsPlugin
-          >()
-          ?.requestNotificationsPermission();
-      await _plugin
-          .resolvePlatformSpecificImplementation<
-            IOSFlutterLocalNotificationsPlugin
-          >()
-          ?.requestPermissions(alert: true, badge: true, sound: true);
-    } catch (error) {
-      debugPrint('Notification permission not asked: $error');
-    }
-  }
+  Future<void> askPermission() => _phone.askPermission();
 
   @override
   Future<void> show({
@@ -92,7 +57,7 @@ class PhoneSupportAlerts implements SupportAlerts {
     required int count,
     required String channelName,
   }) async {
-    if (!await _setUp()) return;
+    if (!await _phone.ready()) return;
     try {
       await _plugin.show(
         id: _id,
@@ -117,7 +82,7 @@ class PhoneSupportAlerts implements SupportAlerts {
 
   @override
   Future<void> clear() async {
-    if (!await _setUp()) return;
+    if (!await _phone.ready()) return;
     try {
       await _plugin.cancel(id: _id);
     } catch (_) {

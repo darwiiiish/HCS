@@ -10,12 +10,16 @@ import 'package:intl/intl.dart';
 import 'data/api/api_services.dart';
 import 'l10n/app_localizations.dart';
 import 'models/app_language.dart';
+import 'models/horse.dart';
+import 'models/member.dart';
 import 'navigation/app_router.dart';
 import 'navigation/app_routes.dart';
 import 'navigation/route_visibility.dart';
 import 'services/app_preferences.dart';
 import 'services/app_tour.dart';
 import 'services/auth_scope.dart';
+import 'services/firebase_phone_push.dart';
+import 'services/horse_alerts.dart';
 import 'services/language_controller.dart';
 import 'services/support_alerts.dart';
 import 'services/support_inbox.dart';
@@ -74,6 +78,7 @@ class MyApp extends StatefulWidget {
     this.initialLanguage = AppLanguage.english,
     this.initialThemeMode = ThemeMode.dark,
     this.supportAlerts,
+    this.phonePush,
   });
 
   /// Builds every page, and the services they run on.
@@ -88,6 +93,10 @@ class MyApp extends StatefulWidget {
   /// The phone's notifications for support's answers; the phone's own
   /// unless a test gives others.
   final SupportAlerts? supportAlerts;
+
+  /// HCS's notifications about the member's horses; Firebase's unless a
+  /// test gives others.
+  final PhonePush? phonePush;
 
   @override
   State<MyApp> createState() => _MyAppState();
@@ -118,10 +127,26 @@ class _MyAppState extends State<MyApp> {
     openChat: () => _navigator.currentState?.openSupport(),
   );
 
+  /// HCS's notifications about the member's horses (a vital at 100%, the
+  /// daily report ready), which the phone shows even while the app is
+  /// closed. Tapping one opens the horse it is about.
+  late final HorseAlerts _horseAlerts = HorseAlerts(
+    repository: widget.router.repository,
+    auth: widget.router.authService,
+    push:
+        widget.phonePush ??
+        FirebasePhonePush(
+          channelName: () =>
+              lookupAppLocalizations(_languages.locale).horseAlertsChannel,
+        ),
+    open: _openHorseAlert,
+  );
+
   @override
   void initState() {
     super.initState();
     _support.start();
+    unawaited(_horseAlerts.start());
     _sessionEnded = widget.router.authService.sessionEnded.listen(
       (_) => _onSessionEnded(),
     );
@@ -138,7 +163,20 @@ class _MyAppState extends State<MyApp> {
       ..dispose();
     _tour.dispose();
     _support.dispose();
+    _horseAlerts.dispose();
     super.dispose();
+  }
+
+  /// A vital at 100% opens the horse's dashboard; a report, its reports.
+  void _openHorseAlert(HorseAlert alert, Horse horse, Member member) {
+    final navigator = _navigator.currentState;
+    if (navigator == null) return;
+    switch (alert.kind) {
+      case HorseAlertKind.vital:
+        navigator.openDashboard(horse, member: member);
+      case HorseAlertKind.report:
+        navigator.openReports(horse, member: member);
+    }
   }
 
   /// A new language is a new locale for the app, and also a change in how

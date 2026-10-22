@@ -5,6 +5,7 @@ import '../stable_repository.dart';
 import 'api_auth_service.dart';
 import 'api_client.dart';
 import 'api_config.dart';
+import 'api_phone.dart';
 import 'api_session.dart';
 import 'api_stable_repository.dart';
 import 'realtime_client.dart';
@@ -20,9 +21,15 @@ class ApiServices {
     );
     final api = ApiClient(baseUrl: url, session: session);
     final realtime = RealtimeClient(baseUrl: url, session: session);
+    final phone = ApiPhone(api);
     return ApiServices._(
-      ApiAuthService(api, updates: realtime.updates),
-      ApiStableRepository(api, realtime, mediaBaseUrl: mediaBaseUrl()),
+      ApiAuthService(api, updates: realtime.updates, phone: phone),
+      ApiStableRepository(
+        api,
+        realtime,
+        mediaBaseUrl: mediaBaseUrl(),
+        phone: phone,
+      ),
     );
   }
 
