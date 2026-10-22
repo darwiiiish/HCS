@@ -168,15 +168,21 @@ export interface TimelineEntry {
 }
 
 /**
- * A day's drinking at its full: 5 to 6 minutes, in up to about 20 short drinks
- * (Kentucky Equine Research; Iowa State University Extension).
+ * A day's drinking at its full: 6 minutes, a proposed stable-management
+ * target within the drinking measured in stabled horses: 16-21 drinks a day
+ * of 10-52 s (Nyman & Dahlborn 2001, Physiol Behav 73:1-8) and 2-8 drinks of
+ * 10-60 s (McDonnell et al. 1999, Am J Vet Res 60:1451-1456). The app's
+ * hydration sheet cites them.
  */
 export const STANDARD_DRINKING_SECONDS = 6 * 60;
 
 /**
- * A day's eating at its full, for a stabled horse fed meals: about 5 hours
- * (5-6 h in Animals 2024, 14(8):1213; about 4 h on twice-daily meals). Time
- * with the head in the feeder area drawn on the camera, so it reads true only
+ * A day's eating at its least, for a stabled horse fed a ration: 5 hours.
+ * Stabled horses took 5.1-6.1 h a day to eat their forage ration (Ragnarsson
+ * et al. 2024, Animals 14(8):1211); on restricted rations they eat 2.4-3.8 h,
+ * with free access to hay up to about 12 h (Auer et al. 2021, Animals
+ * 11(3):850; Ralston 1986). The app's nutrition sheet cites them. Time with
+ * the head in the feeder area drawn on the camera, so it reads true only
  * where that area covers where the horse eats its hay.
  */
 export const STANDARD_EATING_SECONDS = 5 * 3600;
