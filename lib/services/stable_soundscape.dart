@@ -140,7 +140,9 @@ class StableSoundscape {
   }
 
   void pauseAmbience() {
-    _ambience.pause();
+    _ambience.pause().catchError((Object e) {
+      debugPrint('Stable ambience could not pause: $e');
+    });
   }
 
   Future<void> _loadHorseSound(
