@@ -140,6 +140,20 @@ abstract final class AppColors {
 
   static List<Color> get wordmarkGradient => palette.wordmarkGradient;
 
+  /// The gold of OPEN DASHBOARD, the stable's call to action: light gold
+  /// under the dark theme's near-black label; on the light theme the label
+  /// is near-white, so the gold deepens.
+  static List<Color> get actionGradient => isDark
+      ? const [Color(0xFFD3A469), Color(0xFFB88B50)]
+      : [primaryContainer, primary];
+
+  /// The same gold, flat: for the buttons and marks that act alongside it.
+  static Color get action =>
+      Color.lerp(actionGradient.first, actionGradient.last, 0.5)!;
+
+  /// What is written or drawn on [action].
+  static Color get onAction => surfaceContainerLowest;
+
   static Color get scrim => palette.scrim;
 
   /// A drop shadow cast onto the page, [opacity] as dark as it would fall in

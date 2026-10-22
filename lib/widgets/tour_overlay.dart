@@ -12,6 +12,8 @@ import '../services/language_controller.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_fonts.dart';
 import '../theme/type_face.dart';
+import 'horse_glyph.dart';
+import 'horseshoe_glyph.dart';
 import 'motion.dart';
 import 'tappable.dart';
 
@@ -596,13 +598,14 @@ class _TourCard extends StatelessWidget {
                   height: 40,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: AppColors.wordmarkGradient,
-                    ),
+                    color: AppColors.action,
                   ),
-                  child: Icon(stop.icon, size: 20, color: AppColors.onPrimary),
+                  alignment: Alignment.center,
+                  child: _StopMark(
+                    stop: stop,
+                    size: 24,
+                    color: AppColors.onAction,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -797,6 +800,48 @@ class _TourCard extends StatelessWidget {
 }
 
 /// What the member must do to carry on, in the tour's gold.
+/// A stop's mark: its icon, or the stable glyph drawn for it.
+class _StopMark extends StatelessWidget {
+  const _StopMark({
+    required this.stop,
+    required this.size,
+    required this.color,
+  });
+
+  final TourStop stop;
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return switch (stop.glyph) {
+      TourGlyph.horse => HorseGlyph(
+        pose: HorsePose.standing,
+        size: size,
+        color: color,
+      ),
+      TourGlyph.horseLying => HorseGlyph(
+        pose: HorsePose.lyingDown,
+        size: size,
+        color: color,
+      ),
+      TourGlyph.horseNeighing => HorseGlyph(
+        pose: HorsePose.standing,
+        size: size,
+        color: color,
+        neighing: true,
+      ),
+      TourGlyph.horseshoe => HorseshoeGlyph(
+        filled: true,
+        size: size,
+        color: color,
+      ),
+      // Icons sit a touch inside their box; drawn marks fill theirs.
+      null => Icon(stop.icon, size: size - 4, color: color),
+    };
+  }
+}
+
 class _Prompt extends StatelessWidget {
   const _Prompt({required this.icon, required this.text});
 
@@ -807,7 +852,7 @@ class _Prompt extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, size: 16, color: AppColors.primary),
+        Icon(icon, size: 16, color: AppColors.action),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
@@ -939,7 +984,7 @@ class _PracticeStep extends StatelessWidget {
                       Icons.check_circle,
                       key: const ValueKey(true),
                       size: 28,
-                      color: AppColors.primary,
+                      color: AppColors.action,
                     )
                   : Container(
                       key: const ValueKey(false),
@@ -948,10 +993,9 @@ class _PracticeStep extends StatelessWidget {
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        gradient: current
-                            ? LinearGradient(colors: AppColors.wordmarkGradient)
-                            : null,
-                        color: current ? null : AppColors.surfaceContainerHigh,
+                        color: current
+                            ? AppColors.action
+                            : AppColors.surfaceContainerHigh,
                       ),
                       child: Text(
                         '$number',
@@ -960,7 +1004,7 @@ class _PracticeStep extends StatelessWidget {
                           fontSize: 14,
                           fontWeight: FontWeight.w800,
                           color: current
-                              ? AppColors.onPrimary
+                              ? AppColors.onAction
                               : AppColors.onSurfaceVariant,
                         ),
                       ),
@@ -1002,7 +1046,7 @@ class _PracticeStep extends StatelessWidget {
                 Icons.touch_app,
                 size: 18,
                 color: lit
-                    ? AppColors.primary
+                    ? AppColors.action
                     : AppColors.onSurfaceVariant.withValues(alpha: 0.6),
               ),
           ],
@@ -1085,9 +1129,7 @@ class _TapHint extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(10),
-                    gradient: LinearGradient(
-                      colors: AppColors.wordmarkGradient,
-                    ),
+                    color: AppColors.action,
                     boxShadow: const [
                       BoxShadow(color: Color(0x88000000), blurRadius: 8),
                     ],
@@ -1099,7 +1141,7 @@ class _TapHint extends StatelessWidget {
                       fontFamily: AppFonts.sans,
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.onPrimary,
+                      color: AppColors.onAction,
                     ),
                   ),
                 ),
@@ -1288,7 +1330,7 @@ class _LanguageOption extends StatelessWidget {
                   ),
                 )
               else if (selected)
-                Icon(Icons.check_circle, size: 20, color: AppColors.primary),
+                Icon(Icons.check_circle, size: 20, color: AppColors.action),
             ],
           ),
         ),
@@ -1309,7 +1351,7 @@ class _PrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final enabled = onTap != null;
-    final ink = enabled ? AppColors.onPrimary : AppColors.onSurfaceVariant;
+    final ink = enabled ? AppColors.onAction : AppColors.onSurfaceVariant;
     return Tappable(
       label: label,
       onTap: onTap,
@@ -1318,10 +1360,8 @@ class _PrimaryButton extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 18),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(21),
-          color: enabled ? null : AppColors.surfaceContainerHigh,
-          gradient: enabled
-              ? LinearGradient(colors: AppColors.wordmarkGradient)
-              : null,
+          // The flat gold of OPEN DASHBOARD.
+          color: enabled ? AppColors.action : AppColors.surfaceContainerHigh,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
