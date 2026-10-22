@@ -113,6 +113,7 @@ class AppTour extends ChangeNotifier {
   /// Who the tour is for, to greet by name.
   String get memberName => _memberName;
   final Map<TourStop, List<TourTargetState>> _targets = {};
+  final List<TourPendingState> _pending = [];
 
   /// How long the tour stays at the stage once the horse has answered both
   /// ways, so the rear-up plays out and the member sees they have done it.
@@ -241,6 +242,30 @@ class AppTour extends ChangeNotifier {
   void _unregister(TourStop stop, TourTargetState target) =>
       _targets[stop]?.remove(target);
 
+  void _hold(TourPendingState pending) => _pending.add(pending);
+
+  void _release(TourPendingState pending) => _pending.remove(pending);
+
+  /// The page the member is looking at while it is still loading the parts
+  /// the tour lights on it ([TourPending]); null once it has them, or when
+  /// it has nothing to load.
+  TourPage? get loadingPage {
+    for (final pending in _pending.reversed) {
+      if (pending.available) return pending.widget.page;
+    }
+    return null;
+  }
+
+  /// The first stop after [stop] that lights a part of [page]: where the
+  /// tour picks up when the member arrives on [page], so none of its stops
+  /// is passed by.
+  TourStop? firstOnPageAfter(TourStop stop, TourPage page) {
+    for (final later in TourStop.values.skip(stop.index + 1)) {
+      if (later.spotlit && later.page == page) return later;
+    }
+    return null;
+  }
+
   /// Where [stop] is on the page the member is looking at; null while it is
   /// not on screen — on another page, under a page turning, or not built.
   TourTargetState? target(TourStop stop) {
@@ -337,13 +362,7 @@ class TourTargetState extends State<TourTarget> {
   /// Whether this is on screen and settled: on the page on top, which is
   /// neither turning nor covered, and laid out.
   bool get available {
-    if (!mounted) return false;
-    final route = ModalRoute.of(context);
-    if (route == null || !route.isCurrent) return false;
-    final settled =
-        (route.animation?.isCompleted ?? true) &&
-        (route.secondaryAnimation?.isDismissed ?? true);
-    if (!settled) return false;
+    if (!mounted || !_onSettledPage(context)) return false;
     final box = _renderBox;
     return box != null && !box.size.isEmpty;
   }
@@ -380,4 +399,51 @@ class TourTargetState extends State<TourTarget> {
   @override
   Widget build(BuildContext context) =>
       KeyedSubtree(key: _box, child: widget.child);
+}
+
+/// Whether [context] is on the page on top, neither turning nor covered.
+bool _onSettledPage(BuildContext context) {
+  final route = ModalRoute.of(context);
+  if (route == null || !route.isCurrent) return false;
+  return (route.animation?.isCompleted ?? true) &&
+      (route.secondaryAnimation?.isDismissed ?? true);
+}
+
+/// Marks [child], what a page shows while it loads, as standing in for the
+/// parts of [page] the tour will light once it has loaded. While it is on
+/// screen the tour waits for them, from the first of them, rather than
+/// moving on to whatever the page already shows (the bar at its foot, say).
+class TourPending extends StatefulWidget {
+  const TourPending({super.key, required this.page, required this.child});
+
+  final TourPage page;
+  final Widget child;
+
+  @override
+  State<TourPending> createState() => TourPendingState();
+}
+
+class TourPendingState extends State<TourPending> {
+  AppTour? _tour;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final tour = TourScope.find(context);
+    if (tour == _tour) return;
+    _tour?._release(this);
+    _tour = tour?.._hold(this);
+  }
+
+  @override
+  void dispose() {
+    _tour?._release(this);
+    super.dispose();
+  }
+
+  /// Whether the page this is on is the one the member is looking at.
+  bool get available => mounted && _onSettledPage(context);
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

@@ -19,7 +19,12 @@ class FixtureStableRepository implements StableRepository {
   FixtureStableRepository({
     this.roster = kFixtureHorses,
     DateTime Function()? today,
+    this.latency = Duration.zero,
   }) : _today = today ?? DateTime.now;
+
+  /// How long a horse's day and its folio take to arrive, as over a real
+  /// network; none by default.
+  final Duration latency;
 
   /// The member's horses; change it as an admin at HCS would, then
   /// [push] [HorsesChanged].
@@ -49,6 +54,7 @@ class FixtureStableRepository implements StableRepository {
   @override
   Future<HorseDay> dayFor(Horse horse) async {
     dayReads++;
+    if (latency > Duration.zero) await Future<void>.delayed(latency);
     return kFixtureHorseDay;
   }
 
@@ -64,6 +70,7 @@ class FixtureStableRepository implements StableRepository {
   @override
   Future<List<DailyReport>> folioFor(Horse horse) async {
     folioReads++;
+    if (latency > Duration.zero) await Future<void>.delayed(latency);
     return fixtureFolio(_today());
   }
 
