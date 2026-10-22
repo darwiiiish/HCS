@@ -169,10 +169,10 @@ export interface TimelineEntry {
 
 /**
  * A day's drinking at its full: 6 minutes, a proposed stable-management
- * target within the drinking measured in stabled horses: 16-21 drinks a day
- * of 10-52 s (Nyman & Dahlborn 2001, Physiol Behav 73:1-8) and 2-8 drinks of
- * 10-60 s (McDonnell et al. 1999, Am J Vet Res 60:1451-1456). The app's
- * hydration sheet cites them.
+ * target. Horses drink in short bouts (Giannone et al. 2026, Vet Q
+ * 46(1):2665442), 16-21 a day of 10-52 s in stabled horses (Nyman & Dahlborn
+ * 2001, Physiol Behav 73:1-8), about 5-6 min a day in all (Iowa State
+ * University Extension). The app's hydration sheet cites them.
  */
 export const STANDARD_DRINKING_SECONDS = 6 * 60;
 
