@@ -1027,7 +1027,7 @@ abstract class AppLocalizations {
   /// No description provided for @eatingGoalBody.
   ///
   /// In en, this message translates to:
-  /// **'{hours} hours is the minimum daily eating time for a stabled horse: in a 2024 study, stabled horses took 5.1 to 6.1 hours a day to eat their daily forage ration, depending on how it was fed. Horses on tightly rationed hay often eat for less, about 2.5 to 4 hours a day, while horses with free access to hay eat for about 12 hours, so more than {hours} hours is better. The time counts while the horse\'s head is at the feeder area drawn on the camera.'**
+  /// **'Stabled horses take 5 to 6 hours a day to eat their forage ration, so {hours} hours is the minimum. Horses with free access to hay eat for about 12 hours, so more is better.'**
   String eatingGoalBody(String hours);
 
   /// No description provided for @sourceGiannone.
