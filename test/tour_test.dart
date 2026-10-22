@@ -164,6 +164,50 @@ void main() {
     expect(await AppPreferences.academySeen('member-1'), isTrue);
   });
 
+  testWidgets('on a slow network, waits for each page and shows every one '
+      'of its parts in turn', (tester) async {
+    // Longer than the tour waits before showing a card on its own.
+    final tour = await _pumpApp(
+      tester,
+      seen: false,
+      repository: FixtureStableRepository(latency: const Duration(seconds: 4)),
+    );
+    await _nextUntil(tester, tour, TourStop.enter);
+
+    // The dashboard is still loading its day: the bar at its foot is already
+    // there, but the tour waits on the camera rather than skipping to it.
+    await tester.tap(_target(TourStop.enter).last);
+    await _wait(tester, const Duration(seconds: 2));
+    expect(find.byType(HorseDashboardScreen), findsOneWidget);
+    expect(tour.stop, TourStop.camera);
+    await _wait(tester, const Duration(seconds: 3));
+    expect(tour.stop, TourStop.camera);
+    expect(tour.target(TourStop.camera), isNotNull);
+    for (final stop in [
+      TourStop.wellness,
+      TourStop.vitals,
+      TourStop.behaviour,
+      TourStop.reportsTab,
+    ]) {
+      await tester.tap(_next);
+      await _wait(tester);
+      expect(tour.stop, stop);
+    }
+
+    // The same on the reports, loading their days.
+    await tester.tap(_target(TourStop.reportsTab).last);
+    await _wait(tester, const Duration(seconds: 2));
+    expect(find.byType(HorseReportsScreen), findsOneWidget);
+    expect(tour.stop, TourStop.mean);
+    await _wait(tester, const Duration(seconds: 3));
+    expect(tour.target(TourStop.mean), isNotNull);
+    for (final stop in [TourStop.calendar, TourStop.feed]) {
+      await tester.tap(_next);
+      await _wait(tester);
+      expect(tour.stop, stop);
+    }
+  });
+
   testWidgets('opens a report and goes through how it is laid out', (
     tester,
   ) async {

@@ -1013,10 +1013,14 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
     }
     if (_horses == null) {
       return [
-        StableNoticeCard(
-          compact: compact,
-          title: l.loadingHorses,
-          message: l.fetchingHorses,
+        // The tour waits here for the horse's card and the way into its stall.
+        TourPending(
+          page: TourPage.stable,
+          child: StableNoticeCard(
+            compact: compact,
+            title: l.loadingHorses,
+            message: l.fetchingHorses,
+          ),
         ),
       ];
     }

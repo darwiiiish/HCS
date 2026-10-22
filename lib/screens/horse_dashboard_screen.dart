@@ -338,7 +338,11 @@ class _HorseDashboardScreenState extends State<HorseDashboardScreen>
                       ? _buildDay(context, day)
                       : error != null
                       ? LoadFailureView(error: error, onRetry: reread)
-                      : const LoadingView(),
+                      // The tour waits here for the camera and the vitals.
+                      : const TourPending(
+                          page: TourPage.dashboard,
+                          child: LoadingView(),
+                        ),
                 ),
               ],
             ),

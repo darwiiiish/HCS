@@ -144,7 +144,11 @@ class _HorseReportsScreenState extends State<HorseReportsScreen>
                       ? _buildFolio(context, reports)
                       : error != null
                       ? LoadFailureView(error: error, onRetry: reread)
-                      : const LoadingView(),
+                      // The tour waits here for the days and the calendar.
+                      : const TourPending(
+                          page: TourPage.reports,
+                          child: LoadingView(),
+                        ),
                 ),
               ],
             ),

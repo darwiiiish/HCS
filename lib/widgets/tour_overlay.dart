@@ -177,8 +177,8 @@ class _TourOverlayState extends State<TourOverlay>
     if (stop.spotlit) {
       final target = _tour.target(stop);
       if (target == null) {
-        final later = _tour.nextOnScreenAfter(stop);
-        if (later != null) return _tour.jumpTo(later);
+        final next = _nextStop(stop);
+        if (next != null) return _tour.jumpTo(next);
         missing += dt;
       } else {
         missing = Duration.zero;
@@ -214,6 +214,25 @@ class _TourOverlayState extends State<TourOverlay>
     } else {
       _missing = missing;
     }
+  }
+
+  /// Where to go from [stop], whose part is not on screen; null to wait.
+  ///
+  /// A page still loading holds the tour: on the member's arrival there, it
+  /// goes to that page's first stop and waits for it to come. Otherwise,
+  /// once the member is on another page, it picks up at that page's first
+  /// stop, so every part of it is shown in turn; on this page, it passes on
+  /// to the next part that is there (a horse's card when there is none).
+  TourStop? _nextStop(TourStop stop) {
+    final loading = _tour.loadingPage;
+    if (loading != null) {
+      return loading == stop.page
+          ? null
+          : _tour.firstOnPageAfter(stop, loading);
+    }
+    final later = _tour.nextOnScreenAfter(stop);
+    if (later == null || later.page == stop.page) return later;
+    return _tour.firstOnPageAfter(stop, later.page) ?? later;
   }
 
   static bool _near(Rect a, Rect b) =>
