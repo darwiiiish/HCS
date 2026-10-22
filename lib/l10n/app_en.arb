@@ -297,6 +297,7 @@
   "tourFinish": "FINISH",
   "tourShowMe": "SHOW ME",
   "tourEnd": "End the tour",
+  "tourSkip": "Skip",
   "tourDoIt": "Tap the highlighted button",
   "tourWelcomeTitle": "Welcome, {name}",
   "@tourWelcomeTitle": {"placeholders": {"name": {"type": "String"}}},

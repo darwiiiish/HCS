@@ -642,10 +642,18 @@ class _TourCard extends StatelessWidget {
                     key: const ValueKey('tour-end'),
                     label: l.tourEnd,
                     onTap: onEnd,
-                    child: Icon(
-                      Icons.close,
-                      size: 20,
-                      color: AppColors.onSurfaceVariant,
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.only(start: 8),
+                      child: Text(
+                        l.tourSkip.toUpperCase(),
+                        style: TextStyle(
+                          fontFamily: AppFonts.mono,
+                          fontSize: kMinFontSize,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: tracking(1.4),
+                          color: AppColors.onSurfaceVariant,
+                        ),
+                      ),
                     ),
                   ),
               ],
