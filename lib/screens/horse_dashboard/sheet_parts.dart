@@ -186,6 +186,7 @@ class SummaryCard extends StatelessWidget {
     required this.sideValue,
     required this.tint,
     this.sideTint,
+    this.goal,
     this.onTap,
     this.tapLabel,
   });
@@ -197,7 +198,12 @@ class SummaryCard extends StatelessWidget {
   final Color tint;
   final Color? sideTint;
 
-  /// Explains the figure; a small info mark beside [sideLabel] says so.
+  /// The goal [value] is measured against, under it; the info mark sits
+  /// beside it rather than beside [sideLabel].
+  final String? goal;
+
+  /// Explains the figure; a small info mark beside [goal], or else
+  /// [sideLabel], says so.
   final VoidCallback? onTap;
 
   /// What [onTap] does, for screen readers.
@@ -206,6 +212,12 @@ class SummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(20);
+    final info = Icon(
+      Icons.info_outline,
+      size: 12,
+      color: AppColors.onSurfaceVariant,
+    );
+    final goal = this.goal;
     final card = Container(
       padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
       decoration: BoxDecoration(
@@ -241,6 +253,23 @@ class SummaryCard extends StatelessWidget {
                     style: TelemetryText.serif(30),
                   ),
                 ),
+                if (goal != null) ...[
+                  const SizedBox(height: 6),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        goal.toUpperCase(),
+                        style: TelemetryText.mono(
+                          9.5,
+                          color: AppColors.onSurfaceVariant,
+                          spacing: 1.2,
+                        ),
+                      ),
+                      if (onTap != null) ...[const SizedBox(width: 5), info],
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
@@ -259,13 +288,9 @@ class SummaryCard extends StatelessWidget {
                       spacing: 1.2,
                     ),
                   ),
-                  if (onTap != null) ...[
+                  if (onTap != null && goal == null) ...[
                     const SizedBox(width: 5),
-                    Icon(
-                      Icons.info_outline,
-                      size: 12,
-                      color: AppColors.onSurfaceVariant,
-                    ),
+                    info,
                   ],
                 ],
               ),

@@ -1006,6 +1006,66 @@ abstract class AppLocalizations {
   /// **'Prolonged confinement restricts movement, grazing and social interaction.'**
   String get sourceRspcaAuStabling;
 
+  /// No description provided for @goalValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal {value}'**
+  String goalValue(String value);
+
+  /// No description provided for @goalWhyMinutesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Why {minutes} minutes?'**
+  String goalWhyMinutesTitle(String minutes);
+
+  /// No description provided for @drinkingGoalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Horses drink in short bouts: studies of stabled horses measured 2 to 21 drinks a day, of 10 to 60 seconds each, which comes to anywhere from under a minute to about 18 minutes a day. {minutes} minutes sits within that range. How long a horse drinks also depends on its waterer, so {minutes} minutes is a proposed stable-management target, not a scientifically established minimum. What a horse needs is about 5 litres of water per 100 kg of body weight a day at rest, and more in heat, at work or when nursing.'**
+  String drinkingGoalBody(String minutes);
+
+  /// No description provided for @eatingGoalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} hours is the minimum daily eating time for a stabled horse: in a 2024 study, stabled horses took 5.1 to 6.1 hours a day to eat their daily forage ration, depending on how it was fed. Horses on tightly rationed hay often eat for less, about 2.5 to 4 hours a day, while horses with free access to hay eat for about 12 hours, so more than {hours} hours is better. The time counts while the horse\'s head is at the feeder area drawn on the camera.'**
+  String eatingGoalBody(String hours);
+
+  /// No description provided for @sourceNymanDahlborn.
+  ///
+  /// In en, this message translates to:
+  /// **'Stabled horses drank 16 to 21 times a day, 10 to 52 seconds each; the waterer changed how long and how much they drank.'**
+  String get sourceNymanDahlborn;
+
+  /// No description provided for @sourceMcDonnell.
+  ///
+  /// In en, this message translates to:
+  /// **'Stabled horses drank 2 to 8 times a day, 10 to 60 seconds each.'**
+  String get sourceMcDonnell;
+
+  /// No description provided for @sourceWaterNeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Review of the research: about 5 litres per 100 kg of body weight a day at rest (NRC 2007).'**
+  String get sourceWaterNeed;
+
+  /// No description provided for @sourceRagnarsson.
+  ///
+  /// In en, this message translates to:
+  /// **'Stabled horses took 5.1 to 6.1 hours a day to eat their forage ration (81 to 96 minutes per kg of dry matter).'**
+  String get sourceRagnarsson;
+
+  /// No description provided for @sourceAuer.
+  ///
+  /// In en, this message translates to:
+  /// **'Review of 24-hour time budgets: stabled horses on restricted rations ate for 10 to 16% of the day (2.4 to 3.8 hours); with free access to hay, up to 64%.'**
+  String get sourceAuer;
+
+  /// No description provided for @sourceFreeHay.
+  ///
+  /// In en, this message translates to:
+  /// **'Review of the research: stabled horses with free access to hay eat about 12 hours a day (Ralston 1986).'**
+  String get sourceFreeHay;
+
   /// No description provided for @outingTitle.
   ///
   /// In en, this message translates to:

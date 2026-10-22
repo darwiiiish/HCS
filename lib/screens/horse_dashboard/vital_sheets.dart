@@ -70,6 +70,13 @@ class _HydrationSheet extends StatelessWidget {
           sideLabel: l.frequency,
           sideValue: l.drinkingEvents(water.events.length),
           tint: tint,
+          goal: l.goalValue(spanLabel(l, water.targetSeconds)),
+          tapLabel: l.goalWhy,
+          onTap: () => showDashboardSheet(
+            context,
+            _DrinkingGoalSheet(goalSeconds: water.targetSeconds),
+            height: 0.7,
+          ),
         ),
         if (water.events.isEmpty)
           _Quiet(text: l.drinksNone)
@@ -120,6 +127,13 @@ class _NutritionSheet extends StatelessWidget {
           sideLabel: l.frequency,
           sideValue: l.eatingEvents(food.feeds.length),
           tint: tint,
+          goal: l.goalValue(spanLabel(l, food.targetSeconds)),
+          tapLabel: l.goalWhy,
+          onTap: () => showDashboardSheet(
+            context,
+            _EatingGoalSheet(goalSeconds: food.targetSeconds),
+            height: 0.7,
+          ),
         ),
         if (food.feeds.isEmpty)
           _Quiet(text: l.feedsNone)
@@ -532,6 +546,15 @@ class _Quiet extends StatelessWidget {
   }
 }
 
+/// One piece of research or guidance behind a goal: who published it (a
+/// name of its own, never translated), what it says, and where to read it.
+typedef _Source = (String name, String says, String url);
+
+/// A whole number of hours or minutes as a goal reads it: 4.0 reads as 4;
+/// 3.5 stays 3.5.
+String _goalNumber(double n) =>
+    n == n.roundToDouble() ? n.toInt().toString() : n.toStringAsFixed(1);
+
 /// Where the daily movement goal comes from, with the welfare guidance it
 /// rests on.
 class _GoalSheet extends StatelessWidget {
@@ -539,46 +562,137 @@ class _GoalSheet extends StatelessWidget {
 
   final double goalHours;
 
-  /// The guidance, by its publisher (a name of its own, never translated).
-  static const _sources = [
-    (
-      'British Horse Society',
-      'https://www.bhs.org.uk/horse-care-and-welfare/ownership-loaning/where-to-keep-your-horse/',
-    ),
-    (
-      'RSPCA UK',
-      'https://www.rspca.org.uk/en/adviceandwelfare/pets/horses/environment',
-    ),
-    (
-      'RSPCA Australia',
-      'https://kb.rspca.org.au/categories/sport-entertainment-and-work/recreational-horses/caring-for-your-horse/how-much-should-i-exercise-my-horse',
-    ),
-    (
-      'RSPCA Australia',
-      'https://kb.rspca.org.au/categories/sport-entertainment-and-work/recreational-horses/caring-for-your-horse/should-i-stable-my-horse',
-    ),
-  ];
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final hours = _goalNumber(goalHours);
+    return _SourcesSheet(
+      vital: Vital.activity,
+      title: l.goalWhyTitle(hours),
+      body: l.goalWhyBody(hours),
+      sources: [
+        (
+          'British Horse Society',
+          l.sourceBhs,
+          'https://www.bhs.org.uk/horse-care-and-welfare/ownership-loaning/where-to-keep-your-horse/',
+        ),
+        (
+          'RSPCA UK',
+          l.sourceRspcaUk,
+          'https://www.rspca.org.uk/en/adviceandwelfare/pets/horses/environment',
+        ),
+        (
+          'RSPCA Australia',
+          l.sourceRspcaAuExercise,
+          'https://kb.rspca.org.au/categories/sport-entertainment-and-work/recreational-horses/caring-for-your-horse/how-much-should-i-exercise-my-horse',
+        ),
+        (
+          'RSPCA Australia',
+          l.sourceRspcaAuStabling,
+          'https://kb.rspca.org.au/categories/sport-entertainment-and-work/recreational-horses/caring-for-your-horse/should-i-stable-my-horse',
+        ),
+      ],
+    );
+  }
+}
+
+/// Where the day's drinking time goal comes from, with the studies it rests
+/// on.
+class _DrinkingGoalSheet extends StatelessWidget {
+  const _DrinkingGoalSheet({required this.goalSeconds});
+
+  final int goalSeconds;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final tint = Vital.activity.tint;
-    // 4.0 reads as 4; 3.5 stays 3.5.
-    final hours = goalHours == goalHours.roundToDouble()
-        ? goalHours.toInt().toString()
-        : goalHours.toStringAsFixed(1);
-    final says = [
-      l.sourceBhs,
-      l.sourceRspcaUk,
-      l.sourceRspcaAuExercise,
-      l.sourceRspcaAuStabling,
-    ];
-    return SheetFrame(
+    final minutes = _goalNumber(goalSeconds / 60);
+    return _SourcesSheet(
+      vital: Vital.hydration,
+      title: l.goalWhyMinutesTitle(minutes),
+      body: l.drinkingGoalBody(minutes),
+      sources: [
+        (
+          'Nyman & Dahlborn, 2001 · Physiology & Behavior',
+          l.sourceNymanDahlborn,
+          'https://pubmed.ncbi.nlm.nih.gov/11399288/',
+        ),
+        (
+          'McDonnell et al., 1999 · American Journal of Veterinary Research',
+          l.sourceMcDonnell,
+          'https://pubmed.ncbi.nlm.nih.gov/?term=Behavior+of+stabled+horses+provided+continuous+or+intermittent+access+to+drinking+water',
+        ),
+        (
+          'NFACC Equine Code Scientists’ Committee, 2012',
+          l.sourceWaterNeed,
+          'https://www.nfacc.ca/resources/codes-of-practice/equine/Equine_SCReport_Aug23.pdf',
+        ),
+      ],
+    );
+  }
+}
+
+/// Where the day's eating time goal comes from, with the studies it rests
+/// on.
+class _EatingGoalSheet extends StatelessWidget {
+  const _EatingGoalSheet({required this.goalSeconds});
+
+  final int goalSeconds;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final hours = _goalNumber(goalSeconds / 3600);
+    return _SourcesSheet(
+      vital: Vital.nutrition,
       title: l.goalWhyTitle(hours),
+      body: l.eatingGoalBody(hours),
+      sources: [
+        (
+          'Ragnarsson, Víkingsdóttir & Stefánsdóttir, 2024 · Animals',
+          l.sourceRagnarsson,
+          'https://doi.org/10.3390/ani14081211',
+        ),
+        (
+          'Auer, Kelemen, Engl & Jenner, 2021 · Animals',
+          l.sourceAuer,
+          'https://doi.org/10.3390/ani11030850',
+        ),
+        (
+          'NFACC Equine Code Scientists’ Committee, 2012',
+          l.sourceFreeHay,
+          'https://www.nfacc.ca/resources/codes-of-practice/equine/Equine_SCReport_Aug23.pdf',
+        ),
+      ],
+    );
+  }
+}
+
+/// Why a goal is what it is: a word on it, then the research or guidance
+/// it rests on, each opening where it was published.
+class _SourcesSheet extends StatelessWidget {
+  const _SourcesSheet({
+    required this.vital,
+    required this.title,
+    required this.body,
+    required this.sources,
+  });
+
+  final Vital vital;
+  final String title;
+  final String body;
+  final List<_Source> sources;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final tint = vital.tint;
+    return SheetFrame(
+      title: title,
       tint: tint,
       children: [
         Text(
-          l.goalWhyBody(hours),
+          body,
           style: TextStyle(
             fontFamily: AppFonts.sans,
             fontSize: 14,
@@ -593,10 +707,10 @@ class _GoalSheet extends StatelessWidget {
             style: TelemetryText.mono(9.5, color: tint, spacing: 1.4),
           ),
         ),
-        for (final (i, (name, url)) in _sources.indexed)
+        for (final (name, says, url) in sources)
           _SourceRow(
             name: name,
-            says: says[i],
+            says: says,
             onOpen: () => openExternal(context, Uri.parse(url)),
           ),
       ],

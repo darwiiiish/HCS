@@ -530,6 +530,50 @@ class AppLocalizationsHe extends AppLocalizations {
       'שהייה ממושכת בתא מגבילה תנועה, רעייה ומגע חברתי.';
 
   @override
+  String goalValue(String value) {
+    return 'יעד $value';
+  }
+
+  @override
+  String goalWhyMinutesTitle(String minutes) {
+    return 'למה $minutes דקות?';
+  }
+
+  @override
+  String drinkingGoalBody(String minutes) {
+    return 'סוסים שותים בפרקים קצרים: מחקרים על סוסי אורווה מדדו בין 2 ל-21 שתיות ביום, של 10 עד 60 שניות כל אחת, כלומר מפחות מדקה ועד כ-18 דקות ביום. $minutes דקות נמצאות בטווח הזה. משך השתייה תלוי גם בשוקת, ולכן $minutes דקות הן יעד מוצע לניהול האורווה, ולא מינימום שהוכח מדעית. סוס זקוק לכ-5 ליטר מים לכל 100 ק״ג ממשקל גופו ביום במנוחה, ויותר בחום, בעבודה או בהנקה.';
+  }
+
+  @override
+  String eatingGoalBody(String hours) {
+    return '$hours שעות הן זמן האכילה היומי המינימלי לסוס אורווה: במחקר משנת 2024 סוסי אורווה אכלו את מנת המספוא היומית שלהם במשך 5.1 עד 6.1 שעות ביום, לפי אופן ההגשה. סוסים שמנת החציר שלהם מוגבלת אוכלים לרוב פחות, כ-2.5 עד 4 שעות ביום, וסוסים עם גישה חופשית לחציר אוכלים כ-12 שעות, ולכן יותר מ-$hours שעות עדיף. הזמן נספר כל עוד ראש הסוס נמצא באזור האבוס שסומן במצלמה.';
+  }
+
+  @override
+  String get sourceNymanDahlborn =>
+      'סוסי אורווה שתו 16 עד 21 פעמים ביום, 10 עד 52 שניות בכל פעם; סוג השוקת שינה כמה זמן וכמה שתו.';
+
+  @override
+  String get sourceMcDonnell =>
+      'סוסי אורווה שתו 2 עד 8 פעמים ביום, 10 עד 60 שניות בכל פעם.';
+
+  @override
+  String get sourceWaterNeed =>
+      'סקירת המחקר: כ-5 ליטר לכל 100 ק״ג ממשקל הגוף ביום במנוחה (NRC 2007).';
+
+  @override
+  String get sourceRagnarsson =>
+      'סוסי אורווה אכלו את מנת המספוא שלהם במשך 5.1 עד 6.1 שעות ביום (81 עד 96 דקות לכל ק״ג חומר יבש).';
+
+  @override
+  String get sourceAuer =>
+      'סקירה של חלוקת הזמן ביממה: סוסי אורווה במנות מוגבלות אכלו 10 עד 16% מהיממה (2.4 עד 3.8 שעות), ועם גישה חופשית לחציר עד 64%.';
+
+  @override
+  String get sourceFreeHay =>
+      'סקירת המחקר: סוסי אורווה עם גישה חופשית לחציר אוכלים כ-12 שעות ביום (Ralston 1986).';
+
+  @override
   String get outingTitle => 'מחוץ לתא';
 
   @override

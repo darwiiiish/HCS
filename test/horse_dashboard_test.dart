@@ -550,6 +550,45 @@ void main() {
     expect(find.text('RSPCA Australia'), findsNWidgets(2));
   });
 
+  for (final (card, goal, title, sources) in [
+    (
+      'HYDRATION',
+      'GOAL 6M',
+      'Why 6 minutes?',
+      [
+        'Nyman & Dahlborn, 2001 · Physiology & Behavior',
+        'McDonnell et al., 1999 · American Journal of Veterinary Research',
+        'NFACC Equine Code Scientists’ Committee, 2012',
+      ],
+    ),
+    (
+      'NUTRITION',
+      'GOAL 5H',
+      'Why 5 hours?',
+      [
+        'Ragnarsson, Víkingsdóttir & Stefánsdóttir, 2024 · Animals',
+        'Auer, Kelemen, Engl & Jenner, 2021 · Animals',
+        'NFACC Equine Code Scientists’ Committee, 2012',
+      ],
+    ),
+  ]) {
+    testWidgets('the $card sheet says why its goal is what it is, with '
+        'the research behind it', (tester) async {
+      // Tall enough for every source in the sheet.
+      await _pumpDashboard(tester, height: 1200);
+      await tester.tap(find.text(card).last);
+      await _settle(tester);
+
+      expect(find.text(title), findsNothing);
+      await tester.tap(find.text(goal));
+      await _settle(tester);
+      expect(find.text(title), findsOneWidget);
+      for (final source in sources) {
+        expect(find.text(source), findsOneWidget);
+      }
+    });
+  }
+
   test('a day reads its outings, each with the clips it has', () {
     final outing = HorseDay.fromJson({
       ..._emptyDayJson,
@@ -751,5 +790,22 @@ void main() {
         matchesGoldenFile('goldens/horse_dashboard_activity_goal.png'),
       );
     });
+
+    for (final (card, goal, file) in [
+      ('HYDRATION', 'GOAL 6M', 'hydration'),
+      ('NUTRITION', 'GOAL 5H', 'nutrition'),
+    ]) {
+      testWidgets('why the $file goal', (tester) async {
+        await _pumpDashboard(tester);
+        await tester.tap(find.text(card).last);
+        await _settle(tester);
+        await tester.tap(find.text(goal));
+        await _settle(tester);
+        await expectLater(
+          find.byType(MaterialApp),
+          matchesGoldenFile('goldens/horse_dashboard_${file}_goal.png'),
+        );
+      });
+    }
   });
 }
