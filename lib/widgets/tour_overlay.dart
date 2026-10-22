@@ -25,6 +25,11 @@ const _kLostAfter = Duration(milliseconds: 2500);
 /// How dark the page is around what the tour lights.
 const double _kScrimOpacity = 0.7;
 
+/// Where the horse at the front stands in the stage the tour lights, as a
+/// share of its width and height: the middle of its face and neck. The
+/// yard's camera never moves, so it is always there (measured on a phone).
+const Offset _kHorseInStage = Offset(0.45, 0.32);
+
 /// The Academy's tour, laid over the whole app: the page dimmed around the
 /// part of it the tour is on, a gold ring round that part, and a card beside
 /// it saying what it is and how to get the most from it.
@@ -351,9 +356,13 @@ class _TourOverlayState extends State<TourOverlay>
   /// in quick succession with a 2× beside it, each sending out a ripple.
   Widget _tapHint(Rect hole, {required bool twice}) {
     const box = _TapHint.box;
+    final horse = Offset(
+      hole.left + hole.width * _kHorseInStage.dx,
+      hole.top + hole.height * _kHorseInStage.dy,
+    );
     return Positioned(
-      left: hole.center.dx - box / 2,
-      top: hole.center.dy - box / 2,
+      left: horse.dx - box / 2,
+      top: horse.dy - box / 2,
       width: box,
       height: box,
       child: IgnorePointer(
