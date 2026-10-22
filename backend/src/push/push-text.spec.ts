@@ -48,6 +48,15 @@ describe('push text', () => {
     }
   });
 
+  it('is written by the horse: every title opens with who it is from', () => {
+    const from = { en: 'Saffron: ', ar: 'من Saffron: ', he: 'מ-Saffron: ' };
+    for (const language of LANGUAGES) {
+      for (const { title } of everything(language)) {
+        expect(title.startsWith(from[language])).toBe(true);
+      }
+    }
+  });
+
   it('never repeats a wording on two days running', () => {
     for (const kind of KINDS) {
       let day = DateTime.fromISO('2026-01-01');
@@ -72,13 +81,13 @@ describe('push text', () => {
   it("names the report's weekday in the member's language", () => {
     // 2026-10-20 was a Tuesday.
     expect(reportReadyText('Saffron', '2026-10-20', Language.en).title).toBe(
-      "Saffron's Tuesday report is ready 📋",
+      'Saffron: My Tuesday report is in 📋',
     );
     expect(reportReadyText('Saffron', '2026-10-20', Language.ar).title).toBe(
-      'تقرير Saffron ليوم الثلاثاء جاهز 📋',
+      'من Saffron: تقرير الثلاثاء جاهز 📋',
     );
     expect(reportReadyText('Saffron', '2026-10-20', Language.he).title).toBe(
-      'הדוח של Saffron ליום שלישי מוכן 📋',
+      'מ-Saffron: הדוח ליום שלישי מוכן 📋',
     );
   });
 
