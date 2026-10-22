@@ -33,6 +33,7 @@ describe('push notifications', () => {
   let horseId: string;
 
   beforeAll(async () => {
+    process.env.PUBLIC_API_URL = 'https://api.hcs.test/';
     h = await startApp((builder) => builder.overrideProvider(PushTransport).useValue(push));
     await createUser(h.prisma, 'admin@club.test', Role.admin);
     const owner = await createUser(h.prisma, 'owner@club.test');
@@ -63,7 +64,10 @@ describe('push notifications', () => {
         .expect(201)
     ).body.id;
   });
-  afterAll(() => h.close());
+  afterAll(async () => {
+    delete process.env.PUBLIC_API_URL;
+    await h.close();
+  });
   beforeEach(() => (push.sent = []));
 
   const care = (mm: number) =>
@@ -114,7 +118,10 @@ describe('push notifications', () => {
       vital: 'care',
       horseId,
       date: todayAt(0).slice(0, 10),
+      coat: 'chestnut',
     });
+    // Its face beside it.
+    expect(sent.image).toBe('https://api.hcs.test/faces/chestnut.jpg');
 
     // A third visit, and the sweep: told already today.
     push.sent = [];
@@ -140,12 +147,26 @@ describe('push notifications', () => {
     expect(push.sent).toHaveLength(1);
     expect(push.sent[0].title).toMatch(/Saffron/);
     expect(push.sent[0].title + push.sent[0].body).toMatch(/\w+day/);
-    expect(push.sent[0].data).toEqual({ type: 'report', horseId, date: yesterday });
+    expect(push.sent[0].data).toEqual({ type: 'report', horseId, date: yesterday, coat: 'chestnut' });
+    expect(push.sent[0].image).toBe('https://api.hcs.test/faces/chestnut.jpg');
 
     // Rebuilt later (a late detection): not announced again.
     await h.app.get(ReportsService).buildYesterday();
     expect(await h.app.get(ReportAlerts).announce(yesterday)).toBe(0);
     expect(push.sent).toHaveLength(1);
+  });
+
+  it("serves each coat's face to anyone, and nothing else", async () => {
+    const res = await h.http().get('/faces/chestnut.jpg').expect(200);
+    expect(res.headers['content-type']).toBe('image/jpeg');
+    expect(res.headers['cache-control']).toMatch(/max-age=604800/);
+    expect(res.body.length).toBeGreaterThan(5000);
+    for (const coat of ['black', 'pinto', 'dapple_grey', 'grey', 'bay']) {
+      await h.http().get(`/faces/${coat}.jpg`).expect(200);
+    }
+    await h.http().get('/faces/zebra.jpg').expect(404);
+    await h.http().get('/faces/..%2Fpackage.json').expect(404);
+    await h.http().get('/faces/chestnut.png').expect(404);
   });
 
   it('forgets a phone Firebase no longer reaches', async () => {

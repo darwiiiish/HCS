@@ -30,6 +30,7 @@ services:
       # app's web preview against this server; unset in real use.
       # LANDING_ORIGINS: the landing page, whose contact form calls the API.
       CORS_ORIGINS: https://${ADMIN_SITE},${LANDING_ORIGINS:-https://horsecaresolutions.com,https://www.horsecaresolutions.com},${APP_DEV_ORIGIN:-}
+      PUBLIC_API_URL: https://${API_SITE}
 
   admin:
     build:

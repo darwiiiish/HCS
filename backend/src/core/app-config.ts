@@ -222,6 +222,15 @@ export class AppConfig implements OnModuleInit {
     return { projectId, clientEmail, privateKey: privateKey.replace(/\\n/g, '\n') };
   }
 
+  /**
+   * Where phones reach the API from outside (e.g.
+   * https://api.horsecaresolutions.com), for links they open without the
+   * app: the horse's face beside a notification. Unset, there are none.
+   */
+  get publicApiUrl(): string | undefined {
+    return this.config.get<string>('PUBLIC_API_URL')?.replace(/\/+$/, '') || undefined;
+  }
+
   private firebaseProblems(): string[] {
     const keys = ['FIREBASE_PROJECT_ID', 'FIREBASE_CLIENT_EMAIL', 'FIREBASE_PRIVATE_KEY'];
     const set = keys.filter((key) => !!this.config.get<string>(key));

@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { DevicePlatform, Language } from '@prisma/client';
+import { CoatPreset, DevicePlatform, Language } from '@prisma/client';
+import { AppConfig } from '../core/app-config';
 import { PrismaService } from '../core/prisma.service';
 import { PushText } from './push-text';
 import { PushTransport } from './push-transport';
@@ -15,7 +16,14 @@ export class PushService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly transport: PushTransport,
+    private readonly config: AppConfig,
   ) {}
+
+  /** The face of a horse in [coat], beside its notifications; none without PUBLIC_API_URL. */
+  faceOf(coat: CoatPreset): string | undefined {
+    const api = this.config.publicApiUrl;
+    return api ? `${api}/faces/${coat}.jpg` : undefined;
+  }
 
   /** [token] is the member's phone now, whoever had it before. */
   async register(userId: string, token: string, platform: DevicePlatform): Promise<void> {
@@ -45,14 +53,17 @@ export class PushService {
   }
 
   /**
-   * Sends [text], in the member's language, to every phone of [userId];
-   * how many phones it reached. A failure is logged, never thrown: a
-   * notification is never worth failing the work that raised it.
+   * Sends [text], in the member's language, to every phone of [userId],
+   * with the face of a horse in [coat] beside it; how many phones it
+   * reached. [data] gains the coat, for the app to show the same face. A
+   * failure is logged, never thrown: a notification is never worth failing
+   * the work that raised it.
    */
   async toUser(
     userId: string,
     text: (language: Language) => PushText,
     data: Record<string, string>,
+    coat?: CoatPreset,
   ): Promise<number> {
     try {
       const user = await this.prisma.user.findUnique({
@@ -63,7 +74,8 @@ export class PushService {
       const { sent, gone } = await this.transport.send({
         ...text(user.language),
         tokens: user.pushDevices.map((d) => d.token),
-        data,
+        data: coat ? { ...data, coat } : data,
+        image: coat ? this.faceOf(coat) : undefined,
       });
       if (gone.length) {
         await this.prisma.pushDevice.deleteMany({ where: { token: { in: gone } } });

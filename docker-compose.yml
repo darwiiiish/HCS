@@ -99,6 +99,9 @@ services:
       FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:-}
       FIREBASE_CLIENT_EMAIL: ${FIREBASE_CLIENT_EMAIL:-}
       FIREBASE_PRIVATE_KEY: ${FIREBASE_PRIVATE_KEY:-}
+      # The API's public address, for the horse's face beside its
+      # notifications, which the phone fetches itself. Unset, they have none.
+      PUBLIC_API_URL: ${PUBLIC_API_URL:-}
     volumes:
       - recordings:/recordings:ro
     networks: [edge, data]
