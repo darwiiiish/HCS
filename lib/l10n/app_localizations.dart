@@ -355,8 +355,8 @@ abstract class AppLocalizations {
   /// No description provided for @appVersion.
   ///
   /// In en, this message translates to:
-  /// **'VERSION {version} ({build})'**
-  String appVersion(String version, String build);
+  /// **'VERSION {version}'**
+  String appVersion(String version);
 
   /// No description provided for @profileName.
   ///

@@ -53,7 +53,7 @@ Future<void> main() async {
   final language = await AppPreferences.language() ?? AppLanguage.english;
   // And light or dark as last picked here; the stable's own dark until then.
   final themeMode = await AppPreferences.themeMode() ?? ThemeMode.dark;
-  // HCS's API, at API_BASE_URL (see data/api/api_config.dart).
+  // HCS's API on the live server (see data/api/api_config.dart).
   final services = ApiServices();
   final router = AppRouter(
     repository: services.repository,

@@ -270,7 +270,7 @@ TextStyle _label() => TextStyle(
   color: AppColors.outline,
 );
 
-/// Which build of the app this is, at the foot of the menu, for telling the
+/// The HCS logo and which version of the app this is, at the foot of the menu, for telling
 /// HCS when something is wrong.
 class _AppVersion extends StatelessWidget {
   const _AppVersion();
@@ -284,12 +284,30 @@ class _AppVersion extends StatelessWidget {
       builder: (context, snapshot) {
         final info = snapshot.data;
         return Padding(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
-          child: Text(
-            info == null
-                ? ''
-                : context.l10n.appVersion(info.version, info.buildNumber),
-            style: _label(),
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 14),
+          child: Row(
+            children: [
+              // The logo is cream on nothing, so it sits on a small dark chip
+              // and reads the same in the light and the dark theme.
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0E0805),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Image.asset(
+                  'assets/images/hcs_logo.png',
+                  height: 22,
+                  filterQuality: FilterQuality.medium,
+                  semanticLabel: context.l10n.appTitle,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                info == null ? '' : context.l10n.appVersion(info.version),
+                style: _label(),
+              ),
+            ],
           ),
         );
       },

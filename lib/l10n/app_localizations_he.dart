@@ -142,8 +142,8 @@ class AppLocalizationsHe extends AppLocalizations {
   String get stay => 'הישאר';
 
   @override
-  String appVersion(String version, String build) {
-    return 'גרסה $version ($build)';
+  String appVersion(String version) {
+    return 'גרסה $version';
   }
 
   @override

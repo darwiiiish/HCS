@@ -110,8 +110,8 @@ flutter_launcher_icons:
   android: true
   ios: true
   image_path: "assets/icon/app_icon.png"
-  adaptive_icon_background: "#FFFFFF"
-  adaptive_icon_foreground: "assets/icon/app_icon.png"
+  adaptive_icon_background: "assets/icon/app_icon_background.png"
+  adaptive_icon_foreground: "assets/icon/app_icon_foreground.png"
 
 # Configuration for flutter_native_splash. Run with:
 #   dart run flutter_native_splash:create
@@ -146,6 +146,7 @@ flutter:
   # To add assets to your application, add an assets section, like this:
   assets:
     - assets/images/logo.png
+    - assets/images/hcs_logo.png
     - assets/images/login_horse.png
     # Stall-camera stills for the horse dashboard, rendered out of the .blend
     # by tool/render_stall_cameras.py until the real stall cameras are wired in.

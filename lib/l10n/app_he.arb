@@ -46,7 +46,7 @@
   "logOutTitle": "לצאת מהאורווה?",
   "logOutMessage": "תצטרך להתחבר שוב כדי לראות את הסוסים שלך.",
   "stay": "הישאר",
-  "appVersion": "גרסה {version} ({build})",
+  "appVersion": "גרסה {version}",
   "profileName": "שם",
   "profileSignedInAs": "מחובר בתור",
   "profileMembership": "חברות",
