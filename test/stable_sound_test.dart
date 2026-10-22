@@ -51,6 +51,25 @@ void main() {
     expect(_soundOn, findsOneWidget);
   });
 
+  testWidgets('a volume press the Android activity reports unmutes it too, '
+      'though the yard\'s webview has the key focus', (tester) async {
+    await pumpStable(tester);
+    if (_soundOn.evaluate().isNotEmpty) await tester.tap(_soundOn);
+    await tester.pump();
+    expect(_soundOff, findsOneWidget);
+
+    await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+      'hcs/volume_keys',
+      const StandardMethodCodec().encodeMethodCall(
+        const MethodCall('pressed', 'up'),
+      ),
+      (_) {},
+    );
+    await tester.pump();
+    expect(_soundOn, findsOneWidget);
+    expect(await _savedOn(), isTrue);
+  });
+
   testWidgets('away from the yard, a volume button leaves it muted', (
     tester,
   ) async {
