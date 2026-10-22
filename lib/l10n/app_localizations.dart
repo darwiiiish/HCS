@@ -1561,7 +1561,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourDoIt.
   ///
   /// In en, this message translates to:
-  /// **'Tap the highlighted button to carry on'**
+  /// **'Tap the highlighted button'**
   String get tourDoIt;
 
   /// No description provided for @tourWelcomeTitle.
@@ -1573,7 +1573,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourWelcomeBody.
   ///
   /// In en, this message translates to:
-  /// **'Let\'s walk through your stable together, one part at a time. It takes about a minute, and you can end the tour whenever you like.'**
+  /// **'A one-minute walk through your stable. End it any time.'**
   String get tourWelcomeBody;
 
   /// No description provided for @tourStageTitle.
@@ -1585,13 +1585,13 @@ abstract class AppLocalizations {
   /// No description provided for @tourStageBody.
   ///
   /// In en, this message translates to:
-  /// **'Your horse, live in 3D in its own bay. Drag to look around and pinch to move closer. Now say hello to your horse, right on it:'**
+  /// **'Your horse, live in 3D. Drag to look around, pinch to zoom. Try it:'**
   String get tourStageBody;
 
   /// No description provided for @tourTapOnce.
   ///
   /// In en, this message translates to:
-  /// **'Tap your horse once'**
+  /// **'Tap once'**
   String get tourTapOnce;
 
   /// No description provided for @tourTapOnceResult.
@@ -1603,49 +1603,49 @@ abstract class AppLocalizations {
   /// No description provided for @tourTapTwice.
   ///
   /// In en, this message translates to:
-  /// **'Tap your horse twice, quickly'**
+  /// **'Tap twice, quickly'**
   String get tourTapTwice;
 
   /// No description provided for @tourTapTwiceResult.
   ///
   /// In en, this message translates to:
-  /// **'It rears up on its hind legs'**
+  /// **'It rears up'**
   String get tourTapTwiceResult;
 
   /// No description provided for @tourPracticeDone.
   ///
   /// In en, this message translates to:
-  /// **'Well done! That\'s how your horse answers you.'**
+  /// **'Well done! That\'s how it answers you.'**
   String get tourPracticeDone;
 
   /// No description provided for @tourPracticeLocked.
   ///
   /// In en, this message translates to:
-  /// **'Make your horse do both to carry on'**
+  /// **'Try both to carry on'**
   String get tourPracticeLocked;
 
   /// No description provided for @tourCardTitle.
   ///
   /// In en, this message translates to:
-  /// **'Your horse\'s card'**
+  /// **'Horse card'**
   String get tourCardTitle;
 
   /// No description provided for @tourCardBody.
   ///
   /// In en, this message translates to:
-  /// **'Who is in front, and which bay they are in. With more than one horse, swipe the card or tap the dots to change horse.'**
+  /// **'Name and bay. Swipe to switch horses.'**
   String get tourCardBody;
 
   /// No description provided for @tourTranslatorTitle.
   ///
   /// In en, this message translates to:
-  /// **'The horse translator'**
+  /// **'Horse translator'**
   String get tourTranslatorTitle;
 
   /// No description provided for @tourTranslatorBody.
   ///
   /// In en, this message translates to:
-  /// **'When your horse neighs, this box guesses what it might be saying. It is just for fun, never health advice. Tap it to read everything it has said.'**
+  /// **'A playful guess at each neigh, not health advice. Tap to see them all.'**
   String get tourTranslatorBody;
 
   /// No description provided for @tourSoundTitle.
@@ -1657,43 +1657,43 @@ abstract class AppLocalizations {
   /// No description provided for @tourSoundBody.
   ///
   /// In en, this message translates to:
-  /// **'Turn the yard\'s sound on or off here. Your choice is remembered.'**
+  /// **'Sound on or off. Your choice is saved.'**
   String get tourSoundBody;
 
   /// No description provided for @tourEnterTitle.
   ///
   /// In en, this message translates to:
-  /// **'Step into the stall'**
+  /// **'Open the dashboard'**
   String get tourEnterTitle;
 
   /// No description provided for @tourEnterBody.
   ///
   /// In en, this message translates to:
-  /// **'Tap OPEN DASHBOARD to see how your horse is doing today.'**
+  /// **'Tap OPEN DASHBOARD to see your horse\'s day.'**
   String get tourEnterBody;
 
   /// No description provided for @tourCameraTitle.
   ///
   /// In en, this message translates to:
-  /// **'Live stall camera'**
+  /// **'Live camera'**
   String get tourCameraTitle;
 
   /// No description provided for @tourCameraBody.
   ///
   /// In en, this message translates to:
-  /// **'Watch your horse right now. Tap full screen for a closer look. The badge tells you whether the feed is live, connecting or offline.'**
+  /// **'Your horse, right now. Tap full screen to look closer.'**
   String get tourCameraBody;
 
   /// No description provided for @tourWellnessTitle.
   ///
   /// In en, this message translates to:
-  /// **'Today\'s vitality'**
+  /// **'Today\'s score'**
   String get tourWellnessTitle;
 
   /// No description provided for @tourWellnessBody.
   ///
   /// In en, this message translates to:
-  /// **'One score for the whole day, built from hydration, nutrition, activity and care. A glance here each day tells you how your horse is.'**
+  /// **'Water, feed, movement and care in one number.'**
   String get tourWellnessBody;
 
   /// No description provided for @tourVitalsTitle.
@@ -1705,7 +1705,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourVitalsBody.
   ///
   /// In en, this message translates to:
-  /// **'Each ring is one part of the day. Tap any of them for its full log: every drink, every feed and every visit, with the time it happened.'**
+  /// **'Tap one to see every event, its video and its goal.'**
   String get tourVitalsBody;
 
   /// No description provided for @tourBehaviourTitle.
@@ -1717,7 +1717,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourBehaviourBody.
   ///
   /// In en, this message translates to:
-  /// **'What your horse has done today, from midnight: standing, lying down, rolling, out of the stall, drinking and eating. The lit circle is what it is doing now. More rolling than usual is worth a word with the HCS team.'**
+  /// **'The day since midnight; the lit circle is now. Rolling more than usual? Tell HCS.'**
   String get tourBehaviourBody;
 
   /// No description provided for @tourReportsTabTitle.
@@ -1729,31 +1729,31 @@ abstract class AppLocalizations {
   /// No description provided for @tourReportsTabBody.
   ///
   /// In en, this message translates to:
-  /// **'Tap the reports tab to look back over the past days.'**
+  /// **'Tap the reports icon to look back.'**
   String get tourReportsTabBody;
 
   /// No description provided for @tourMeanTitle.
   ///
   /// In en, this message translates to:
-  /// **'The days at a glance'**
+  /// **'7-day view'**
   String get tourMeanTitle;
 
   /// No description provided for @tourMeanBody.
   ///
   /// In en, this message translates to:
-  /// **'Vitality over the last few days, with their mean. A day well below the mean is the one to read in full.'**
+  /// **'The week\'s average. Read any day well below it.'**
   String get tourMeanBody;
 
   /// No description provided for @tourCalendarTitle.
   ///
   /// In en, this message translates to:
-  /// **'Any day you want'**
+  /// **'Any date'**
   String get tourCalendarTitle;
 
   /// No description provided for @tourCalendarBody.
   ///
   /// In en, this message translates to:
-  /// **'Open the report for any date from the calendar.'**
+  /// **'Pick a day to open its report.'**
   String get tourCalendarBody;
 
   /// No description provided for @tourFeedTitle.
@@ -1765,7 +1765,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourFeedBody.
   ///
   /// In en, this message translates to:
-  /// **'Every day is written up as a report. Tap the newest one to see how a report is laid out.'**
+  /// **'Tap the newest one.'**
   String get tourFeedBody;
 
   /// No description provided for @tourHomeTabTitle.
@@ -1777,19 +1777,19 @@ abstract class AppLocalizations {
   /// No description provided for @tourHomeTabBody.
   ///
   /// In en, this message translates to:
-  /// **'Tap home to return to your yard. This bar takes you between the reports, the stable and the dashboard from anywhere.'**
+  /// **'Tap the home icon. This bar gets you anywhere.'**
   String get tourHomeTabBody;
 
   /// No description provided for @tourMenuTitle.
   ///
   /// In en, this message translates to:
-  /// **'Open the menu'**
+  /// **'The menu'**
   String get tourMenuTitle;
 
   /// No description provided for @tourMenuBody.
   ///
   /// In en, this message translates to:
-  /// **'Everything about you and the app lives in the menu. Tap it to look inside.'**
+  /// **'Your account and settings. Tap to open.'**
   String get tourMenuBody;
 
   /// No description provided for @tourFinishTitle.
@@ -1801,7 +1801,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourFinishBody.
   ///
   /// In en, this message translates to:
-  /// **'That\'s everything. Close the menu whenever you\'re ready, and enjoy your time with your horses.'**
+  /// **'Close the menu and enjoy your horses.'**
   String get tourFinishBody;
 
   /// No description provided for @tourLanguageTitle.
@@ -1813,31 +1813,31 @@ abstract class AppLocalizations {
   /// No description provided for @tourLanguageBody.
   ///
   /// In en, this message translates to:
-  /// **'The tour, and the app after it, will be in the language you pick. You can change it at any time from the menu.'**
+  /// **'For the tour and the app. Change it any time in the menu.'**
   String get tourLanguageBody;
 
   /// No description provided for @tourReportDayTitle.
   ///
   /// In en, this message translates to:
-  /// **'A report for every day'**
+  /// **'A report a day'**
   String get tourReportDayTitle;
 
   /// No description provided for @tourReportDayBody.
   ///
   /// In en, this message translates to:
-  /// **'Each report covers one whole day, named here at the top. It is written up at the end of the day, at 12:00 midnight, and you get a notification as soon as it is ready.'**
+  /// **'Ready at midnight. You\'ll get a notification.'**
   String get tourReportDayBody;
 
   /// No description provided for @tourReportVitalityTitle.
   ///
   /// In en, this message translates to:
-  /// **'The day\'s vitality'**
+  /// **'The day\'s score'**
   String get tourReportVitalityTitle;
 
   /// No description provided for @tourReportVitalityBody.
   ///
   /// In en, this message translates to:
-  /// **'The day\'s score in one ring, with a sentence on how your horse was.'**
+  /// **'One ring and a line on how your horse was.'**
   String get tourReportVitalityBody;
 
   /// No description provided for @tourReportPillarsTitle.
@@ -1849,7 +1849,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourReportPillarsBody.
   ///
   /// In en, this message translates to:
-  /// **'How much your horse drank and ate, how long it moved and how many care visits it had, each with how the day went against its goal.'**
+  /// **'Water, feed, movement and care, each against its goal.'**
   String get tourReportPillarsBody;
 
   /// No description provided for @tourReportMomentsTitle.
@@ -1861,37 +1861,37 @@ abstract class AppLocalizations {
   /// No description provided for @tourReportMomentsBody.
   ///
   /// In en, this message translates to:
-  /// **'Every drink, meal, groom visit and outing the camera recorded that day. Tap one to watch it; each has a link anyone can open to see just that video.'**
+  /// **'Every drink, meal, visit and outing. Tap to watch; each has a link to share.'**
   String get tourReportMomentsBody;
 
   /// No description provided for @tourReportBackTitle.
   ///
   /// In en, this message translates to:
-  /// **'Back to the reports'**
+  /// **'Back to reports'**
   String get tourReportBackTitle;
 
   /// No description provided for @tourReportBackBody.
   ///
   /// In en, this message translates to:
-  /// **'Tap back to return to the list of reports.'**
+  /// **'Tap back.'**
   String get tourReportBackBody;
 
   /// No description provided for @tourDrawerProfileBody.
   ///
   /// In en, this message translates to:
-  /// **'Your name, the email you sign in with, and your membership.'**
+  /// **'Your name, email and membership.'**
   String get tourDrawerProfileBody;
 
   /// No description provided for @tourDrawerAcademyBody.
   ///
   /// In en, this message translates to:
-  /// **'This tour. Open it again whenever you want a refresher.'**
+  /// **'Replay this tour any time.'**
   String get tourDrawerAcademyBody;
 
   /// No description provided for @tourDrawerLanguageBody.
   ///
   /// In en, this message translates to:
-  /// **'Switch the app\'s language whenever you like.'**
+  /// **'Change the app\'s language.'**
   String get tourDrawerLanguageBody;
 
   /// No description provided for @tourDrawerAppearanceBody.
@@ -1903,13 +1903,13 @@ abstract class AppLocalizations {
   /// No description provided for @tourDrawerPrivacyBody.
   ///
   /// In en, this message translates to:
-  /// **'How HCS looks after your information.'**
+  /// **'How HCS protects your data.'**
   String get tourDrawerPrivacyBody;
 
   /// No description provided for @tourDrawerLogOutBody.
   ///
   /// In en, this message translates to:
-  /// **'Signs you out on this phone. You will need your email and password to come back in.'**
+  /// **'Sign out on this phone.'**
   String get tourDrawerLogOutBody;
 
   /// No description provided for @reportShare.
@@ -1969,7 +1969,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourReportShareBody.
   ///
   /// In en, this message translates to:
-  /// **'Send this report as a PDF to your vet or trainer, save it to your phone, or print it.'**
+  /// **'Send it as a PDF to your vet or trainer, or print it.'**
   String get tourReportShareBody;
 
   /// Stall camera recording of a visit.
@@ -1999,7 +1999,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourDrawerSupportBody.
   ///
   /// In en, this message translates to:
-  /// **'Chat with HCS support about anything to do with your horses, your membership or the app. The team answers right here.'**
+  /// **'Chat with the HCS team, right here.'**
   String get tourDrawerSupportBody;
 
   /// No description provided for @supportTitle.

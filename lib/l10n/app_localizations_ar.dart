@@ -896,7 +896,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tourEnd => 'إنهاء الجولة';
 
   @override
-  String get tourDoIt => 'انقر على الزر المضيء للمتابعة';
+  String get tourDoIt => 'انقر على الزر المضيء';
 
   @override
   String tourWelcomeTitle(String name) {
@@ -905,198 +905,181 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tourWelcomeBody =>
-      'لنتجوّل معاً في إسطبلك، جزءاً بعد جزء. لن تستغرق الجولة أكثر من دقيقة، ويمكنك إنهاؤها متى شئت.';
+      'جولة سريعة في إسطبلك لمدة دقيقة. أنهِها متى شئت.';
 
   @override
   String get tourStageTitle => 'ساحة إسطبلك';
 
   @override
   String get tourStageBody =>
-      'حصانك، حيّاً ثلاثي الأبعاد في مربطه. اسحب للتجوّل وباعِد إصبعيك للاقتراب. والآن حيِّ حصانك بلمسه مباشرة:';
+      'حصانك حيّاً بتقنية ثلاثية الأبعاد. اسحب للتجوّل وباعِد إصبعيك للتقريب. جرّب:';
 
   @override
-  String get tourTapOnce => 'انقر على حصانك مرة واحدة';
+  String get tourTapOnce => 'انقر مرة واحدة';
 
   @override
   String get tourTapOnceResult => 'يهزّ رأسه';
 
   @override
-  String get tourTapTwice => 'انقر على حصانك مرتين بسرعة';
+  String get tourTapTwice => 'انقر مرتين بسرعة';
 
   @override
-  String get tourTapTwiceResult => 'ينتصب على قائمتيه الخلفيتين';
+  String get tourTapTwiceResult => 'ينتصب على قائمتيه';
 
   @override
   String get tourPracticeDone => 'أحسنت! هكذا يجيبك حصانك.';
 
   @override
-  String get tourPracticeLocked => 'اجعل حصانك يقوم بالحركتين لتتابع';
+  String get tourPracticeLocked => 'جرّب الحركتين لتتابع';
 
   @override
-  String get tourCardTitle => 'بطاقة حصانك';
+  String get tourCardTitle => 'بطاقة الحصان';
 
   @override
-  String get tourCardBody =>
-      'الحصان الذي في المقدمة ورقم مربطه. إن كانت لديك عدة خيول، فاسحب البطاقة أو انقر على النقاط لتغيير الحصان.';
+  String get tourCardBody => 'الاسم والمربط. اسحب للتبديل بين الخيول.';
 
   @override
   String get tourTranslatorTitle => 'مترجم الحصان';
 
   @override
   String get tourTranslatorBody =>
-      'حين يصهل حصانك، يخمّن هذا المربع ما قد يقوله. إنه للتسلية فقط، وليس نصيحة صحية أبداً. انقر عليه لتقرأ كل ما قاله.';
+      'تخمين طريف لكل صهيل، لا نصيحة صحية. انقر لرؤيتها كلها.';
 
   @override
   String get tourSoundTitle => 'أصوات الإسطبل';
 
   @override
-  String get tourSoundBody =>
-      'شغّل صوت الساحة أو أوقفه من هنا. سيُحفظ اختيارك.';
+  String get tourSoundBody => 'شغّل الصوت أو أوقفه. يُحفظ اختيارك.';
 
   @override
-  String get tourEnterTitle => 'ادخل المربط';
+  String get tourEnterTitle => 'افتح لوحة المتابعة';
 
   @override
-  String get tourEnterBody =>
-      'انقر «فتح لوحة المتابعة» لترى كيف حال حصانك اليوم.';
+  String get tourEnterBody => 'انقر «فتح لوحة المتابعة» لترى يوم حصانك.';
 
   @override
-  String get tourCameraTitle => 'كاميرا المربط المباشرة';
+  String get tourCameraTitle => 'الكاميرا المباشرة';
 
   @override
-  String get tourCameraBody =>
-      'شاهد حصانك الآن. انقر «ملء الشاشة» لنظرة أقرب. وتخبرك الشارة إن كان البث مباشراً أو جارياً الاتصال به أو غير متصل.';
+  String get tourCameraBody => 'حصانك الآن. انقر «ملء الشاشة» لنظرة أقرب.';
 
   @override
-  String get tourWellnessTitle => 'حيوية اليوم';
+  String get tourWellnessTitle => 'درجة اليوم';
 
   @override
-  String get tourWellnessBody =>
-      'درجة واحدة لليوم كله، مبنية على الترطيب والتغذية والنشاط والرعاية. نظرة واحدة هنا كل يوم تخبرك بحال حصانك.';
+  String get tourWellnessBody => 'الماء والعلف والحركة والرعاية في رقم واحد.';
 
   @override
   String get tourVitalsTitle => 'المؤشرات الأربعة';
 
   @override
-  String get tourVitalsBody =>
-      'كل حلقة جزء من اليوم. انقر على أيٍّ منها لترى سجلّه الكامل: كل شربة، وكل وجبة، وكل زيارة، مع وقت حدوثها.';
+  String get tourVitalsBody => 'انقر على أيٍّ منها لترى كل حدث وفيديو وهدفه.';
 
   @override
   String get tourBehaviourTitle => 'السلوك خلال اليوم';
 
   @override
   String get tourBehaviourBody =>
-      'ما فعله حصانك اليوم منذ منتصف الليل: الوقوف والاستلقاء والتمرّغ والخروج من المربط والشرب والأكل. والدائرة المضيئة هي ما يفعله الآن. وإن تمرّغ أكثر من المعتاد فالأمر يستحق كلمة مع فريق HCS.';
+      'اليوم منذ منتصف الليل؛ والدائرة المضيئة هي الآن. يتمرّغ أكثر من المعتاد؟ أخبر HCS.';
 
   @override
   String get tourReportsTabTitle => 'التقارير اليومية';
 
   @override
-  String get tourReportsTabBody =>
-      'انقر على علامة التقارير لتراجع الأيام الماضية.';
+  String get tourReportsTabBody => 'انقر على أيقونة التقارير لتراجع ما مضى.';
 
   @override
-  String get tourMeanTitle => 'الأيام في لمحة';
+  String get tourMeanTitle => 'نظرة على 7 أيام';
 
   @override
-  String get tourMeanBody =>
-      'الحيوية خلال الأيام الأخيرة مع متوسطها. اليوم الذي يقلّ كثيراً عن المتوسط هو الذي يستحق القراءة كاملاً.';
+  String get tourMeanBody => 'متوسط الأسبوع. اقرأ أي يوم يقلّ عنه كثيراً.';
 
   @override
-  String get tourCalendarTitle => 'أي يوم تريده';
+  String get tourCalendarTitle => 'أي تاريخ';
 
   @override
-  String get tourCalendarBody => 'افتح تقرير أي تاريخ من التقويم.';
+  String get tourCalendarBody => 'اختر يوماً لتفتح تقريره.';
 
   @override
   String get tourFeedTitle => 'افتح تقريراً';
 
   @override
-  String get tourFeedBody =>
-      'يُكتب كل يوم في تقرير. انقر على أحدث تقرير لترى كيف يُرتَّب التقرير.';
+  String get tourFeedBody => 'انقر على أحدث تقرير.';
 
   @override
   String get tourHomeTabTitle => 'العودة إلى الإسطبل';
 
   @override
   String get tourHomeTabBody =>
-      'انقر على الرئيسية لتعود إلى ساحتك. هذا الشريط ينقلك بين التقارير والإسطبل ولوحة المتابعة من أي مكان.';
+      'انقر على أيقونة الرئيسية. هذا الشريط يوصلك إلى أي مكان.';
 
   @override
-  String get tourMenuTitle => 'افتح القائمة';
+  String get tourMenuTitle => 'القائمة';
 
   @override
-  String get tourMenuBody =>
-      'كل ما يخصّك ويخصّ التطبيق موجود في القائمة. انقر عليها لترى ما بداخلها.';
+  String get tourMenuBody => 'حسابك وإعداداتك. انقر لفتحها.';
 
   @override
   String get tourFinishTitle => 'أنت جاهز';
 
   @override
-  String get tourFinishBody =>
-      'هذا كل شيء. أغلق القائمة متى شئت، واستمتع بوقتك مع خيولك.';
+  String get tourFinishBody => 'أغلق القائمة واستمتع بخيولك.';
 
   @override
   String get tourLanguageTitle => 'اختر لغتك';
 
   @override
-  String get tourLanguageBody =>
-      'ستكون الجولة، والتطبيق بعدها، باللغة التي تختارها. ويمكنك تغييرها في أي وقت من القائمة.';
+  String get tourLanguageBody => 'للجولة وللتطبيق. غيّرها متى شئت من القائمة.';
 
   @override
-  String get tourReportDayTitle => 'تقرير لكل يوم';
+  String get tourReportDayTitle => 'تقرير كل يوم';
 
   @override
-  String get tourReportDayBody =>
-      'يغطّي كل تقرير يوماً كاملاً، مذكوراً هنا في الأعلى. يُكتب في نهاية اليوم عند الساعة 12:00 منتصف الليل، ويصلك إشعار فور جاهزيته.';
+  String get tourReportDayBody => 'جاهز عند منتصف الليل، مع إشعار.';
 
   @override
-  String get tourReportVitalityTitle => 'حيوية اليوم';
+  String get tourReportVitalityTitle => 'درجة اليوم';
 
   @override
-  String get tourReportVitalityBody =>
-      'درجة اليوم في حلقة واحدة، مع جملة عن حال حصانك.';
+  String get tourReportVitalityBody => 'حلقة واحدة وسطر عن حال حصانك.';
 
   @override
   String get tourReportPillarsTitle => 'الركائز الأربع';
 
   @override
   String get tourReportPillarsBody =>
-      'كم شرب حصانك وأكل، وكم تحرّك، وكم زيارة رعاية حظي بها، ولكلٍّ منها كيف كان اليوم مقارنةً بهدفه.';
+      'الماء والعلف والحركة والرعاية، كلٌّ مقارنةً بهدفه.';
 
   @override
   String get tourReportMomentsTitle => 'الفيديوهات';
 
   @override
   String get tourReportMomentsBody =>
-      'كل شرب ووجبة وزيارة للسائس وخروج سجّلته الكاميرا ذلك اليوم. اضغط على أيّ منها لمشاهدته؛ ولكلٍّ رابط يستطيع أي شخص فتحه لمشاهدة الفيديو وحده.';
+      'كل شربة ووجبة وزيارة وخروج. انقر للمشاهدة؛ ولكلٍّ رابط للمشاركة.';
 
   @override
   String get tourReportBackTitle => 'العودة إلى التقارير';
 
   @override
-  String get tourReportBackBody => 'انقر على الرجوع لتعود إلى قائمة التقارير.';
+  String get tourReportBackBody => 'انقر على الرجوع.';
 
   @override
-  String get tourDrawerProfileBody =>
-      'اسمك، والبريد الإلكتروني الذي تسجّل الدخول به، وعضويتك.';
+  String get tourDrawerProfileBody => 'اسمك وبريدك وعضويتك.';
 
   @override
-  String get tourDrawerAcademyBody =>
-      'هذه الجولة. افتحها مجدداً متى أردت تذكيراً.';
+  String get tourDrawerAcademyBody => 'أعد هذه الجولة متى شئت.';
 
   @override
-  String get tourDrawerLanguageBody => 'غيّر لغة التطبيق متى شئت.';
+  String get tourDrawerLanguageBody => 'غيّر لغة التطبيق.';
 
   @override
   String get tourDrawerAppearanceBody => 'داكن، أو فاتح، أو حسب هاتفك.';
 
   @override
-  String get tourDrawerPrivacyBody => 'كيف تحافظ HCS على معلوماتك.';
+  String get tourDrawerPrivacyBody => 'كيف تحمي HCS بياناتك.';
 
   @override
-  String get tourDrawerLogOutBody =>
-      'يُخرجك من حسابك على هذا الهاتف. ستحتاج إلى بريدك الإلكتروني وكلمة المرور للعودة.';
+  String get tourDrawerLogOutBody => 'تسجيل الخروج من هذا الهاتف.';
 
   @override
   String get reportShare => 'مشاركة أو تنزيل';
@@ -1130,7 +1113,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tourReportShareBody =>
-      'أرسل هذا التقرير كملف PDF إلى طبيبك البيطري أو مدرّبك، أو احفظه على هاتفك، أو اطبعه.';
+      'أرسله ملف PDF إلى طبيبك البيطري أو مدرّبك، أو اطبعه.';
 
   @override
   String get watchRecording => 'مشاهدة التسجيل';
@@ -1145,8 +1128,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get drawerSupport => 'الدعم';
 
   @override
-  String get tourDrawerSupportBody =>
-      'تحدّث مع دعم HCS في أي أمر يخص خيولك أو عضويتك أو التطبيق. يرد عليك الفريق هنا مباشرة.';
+  String get tourDrawerSupportBody => 'تحدّث مع فريق HCS هنا مباشرة.';
 
   @override
   String get supportTitle => 'دعم HCS';

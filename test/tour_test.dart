@@ -175,8 +175,8 @@ void main() {
     await _nextUntil(tester, tour, TourStop.feed);
     await _tapLit(tester, TourStop.feed);
 
-    expect(find.text('A report for every day'), findsOneWidget);
-    expect(find.textContaining('12:00 midnight'), findsOneWidget);
+    expect(find.text('A report a day'), findsOneWidget);
+    expect(find.textContaining('Ready at midnight'), findsOneWidget);
     expect(find.textContaining('notification'), findsOneWidget);
     for (final stop in [
       TourStop.reportVitality,
@@ -271,7 +271,7 @@ void main() {
         findsNothing,
       );
       expect(
-        find.text("Well done! That's how your horse answers you."),
+        find.text("Well done! That's how it answers you."),
         findsNothing,
       );
 
@@ -280,7 +280,7 @@ void main() {
       expect(find.byIcon(Icons.check_circle), findsNWidgets(2));
       expect(find.byKey(const ValueKey('tour-hint-twice')), findsNothing);
       expect(
-        find.text("Well done! That's how your horse answers you."),
+        find.text("Well done! That's how it answers you."),
         findsOneWidget,
       );
       // Long enough for the rear-up to play before moving on.
@@ -297,7 +297,7 @@ void main() {
       await _nextUntil(tester, tour, TourStop.stage);
       expect(_next, findsNothing);
       expect(_locked, findsOneWidget);
-      expect(find.text('Make your horse do both to carry on'), findsOneWidget);
+      expect(find.text('Try both to carry on'), findsOneWidget);
       await tester.tap(_locked);
       await _wait(tester);
       expect(tour.stop, TourStop.stage);
@@ -413,7 +413,7 @@ void main() {
       expect(find.text('العربية'), findsOneWidget);
       expect(find.text('עברית'), findsOneWidget);
       expect(find.text('اختر لغتك'), findsOneWidget);
-      expect(find.text('בחר את השפה שלך'), findsOneWidget);
+      expect(find.text('בחר שפה'), findsOneWidget);
     });
 
     testWidgets('switches the tour and the whole app to the one picked', (

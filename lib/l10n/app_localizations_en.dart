@@ -876,7 +876,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tourEnd => 'End the tour';
 
   @override
-  String get tourDoIt => 'Tap the highlighted button to carry on';
+  String get tourDoIt => 'Tap the highlighted button';
 
   @override
   String tourWelcomeTitle(String name) {
@@ -885,201 +885,187 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourWelcomeBody =>
-      'Let\'s walk through your stable together, one part at a time. It takes about a minute, and you can end the tour whenever you like.';
+      'A one-minute walk through your stable. End it any time.';
 
   @override
   String get tourStageTitle => 'Your stable yard';
 
   @override
   String get tourStageBody =>
-      'Your horse, live in 3D in its own bay. Drag to look around and pinch to move closer. Now say hello to your horse, right on it:';
+      'Your horse, live in 3D. Drag to look around, pinch to zoom. Try it:';
 
   @override
-  String get tourTapOnce => 'Tap your horse once';
+  String get tourTapOnce => 'Tap once';
 
   @override
   String get tourTapOnceResult => 'It tosses its head';
 
   @override
-  String get tourTapTwice => 'Tap your horse twice, quickly';
+  String get tourTapTwice => 'Tap twice, quickly';
 
   @override
-  String get tourTapTwiceResult => 'It rears up on its hind legs';
+  String get tourTapTwiceResult => 'It rears up';
 
   @override
-  String get tourPracticeDone =>
-      'Well done! That\'s how your horse answers you.';
+  String get tourPracticeDone => 'Well done! That\'s how it answers you.';
 
   @override
-  String get tourPracticeLocked => 'Make your horse do both to carry on';
+  String get tourPracticeLocked => 'Try both to carry on';
 
   @override
-  String get tourCardTitle => 'Your horse\'s card';
+  String get tourCardTitle => 'Horse card';
 
   @override
-  String get tourCardBody =>
-      'Who is in front, and which bay they are in. With more than one horse, swipe the card or tap the dots to change horse.';
+  String get tourCardBody => 'Name and bay. Swipe to switch horses.';
 
   @override
-  String get tourTranslatorTitle => 'The horse translator';
+  String get tourTranslatorTitle => 'Horse translator';
 
   @override
   String get tourTranslatorBody =>
-      'When your horse neighs, this box guesses what it might be saying. It is just for fun, never health advice. Tap it to read everything it has said.';
+      'A playful guess at each neigh, not health advice. Tap to see them all.';
 
   @override
   String get tourSoundTitle => 'Stable sounds';
 
   @override
-  String get tourSoundBody =>
-      'Turn the yard\'s sound on or off here. Your choice is remembered.';
+  String get tourSoundBody => 'Sound on or off. Your choice is saved.';
 
   @override
-  String get tourEnterTitle => 'Step into the stall';
+  String get tourEnterTitle => 'Open the dashboard';
 
   @override
-  String get tourEnterBody =>
-      'Tap OPEN DASHBOARD to see how your horse is doing today.';
+  String get tourEnterBody => 'Tap OPEN DASHBOARD to see your horse\'s day.';
 
   @override
-  String get tourCameraTitle => 'Live stall camera';
+  String get tourCameraTitle => 'Live camera';
 
   @override
   String get tourCameraBody =>
-      'Watch your horse right now. Tap full screen for a closer look. The badge tells you whether the feed is live, connecting or offline.';
+      'Your horse, right now. Tap full screen to look closer.';
 
   @override
-  String get tourWellnessTitle => 'Today\'s vitality';
+  String get tourWellnessTitle => 'Today\'s score';
 
   @override
   String get tourWellnessBody =>
-      'One score for the whole day, built from hydration, nutrition, activity and care. A glance here each day tells you how your horse is.';
+      'Water, feed, movement and care in one number.';
 
   @override
   String get tourVitalsTitle => 'The four vitals';
 
   @override
   String get tourVitalsBody =>
-      'Each ring is one part of the day. Tap any of them for its full log: every drink, every feed and every visit, with the time it happened.';
+      'Tap one to see every event, its video and its goal.';
 
   @override
   String get tourBehaviourTitle => 'Behaviour timeline';
 
   @override
   String get tourBehaviourBody =>
-      'What your horse has done today, from midnight: standing, lying down, rolling, out of the stall, drinking and eating. The lit circle is what it is doing now. More rolling than usual is worth a word with the HCS team.';
+      'The day since midnight; the lit circle is now. Rolling more than usual? Tell HCS.';
 
   @override
   String get tourReportsTabTitle => 'Daily reports';
 
   @override
-  String get tourReportsTabBody =>
-      'Tap the reports tab to look back over the past days.';
+  String get tourReportsTabBody => 'Tap the reports icon to look back.';
 
   @override
-  String get tourMeanTitle => 'The days at a glance';
+  String get tourMeanTitle => '7-day view';
 
   @override
-  String get tourMeanBody =>
-      'Vitality over the last few days, with their mean. A day well below the mean is the one to read in full.';
+  String get tourMeanBody => 'The week\'s average. Read any day well below it.';
 
   @override
-  String get tourCalendarTitle => 'Any day you want';
+  String get tourCalendarTitle => 'Any date';
 
   @override
-  String get tourCalendarBody =>
-      'Open the report for any date from the calendar.';
+  String get tourCalendarBody => 'Pick a day to open its report.';
 
   @override
   String get tourFeedTitle => 'Open a report';
 
   @override
-  String get tourFeedBody =>
-      'Every day is written up as a report. Tap the newest one to see how a report is laid out.';
+  String get tourFeedBody => 'Tap the newest one.';
 
   @override
   String get tourHomeTabTitle => 'Back to the stable';
 
   @override
   String get tourHomeTabBody =>
-      'Tap home to return to your yard. This bar takes you between the reports, the stable and the dashboard from anywhere.';
+      'Tap the home icon. This bar gets you anywhere.';
 
   @override
-  String get tourMenuTitle => 'Open the menu';
+  String get tourMenuTitle => 'The menu';
 
   @override
-  String get tourMenuBody =>
-      'Everything about you and the app lives in the menu. Tap it to look inside.';
+  String get tourMenuBody => 'Your account and settings. Tap to open.';
 
   @override
   String get tourFinishTitle => 'You\'re all set';
 
   @override
-  String get tourFinishBody =>
-      'That\'s everything. Close the menu whenever you\'re ready, and enjoy your time with your horses.';
+  String get tourFinishBody => 'Close the menu and enjoy your horses.';
 
   @override
   String get tourLanguageTitle => 'Choose your language';
 
   @override
   String get tourLanguageBody =>
-      'The tour, and the app after it, will be in the language you pick. You can change it at any time from the menu.';
+      'For the tour and the app. Change it any time in the menu.';
 
   @override
-  String get tourReportDayTitle => 'A report for every day';
+  String get tourReportDayTitle => 'A report a day';
 
   @override
   String get tourReportDayBody =>
-      'Each report covers one whole day, named here at the top. It is written up at the end of the day, at 12:00 midnight, and you get a notification as soon as it is ready.';
+      'Ready at midnight. You\'ll get a notification.';
 
   @override
-  String get tourReportVitalityTitle => 'The day\'s vitality';
+  String get tourReportVitalityTitle => 'The day\'s score';
 
   @override
   String get tourReportVitalityBody =>
-      'The day\'s score in one ring, with a sentence on how your horse was.';
+      'One ring and a line on how your horse was.';
 
   @override
   String get tourReportPillarsTitle => 'The four pillars';
 
   @override
   String get tourReportPillarsBody =>
-      'How much your horse drank and ate, how long it moved and how many care visits it had, each with how the day went against its goal.';
+      'Water, feed, movement and care, each against its goal.';
 
   @override
   String get tourReportMomentsTitle => 'Videos';
 
   @override
   String get tourReportMomentsBody =>
-      'Every drink, meal, groom visit and outing the camera recorded that day. Tap one to watch it; each has a link anyone can open to see just that video.';
+      'Every drink, meal, visit and outing. Tap to watch; each has a link to share.';
 
   @override
-  String get tourReportBackTitle => 'Back to the reports';
+  String get tourReportBackTitle => 'Back to reports';
 
   @override
-  String get tourReportBackBody => 'Tap back to return to the list of reports.';
+  String get tourReportBackBody => 'Tap back.';
 
   @override
-  String get tourDrawerProfileBody =>
-      'Your name, the email you sign in with, and your membership.';
+  String get tourDrawerProfileBody => 'Your name, email and membership.';
 
   @override
-  String get tourDrawerAcademyBody =>
-      'This tour. Open it again whenever you want a refresher.';
+  String get tourDrawerAcademyBody => 'Replay this tour any time.';
 
   @override
-  String get tourDrawerLanguageBody =>
-      'Switch the app\'s language whenever you like.';
+  String get tourDrawerLanguageBody => 'Change the app\'s language.';
 
   @override
   String get tourDrawerAppearanceBody => 'Dark, light, or match your phone.';
 
   @override
-  String get tourDrawerPrivacyBody => 'How HCS looks after your information.';
+  String get tourDrawerPrivacyBody => 'How HCS protects your data.';
 
   @override
-  String get tourDrawerLogOutBody =>
-      'Signs you out on this phone. You will need your email and password to come back in.';
+  String get tourDrawerLogOutBody => 'Sign out on this phone.';
 
   @override
   String get reportShare => 'Share or download';
@@ -1114,7 +1100,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tourReportShareBody =>
-      'Send this report as a PDF to your vet or trainer, save it to your phone, or print it.';
+      'Send it as a PDF to your vet or trainer, or print it.';
 
   @override
   String get watchRecording => 'Watch recording';
@@ -1129,8 +1115,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get drawerSupport => 'Support';
 
   @override
-  String get tourDrawerSupportBody =>
-      'Chat with HCS support about anything to do with your horses, your membership or the app. The team answers right here.';
+  String get tourDrawerSupportBody => 'Chat with the HCS team, right here.';
 
   @override
   String get supportTitle => 'HCS Support';
