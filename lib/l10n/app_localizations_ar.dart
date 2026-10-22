@@ -896,6 +896,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tourEnd => 'إنهاء الجولة';
 
   @override
+  String get tourSkip => 'تخطي';
+
+  @override
   String get tourDoIt => 'انقر على الزر المضيء';
 
   @override

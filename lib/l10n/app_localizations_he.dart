@@ -870,6 +870,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get tourEnd => 'סיום הסיור';
 
   @override
+  String get tourSkip => 'דלג';
+
+  @override
   String get tourDoIt => 'הקש על הכפתור המודגש';
 
   @override

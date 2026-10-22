@@ -1558,6 +1558,12 @@ abstract class AppLocalizations {
   /// **'End the tour'**
   String get tourEnd;
 
+  /// No description provided for @tourSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get tourSkip;
+
   /// No description provided for @tourDoIt.
   ///
   /// In en, this message translates to:

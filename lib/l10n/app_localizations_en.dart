@@ -876,6 +876,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tourEnd => 'End the tour';
 
   @override
+  String get tourSkip => 'Skip';
+
+  @override
   String get tourDoIt => 'Tap the highlighted button';
 
   @override

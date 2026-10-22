@@ -345,8 +345,15 @@ void main() {
     });
   });
 
-  testWidgets('ends at the cross, and does not come back', (tester) async {
+  testWidgets('ends at SKIP, and does not come back', (tester) async {
     final tour = await _pumpApp(tester, seen: false);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('tour-end')),
+        matching: find.text('SKIP'),
+      ),
+      findsOneWidget,
+    );
     await tester.tap(find.byKey(const ValueKey('tour-end')));
     await _wait(tester);
 
