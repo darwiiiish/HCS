@@ -20,8 +20,10 @@ void main() {
   });
 
   test('the faces are the ones the API serves', () {
-    final server = Directory('../backend/assets/faces');
-    if (!server.existsSync()) return; // the app's own branch has no server
+    // In the whole project the server sits beside the app; the app's own
+    // branch has none, and nothing to compare.
+    final server = Directory('backend/assets/faces');
+    if (!server.existsSync()) return;
     for (final coat in HorseCoat.values) {
       final ours = File('assets/images/faces/${coat.apiName}.jpg');
       final theirs = File('${server.path}/${coat.apiName}.jpg');
