@@ -69,6 +69,12 @@ dependencies:
   printing: ^5.15.1
   # The phone's notification when HCS support answers in the chat.
   flutter_local_notifications: ^22.3.2
+  # HCS's notifications about the member's horse (a vital at 100%, the
+  # daily report ready), which reach the phone even while the app is
+  # closed: Firebase Cloud Messaging, through Apple's push service on iPhones.
+  # See lib/firebase_options.dart for setting up the Firebase project.
+  firebase_core: ^5.0.0
+  firebase_messaging: ^17.0.0
 
 # flutter_3d_controller renders the stable model through flutter_inappwebview,
 # and the current stable of that plugin (6.1.5) fails to build here: its

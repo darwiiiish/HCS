@@ -2146,6 +2146,12 @@ abstract class AppLocalizations {
   /// **'Messages from HCS Support'**
   String get supportChannel;
 
+  /// The name the phone's settings give HCS's notifications about the member's horse: a vital at 100%, the daily report ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Your horse\'s day'**
+  String get horseAlertsChannel;
+
   /// No description provided for @supportUnread.
   ///
   /// In en, this message translates to:

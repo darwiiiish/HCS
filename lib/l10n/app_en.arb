@@ -402,6 +402,8 @@
   "supportReactWith": "React with {emoji}",
   "@supportReactWith": {"placeholders": {"emoji": {"type": "String"}}},
   "supportChannel": "Messages from HCS Support",
+  "horseAlertsChannel": "Your horse's day",
+  "@horseAlertsChannel": {"description": "The name the phone's settings give HCS's notifications about the member's horse: a vital at 100%, the daily report ready."},
   "supportUnread": "{count, plural, =1{1 unread message from HCS Support} other{{count} unread messages from HCS Support}}",
   "@supportUnread": {"placeholders": {"count": {"type": "int"}}}
 }

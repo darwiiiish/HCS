@@ -358,5 +358,6 @@
   "supportStatusFailed": "لم تُرسل. انقر للمحاولة مرة أخرى.",
   "supportReactWith": "تفاعل بـ {emoji}",
   "supportChannel": "رسائل دعم HCS",
+  "horseAlertsChannel": "يوم حصانك",
   "supportUnread": "{count, plural, =1{رسالة واحدة غير مقروءة من دعم HCS} =2{رسالتان غير مقروءتين من دعم HCS} few{{count} رسائل غير مقروءة من دعم HCS} other{{count} رسالة غير مقروءة من دعم HCS}}"
 }

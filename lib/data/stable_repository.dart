@@ -51,6 +51,11 @@ abstract interface class StableRepository {
   /// they type. Best effort: a failure is not worth telling them about.
   Future<void> typingToSupport();
 
+  /// Tells HCS to send its notifications about the member's horses to the
+  /// phone with Firebase [token], on [platform] (`android` or `ios`), until
+  /// they sign out of it. Registering it again changes nothing.
+  Future<void> registerPhone(String token, String platform);
+
   /// Tells the screens what changed at HCS since they last read it, so
   /// they can read it again. Broadcast; never errors.
   Stream<StableUpdate> get updates;
