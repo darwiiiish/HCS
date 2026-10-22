@@ -51,6 +51,31 @@ const Duration _kAmbienceDuck = Duration(milliseconds: 400);
 /// One of the things the horse says out loud, each tied to a clip.
 enum HorseSound { greeting, nudge, rearUp }
 
+/// Where to pick the horse up when the sound comes back on at [now], so it
+/// is heard at once, in step with what it is doing: what it started last,
+/// [saying] or the idle's steps (from [idleSince]), as `(sound, how far in)`,
+/// with a null sound for the idle. Null when that has already run its
+/// length ([lengthOf]; unknown counts as still going).
+(HorseSound?, Duration)? resumePoint({
+  required (HorseSound, DateTime)? saying,
+  required DateTime? idleSince,
+  required DateTime now,
+  required Duration? Function(HorseSound? sound) lengthOf,
+}) {
+  final (HorseSound?, DateTime)? latest = switch ((saying, idleSince)) {
+    (null, null) => null,
+    (final s?, null) => s,
+    (null, final idle?) => (null, idle),
+    (final s?, final idle?) => s.$2.isAfter(idle) ? s : (null, idle),
+  };
+  if (latest == null) return null;
+  final (sound, since) = latest;
+  final at = now.difference(since);
+  final length = lengthOf(sound);
+  if (at.isNegative || (length != null && at >= length)) return null;
+  return (sound, at);
+}
+
 /// Everything the stable yard sounds like: the ambience looping under it, and
 /// the horse's own sounds over it.
 ///
@@ -69,6 +94,19 @@ class StableSoundscape {
     for (final sound in HorseSound.values) sound: AudioPlayer(),
   };
   final List<StreamSubscription<void>> _horseSoundsDone = [];
+
+  StableSoundscape({DateTime Function()? now}) : _now = now ?? DateTime.now;
+
+  final DateTime Function() _now;
+
+  /// What the horse said last and when it started, and when the idle's
+  /// steps last started over: kept while the sound is off as well, so that
+  /// turning it back on picks the horse up where it has got to.
+  (HorseSound, DateTime)? _saying;
+  DateTime? _idleSince;
+
+  /// How long each of the horse's sounds runs, once loaded.
+  final Map<AudioPlayer, Duration> _lengths = {};
 
   /// The ambience's current volume, and the ramp moving it; see [_duck].
   double _ambienceLevel = _kAmbienceVolume;
@@ -103,16 +141,40 @@ class StableSoundscape {
     _loadHorseSound(_idle, _kIdleAsset, volume: _kIdleVolume);
   }
 
-  /// Turns all sound off or back on: the ambience resumes, or it and the
+  /// Turns all sound off or back on: the ambience resumes, and the horse is
+  /// heard at once wherever it has got to in what it is doing; or it and the
   /// horse fall silent.
   void toggle() {
     _enabled = !_enabled;
     AppPreferences.setSoundEnabled(_enabled);
     if (_enabled) {
       playAmbience();
+      _catchUp();
     } else {
       pauseAmbience();
-      stopHorseSounds();
+      _silenceHorse();
+    }
+  }
+
+  /// Plays the horse's sound from where its clip has got to.
+  Future<void> _catchUp() async {
+    final point = resumePoint(
+      saying: _saying,
+      idleSince: _idleSince,
+      now: _now(),
+      lengthOf: (sound) => _lengths[sound == null ? _idle : _horse[sound]!],
+    );
+    if (point == null) return;
+    final (sound, at) = point;
+    final player = sound == null ? _idle : _horse[sound]!;
+    // The idle's steps never duck the yard; what the horse says does.
+    if (sound != null) _duck(true);
+    try {
+      await player.seek(at);
+      if (_enabled && !_disposed) await player.resume();
+    } catch (e) {
+      debugPrint('Horse sound could not pick up: $e');
+      if (sound != null) _duck(false);
     }
   }
 
@@ -156,6 +218,8 @@ class StableSoundscape {
       await sound.setReleaseMode(ReleaseMode.stop);
       await sound.setVolume(volume);
       await sound.setSource(AssetSource(asset));
+      final length = await sound.getDuration();
+      if (length != null) _lengths[sound] = length;
     } catch (e) {
       debugPrint('Horse sound $asset could not be loaded: $e');
       return;
@@ -163,7 +227,11 @@ class StableSoundscape {
     if (_disposed || sound == _idle) return;
     _horseSoundsDone.add(
       sound.onPlayerComplete.listen((_) {
-        if (!_disposed) _duck(false);
+        if (_disposed) return;
+        if (_saying case (final said, _) when _horse[said] == sound) {
+          _saying = null;
+        }
+        _duck(false);
       }),
     );
   }
@@ -172,6 +240,7 @@ class StableSoundscape {
   /// other sound if it is still going. Called on the same beat as the clip it
   /// belongs to starts, so the calls land on the clip's.
   Future<void> play(HorseSound sound) async {
+    _saying = (sound, _now());
     if (!_enabled) return;
     final player = _horse[sound]!;
     for (final other in _horsePlayers) {
@@ -194,6 +263,7 @@ class StableSoundscape {
   /// for it — the greeting or nudge before it has already finished by the
   /// time the idle takes over.
   Future<void> restartIdle() async {
+    _idleSince = _now();
     if (!_enabled) return;
     try {
       await _idle.seek(Duration.zero);
@@ -203,7 +273,16 @@ class StableSoundscape {
     }
   }
 
+  /// Silences the horse and forgets what it was doing: the yard is being
+  /// left, or the horse has gone, so there is nothing to pick up again.
   void stopHorseSounds() {
+    _saying = null;
+    _idleSince = null;
+    _silenceHorse();
+  }
+
+  /// Silences the horse, remembering what it was doing for [_catchUp].
+  void _silenceHorse() {
     for (final player in _horsePlayers) {
       _stop(player);
     }
