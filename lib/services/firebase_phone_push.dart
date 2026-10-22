@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import '../firebase_options.dart';
@@ -127,12 +128,27 @@ class FirebasePhonePush implements PhonePush {
     return false;
   }
 
+  /// The face of the horse in [coat] (the API's coatPreset name), as the
+  /// phone shows it beside the notification when the app is closed; null
+  /// for a coat the app has no face for.
+  static Future<Uint8List?> _faceOf(Object? coat) async {
+    if (coat is! String || !RegExp(r'^[a-z_]+$').hasMatch(coat)) return null;
+    try {
+      final face = await rootBundle.load('assets/images/faces/$coat.jpg');
+      return face.buffer.asUint8List();
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// A notification that arrived with the app in front. Android leaves
-  /// showing it to the app.
+  /// showing it to the app, with the horse's face beside it as the phone
+  /// shows it while the app is closed.
   Future<void> _inFront(RemoteMessage message) async {
     final notification = message.notification;
     if (!_android || notification == null || !await _phone.ready()) return;
     final alert = HorseAlert.fromData(message.data);
+    final face = await _faceOf(message.data['coat']);
     try {
       await _phone.plugin.show(
         // Past support's one notification, and one each.
@@ -146,6 +162,14 @@ class FirebasePhonePush implements PhonePush {
             channelName(),
             importance: Importance.high,
             priority: Priority.high,
+            largeIcon: face == null ? null : ByteArrayAndroidBitmap(face),
+            // Opened, the face grows to fill the notification.
+            styleInformation: face == null
+                ? null
+                : BigPictureStyleInformation(
+                    ByteArrayAndroidBitmap(face),
+                    hideExpandedLargeIcon: true,
+                  ),
           ),
         ),
       );

@@ -148,6 +148,10 @@ flutter:
     # Stall-camera stills for the horse dashboard, rendered out of the .blend
     # by tool/render_stall_cameras.py until the real stall cameras are wired in.
     - assets/images/stalls/
+    # Each coat's horse face, beside its notifications while the app is open
+    # (the API serves the same ones for the phone, while it is closed). Rendered
+    # by tool/render_horse_faces.py.
+    - assets/images/faces/
     - assets/models/horse_stable_ring.glb
     - assets/audio/stable_ambience.m4a
     - assets/audio/horse_greeting.mp3
