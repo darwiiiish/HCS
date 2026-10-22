@@ -12,6 +12,8 @@ export interface OutgoingPush extends PushText {
    * (`type`), and which horse and day.
    */
   data: Record<string, string>;
+  /** A picture beside it (the horse's face), at an address anyone can open. */
+  image?: string;
 }
 
 export interface PushResult {
@@ -53,7 +55,7 @@ export class FcmPushTransport extends PushTransport {
     this.messaging = getMessaging(this.app);
   }
 
-  async send({ tokens, title, body, data }: OutgoingPush): Promise<PushResult> {
+  async send({ tokens, title, body, data, image }: OutgoingPush): Promise<PushResult> {
     if (!tokens.length) return { sent: 0, gone: [] };
     // By registration token: firebase-admin 14 marks them deprecated in
     // favour of installation IDs, but the app's side of those
@@ -61,7 +63,9 @@ export class FcmPushTransport extends PushTransport {
     // a phone that never registers is never told anything.
     const response = await this.messaging.sendEachForMulticast({
       tokens,
-      notification: { title, body },
+      // On an iPhone, the app's notification service extension fetches the
+      // image (ios/NotificationService); on Android, the phone does.
+      notification: { title, body, imageUrl: image },
       data,
       android: {
         priority: 'high',
@@ -72,7 +76,11 @@ export class FcmPushTransport extends PushTransport {
           sound: 'default',
         },
       },
-      apns: { payload: { aps: { sound: 'default' } } },
+      apns: {
+        // mutable-content hands it to the app's extension, which fetches the face.
+        payload: { aps: { sound: 'default', mutableContent: !!image } },
+        fcmOptions: image ? { imageUrl: image } : undefined,
+      },
     });
     const gone: string[] = [];
     response.responses.forEach((r, i) => {

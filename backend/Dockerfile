@@ -15,6 +15,8 @@ ENV NODE_ENV=production
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/prisma ./prisma
+# The horses' faces beside their notifications (src/push/horse-faces.controller.ts).
+COPY --from=build /app/assets ./assets
 COPY package.json ./
 # Not root: the image only reads its files.
 USER node

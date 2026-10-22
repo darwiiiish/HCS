@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AppConfig } from '../core/app-config';
 import { DaysModule } from '../days/days.module';
+import { HorseFacesController } from './horse-faces.controller';
 import { MeDevicesController } from './me-devices.controller';
 import { PushService } from './push.service';
 import { FcmPushTransport, LogPushTransport, PushTransport } from './push-transport';
@@ -14,7 +15,7 @@ import { VitalAlerts } from './vital-alerts';
  */
 @Module({
   imports: [DaysModule],
-  controllers: [MeDevicesController],
+  controllers: [MeDevicesController, HorseFacesController],
   providers: [
     PushService,
     VitalAlerts,

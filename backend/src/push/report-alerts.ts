@@ -25,7 +25,7 @@ export class ReportAlerts {
         notifiedAt: null,
         horse: { owner: { isActive: true, pushDevices: { some: {} } } },
       },
-      include: { horse: { select: { id: true, name: true, ownerId: true } } },
+      include: { horse: { select: { id: true, name: true, ownerId: true, coatPreset: true } } },
     });
     let told = 0;
     for (const report of reports) {
@@ -42,6 +42,7 @@ export class ReportAlerts {
         (language) =>
           reportReadyText(horse.name, date, language, variantOf(horse.id, date, 'report')),
         { type: 'report', horseId: horse.id, date },
+        horse.coatPreset,
       );
       if (sent) told++;
     }

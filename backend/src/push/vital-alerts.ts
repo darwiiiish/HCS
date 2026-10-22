@@ -83,6 +83,7 @@ export class VitalAlerts implements OnApplicationBootstrap {
           (language) =>
             vitalFullText(vital, horse.name, language, variantOf(horse.id, day.date, vital)),
           { type: 'vital', vital, horseId: horse.id, date: day.date },
+          horse.coatPreset,
         );
       }
     } catch (error) {

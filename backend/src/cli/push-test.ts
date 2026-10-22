@@ -83,8 +83,16 @@ async function main(): Promise<void> {
     }
 
     const tokens = user.pushDevices.map((d) => d.token);
+    // The horse's face beside each, as the real ones have it.
+    const api = config.publicApiUrl;
+    const image = api ? `${api}/faces/${horse.coatPreset}.jpg` : undefined;
     for (const { text, data } of pushes) {
-      const { sent, gone } = await transport.send({ ...text, tokens, data });
+      const { sent, gone } = await transport.send({
+        ...text,
+        tokens,
+        data: { ...data, coat: horse.coatPreset },
+        image,
+      });
       console.log(`${data.vital ?? data.type}: "${text.title}" sent to ${sent} of ${tokens.length} phone(s)`);
       if (gone.length) {
         await prisma.pushDevice.deleteMany({ where: { token: { in: gone } } });
