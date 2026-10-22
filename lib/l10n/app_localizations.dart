@@ -1021,7 +1021,7 @@ abstract class AppLocalizations {
   /// No description provided for @drinkingGoalBody.
   ///
   /// In en, this message translates to:
-  /// **'Horses drink in short bouts: studies of stabled horses measured 2 to 21 drinks a day, of 10 to 60 seconds each, which comes to anywhere from under a minute to about 18 minutes a day. {minutes} minutes sits within that range. How long a horse drinks also depends on its waterer, so {minutes} minutes is a proposed stable-management target, not a scientifically established minimum. What a horse needs is about 5 litres of water per 100 kg of body weight a day at rest, and more in heat, at work or when nursing.'**
+  /// **'Horses drink in short bouts of under a minute, several times a day: about {minutes} minutes in all. It is a stable-management target, not a scientifically established minimum, as the waterer also affects how long a horse drinks.'**
   String drinkingGoalBody(String minutes);
 
   /// No description provided for @eatingGoalBody.
@@ -1030,23 +1030,23 @@ abstract class AppLocalizations {
   /// **'{hours} hours is the minimum daily eating time for a stabled horse: in a 2024 study, stabled horses took 5.1 to 6.1 hours a day to eat their daily forage ration, depending on how it was fed. Horses on tightly rationed hay often eat for less, about 2.5 to 4 hours a day, while horses with free access to hay eat for about 12 hours, so more than {hours} hours is better. The time counts while the horse\'s head is at the feeder area drawn on the camera.'**
   String eatingGoalBody(String hours);
 
+  /// No description provided for @sourceGiannone.
+  ///
+  /// In en, this message translates to:
+  /// **'The latest study: an AI camera watched a stabled horse for 24 days. It drank in short bouts, mostly between 4 and 10 pm, and its drinking varied from day to day.'**
+  String get sourceGiannone;
+
   /// No description provided for @sourceNymanDahlborn.
   ///
   /// In en, this message translates to:
-  /// **'Stabled horses drank 16 to 21 times a day, 10 to 52 seconds each; the waterer changed how long and how much they drank.'**
+  /// **'Stabled horses drank 16 to 21 times a day, 10 to 52 seconds each.'**
   String get sourceNymanDahlborn;
 
-  /// No description provided for @sourceMcDonnell.
+  /// No description provided for @sourceIowaState.
   ///
   /// In en, this message translates to:
-  /// **'Stabled horses drank 2 to 8 times a day, 10 to 60 seconds each.'**
-  String get sourceMcDonnell;
-
-  /// No description provided for @sourceWaterNeed.
-  ///
-  /// In en, this message translates to:
-  /// **'Review of the research: about 5 litres per 100 kg of body weight a day at rest (NRC 2007).'**
-  String get sourceWaterNeed;
+  /// **'A horse spends 5 to 6 minutes a day drinking, over several visits to the water.'**
+  String get sourceIowaState;
 
   /// No description provided for @sourceRagnarsson.
   ///

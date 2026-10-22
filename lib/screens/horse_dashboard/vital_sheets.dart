@@ -611,21 +611,22 @@ class _DrinkingGoalSheet extends StatelessWidget {
       vital: Vital.hydration,
       title: l.goalWhyMinutesTitle(minutes),
       body: l.drinkingGoalBody(minutes),
+      // Newest first.
       sources: [
+        (
+          'Giannone et al., 2026 · Veterinary Quarterly',
+          l.sourceGiannone,
+          'https://doi.org/10.1080/01652176.2026.2665442',
+        ),
         (
           'Nyman & Dahlborn, 2001 · Physiology & Behavior',
           l.sourceNymanDahlborn,
           'https://pubmed.ncbi.nlm.nih.gov/11399288/',
         ),
         (
-          'McDonnell et al., 1999 · American Journal of Veterinary Research',
-          l.sourceMcDonnell,
-          'https://pubmed.ncbi.nlm.nih.gov/?term=Behavior+of+stabled+horses+provided+continuous+or+intermittent+access+to+drinking+water',
-        ),
-        (
-          'NFACC Equine Code Scientists’ Committee, 2012',
-          l.sourceWaterNeed,
-          'https://www.nfacc.ca/resources/codes-of-practice/equine/Equine_SCReport_Aug23.pdf',
+          'Iowa State University Extension',
+          l.sourceIowaState,
+          'https://www.extension.iastate.edu/equine/water-quality-horses',
         ),
       ],
     );
