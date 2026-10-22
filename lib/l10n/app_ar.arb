@@ -46,7 +46,7 @@
   "logOutTitle": "مغادرة الإسطبل؟",
   "logOutMessage": "ستحتاج إلى تسجيل الدخول مرة أخرى لرؤية خيولك.",
   "stay": "البقاء",
-  "appVersion": "الإصدار {version} ({build})",
+  "appVersion": "الإصدار {version}",
   "profileName": "الاسم",
   "profileSignedInAs": "مسجّل الدخول باسم",
   "profileMembership": "العضوية",

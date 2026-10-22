@@ -13,21 +13,20 @@ import 'token_store.dart';
 
 /// Everything the app needs from HCS's API, wired together once.
 class ApiServices {
-  factory ApiServices({String? baseUrl, TokenStore? tokenStore}) {
-    final url = baseUrl ?? apiBaseUrl();
+  factory ApiServices({TokenStore? tokenStore}) {
     final session = ApiSession(
-      dio: Dio(ApiClient.baseOptionsFor(url)),
+      dio: Dio(ApiClient.baseOptionsFor(apiBaseUrl)),
       store: tokenStore ?? const SecureTokenStore(),
     );
-    final api = ApiClient(baseUrl: url, session: session);
-    final realtime = RealtimeClient(baseUrl: url, session: session);
+    final api = ApiClient(baseUrl: apiBaseUrl, session: session);
+    final realtime = RealtimeClient(baseUrl: apiBaseUrl, session: session);
     final phone = ApiPhone(api);
     return ApiServices._(
       ApiAuthService(api, updates: realtime.updates, phone: phone),
       ApiStableRepository(
         api,
         realtime,
-        mediaBaseUrl: mediaBaseUrl(),
+        mediaBaseUrl: mediaBaseUrl,
         phone: phone,
       ),
     );

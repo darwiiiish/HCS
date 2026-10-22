@@ -46,7 +46,7 @@ class ApiStableRepository implements StableRepository {
     final body = await _api.get<Map<String, dynamic>>(
       '/me/horses/${horse.id}/recordings/${Uri.encodeComponent(clip)}',
     );
-    return Uri.parse(apiBaseUrl()).resolve(body['url'] as String);
+    return Uri.parse(apiBaseUrl).resolve(body['url'] as String);
   }
 
   @override
