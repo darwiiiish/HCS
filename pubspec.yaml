@@ -72,7 +72,9 @@ dependencies:
   # HCS's notifications about the member's horse (a vital at 100%, the
   # daily report ready), which reach the phone even while the app is
   # closed: Firebase Cloud Messaging, through Apple's push service on iPhones.
-  # See lib/firebase_options.dart for setting up the Firebase project.
+  # The Firebase project (hcs-horsecaresolutions) is in lib/firebase_options.dart
+  # and android/app/google-services.json, written by `flutterfire configure`
+  # (firebase.json keeps its choices for running it again).
   firebase_core: ^5.0.0
   firebase_messaging: ^17.0.0
 
