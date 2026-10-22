@@ -331,6 +331,7 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
     );
     _clockTimer = Timer.periodic(_kClockCheckEvery, (_) => _syncTime());
     WidgetsBinding.instance.addObserver(this);
+    HardwareKeyboard.instance.addHandler(_onVolumeKey);
     _stage.onHorseTap = _onHorseTap;
     _stage.onIdleLoop = _onIdleLoop;
     _translator.addListener(_onTranslatorChanged);
@@ -348,6 +349,7 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    HardwareKeyboard.instance.removeHandler(_onVolumeKey);
     _updates?.cancel();
     _translator
       ..removeListener(_onTranslatorChanged)
@@ -464,6 +466,26 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
   void _toggleSound() {
     HapticFeedback.selectionClick();
     setState(_sounds.toggle);
+  }
+
+  static final _volumeKeys = {
+    LogicalKeyboardKey.audioVolumeUp,
+    LogicalKeyboardKey.audioVolumeDown,
+  };
+
+  /// The phone's volume buttons: while the yard is muted and on screen,
+  /// pressing either brings its sound back, as video apps do. Never handled
+  /// here, so the press changes the phone's volume as well.
+  bool _onVolumeKey(KeyEvent event) {
+    if (event is KeyDownEvent &&
+        _volumeKeys.contains(event.logicalKey) &&
+        mounted &&
+        !_sounds.enabled &&
+        !_inStall &&
+        (ModalRoute.of(context)?.isCurrent ?? true)) {
+      setState(_sounds.toggle);
+    }
+    return false;
   }
 
   /// Puts [line] in the translator box in place of whatever was pending, and
