@@ -35,6 +35,7 @@ export class AppConfig implements OnModuleInit {
       problems.push('INGEST_MIN_CONFIDENCE must be between 0 and 1');
     }
     problems.push(...this.mailProblems());
+    problems.push(...this.firebaseProblems());
     if (!IANAZone.isValidZone(this.clubTimezone)) {
       problems.push(`CLUB_TIMEZONE "${this.clubTimezone}" is not an IANA timezone`);
     }
@@ -202,6 +203,35 @@ export class AppConfig implements OnModuleInit {
    */
   get mailWebhookToken(): string | undefined {
     return this.config.get<string>('MAIL_WEBHOOK_TOKEN') || undefined;
+  }
+
+  /**
+   * The Firebase service account notifications are sent with (Firebase
+   * console → Project settings → Service accounts → Generate new private
+   * key): the project_id, client_email and private_key of the file it
+   * downloads. Unset, notifications are only logged.
+   */
+  get firebaseCredentials():
+    | { projectId: string; clientEmail: string; privateKey: string }
+    | undefined {
+    const projectId = this.config.get<string>('FIREBASE_PROJECT_ID');
+    const clientEmail = this.config.get<string>('FIREBASE_CLIENT_EMAIL');
+    const privateKey = this.config.get<string>('FIREBASE_PRIVATE_KEY');
+    if (!projectId || !clientEmail || !privateKey) return undefined;
+    // A .env keeps the key on one line, its line breaks written as \n.
+    return { projectId, clientEmail, privateKey: privateKey.replace(/\\n/g, '\n') };
+  }
+
+  private firebaseProblems(): string[] {
+    const keys = ['FIREBASE_PROJECT_ID', 'FIREBASE_CLIENT_EMAIL', 'FIREBASE_PRIVATE_KEY'];
+    const set = keys.filter((key) => !!this.config.get<string>(key));
+    if (!set.length) return [];
+    if (set.length < keys.length) {
+      return [`${keys.join(', ')} are set together (missing ${keys.filter((k) => !set.includes(k)).join(', ')})`];
+    }
+    return this.firebaseCredentials!.privateKey.includes('PRIVATE KEY')
+      ? []
+      : ['FIREBASE_PRIVATE_KEY must be the private_key of the service account file'];
   }
 
   private mailProblems(): string[] {

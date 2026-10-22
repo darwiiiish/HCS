@@ -151,6 +151,8 @@ export class UsersService {
 
   private async endSessions(userId: string): Promise<void> {
     await this.tokens.revokeAll(userId);
+    // Signed out on every phone, so none of them is notified any more.
+    await this.prisma.pushDevice.deleteMany({ where: { userId } });
     this.realtime.sessionRevoked(userId);
   }
 }

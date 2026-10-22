@@ -9,6 +9,7 @@ import { AppConfig } from '../core/app-config';
 import { ClubClock } from '../core/club-clock';
 import { ClipSlot } from '../days/event-data';
 import { PrismaService } from '../core/prisma.service';
+import { VitalAlerts } from '../push/vital-alerts';
 import { RealtimeService } from '../realtime/realtime.service';
 import { ReportsService } from '../reports/reports.service';
 import {
@@ -27,8 +28,8 @@ import { chainPostures, EventRow } from './posture-chain';
 /**
  * Records what horses did, from the vision pipelines and from admins, and
  * tells everyone who is looking: the owner's app and the admin website
- * refetch the horse's day, and a day that is already over has its report
- * rebuilt.
+ * refetch the horse's day, the owner's phone hears of a vital filled to
+ * 100%, and a day that is already over has its report rebuilt.
  */
 @Injectable()
 export class EventsService {
@@ -40,6 +41,7 @@ export class EventsService {
     private readonly clock: ClubClock,
     private readonly reports: ReportsService,
     private readonly realtime: RealtimeService,
+    private readonly vitals: VitalAlerts,
   ) {}
 
   /** A batch of detections from the pipeline watching [camera]. */
@@ -200,6 +202,8 @@ export class EventsService {
       const horse = await this.prisma.horse.findUnique({ where: { id: horseId } });
       if (!horse) continue;
       this.realtime.horseDayUpdated(horse.id, horse.ownerId);
+      // Today's vitals may have just filled up.
+      if (dates.has(this.clock.day().date)) await this.vitals.check(horse);
       for (const date of dates) {
         await this.reports.rebuildIfPast(horse, date).catch((error) =>
           this.logger.error(`rebuilding ${horseId} ${date} failed`, error),

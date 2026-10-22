@@ -69,6 +69,7 @@ model User {
   conversations Conversation[] @relation("ConversationMember")
   assigned      Conversation[] @relation("ConversationAssignee")
   messages      Message[]
+  pushDevices   PushDevice[]
 
   @@map("users")
 }
@@ -157,6 +158,7 @@ model Horse {
   stays   HorseStallStay[]
   events  HorseEvent[]
   reports DailyReport[]
+  vitalAlerts VitalAlert[]
 
   @@index([ownerId])
   @@map("horses")
@@ -237,6 +239,9 @@ model DailyReport {
   careScheduled   Int      @map("care_scheduled")
   moments         Json     @default("[]")
   editedById      String?  @map("edited_by_id") @db.Uuid
+  /// When the horse's owner was told this report is ready; null until then,
+  /// so a report rebuilt later is not announced twice.
+  notifiedAt      DateTime? @map("notified_at") @db.Timestamptz
   createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
@@ -244,6 +249,50 @@ model DailyReport {
 
   @@unique([horseId, date])
   @@map("daily_reports")
+}
+
+enum DevicePlatform {
+  android
+  ios
+}
+
+/// A phone a member is signed in on, which HCS can send notifications to
+/// through Firebase Cloud Messaging even while the app is closed. A token
+/// belongs to one phone and so to whoever signed in on it last.
+model PushDevice {
+  id        String         @id @default(uuid()) @db.Uuid
+  userId    String         @map("user_id") @db.Uuid
+  token     String         @unique
+  platform  DevicePlatform
+  createdAt DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime       @updatedAt @map("updated_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("push_devices")
+}
+
+/// The four vitals on the horse dashboard.
+enum Vital {
+  hydration
+  nutrition
+  activity
+  care
+}
+
+/// A vital the horse filled to 100% on a club day: its owner is told once,
+/// on the first time, however often it dips and fills again that day.
+model VitalAlert {
+  horseId   String   @map("horse_id") @db.Uuid
+  date      DateTime @db.Date
+  vital     Vital
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  horse Horse @relation(fields: [horseId], references: [id], onDelete: Cascade)
+
+  @@id([horseId, date, vital])
+  @@map("vital_alerts")
 }
 
 /// Where a conversation with the club began.

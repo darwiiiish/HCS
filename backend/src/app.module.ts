@@ -12,6 +12,7 @@ import { HorsesModule } from './horses/horses.module';
 import { MediaModule } from './media/media.module';
 import { MeModule } from './me/me.module';
 import { MessagesModule } from './messages/messages.module';
+import { PushModule } from './push/push.module';
 import { RealtimeModule } from './realtime/realtime.module';
 import { RecordingsModule } from './recordings/recordings.module';
 import { ReportsModule } from './reports/reports.module';
@@ -51,8 +52,9 @@ import { UsersModule } from './users/users.module';
     DaysModule, // a day, live
     ReportsModule, // finished days, filed
 
-    // The mobile app's reads.
+    // The mobile app's reads, and notifications to members' phones.
     MeModule,
+    PushModule,
 
     // Whoever contacts the club, and the club's replies: the admin Inbox.
     MessagesModule,

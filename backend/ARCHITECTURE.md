@@ -115,6 +115,7 @@ variables it needs, so the compose file shows who receives what.
 | `RATE_LIMIT_PER_MINUTE` | api | Requests per member per minute (default 300) |
 | `API_DOCS` | api | Serve `/docs` (on in development, off by default on a server) |
 | `BACKUP_KEEP_DAYS` | backup | How many days of dumps to keep (default 14) |
+| `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` | api | Notifications to members' phones (a vital at 100%, the daily report ready); unset, they are only logged |
 
 `backend/.env` is separate. It is only for running the API with npm on
 your machine.
