@@ -41,6 +41,36 @@ class ApiAuthService implements AuthService {
     return member;
   }
 
+  @override
+  Future<void> requestAccess({
+    required String name,
+    required String email,
+    String phone = '',
+    required String message,
+    required String subject,
+    required AppLanguage language,
+  }) async {
+    // The same form the landing page files in HCS's Inbox. It has no phone
+    // field, so the number goes at the foot of the message.
+    final text = phone.trim().isEmpty
+        ? message.trim()
+        : '${message.trim()}\n\n${phone.trim()}';
+    try {
+      await _api.post<void>(
+        '/contact',
+        data: {
+          'name': name.trim(),
+          'email': email.trim(),
+          'subject': subject,
+          'message': text,
+          'language': language.code,
+        },
+      );
+    } on DioException catch (error) {
+      throw AuthException(signInFailure(error));
+    }
+  }
+
   /// Reads the signed-in member again, after HCS changed them.
   Future<void> _reload() async {
     if (!_api.session.isOpen) return;

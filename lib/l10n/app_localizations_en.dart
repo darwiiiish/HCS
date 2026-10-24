@@ -125,6 +125,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get emailOffice => 'Email HCS';
 
   @override
+  String get accessNameHint => 'Your name';
+
+  @override
+  String get accessEmailHint => 'Your email';
+
+  @override
+  String get accessPhoneHint => 'Phone number (optional)';
+
+  @override
+  String get accessMessageHint =>
+      'Tell us about your stable and the horses you would like HCS to watch over';
+
+  @override
+  String get accessNameMissing => 'Enter your name.';
+
+  @override
+  String get accessEmailInvalid => 'Enter a valid email address.';
+
+  @override
+  String get accessMessageMissing => 'Write a short message.';
+
+  @override
+  String get accessSend => 'SEND REQUEST';
+
+  @override
+  String get accessSending => 'SENDING…';
+
+  @override
+  String get accessSentTitle => 'Request sent';
+
+  @override
+  String get accessSentMessage =>
+      'Thank you. The HCS team will write back to you by email.';
+
+  @override
+  String get accessTooMany =>
+      'Too many requests from this address. Try again in a few minutes.';
+
+  @override
   String get drawerProfile => 'Profile';
 
   @override

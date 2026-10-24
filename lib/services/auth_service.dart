@@ -34,6 +34,21 @@ abstract interface class AuthService {
   /// resolves to them as HCS now has them. Throws if HCS refuses
   /// or cannot be reached.
   Future<Member> setLanguage(AppLanguage language);
+
+  /// Sends HCS a request from someone who is not a member yet, to be
+  /// answered by email. [phone] may be empty. Throws an [AuthException]
+  /// saying why when HCS did not take it: [AuthFailure.badEmail] for an
+  /// address it would not accept, [AuthFailure.tooManyAttempts] when the
+  /// same address has written too often, [AuthFailure.unreachable] when it
+  /// cannot be reached.
+  Future<void> requestAccess({
+    required String name,
+    required String email,
+    String phone = '',
+    required String message,
+    required String subject,
+    required AppLanguage language,
+  });
 }
 
 /// Why signing in did not work.

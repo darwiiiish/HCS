@@ -310,6 +310,78 @@ abstract class AppLocalizations {
   /// **'Email HCS'**
   String get emailOffice;
 
+  /// No description provided for @accessNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get accessNameHint;
+
+  /// No description provided for @accessEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your email'**
+  String get accessEmailHint;
+
+  /// No description provided for @accessPhoneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number (optional)'**
+  String get accessPhoneHint;
+
+  /// No description provided for @accessMessageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us about your stable and the horses you would like HCS to watch over'**
+  String get accessMessageHint;
+
+  /// No description provided for @accessNameMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your name.'**
+  String get accessNameMissing;
+
+  /// No description provided for @accessEmailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get accessEmailInvalid;
+
+  /// No description provided for @accessMessageMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a short message.'**
+  String get accessMessageMissing;
+
+  /// No description provided for @accessSend.
+  ///
+  /// In en, this message translates to:
+  /// **'SEND REQUEST'**
+  String get accessSend;
+
+  /// No description provided for @accessSending.
+  ///
+  /// In en, this message translates to:
+  /// **'SENDING…'**
+  String get accessSending;
+
+  /// No description provided for @accessSentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent'**
+  String get accessSentTitle;
+
+  /// No description provided for @accessSentMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you. The HCS team will write back to you by email.'**
+  String get accessSentMessage;
+
+  /// No description provided for @accessTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests from this address. Try again in a few minutes.'**
+  String get accessTooMany;
+
   /// No description provided for @drawerProfile.
   ///
   /// In en, this message translates to:

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:hcs_app/main.dart';
 import 'package:hcs_app/models/member.dart';
+import 'package:hcs_app/services/auth_service.dart';
 import 'package:hcs_app/screens/horse_selection_screen.dart';
 import 'package:hcs_app/screens/login_screen.dart';
 
@@ -131,6 +132,111 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Forgot your password?'), findsOneWidget);
+  });
+
+  group('Request Access', () {
+    Future<void> fill(WidgetTester tester) async {
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Your name'),
+        'Sara Haddad',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Your email'),
+        'sara@example.com',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Phone number (optional)'),
+        '+20 100 123 4567',
+      );
+      await tester.enterText(
+        find.byWidgetPredicate((w) => w is TextField && w.maxLines == 4),
+        'Two horses at Green Valley.',
+      );
+    }
+
+    testWidgets('opens a form in the app, not the mail app', (tester) async {
+      await pumpLogin(tester);
+
+      await tester.tap(find.text('REQUEST ACCESS'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Become a member'), findsOneWidget);
+      expect(find.text('SEND REQUEST'), findsOneWidget);
+    });
+
+    testWidgets('says what is missing and sends nothing', (tester) async {
+      final auth = FixtureAuthService();
+      await pumpLogin(tester, auth: auth);
+      await tester.tap(find.text('REQUEST ACCESS'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Your email'),
+        'not-an-email',
+      );
+      await tester.tap(find.text('SEND REQUEST'));
+      await tester.pump();
+
+      expect(find.text('Enter your name.'), findsOneWidget);
+      expect(find.text('Enter a valid email address.'), findsOneWidget);
+      expect(find.text('Write a short message.'), findsOneWidget);
+      expect(auth.requests, isEmpty);
+    });
+
+    testWidgets('sends the request to HCS and thanks the visitor', (
+      tester,
+    ) async {
+      final auth = FixtureAuthService();
+      await pumpLogin(tester, auth: auth);
+      await tester.tap(find.text('REQUEST ACCESS'));
+      await tester.pumpAndSettle();
+
+      await fill(tester);
+      await tester.tap(find.text('SEND REQUEST'));
+      await tester.pumpAndSettle();
+
+      expect(auth.requests, [
+        {
+          'name': 'Sara Haddad',
+          'email': 'sara@example.com',
+          'phone': '+20 100 123 4567',
+          'message': 'Two horses at Green Valley.',
+          'subject': 'Membership enquiry',
+          'language': 'en',
+        },
+      ]);
+      expect(find.text('Request sent'), findsOneWidget);
+
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
+      expect(find.text('Request sent'), findsNothing);
+    });
+
+    testWidgets('keeps what was typed when HCS cannot take it', (tester) async {
+      final auth = FixtureAuthService()
+        ..refuseRequest = AuthFailure.tooManyAttempts;
+      await pumpLogin(tester, auth: auth);
+      await tester.tap(find.text('REQUEST ACCESS'));
+      await tester.pumpAndSettle();
+
+      await fill(tester);
+      await tester.tap(find.text('SEND REQUEST'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'Too many requests from this address. Try again in a few minutes.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Sara Haddad'), findsOneWidget);
+      expect(find.text('SEND REQUEST'), findsOneWidget);
+
+      auth.refuseRequest = null;
+      await tester.tap(find.text('SEND REQUEST'));
+      await tester.pumpAndSettle();
+      expect(find.text('Request sent'), findsOneWidget);
+    });
   });
 
   group('opening the app on a remembered session', () {

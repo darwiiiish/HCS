@@ -121,6 +121,44 @@ class AppLocalizationsHe extends AppLocalizations {
   String get emailOffice => 'שלח אימייל ל-HCS';
 
   @override
+  String get accessNameHint => 'שמך';
+
+  @override
+  String get accessEmailHint => 'האימייל שלך';
+
+  @override
+  String get accessPhoneHint => 'מספר טלפון (לא חובה)';
+
+  @override
+  String get accessMessageHint =>
+      'ספר לנו על האורווה ועל הסוסים ש-HCS ישגיח עליהם';
+
+  @override
+  String get accessNameMissing => 'הזן את שמך.';
+
+  @override
+  String get accessEmailInvalid => 'הזן כתובת אימייל תקינה.';
+
+  @override
+  String get accessMessageMissing => 'כתוב הודעה קצרה.';
+
+  @override
+  String get accessSend => 'שליחת הבקשה';
+
+  @override
+  String get accessSending => 'שולח…';
+
+  @override
+  String get accessSentTitle => 'הבקשה נשלחה';
+
+  @override
+  String get accessSentMessage => 'תודה. צוות HCS יחזור אליך באימייל.';
+
+  @override
+  String get accessTooMany =>
+      'יותר מדי בקשות מהכתובת הזו. נסה שוב בעוד כמה דקות.';
+
+  @override
   String get drawerProfile => 'פרופיל';
 
   @override
