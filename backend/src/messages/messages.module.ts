@@ -34,5 +34,7 @@ import { OutboxService } from './outbox.service';
         config.mailEnabled ? new SmtpMailTransport(config) : new LogMailTransport(),
     },
   ],
+  // Other features send their own emails (a password reset code) through it.
+  exports: [MailTransport],
 })
 export class MessagesModule {}

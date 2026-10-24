@@ -210,6 +210,10 @@ backend/src/
                        app's support chat, answered
                        in the app
 
+  password-reset/      forgot password: a code emailed   /auth/forgot-password,
+                       to the member, then a new         /auth/reset-password
+                       password
+
   cli/create-admin.ts  creates the first admin on a server (node dist/cli/create-admin.js)
 ```
 
@@ -276,6 +280,18 @@ body says what is being asked.
    of that user is ended.
 4. Deactivating a user or resetting their password revokes their refresh
    tokens, sends `session.revoked`, and drops their sockets.
+
+### Forgot password
+1. `POST /auth/forgot-password {email}` emails a 6-digit code (valid 10
+   minutes, in the member's language) and always answers 204, so it never
+   says whether the address belongs to a member. Only the code's hash is
+   stored, in `password_resets`: one row per member, a new code replaces the
+   old. Five asks per 10 minutes per address.
+2. `POST /auth/forgot-password/check {email, code}` tells the app the code is
+   right before it shows the new-password step (204, or 400 wrong/expired).
+3. `POST /auth/reset-password {email, code, password}` checks the code again,
+   spends it, sets the password and ends every session, as an admin's reset
+   does. Each check counts as an attempt; after 6 the code is thrown away.
 
 ### The app opens
 1. `GET /me/horses`: the member's horses, in ring order.
