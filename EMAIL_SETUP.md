@@ -2,8 +2,9 @@
 
 This guide switches on HCS's email, step by step. Afterwards:
 
-- the **landing page's contact form** files each message in the admin
-  website's **Inbox** and emails the sender a confirmation;
+- the **landing page's contact form** and the app's **Request Access**
+  form (on the sign-in page) file each message in the admin website's
+  **Inbox** and email the sender a confirmation;
 - **members** write from the app (menu → **Messages**) and get answers in the
   app and by email;
 - anyone emailing **HCS@horsecaresolutions.com** from Gmail, Outlook or
@@ -195,10 +196,9 @@ curl -si -X OPTIONS https://api.horsecaresolutions.com/contact \
 # access-control-allow-origin: https://horsecaresolutions.com
 ```
 
-**Mobile app.** Members' messages work as they are. The app's "Email the
-office" button opens the address it was built with: add
-`--dart-define=HCS_EMAIL=HCS@horsecaresolutions.com` to the release build
-(DEPLOYMENT.md step 8).
+**Mobile app.** Members' messages and the sign-in page's **Request Access**
+form work as they are: the form posts to the same `/contact` as the landing
+page, so nothing needs adding to the release build.
 
 ## 8. Check it works
 
