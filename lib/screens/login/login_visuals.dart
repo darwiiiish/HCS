@@ -2,6 +2,7 @@ import '../../theme/app_fonts.dart';
 
 import 'package:flutter/material.dart';
 
+import '../../config/hcs_contact.dart';
 import '../../theme/app_colors.dart';
 import '../../l10n/labels.dart';
 import '../../theme/type_face.dart';
@@ -146,8 +147,8 @@ class LoginWordmark extends StatelessWidget {
   }
 }
 
-/// Bottom syndicate badge: "Request Access", which says how membership is
-/// arranged and how to reach HCS about it.
+/// Bottom syndicate badge: "Request Access", which opens an email to HCS
+/// about membership, as the landing page's contact button does.
 class RequestAccessPill extends StatelessWidget {
   const RequestAccessPill({super.key});
 
@@ -155,12 +156,18 @@ class RequestAccessPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return Tappable(
-      onTap: () => showHcsContactSheet(
-        context,
-        title: l.membershipTitle,
-        message: l.membershipMessage,
-        emailSubject: l.membershipEmailSubject,
-      ),
+      onTap: () {
+        final email = HcsContact.emailUri(subject: l.membershipEmailSubject);
+        if (email != null) {
+          openExternal(context, email);
+          return;
+        }
+        showHcsContactSheet(
+          context,
+          title: l.membershipTitle,
+          message: l.membershipMessage,
+        );
+      },
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
         decoration: BoxDecoration(
