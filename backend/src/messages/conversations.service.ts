@@ -111,7 +111,7 @@ export class ConversationsService {
           deliveryStatus: DeliveryStatus.received,
         },
       });
-      await this.queue(tx, conversation.id, email, ack.text, ack.text);
+      await this.queue(tx, conversation.id, email, ack.text, ack.text, ack.html);
     });
     this.realtime.conversationChanged(null);
     this.outbox.kick();
@@ -436,7 +436,7 @@ export class ConversationsService {
     );
     const to = conversation.user?.email ?? conversation.contactEmail;
     await this.prisma.$transaction(async (tx) => {
-      await this.queue(tx, id, to, text, email, admin.id);
+      await this.queue(tx, id, to, text, email.text, email.html, admin.id);
       await tx.conversation.update({
         where: { id },
         data: { lastMessageAt: new Date(), unreadByAdmin: false },
@@ -483,6 +483,7 @@ export class ConversationsService {
     to: string,
     bodyText: string,
     emailText: string,
+    emailHtml: string,
     authorAdminId?: string,
   ): Promise<void> {
     const thread = await tx.message.findMany({
@@ -497,6 +498,7 @@ export class ConversationsService {
         direction: MessageDirection.outbound,
         bodyText,
         fullText: emailText === bodyText ? null : emailText,
+        bodyHtml: emailHtml,
         inReplyTo: ids.at(-1),
         references: referencesHeader(ids),
         authorAdminId,

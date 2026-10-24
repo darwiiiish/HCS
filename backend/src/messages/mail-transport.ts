@@ -9,6 +9,8 @@ export interface OutgoingEmail {
   to: string;
   subject: string;
   text: string;
+  /** The same email as HTML, shown by mail apps that can; [text] by the rest. */
+  html?: string;
   inReplyTo?: string;
   references?: string;
 }
@@ -74,6 +76,7 @@ export class SmtpMailTransport extends MailTransport {
         to: email.to,
         subject: email.subject,
         text: email.text,
+        html: email.html,
         messageId: smtpMessageId,
         inReplyTo: email.inReplyTo,
         references: email.references,

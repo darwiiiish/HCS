@@ -109,6 +109,7 @@ export class OutboxService implements OnApplicationBootstrap {
         to: job.toAddress,
         subject: replySubject(message.conversation.subject),
         text: message.fullText ?? message.bodyText,
+        html: message.bodyHtml ?? undefined,
         inReplyTo: message.inReplyTo ?? undefined,
         references: message.references ?? undefined,
       });

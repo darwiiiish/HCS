@@ -1,4 +1,5 @@
 import { Language } from '@prisma/client';
+import { renderEmail } from './mail-html';
 import { replySubject } from './mail-text';
 
 /** The words of the club's emails, in plain text, and of its support chat. */
@@ -32,6 +33,13 @@ const ACKNOWLEDGEMENTS: Record<Language, (name: string) => string> = {
     'אפשר להשיב להודעה זו כדי להוסיף פרטים.',
 };
 
+/** The heading and quote label of the acknowledgement's HTML. */
+const ACKNOWLEDGEMENT_HTML: Record<Language, { heading: string; yourMessage: string }> = {
+  en: { heading: 'We’ve received your message', yourMessage: 'Your message' },
+  ar: { heading: 'لقد استلمنا رسالتك', yourMessage: 'رسالتك' },
+  he: { heading: 'קיבלנו את הודעתך', yourMessage: 'ההודעה שלך' },
+};
+
 /** "We got your message", sent when the landing page's form is used. */
 export function acknowledgement(
   language: Language,
@@ -39,10 +47,20 @@ export function acknowledgement(
   subject: string,
   message: string,
   signature: string,
-): { subject: string; text: string } {
+): { subject: string; text: string; html: string } {
+  const words = ACKNOWLEDGEMENTS[language](name);
+  const paragraphs = words.split('\n\n');
   return {
     subject: replySubject(subject),
-    text: `${ACKNOWLEDGEMENTS[language](name)}\n\n— ${signature}\n\n${quote(message)}`,
+    text: `${words}\n\n— ${signature}\n\n${quote(message)}`,
+    html: renderEmail({
+      language,
+      preheader: paragraphs[1] ?? paragraphs[0],
+      heading: ACKNOWLEDGEMENT_HTML[language].heading,
+      paragraphs,
+      signature,
+      quoted: { label: ACKNOWLEDGEMENT_HTML[language].yourMessage, title: subject, text: message },
+    }),
   };
 }
 
@@ -54,12 +72,19 @@ export function replyEmail(
   reply: string,
   signature: string,
   answering: { name: string; at: Date; text: string } | null,
-): string {
+): { text: string; html: string } {
   const parts = [reply, `— ${signature}`];
-  if (answering) {
-    parts.push(`On ${answering.at.toUTCString()}, ${answering.name} wrote:\n${quote(answering.text)}`);
-  }
-  return parts.join('\n\n');
+  const wrote = answering && `On ${answering.at.toUTCString()}, ${answering.name} wrote:`;
+  if (answering) parts.push(`${wrote}\n${quote(answering.text)}`);
+  return {
+    text: parts.join('\n\n'),
+    html: renderEmail({
+      preheader: reply.slice(0, 140),
+      paragraphs: reply.trim().split(/\r?\n\s*\r?\n/),
+      signature,
+      quoted: answering ? { label: wrote!, text: answering.text } : undefined,
+    }),
+  };
 }
 
 function quote(text: string): string {
