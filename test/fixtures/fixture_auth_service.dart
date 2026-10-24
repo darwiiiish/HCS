@@ -97,7 +97,6 @@ class FixtureAuthService implements AuthService {
   Future<void> requestAccess({
     required String name,
     required String email,
-    String phone = '',
     required String message,
     required String subject,
     required AppLanguage language,
@@ -107,7 +106,6 @@ class FixtureAuthService implements AuthService {
     requests.add({
       'name': name,
       'email': email,
-      'phone': phone,
       'message': message,
       'subject': subject,
       'language': language.code,

@@ -45,16 +45,11 @@ class ApiAuthService implements AuthService {
   Future<void> requestAccess({
     required String name,
     required String email,
-    String phone = '',
     required String message,
     required String subject,
     required AppLanguage language,
   }) async {
-    // The same form the landing page files in HCS's Inbox. It has no phone
-    // field, so the number goes at the foot of the message.
-    final text = phone.trim().isEmpty
-        ? message.trim()
-        : '${message.trim()}\n\n${phone.trim()}';
+    // The same form the landing page files in HCS's Inbox.
     try {
       await _api.post<void>(
         '/contact',
@@ -62,7 +57,7 @@ class ApiAuthService implements AuthService {
           'name': name.trim(),
           'email': email.trim(),
           'subject': subject,
-          'message': text,
+          'message': message.trim(),
           'language': language.code,
         },
       );

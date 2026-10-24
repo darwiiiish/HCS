@@ -131,11 +131,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accessEmailHint => 'Your email';
 
   @override
-  String get accessPhoneHint => 'Phone number (optional)';
-
-  @override
   String get accessMessageHint =>
-      'Tell us about your stable and the horses you would like HCS to watch over';
+      'Tell us:\n• How many horses?\n• Do you have cameras in the stable?\n• Is there Wi-Fi / internet?\n• Do the cameras support RTSP?';
 
   @override
   String get accessNameMissing => 'Enter your name.';
@@ -157,7 +154,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accessSentMessage =>
-      'Thank you. The HCS team will write back to you by email.';
+      'Thank you. The HCS team will be in touch with you soon.';
 
   @override
   String get accessTooMany =>

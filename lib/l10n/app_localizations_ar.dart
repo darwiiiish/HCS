@@ -130,11 +130,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accessEmailHint => 'بريدك الإلكتروني';
 
   @override
-  String get accessPhoneHint => 'رقم الهاتف (اختياري)';
-
-  @override
   String get accessMessageHint =>
-      'حدّثنا عن إسطبلك والخيول التي تريد أن يراقبها HCS';
+      'أخبرنا:\n• كم عدد الخيول؟\n• هل توجد كاميرات في الإسطبل؟\n• هل يوجد واي فاي / إنترنت؟\n• هل تدعم الكاميرات RTSP؟';
 
   @override
   String get accessNameMissing => 'أدخل اسمك.';
@@ -155,8 +152,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get accessSentTitle => 'تم إرسال الطلب';
 
   @override
-  String get accessSentMessage =>
-      'شكرًا لك. سيرد عليك فريق HCS عبر البريد الإلكتروني.';
+  String get accessSentMessage => 'شكرًا لك. سيتواصل معك فريق HCS قريبًا.';
 
   @override
   String get accessTooMany =>
