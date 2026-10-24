@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
+import 'package:pdf/pdf.dart' show PdfPageFormat;
 
 import 'package:hcs_app/l10n/app_localizations.dart';
 import 'package:hcs_app/models/app_language.dart';
@@ -56,6 +57,37 @@ void main() {
         final out = Platform.environment['PDF_OUT'];
         if (out != null) {
           File('$out/report_${language.code}.pdf').writeAsBytesSync(bytes);
+        }
+      });
+    }
+
+    // The print dialog asks for the paper it is set to; pages of another size
+    // are cut off at the top by it.
+    for (final (name, format) in [
+      ('Letter', PdfPageFormat.letter),
+      ('A4', PdfPageFormat.a4),
+    ]) {
+      testWidgets('is set on the paper the print dialog asks for: $name', (
+        tester,
+      ) async {
+        final bytes = await tester.runAsync(
+          () => ReportPdf.build(
+            horse: _horse,
+            report: _report,
+            l: lookupAppLocalizations(AppLanguage.english.locale),
+            language: AppLanguage.english,
+            pageFormat: format,
+            now: _today,
+          ),
+        );
+
+        final boxes = RegExp(
+          r'/MediaBox\s*\[\s*0\s+0\s+(\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)\s*\]',
+        ).allMatches(latin1.decode(bytes!));
+        expect(boxes, isNotEmpty);
+        for (final box in boxes) {
+          expect(double.parse(box.group(1)!), closeTo(format.width, 1));
+          expect(double.parse(box.group(2)!), closeTo(format.height, 1));
         }
       });
     }

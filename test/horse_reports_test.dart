@@ -14,6 +14,7 @@ import 'package:hcs_app/screens/daily_report_screen.dart';
 import 'package:hcs_app/screens/horse_dashboard_screen.dart';
 import 'package:hcs_app/screens/horse_reports_screen.dart';
 import 'package:hcs_app/theme/app_colors.dart';
+import 'package:hcs_app/widgets/camera/recording_viewer.dart';
 
 import 'fixtures/fake_network_images.dart';
 import 'fixtures/fixture_app.dart';
@@ -282,6 +283,41 @@ void main() {
     expect(find.byType(DailyReportScreen), findsOneWidget);
     expect(find.text('WED, 23 SEP'), findsOneWidget);
     expect(find.textContaining('out in the sun on Wednesday.'), findsOneWidget);
+  });
+
+  testWidgets('a video plays in the app, not in a browser', (tester) async {
+    final launched = <MethodCall>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('plugins.flutter.io/url_launcher'),
+      (call) async {
+        launched.add(call);
+        return true;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('plugins.flutter.io/url_launcher'),
+        null,
+      ),
+    );
+    await _pumpDaily(tester);
+
+    await tester.ensureVisible(find.text('Care'));
+    await tester.tap(find.text('Care'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('13:30'));
+    await tester.tap(find.text('13:30'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    final viewer = tester.widget<RecordingViewer>(find.byType(RecordingViewer));
+    expect(
+      viewer.url.toString(),
+      endsWith('/recordings/cam-1330-care.mp4?exp=1&sig=s'),
+    );
+    expect(viewer.url.isAbsolute, isTrue);
+    expect(viewer.title, 'Groom visit · 13:30');
+    expect(launched, isEmpty);
   });
 
   testWidgets('the link to a video can be copied, to watch it anywhere', (

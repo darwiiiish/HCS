@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:pdf/pdf.dart' show PdfPageFormat;
 import 'package:printing/printing.dart';
 
 import '../../l10n/labels.dart';
@@ -56,23 +57,25 @@ class _ReportShareButtonState extends State<ReportShareButton> {
 
     setState(() => _working = true);
     try {
-      final bytes = await ReportPdf.build(
+      Future<Uint8List> build([PdfPageFormat? pageFormat]) => ReportPdf.build(
         horse: widget.horse,
         report: widget.report,
         l: l,
         language: language,
+        pageFormat: pageFormat ?? PdfPageFormat.a4,
       );
       final name = ReportPdf.fileName(widget.horse, widget.report);
       switch (export) {
         case ReportExport.share:
           await Printing.sharePdf(
-            bytes: bytes,
+            bytes: await build(),
             filename: name,
             bounds: from,
             subject: name.replaceAll('.pdf', ''),
           );
         case ReportExport.saveOrPrint:
-          await Printing.layoutPdf(onLayout: (_) async => bytes, name: name);
+          // Set on whatever paper the print dialog is on, as it asks.
+          await Printing.layoutPdf(onLayout: build, name: name);
       }
     } catch (error) {
       debugPrint('Report PDF failed: $error');
