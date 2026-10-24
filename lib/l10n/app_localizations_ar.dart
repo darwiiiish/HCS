@@ -124,6 +124,45 @@ class AppLocalizationsAr extends AppLocalizations {
   String get emailOffice => 'راسل HCS';
 
   @override
+  String get accessNameHint => 'اسمك';
+
+  @override
+  String get accessEmailHint => 'بريدك الإلكتروني';
+
+  @override
+  String get accessPhoneHint => 'رقم الهاتف (اختياري)';
+
+  @override
+  String get accessMessageHint =>
+      'حدّثنا عن إسطبلك والخيول التي تريد أن يراقبها HCS';
+
+  @override
+  String get accessNameMissing => 'أدخل اسمك.';
+
+  @override
+  String get accessEmailInvalid => 'أدخل بريدًا إلكترونيًا صحيحًا.';
+
+  @override
+  String get accessMessageMissing => 'اكتب رسالة قصيرة.';
+
+  @override
+  String get accessSend => 'إرسال الطلب';
+
+  @override
+  String get accessSending => 'جارٍ الإرسال…';
+
+  @override
+  String get accessSentTitle => 'تم إرسال الطلب';
+
+  @override
+  String get accessSentMessage =>
+      'شكرًا لك. سيرد عليك فريق HCS عبر البريد الإلكتروني.';
+
+  @override
+  String get accessTooMany =>
+      'طلبات كثيرة من هذا العنوان. حاول مرة أخرى بعد دقائق.';
+
+  @override
   String get drawerProfile => 'الملف الشخصي';
 
   @override

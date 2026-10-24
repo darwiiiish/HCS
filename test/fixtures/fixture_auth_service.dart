@@ -88,6 +88,32 @@ class FixtureAuthService implements AuthService {
     return _emit(current.withLanguage(language));
   }
 
+  /// What [requestAccess] was given, one map per request, and the failure it
+  /// is to raise instead while [refuseRequest] is set.
+  final requests = <Map<String, String>>[];
+  AuthFailure? refuseRequest;
+
+  @override
+  Future<void> requestAccess({
+    required String name,
+    required String email,
+    String phone = '',
+    required String message,
+    required String subject,
+    required AppLanguage language,
+  }) async {
+    final failure = refuseRequest;
+    if (failure != null) throw AuthException(failure);
+    requests.add({
+      'name': name,
+      'email': email,
+      'phone': phone,
+      'message': message,
+      'subject': subject,
+      'language': language.code,
+    });
+  }
+
   Member _emit(Member member) {
     _current = member;
     _member.add(member);
