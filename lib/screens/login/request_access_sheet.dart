@@ -127,7 +127,9 @@ class _RequestAccessSheetState extends State<_RequestAccessSheet> {
             _sendError = l.accessTooMany;
           case AuthFailure.unreachable:
             _sendError = l.errorUnreachable;
-          case AuthFailure.wrongCredentials || AuthFailure.unknown:
+          case AuthFailure.wrongCredentials ||
+              AuthFailure.badCode ||
+              AuthFailure.unknown:
             _sendError = l.errorUnknown;
         }
       });

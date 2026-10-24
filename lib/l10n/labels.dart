@@ -141,6 +141,7 @@ extension AuthFailureMessage on AuthFailure {
     AuthFailure.badEmail => l.errorBadEmail,
     AuthFailure.tooManyAttempts => l.errorTooManyAttempts,
     AuthFailure.unreachable => l.errorUnreachable,
+    AuthFailure.badCode => l.forgotCodeWrong,
     AuthFailure.unknown => l.errorUnknown,
   };
 }

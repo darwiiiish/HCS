@@ -112,6 +112,43 @@ class FixtureAuthService implements AuthService {
     });
   }
 
+  /// The emails [requestPasswordReset] was asked to send a code to, and the
+  /// failure it is to raise instead while [refuseReset] is set.
+  final resetRequests = <String>[];
+  AuthFailure? refuseReset;
+
+  /// The code HCS "emailed", which [checkResetCode] and [resetPassword]
+  /// accept.
+  String resetCode = '123456';
+
+  /// What [resetPassword] was given, one map per password changed.
+  final passwordResets = <Map<String, String>>[];
+
+  @override
+  Future<void> requestPasswordReset({required String email}) async {
+    final failure = refuseReset;
+    if (failure != null) throw AuthException(failure);
+    resetRequests.add(email);
+  }
+
+  @override
+  Future<void> checkResetCode({
+    required String email,
+    required String code,
+  }) async {
+    if (code != resetCode) throw const AuthException(AuthFailure.badCode);
+  }
+
+  @override
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String password,
+  }) async {
+    await checkResetCode(email: email, code: code);
+    passwordResets.add({'email': email, 'code': code, 'password': password});
+  }
+
   Member _emit(Member member) {
     _current = member;
     _member.add(member);

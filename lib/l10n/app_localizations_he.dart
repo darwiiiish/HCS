@@ -95,11 +95,83 @@ class AppLocalizationsHe extends AppLocalizations {
   String get forgotTitle => 'שכחת את הסיסמה?';
 
   @override
-  String get forgotMessage =>
-      'צוות HCS מאפס סיסמאות. בקש מהם סיסמה חדשה, ואז התחבר איתה כאן.';
+  String get forgotEmailMessage =>
+      'הזן את כתובת האימייל הרשומה ב-HCS ונשלח אליך קוד בן 6 ספרות.';
 
   @override
-  String get forgotEmailSubject => 'איפוס סיסמה';
+  String get forgotSendCode => 'שליחת קוד';
+
+  @override
+  String get forgotSending => 'שולח…';
+
+  @override
+  String get forgotCodeTitle => 'בדוק את האימייל';
+
+  @override
+  String forgotCodeMessage(String email) {
+    return 'שלחנו קוד בן 6 ספרות אל $email. הקוד תקף ל-10 דקות.';
+  }
+
+  @override
+  String get forgotCodeHint => 'קוד בן 6 ספרות';
+
+  @override
+  String get forgotCodeMissing => 'הזן את הקוד בן 6 הספרות מההודעה.';
+
+  @override
+  String get forgotCodeWrong => 'הקוד שגוי או שפג תוקפו.';
+
+  @override
+  String get forgotContinue => 'המשך';
+
+  @override
+  String get forgotChecking => 'בודק…';
+
+  @override
+  String get forgotResend => 'שליחת קוד חדש';
+
+  @override
+  String get forgotResent => 'קוד חדש בדרך אליך.';
+
+  @override
+  String get forgotWrongEmail => 'האימייל שגוי?';
+
+  @override
+  String get forgotNewTitle => 'בחירת סיסמה חדשה';
+
+  @override
+  String forgotNewMessage(int count) {
+    return 'השתמש ב-$count תווים לפחות.';
+  }
+
+  @override
+  String get forgotNewPasswordHint => 'סיסמה חדשה';
+
+  @override
+  String get forgotConfirmHint => 'אימות הסיסמה החדשה';
+
+  @override
+  String forgotPasswordShort(int count) {
+    return 'השתמש ב-$count תווים לפחות.';
+  }
+
+  @override
+  String get forgotPasswordMismatch => 'שתי הסיסמאות אינן תואמות.';
+
+  @override
+  String get forgotSave => 'שינוי סיסמה';
+
+  @override
+  String get forgotSaving => 'שומר…';
+
+  @override
+  String get forgotDoneTitle => 'הסיסמה שונתה';
+
+  @override
+  String get forgotDoneMessage => 'אפשר עכשיו להתחבר עם הסיסמה החדשה.';
+
+  @override
+  String get forgotBackToSignIn => 'חזרה להתחברות';
 
   @override
   String get requestAccess => 'בקשת חברות';

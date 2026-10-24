@@ -18,6 +18,13 @@ AuthFailure signInFailure(DioException error) {
   };
 }
 
+/// Why a forgot-password step failed. HCS answers 400 to a code that is
+/// wrong or expired (the app has already checked the rest of what it sent).
+AuthFailure resetFailure(DioException error) =>
+    error.response?.statusCode == 400
+    ? AuthFailure.badCode
+    : signInFailure(error);
+
 /// Why something could not be loaded, as far as the member needs to know.
 enum LoadProblem {
   /// The phone could not reach HCS.

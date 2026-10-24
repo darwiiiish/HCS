@@ -48,7 +48,34 @@ abstract interface class AuthService {
     required String subject,
     required AppLanguage language,
   });
+
+  /// Emails a six-digit code to the member with [email], to prove the address
+  /// is theirs before they choose a new password. HCS answers the same for an
+  /// address that is not a member's, so this says nothing about who is one.
+  /// Throws an [AuthException] saying why when HCS did not take it, as for
+  /// [requestAccess].
+  Future<void> requestPasswordReset({required String email});
+
+  /// Resolves when [code] is the one emailed to [email]; throws an
+  /// [AuthException] with [AuthFailure.badCode] when it is wrong or has
+  /// expired. The code stays good for [resetPassword].
+  Future<void> checkResetCode({required String email, required String code});
+
+  /// Sets [password] as the new password of the member with [email], on
+  /// proof of the emailed [code], and signs them out everywhere. Throws like
+  /// [checkResetCode].
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String password,
+  });
 }
+
+/// The shortest password HCS accepts.
+const minPasswordLength = 8;
+
+/// How many digits the emailed reset code has.
+const resetCodeLength = 6;
 
 /// Why signing in did not work.
 enum AuthFailure {
@@ -63,6 +90,9 @@ enum AuthFailure {
 
   /// HCS could not be reached.
   unreachable,
+
+  /// The emailed code is wrong, or has expired or been used up.
+  badCode,
 
   /// Anything else.
   unknown,

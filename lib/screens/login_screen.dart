@@ -6,8 +6,8 @@ import '../navigation/app_routes.dart';
 import '../services/auth_service.dart';
 import '../theme/app_colors.dart';
 import '../l10n/labels.dart';
-import '../widgets/hcs_contact_sheet.dart';
 import '../widgets/motion.dart';
+import 'login/forgot_password_sheet.dart';
 import 'login/login_visuals.dart';
 import 'login/portal_form.dart';
 
@@ -184,16 +184,21 @@ class _LoginPageState extends State<LoginPage>
     Navigator.of(context).enterStable(member);
   }
 
-  /// Members are given their passwords by HCS, so a lost one is reset
-  /// there.
-  void _onForgotPassword() {
-    final l = context.l10n;
-    showHcsContactSheet(
+  /// A lost password is replaced by proving the email is theirs, with a code
+  /// HCS sends to it. Afterwards the sign-in is ready for the new password.
+  Future<void> _onForgotPassword() async {
+    final changedFor = await showForgotPasswordSheet(
       context,
-      title: l.forgotTitle,
-      message: l.forgotMessage,
-      emailSubject: l.forgotEmailSubject,
+      auth: widget.authService,
+      initialEmail: _emailController.text,
     );
+    if (changedFor == null || !mounted) return;
+    setState(() {
+      _emailController.text = changedFor;
+      _passwordController.clear();
+      _emailError = _passwordError = _formError = null;
+    });
+    _passwordFocus.requestFocus();
   }
 
   @override

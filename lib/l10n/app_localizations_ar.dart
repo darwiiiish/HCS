@@ -98,11 +98,84 @@ class AppLocalizationsAr extends AppLocalizations {
   String get forgotTitle => 'نسيت كلمة المرور؟';
 
   @override
-  String get forgotMessage =>
-      'يعيد فريق HCS تعيين كلمات المرور. اطلب منهم كلمة جديدة، ثم سجّل الدخول بها هنا.';
+  String get forgotEmailMessage =>
+      'أدخل البريد الإلكتروني المسجّل لدى HCS وسنرسل إليك رمزًا من 6 أرقام.';
 
   @override
-  String get forgotEmailSubject => 'إعادة تعيين كلمة المرور';
+  String get forgotSendCode => 'إرسال الرمز';
+
+  @override
+  String get forgotSending => 'جارٍ الإرسال…';
+
+  @override
+  String get forgotCodeTitle => 'تحقّق من بريدك';
+
+  @override
+  String forgotCodeMessage(String email) {
+    return 'أرسلنا رمزًا من 6 أرقام إلى $email. الرمز صالح لمدة 10 دقائق.';
+  }
+
+  @override
+  String get forgotCodeHint => 'الرمز المكوّن من 6 أرقام';
+
+  @override
+  String get forgotCodeMissing => 'أدخل الرمز المكوّن من 6 أرقام من الرسالة.';
+
+  @override
+  String get forgotCodeWrong => 'الرمز خاطئ أو انتهت صلاحيته.';
+
+  @override
+  String get forgotContinue => 'متابعة';
+
+  @override
+  String get forgotChecking => 'جارٍ التحقّق…';
+
+  @override
+  String get forgotResend => 'إرسال رمز جديد';
+
+  @override
+  String get forgotResent => 'رمز جديد في الطريق إليك.';
+
+  @override
+  String get forgotWrongEmail => 'البريد خاطئ؟';
+
+  @override
+  String get forgotNewTitle => 'اختر كلمة مرور جديدة';
+
+  @override
+  String forgotNewMessage(int count) {
+    return 'استخدم $count أحرف على الأقل.';
+  }
+
+  @override
+  String get forgotNewPasswordHint => 'كلمة المرور الجديدة';
+
+  @override
+  String get forgotConfirmHint => 'تأكيد كلمة المرور الجديدة';
+
+  @override
+  String forgotPasswordShort(int count) {
+    return 'استخدم $count أحرف على الأقل.';
+  }
+
+  @override
+  String get forgotPasswordMismatch => 'كلمتا المرور غير متطابقتين.';
+
+  @override
+  String get forgotSave => 'تغيير كلمة المرور';
+
+  @override
+  String get forgotSaving => 'جارٍ الحفظ…';
+
+  @override
+  String get forgotDoneTitle => 'تم تغيير كلمة المرور';
+
+  @override
+  String get forgotDoneMessage =>
+      'يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة.';
+
+  @override
+  String get forgotBackToSignIn => 'العودة إلى تسجيل الدخول';
 
   @override
   String get requestAccess => 'طلب العضوية';
