@@ -322,16 +322,10 @@ abstract class AppLocalizations {
   /// **'Your email'**
   String get accessEmailHint;
 
-  /// No description provided for @accessPhoneHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Phone number (optional)'**
-  String get accessPhoneHint;
-
   /// No description provided for @accessMessageHint.
   ///
   /// In en, this message translates to:
-  /// **'Tell us about your stable and the horses you would like HCS to watch over'**
+  /// **'Tell us:\n• How many horses?\n• Do you have cameras in the stable?\n• Is there Wi-Fi / internet?\n• Do the cameras support RTSP?'**
   String get accessMessageHint;
 
   /// No description provided for @accessNameMissing.
@@ -373,7 +367,7 @@ abstract class AppLocalizations {
   /// No description provided for @accessSentMessage.
   ///
   /// In en, this message translates to:
-  /// **'Thank you. The HCS team will write back to you by email.'**
+  /// **'Thank you. The HCS team will be in touch with you soon.'**
   String get accessSentMessage;
 
   /// No description provided for @accessTooMany.

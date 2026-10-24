@@ -127,11 +127,8 @@ class AppLocalizationsHe extends AppLocalizations {
   String get accessEmailHint => 'האימייל שלך';
 
   @override
-  String get accessPhoneHint => 'מספר טלפון (לא חובה)';
-
-  @override
   String get accessMessageHint =>
-      'ספר לנו על האורווה ועל הסוסים ש-HCS ישגיח עליהם';
+      'ספר לנו:\n• כמה סוסים?\n• יש מצלמות באורווה?\n• יש Wi-Fi / אינטרנט?\n• האם המצלמות תומכות ב-RTSP?';
 
   @override
   String get accessNameMissing => 'הזן את שמך.';
@@ -152,7 +149,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get accessSentTitle => 'הבקשה נשלחה';
 
   @override
-  String get accessSentMessage => 'תודה. צוות HCS יחזור אליך באימייל.';
+  String get accessSentMessage => 'תודה. צוות HCS ייצור איתך קשר בקרוב.';
 
   @override
   String get accessTooMany =>

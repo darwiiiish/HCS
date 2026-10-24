@@ -132,6 +132,7 @@ class PortalField extends StatelessWidget {
                 bottom: 14,
               ),
               hintText: hint,
+              hintMaxLines: maxLines,
               // Set plainly: the hint takes the typed text's spacing
               // otherwise.
               hintStyle: TextStyle(

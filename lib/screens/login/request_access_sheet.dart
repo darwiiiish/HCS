@@ -10,8 +10,7 @@ import '../../widgets/tappable.dart';
 import 'portal_form.dart';
 
 /// Slides up the form a visitor fills in to ask HCS for membership: their
-/// name, email, an optional phone number and a message, sent to HCS from
-/// the app itself and answered by email. [auth] is whatever the app signs in
+/// name, email and a message, sent to HCS from the app itself. [auth] is whatever the app signs in
 /// with, which also carries the request.
 Future<void> showRequestAccessSheet(
   BuildContext context, {
@@ -49,11 +48,9 @@ class _RequestAccessSheet extends StatefulWidget {
 class _RequestAccessSheetState extends State<_RequestAccessSheet> {
   final _name = TextEditingController();
   final _email = TextEditingController();
-  final _phone = TextEditingController();
   final _message = TextEditingController();
   final _nameFocus = FocusNode();
   final _emailFocus = FocusNode();
-  final _phoneFocus = FocusNode();
   final _messageFocus = FocusNode();
 
   var _sending = false;
@@ -67,7 +64,7 @@ class _RequestAccessSheetState extends State<_RequestAccessSheet> {
   void initState() {
     super.initState();
     // The fields lighten while focused, which they read when built.
-    for (final focus in [_nameFocus, _emailFocus, _phoneFocus, _messageFocus]) {
+    for (final focus in [_nameFocus, _emailFocus, _messageFocus]) {
       focus.addListener(_refresh);
     }
   }
@@ -76,10 +73,10 @@ class _RequestAccessSheetState extends State<_RequestAccessSheet> {
 
   @override
   void dispose() {
-    for (final controller in [_name, _email, _phone, _message]) {
+    for (final controller in [_name, _email, _message]) {
       controller.dispose();
     }
-    for (final focus in [_nameFocus, _emailFocus, _phoneFocus, _messageFocus]) {
+    for (final focus in [_nameFocus, _emailFocus, _messageFocus]) {
       focus.dispose();
     }
     super.dispose();
@@ -109,7 +106,6 @@ class _RequestAccessSheetState extends State<_RequestAccessSheet> {
       await widget.auth.requestAccess(
         name: name,
         email: email,
-        phone: _phone.text.trim(),
         message: message,
         subject: l.membershipEmailSubject,
         language: language,
@@ -218,17 +214,6 @@ class _RequestAccessSheetState extends State<_RequestAccessSheet> {
       onChanged: (_) {
         if (_emailError != null) setState(() => _emailError = null);
       },
-      onSubmitted: (_) => _phoneFocus.requestFocus(),
-    ),
-    const SizedBox(height: 12),
-    PortalField(
-      controller: _phone,
-      focusNode: _phoneFocus,
-      icon: Icons.call_outlined,
-      hint: l.accessPhoneHint,
-      keyboardType: TextInputType.phone,
-      textInputAction: TextInputAction.next,
-      autofillHints: const [AutofillHints.telephoneNumber],
       onSubmitted: (_) => _messageFocus.requestFocus(),
     ),
     const SizedBox(height: 12),
@@ -239,7 +224,7 @@ class _RequestAccessSheetState extends State<_RequestAccessSheet> {
       hint: l.accessMessageHint,
       keyboardType: TextInputType.multiline,
       textInputAction: TextInputAction.newline,
-      maxLines: 4,
+      maxLines: 5,
       errorText: _messageError,
       onChanged: (_) {
         if (_messageError != null) setState(() => _messageError = null);

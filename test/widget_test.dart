@@ -145,12 +145,8 @@ void main() {
         'sara@example.com',
       );
       await tester.enterText(
-        find.widgetWithText(TextField, 'Phone number (optional)'),
-        '+20 100 123 4567',
-      );
-      await tester.enterText(
-        find.byWidgetPredicate((w) => w is TextField && w.maxLines == 4),
-        'Two horses at Green Valley.',
+        find.byWidgetPredicate((w) => w is TextField && w.maxLines == 5),
+        '2 horses, cameras with Wi-Fi and RTSP.',
       );
     }
 
@@ -162,6 +158,11 @@ void main() {
 
       expect(find.text('Become a member'), findsOneWidget);
       expect(find.text('SEND REQUEST'), findsOneWidget);
+      // No phone number is asked for; the message's hint lists what HCS
+      // needs to know.
+      expect(find.byIcon(Icons.call_outlined), findsNothing);
+      expect(find.textContaining('How many horses?'), findsOneWidget);
+      expect(find.textContaining('support RTSP?'), findsOneWidget);
     });
 
     testWidgets('says what is missing and sends nothing', (tester) async {
@@ -199,8 +200,7 @@ void main() {
         {
           'name': 'Sara Haddad',
           'email': 'sara@example.com',
-          'phone': '+20 100 123 4567',
-          'message': 'Two horses at Green Valley.',
+          'message': '2 horses, cameras with Wi-Fi and RTSP.',
           'subject': 'Membership enquiry',
           'language': 'en',
         },
