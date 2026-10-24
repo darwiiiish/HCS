@@ -33,6 +33,10 @@ export interface EmailContent {
   heading?: string;
   /** Plain text paragraphs; line breaks inside one are kept. */
   paragraphs: string[];
+  /** A short code to type somewhere else, shown large in its own box. */
+  code?: { label: string; value: string };
+  /** Plain text paragraphs after [code]. */
+  afterCode?: string[];
   signature: string;
   /** The message being answered. */
   quoted?: { label: string; title?: string; text: string };
@@ -48,12 +52,12 @@ export function renderEmail(content: EmailContent): string {
     ? `<h1 dir="${dir}" style="margin:0 0 20px;font-family:${SERIF};font-size:26px;line-height:1.3;font-weight:normal;color:${OXBLOOD};text-align:${align};">${escape(content.heading)}</h1>`
     : '';
 
-  const paragraphs = content.paragraphs
-    .map(
-      (p) =>
-        `<p dir="${dir}" style="margin:0 0 16px;font-family:${SANS};font-size:16px;line-height:1.6;color:${INK};text-align:${align};">${lines(p)}</p>`,
-    )
-    .join('');
+  const paragraph = (p: string) =>
+    `<p dir="${dir}" style="margin:0 0 16px;font-family:${SANS};font-size:16px;line-height:1.6;color:${INK};text-align:${align};">${lines(p)}</p>`;
+  const paragraphs =
+    content.paragraphs.map(paragraph).join('') +
+    (content.code ? codeBox(content.code, dir, align, rtl) : '') +
+    (content.afterCode ?? []).map(paragraph).join('');
 
   const signature = `<p dir="${dir}" style="margin:24px 0 0;font-family:${SERIF};font-size:17px;font-style:italic;color:${OXBLOOD};text-align:${align};">— ${escape(content.signature)}</p>`;
 
@@ -88,6 +92,22 @@ Horse Care Solutions &middot; <a href="${SITE_URL}" style="color:${LIMESTONE};te
 </table>
 </body>
 </html>`;
+}
+
+/** The code, centred in a parchment box; digits always read left to right. */
+function codeBox(
+  code: NonNullable<EmailContent['code']>,
+  dir: string,
+  align: string,
+  rtl: boolean,
+): string {
+  const label = rtl ? 'font-size:13px;' : 'font-size:11px;letter-spacing:1.5px;text-transform:uppercase;';
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px;">
+<tr><td align="center" bgcolor="${PARCHMENT}" style="background-color:${PARCHMENT};border-top:3px solid ${LIMESTONE};padding:20px;border-radius:6px;">
+<p dir="${dir}" style="margin:0 0 8px;font-family:${SANS};${label}color:${MUTED};text-align:center;">${escape(code.label)}</p>
+<p dir="ltr" style="margin:0;font-family:${SANS};font-size:36px;line-height:1.2;font-weight:bold;letter-spacing:10px;color:${OXBLOOD};text-align:center;">${escape(code.value)}</p>
+</td></tr>
+</table>`;
 }
 
 function quoteBox(

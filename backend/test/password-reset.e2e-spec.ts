@@ -53,6 +53,11 @@ describe('forgot password', () => {
     expect(mail.sent[0]).toMatchObject({ to: email, subject: 'Your HCS password reset code' });
     expect(mail.sent[0].text).toMatch(/\b\d{6}\b/);
 
+    // The same code in HCS's HTML design, beside the plain text.
+    const code = /\b(\d{6})\b/.exec(mail.sent[0].text)![1];
+    expect(mail.sent[0].html).toContain(`>${code}</p>`);
+    expect(mail.sent[0].html).toContain('hcs-capital-horse-logo');
+
     // The code is stored hashed, never as typed.
     const row = await h.prisma.passwordReset.findFirstOrThrow({ where: { user: { email } } });
     expect(row.codeHash).not.toContain(/\b(\d{6})\b/.exec(mail.sent[0].text)![1]);
