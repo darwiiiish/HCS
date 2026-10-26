@@ -5,7 +5,7 @@ import '../../data/video_links.dart';
 import '../../models/horse_report.dart';
 import '../../l10n/labels.dart';
 import '../../theme/app_colors.dart';
-import '../../widgets/hcs_contact_sheet.dart';
+import '../../widgets/camera/recording_viewer.dart';
 import 'daily_report_text.dart';
 
 /// The mark of the group [kinds] are filed under.
@@ -112,8 +112,9 @@ class _VideoGroupState extends State<VideoGroup> {
 }
 
 /// One of the day's videos, within its group: when, and for how long (or
-/// for an outing, which way). Tapping it opens the video's link, which plays
-/// just the clip for anyone holding it; the link icon copies that link.
+/// for an outing, which way). Tapping it plays the clip in the app; the link
+/// icon copies the clip's link, which plays just the clip in a browser for
+/// anyone holding it (as does the link in the report's PDF).
 class VideoRow extends StatelessWidget {
   const VideoRow({super.key, required this.video});
 
@@ -145,7 +146,12 @@ class VideoRow extends StatelessWidget {
       button: true,
       label: '${video.kind.label(l)}, ${video.time}',
       child: InkWell(
-        onTap: () => openExternal(context, videoLink(video)),
+        onTap: () => Navigator.of(context).push(
+          RecordingViewer.route(
+            url: videoLink(video),
+            title: '${video.kind.label(l)} · ${video.time}',
+          ),
+        ),
         child: Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(14, 8, 4, 8),
           child: Row(

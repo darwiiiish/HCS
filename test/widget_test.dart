@@ -123,15 +123,191 @@ void main() {
     expect(find.byIcon(Icons.visibility_off_outlined), findsOneWidget);
   });
 
-  testWidgets('Forgot password? says how to get a new one', (
-    WidgetTester tester,
-  ) async {
-    await pumpLogin(tester);
+  group('Forgot password', () {
+    /// The fields in the sheet, not the sign-in behind it.
+    Finder sheetFields() => find.descendant(
+      of: find.byType(BottomSheet),
+      matching: find.byType(TextField),
+    );
 
-    await tester.tap(find.text('Forgot password?'));
-    await tester.pumpAndSettle();
+    Future<void> openSheet(WidgetTester tester) async {
+      await tester.tap(find.text('Forgot password?'));
+      await tester.pumpAndSettle();
+    }
 
-    expect(find.text('Forgot your password?'), findsOneWidget);
+    Future<void> askForCode(WidgetTester tester) async {
+      await tester.enterText(sheetFields().first, 'me@example.com');
+      await tester.tap(find.text('SEND CODE'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('asks for the email, starting from the one typed', (
+      tester,
+    ) async {
+      await pumpLogin(tester);
+      await tester.enterText(find.byType(TextField).first, 'me@example.com');
+
+      await openSheet(tester);
+
+      expect(find.text('Forgot your password?'), findsOneWidget);
+      expect(find.text('SEND CODE'), findsOneWidget);
+      expect(
+        tester.widget<TextField>(sheetFields().first).controller!.text,
+        'me@example.com',
+      );
+    });
+
+    testWidgets('sends no code to something that is not an email', (
+      tester,
+    ) async {
+      final auth = FixtureAuthService();
+      await pumpLogin(tester, auth: auth);
+      await openSheet(tester);
+
+      await tester.enterText(sheetFields().first, 'not-an-email');
+      await tester.tap(find.text('SEND CODE'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Enter a valid email address.'), findsOneWidget);
+      expect(auth.resetRequests, isEmpty);
+    });
+
+    testWidgets('emails a code, then takes a new password typed twice', (
+      tester,
+    ) async {
+      final auth = FixtureAuthService();
+      await pumpLogin(tester, auth: auth);
+      await openSheet(tester);
+
+      await askForCode(tester);
+      expect(auth.resetRequests, ['me@example.com']);
+      expect(find.text('Check your email'), findsOneWidget);
+      expect(find.textContaining('me@example.com'), findsWidgets);
+
+      await tester.enterText(sheetFields().first, auth.resetCode);
+      await tester.tap(find.text('CONTINUE'));
+      await tester.pumpAndSettle();
+      expect(find.text('Choose a new password'), findsOneWidget);
+
+      await tester.enterText(sheetFields().first, 'a-new-password');
+      await tester.enterText(sheetFields().last, 'a-new-password');
+      await tester.tap(find.text('CHANGE PASSWORD'));
+      await tester.pumpAndSettle();
+
+      expect(auth.passwordResets, [
+        {
+          'email': 'me@example.com',
+          'code': auth.resetCode,
+          'password': 'a-new-password',
+        },
+      ]);
+      expect(find.text('Password changed'), findsOneWidget);
+
+      // Back on the sign-in, ready for the new password.
+      await tester.tap(find.text('BACK TO SIGN IN'));
+      await tester.pumpAndSettle();
+      expect(find.text('Password changed'), findsNothing);
+      expect(
+        tester.widget<TextField>(find.byType(TextField).first).controller!.text,
+        'me@example.com',
+      );
+    });
+
+    testWidgets('says when the code is wrong and lets it be retyped', (
+      tester,
+    ) async {
+      final auth = FixtureAuthService();
+      await pumpLogin(tester, auth: auth);
+      await openSheet(tester);
+      await askForCode(tester);
+
+      await tester.enterText(sheetFields().first, '000000');
+      await tester.tap(find.text('CONTINUE'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('That code is wrong or has expired.'), findsOneWidget);
+      expect(find.text('Choose a new password'), findsNothing);
+
+      await tester.enterText(sheetFields().first, auth.resetCode);
+      await tester.tap(find.text('CONTINUE'));
+      await tester.pumpAndSettle();
+      expect(find.text('Choose a new password'), findsOneWidget);
+    });
+
+    testWidgets('only takes digits, six of them', (tester) async {
+      final auth = FixtureAuthService();
+      await pumpLogin(tester, auth: auth);
+      await openSheet(tester);
+      await askForCode(tester);
+
+      await tester.enterText(sheetFields().first, '12ab34567890');
+      expect(
+        tester.widget<TextField>(sheetFields().first).controller!.text,
+        '123456',
+      );
+
+      await tester.enterText(sheetFields().first, '123');
+      await tester.tap(find.text('CONTINUE'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Enter the 6-digit code from the email.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('wants a password that is long enough and typed twice', (
+      tester,
+    ) async {
+      final auth = FixtureAuthService();
+      await pumpLogin(tester, auth: auth);
+      await openSheet(tester);
+      await askForCode(tester);
+      await tester.enterText(sheetFields().first, auth.resetCode);
+      await tester.tap(find.text('CONTINUE'));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(sheetFields().first, 'short');
+      await tester.tap(find.text('CHANGE PASSWORD'));
+      await tester.pumpAndSettle();
+      expect(find.text('Use at least 8 characters.'), findsWidgets);
+
+      await tester.enterText(sheetFields().first, 'long-enough');
+      await tester.enterText(sheetFields().last, 'something-else');
+      await tester.tap(find.text('CHANGE PASSWORD'));
+      await tester.pumpAndSettle();
+      expect(find.text('The two passwords do not match.'), findsOneWidget);
+      expect(auth.passwordResets, isEmpty);
+    });
+
+    testWidgets('sends a new code on request', (tester) async {
+      final auth = FixtureAuthService();
+      await pumpLogin(tester, auth: auth);
+      await openSheet(tester);
+      await askForCode(tester);
+
+      await tester.tap(find.text('Send a new code'));
+      await tester.pumpAndSettle();
+
+      expect(auth.resetRequests, ['me@example.com', 'me@example.com']);
+      expect(find.text('A new code is on its way.'), findsOneWidget);
+    });
+
+    testWidgets('says so when HCS cannot be reached', (tester) async {
+      final auth = FixtureAuthService()
+        ..refuseReset = AuthFailure.unreachable;
+      await pumpLogin(tester, auth: auth);
+      await openSheet(tester);
+
+      await tester.enterText(sheetFields().first, 'me@example.com');
+      await tester.tap(find.text('SEND CODE'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Cannot reach the stable. Check your connection.'),
+        findsOneWidget,
+      );
+      expect(find.text('SEND CODE'), findsOneWidget);
+    });
   });
 
   group('Request Access', () {

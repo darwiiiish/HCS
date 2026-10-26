@@ -99,11 +99,83 @@ class AppLocalizationsEn extends AppLocalizations {
   String get forgotTitle => 'Forgot your password?';
 
   @override
-  String get forgotMessage =>
-      'Passwords are reset by the HCS team. Ask them for a new one, then sign in with it here.';
+  String get forgotEmailMessage =>
+      'Enter the email address HCS has on file for you and we will send you a 6-digit code.';
 
   @override
-  String get forgotEmailSubject => 'Password reset';
+  String get forgotSendCode => 'SEND CODE';
+
+  @override
+  String get forgotSending => 'SENDING…';
+
+  @override
+  String get forgotCodeTitle => 'Check your email';
+
+  @override
+  String forgotCodeMessage(String email) {
+    return 'We sent a 6-digit code to $email. It works for 10 minutes.';
+  }
+
+  @override
+  String get forgotCodeHint => '6-digit code';
+
+  @override
+  String get forgotCodeMissing => 'Enter the 6-digit code from the email.';
+
+  @override
+  String get forgotCodeWrong => 'That code is wrong or has expired.';
+
+  @override
+  String get forgotContinue => 'CONTINUE';
+
+  @override
+  String get forgotChecking => 'CHECKING…';
+
+  @override
+  String get forgotResend => 'Send a new code';
+
+  @override
+  String get forgotResent => 'A new code is on its way.';
+
+  @override
+  String get forgotWrongEmail => 'Wrong email?';
+
+  @override
+  String get forgotNewTitle => 'Choose a new password';
+
+  @override
+  String forgotNewMessage(int count) {
+    return 'Use at least $count characters.';
+  }
+
+  @override
+  String get forgotNewPasswordHint => 'New password';
+
+  @override
+  String get forgotConfirmHint => 'Confirm new password';
+
+  @override
+  String forgotPasswordShort(int count) {
+    return 'Use at least $count characters.';
+  }
+
+  @override
+  String get forgotPasswordMismatch => 'The two passwords do not match.';
+
+  @override
+  String get forgotSave => 'CHANGE PASSWORD';
+
+  @override
+  String get forgotSaving => 'SAVING…';
+
+  @override
+  String get forgotDoneTitle => 'Password changed';
+
+  @override
+  String get forgotDoneMessage => 'You can now sign in with your new password.';
+
+  @override
+  String get forgotBackToSignIn => 'BACK TO SIGN IN';
 
   @override
   String get requestAccess => 'REQUEST ACCESS';

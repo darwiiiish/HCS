@@ -262,17 +262,149 @@ abstract class AppLocalizations {
   /// **'Forgot your password?'**
   String get forgotTitle;
 
-  /// No description provided for @forgotMessage.
+  /// No description provided for @forgotEmailMessage.
   ///
   /// In en, this message translates to:
-  /// **'Passwords are reset by the HCS team. Ask them for a new one, then sign in with it here.'**
-  String get forgotMessage;
+  /// **'Enter the email address HCS has on file for you and we will send you a 6-digit code.'**
+  String get forgotEmailMessage;
 
-  /// No description provided for @forgotEmailSubject.
+  /// No description provided for @forgotSendCode.
   ///
   /// In en, this message translates to:
-  /// **'Password reset'**
-  String get forgotEmailSubject;
+  /// **'SEND CODE'**
+  String get forgotSendCode;
+
+  /// No description provided for @forgotSending.
+  ///
+  /// In en, this message translates to:
+  /// **'SENDING…'**
+  String get forgotSending;
+
+  /// No description provided for @forgotCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your email'**
+  String get forgotCodeTitle;
+
+  /// No description provided for @forgotCodeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a 6-digit code to {email}. It works for 10 minutes.'**
+  String forgotCodeMessage(String email);
+
+  /// No description provided for @forgotCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'6-digit code'**
+  String get forgotCodeHint;
+
+  /// No description provided for @forgotCodeMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code from the email.'**
+  String get forgotCodeMissing;
+
+  /// No description provided for @forgotCodeWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'That code is wrong or has expired.'**
+  String get forgotCodeWrong;
+
+  /// No description provided for @forgotContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'CONTINUE'**
+  String get forgotContinue;
+
+  /// No description provided for @forgotChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'CHECKING…'**
+  String get forgotChecking;
+
+  /// No description provided for @forgotResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code'**
+  String get forgotResend;
+
+  /// No description provided for @forgotResent.
+  ///
+  /// In en, this message translates to:
+  /// **'A new code is on its way.'**
+  String get forgotResent;
+
+  /// No description provided for @forgotWrongEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong email?'**
+  String get forgotWrongEmail;
+
+  /// No description provided for @forgotNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a new password'**
+  String get forgotNewTitle;
+
+  /// No description provided for @forgotNewMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least {count} characters.'**
+  String forgotNewMessage(int count);
+
+  /// No description provided for @forgotNewPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get forgotNewPasswordHint;
+
+  /// No description provided for @forgotConfirmHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm new password'**
+  String get forgotConfirmHint;
+
+  /// No description provided for @forgotPasswordShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least {count} characters.'**
+  String forgotPasswordShort(int count);
+
+  /// No description provided for @forgotPasswordMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The two passwords do not match.'**
+  String get forgotPasswordMismatch;
+
+  /// No description provided for @forgotSave.
+  ///
+  /// In en, this message translates to:
+  /// **'CHANGE PASSWORD'**
+  String get forgotSave;
+
+  /// No description provided for @forgotSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'SAVING…'**
+  String get forgotSaving;
+
+  /// No description provided for @forgotDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed'**
+  String get forgotDoneTitle;
+
+  /// No description provided for @forgotDoneMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You can now sign in with your new password.'**
+  String get forgotDoneMessage;
+
+  /// No description provided for @forgotBackToSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'BACK TO SIGN IN'**
+  String get forgotBackToSignIn;
 
   /// No description provided for @requestAccess.
   ///

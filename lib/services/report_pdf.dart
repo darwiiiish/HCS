@@ -12,7 +12,7 @@ import '../data/video_links.dart';
 import '../models/horse_report.dart';
 import '../utils/formatters.dart';
 
-/// A day's report as an A4 PDF, to share, keep or print: the horse, the day,
+/// A day's report as a PDF (A4 unless asked otherwise), to share, keep or print: the horse, the day,
 /// its vitality and what it was like, the four pillars and the highlights,
 /// in the words and the figures the report screen shows, in the app's
 /// language and, for Arabic and Hebrew, right to left.
@@ -30,12 +30,16 @@ abstract final class ReportPdf {
   }
 
   /// The PDF of [report] on [horse], in [l]'s words for [language], stamped
-  /// as prepared at [now].
+  /// as prepared at [now], on pages of [pageFormat]. The phone's print
+  /// dialog asks for the paper it is set to (Letter on many phones), and a
+  /// page of another size is cut off at the top by it, so what is printed or
+  /// saved from there is built to that size.
   static Future<Uint8List> build({
     required Horse horse,
     required DailyReport report,
     required AppLocalizations l,
     required AppLanguage language,
+    PdfPageFormat pageFormat = PdfPageFormat.a4,
     DateTime? now,
   }) async {
     final fonts = (await (_fonts ??= _Fonts.load())).forLanguage(language);
@@ -146,7 +150,7 @@ abstract final class ReportPdf {
 
     doc.addPage(
       pw.MultiPage(
-        pageFormat: PdfPageFormat.a4,
+        pageFormat: pageFormat,
         textDirection: rtl ? pw.TextDirection.rtl : pw.TextDirection.ltr,
         margin: const pw.EdgeInsets.fromLTRB(48, 40, 48, 40),
         header: (context) => pw.Padding(

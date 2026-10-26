@@ -66,6 +66,49 @@ class ApiAuthService implements AuthService {
     }
   }
 
+  @override
+  Future<void> requestPasswordReset({required String email}) async {
+    try {
+      await _api.post<void>(
+        '/auth/forgot-password',
+        data: {'email': email.trim()},
+      );
+    } on DioException catch (error) {
+      throw AuthException(signInFailure(error));
+    }
+  }
+
+  @override
+  Future<void> checkResetCode({
+    required String email,
+    required String code,
+  }) async {
+    try {
+      await _api.post<void>(
+        '/auth/forgot-password/check',
+        data: {'email': email.trim(), 'code': code},
+      );
+    } on DioException catch (error) {
+      throw AuthException(resetFailure(error));
+    }
+  }
+
+  @override
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String password,
+  }) async {
+    try {
+      await _api.post<void>(
+        '/auth/reset-password',
+        data: {'email': email.trim(), 'code': code, 'password': password},
+      );
+    } on DioException catch (error) {
+      throw AuthException(resetFailure(error));
+    }
+  }
+
   /// Reads the signed-in member again, after HCS changed them.
   Future<void> _reload() async {
     if (!_api.session.isOpen) return;

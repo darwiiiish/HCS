@@ -1,6 +1,7 @@
 import '../../theme/app_fonts.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../theme/app_colors.dart';
 import '../../l10n/labels.dart';
@@ -56,6 +57,7 @@ class PortalField extends StatelessWidget {
     this.textInputAction,
     this.autofillHints,
     this.maxLines = 1,
+    this.inputFormatters,
     this.errorText,
     this.onChanged,
     this.onSubmitted,
@@ -76,6 +78,9 @@ class PortalField extends StatelessWidget {
 
   /// More than one makes a taller field for a message, its icon at the top.
   final int maxLines;
+
+  /// Limits what can be typed, such as to digits.
+  final List<TextInputFormatter>? inputFormatters;
   final String? errorText;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
@@ -107,6 +112,7 @@ class PortalField extends StatelessWidget {
             keyboardType: keyboardType,
             textInputAction: textInputAction,
             autofillHints: autofillHints,
+            inputFormatters: inputFormatters,
             minLines: maxLines,
             maxLines: maxLines,
             onChanged: onChanged,
