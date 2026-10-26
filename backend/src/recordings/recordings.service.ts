@@ -16,10 +16,10 @@ export const LINK_TTL_SECONDS = 15 * 60;
 
 /**
  * How long a report's link to a clip plays for: as long as the pipeline
- * keeps recordings (RECORDINGS_KEEP_DAYS, 14 days), so a report shared on
+ * keeps recordings (RECORDINGS_KEEP_DAYS, 30 days), so a report shared on
  * keeps working while its clips exist.
  */
-export const SHARE_TTL_SECONDS = 14 * 24 * 3600;
+export const SHARE_TTL_SECONDS = 30 * 24 * 3600;
 
 /**
  * The clips the YOLO pipeline cuts of what it detects in a stall

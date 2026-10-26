@@ -60,7 +60,7 @@ Each camera gets its own thread:
    a thumbnail (`<clip>.jpg`, which the app shows), and attached
    to the detection (`POST /ingest/clips`). A spell too short to count, or
    a detection the API turned down, has its clip deleted. Clips older than
-   `RECORDINGS_KEEP_DAYS` (14) are deleted.
+   `RECORDINGS_KEEP_DAYS` (30) are deleted.
 8. Post detections as soon as there are any, and retry the queue every
    `BATCH_SECONDS` (15). A failed post is kept and
    retried, and `externalId` makes repeats safe. Send a heartbeat every
@@ -122,6 +122,6 @@ cd vision && python -m unittest test_worker
 | `RECORD_MAX` | `600` | longest clip, seconds |
 | `CARE_RECORD_MAX` | `2700` | longest clip of a groom's visit, seconds (the buffer holds this much video) |
 | `SEGMENT_SECONDS` | `10` | length of the buffer's pieces |
-| `RECORDINGS_KEEP_DAYS` | `14` | |
+| `RECORDINGS_KEEP_DAYS` | `30` | |
 | `OV_THREADS` | `0` | CPU threads for OpenVINO (0 = it decides) |
 | `MODEL` | `models/posture4-overhead/posture4.xml` | |
