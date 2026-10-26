@@ -68,7 +68,7 @@ AWAY_CLIP = float(os.environ.get("AWAY_CLIP", "15"))     # seconds of the horse 
 CLIP_MAX = float(os.environ.get("RECORD_MAX", "600"))    # longest clip: a longer spell keeps its start
 CARE_CLIP_MAX = float(os.environ.get("CARE_RECORD_MAX", "2700"))  # a groom's visit: entry to exit, up to 45 min
 SEGMENT = int(os.environ.get("SEGMENT_SECONDS", "10"))   # length of the buffer's pieces
-KEEP_DAYS = float(os.environ.get("RECORDINGS_KEEP_DAYS", "14"))
+KEEP_DAYS = float(os.environ.get("RECORDINGS_KEEP_DAYS", "30"))
 # How far back the buffer reaches: the longest clip, with room to spare for
 # spells confirmed late (AWAY_AFTER) and pieces still being written.
 BUFFER_SECONDS = max(CLIP_MAX, CARE_CLIP_MAX) + CLIP_BEFORE + CLIP_AFTER + AWAY_AFTER + 4 * SEGMENT

@@ -179,7 +179,7 @@ services:
       FPS: ${VISION_FPS:-1}
       OV_THREADS: ${VISION_THREADS:-0}
       RECORDINGS_DIR: /recordings
-      RECORDINGS_KEEP_DAYS: ${RECORDINGS_KEEP_DAYS:-14}
+      RECORDINGS_KEEP_DAYS: ${RECORDINGS_KEEP_DAYS:-30}
     volumes:
       - recordings:/recordings
     networks: [edge]
