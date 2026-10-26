@@ -5,6 +5,39 @@ import 'package:flutter/material.dart';
 import '../models/horse_tap_streak.dart';
 import 'app_preferences.dart';
 
+/// A part of a page the tour can light, as the tour sees it. `TourTarget`
+/// (widgets/tour_target.dart) is the widget that marks one.
+abstract interface class TourSpot {
+  /// Whether it is on screen and settled: on the page on top, which is
+  /// neither turning nor covered, and laid out.
+  bool get available;
+
+  /// Whether, for a stop that asks the member to try it, what is lit can be
+  /// tried yet.
+  bool get ready;
+
+  /// Whether it can be pressed for the member; see [press].
+  bool get canPress;
+
+  /// Where it is drawn, in [ancestor]'s coordinates.
+  Rect? rectIn(RenderBox ancestor);
+
+  /// Scrolls it into view, if it is on a page that scrolls.
+  void ensureVisible({required bool animate});
+
+  /// Does for the member what tapping it would.
+  void press();
+}
+
+/// What a page shows while it loads, standing in for the parts of [page] the
+/// tour will light once it has loaded; see `TourPending`.
+abstract interface class TourPendingSpot {
+  TourPage get page;
+
+  /// Whether the page it is on is the one the member is looking at.
+  bool get available;
+}
+
 /// The page of the app a stop of the tour is on; [menu] is the member menu
 /// open over the stable.
 enum TourPage { stable, dashboard, reports, report, menu }
@@ -112,8 +145,8 @@ class AppTour extends ChangeNotifier {
 
   /// Who the tour is for, to greet by name.
   String get memberName => _memberName;
-  final Map<TourStop, List<TourTargetState>> _targets = {};
-  final List<TourPendingState> _pending = [];
+  final Map<TourStop, List<TourSpot>> _targets = {};
+  final List<TourPendingSpot> _pending = [];
 
   /// How long the tour stays at the stage once the horse has answered both
   /// ways, so the rear-up plays out and the member sees they have done it.
@@ -236,22 +269,22 @@ class AppTour extends ChangeNotifier {
     super.dispose();
   }
 
-  void _register(TourStop stop, TourTargetState target) =>
+  void register(TourStop stop, TourSpot target) =>
       _targets.putIfAbsent(stop, () => []).add(target);
 
-  void _unregister(TourStop stop, TourTargetState target) =>
+  void unregister(TourStop stop, TourSpot target) =>
       _targets[stop]?.remove(target);
 
-  void _hold(TourPendingState pending) => _pending.add(pending);
+  void hold(TourPendingSpot pending) => _pending.add(pending);
 
-  void _release(TourPendingState pending) => _pending.remove(pending);
+  void release(TourPendingSpot pending) => _pending.remove(pending);
 
   /// The page the member is looking at while it is still loading the parts
   /// the tour lights on it ([TourPending]); null once it has them, or when
   /// it has nothing to load.
   TourPage? get loadingPage {
     for (final pending in _pending.reversed) {
-      if (pending.available) return pending.widget.page;
+      if (pending.available) return pending.page;
     }
     return null;
   }
@@ -268,7 +301,7 @@ class AppTour extends ChangeNotifier {
 
   /// Where [stop] is on the page the member is looking at; null while it is
   /// not on screen — on another page, under a page turning, or not built.
-  TourTargetState? target(TourStop stop) {
+  TourSpot? target(TourStop stop) {
     for (final target in (_targets[stop] ?? const []).reversed) {
       if (target.available) return target;
     }
@@ -284,166 +317,4 @@ class AppTour extends ChangeNotifier {
     }
     return null;
   }
-}
-
-/// Hands the app's [AppTour] down to its pages.
-class TourScope extends InheritedNotifier<AppTour> {
-  const TourScope({super.key, required AppTour tour, required super.child})
-    : super(notifier: tour);
-
-  /// The tour, rebuilding [context] as it moves from stop to stop; null
-  /// outside the app (a screen pumped on its own in a test).
-  static AppTour? maybeOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<TourScope>()?.notifier;
-
-  /// The tour, without rebuilding [context] as it moves.
-  static AppTour? find(BuildContext context) =>
-      context.getInheritedWidgetOfExactType<TourScope>()?.notifier;
-}
-
-/// Marks [child] as the part of the page the tour lights up at [stop].
-class TourTarget extends StatefulWidget {
-  const TourTarget({
-    super.key,
-    required this.stop,
-    required this.child,
-    this.onActivate,
-    this.ready = true,
-  });
-
-  final TourStop stop;
-  final Widget child;
-
-  /// For a [TourStop.tryIt] stop, whether what is lit can be tried yet: the
-  /// stage only once there is a horse standing in it to tap.
-  final bool ready;
-
-  /// What tapping [child] does, for an [TourStop.action] stop whose card
-  /// offers to do it for the member.
-  final VoidCallback? onActivate;
-
-  @override
-  State<TourTarget> createState() => TourTargetState();
-}
-
-class TourTargetState extends State<TourTarget> {
-  final _box = GlobalKey();
-  AppTour? _tour;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final tour = TourScope.find(context);
-    if (tour == _tour) return;
-    _tour?._unregister(widget.stop, this);
-    _tour = tour?.._register(widget.stop, this);
-  }
-
-  @override
-  void didUpdateWidget(TourTarget oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.stop == widget.stop) return;
-    _tour
-      ?.._unregister(oldWidget.stop, this)
-      .._register(widget.stop, this);
-  }
-
-  @override
-  void dispose() {
-    _tour?._unregister(widget.stop, this);
-    super.dispose();
-  }
-
-  RenderBox? get _renderBox {
-    final box = _box.currentContext?.findRenderObject();
-    return box is RenderBox && box.attached && box.hasSize ? box : null;
-  }
-
-  /// Whether this is on screen and settled: on the page on top, which is
-  /// neither turning nor covered, and laid out.
-  bool get available {
-    if (!mounted || !_onSettledPage(context)) return false;
-    final box = _renderBox;
-    return box != null && !box.size.isEmpty;
-  }
-
-  /// Where this is drawn, in [ancestor]'s coordinates.
-  Rect? rectIn(RenderBox ancestor) {
-    final box = _renderBox;
-    if (box == null) return null;
-    return Rect.fromPoints(
-      ancestor.globalToLocal(box.localToGlobal(Offset.zero)),
-      ancestor.globalToLocal(
-        box.localToGlobal(box.size.bottomRight(Offset.zero)),
-      ),
-    );
-  }
-
-  /// Scrolls this into view, if it is on a page that scrolls.
-  void ensureVisible({required bool animate}) {
-    final context = _box.currentContext;
-    if (context == null) return;
-    Scrollable.ensureVisible(
-      context,
-      alignment: 0.3,
-      duration: animate ? const Duration(milliseconds: 450) : Duration.zero,
-      curve: Curves.easeInOutCubic,
-    );
-  }
-
-  bool get canPress => widget.onActivate != null;
-
-  /// Does for the member what tapping this would.
-  void press() => widget.onActivate?.call();
-
-  @override
-  Widget build(BuildContext context) =>
-      KeyedSubtree(key: _box, child: widget.child);
-}
-
-/// Whether [context] is on the page on top, neither turning nor covered.
-bool _onSettledPage(BuildContext context) {
-  final route = ModalRoute.of(context);
-  if (route == null || !route.isCurrent) return false;
-  return (route.animation?.isCompleted ?? true) &&
-      (route.secondaryAnimation?.isDismissed ?? true);
-}
-
-/// Marks [child], what a page shows while it loads, as standing in for the
-/// parts of [page] the tour will light once it has loaded. While it is on
-/// screen the tour waits for them, from the first of them, rather than
-/// moving on to whatever the page already shows (the bar at its foot, say).
-class TourPending extends StatefulWidget {
-  const TourPending({super.key, required this.page, required this.child});
-
-  final TourPage page;
-  final Widget child;
-
-  @override
-  State<TourPending> createState() => TourPendingState();
-}
-
-class TourPendingState extends State<TourPending> {
-  AppTour? _tour;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final tour = TourScope.find(context);
-    if (tour == _tour) return;
-    _tour?._release(this);
-    _tour = tour?.._hold(this);
-  }
-
-  @override
-  void dispose() {
-    _tour?._release(this);
-    super.dispose();
-  }
-
-  /// Whether the page this is on is the one the member is looking at.
-  bool get available => mounted && _onSettledPage(context);
-
-  @override
-  Widget build(BuildContext context) => widget.child;
 }

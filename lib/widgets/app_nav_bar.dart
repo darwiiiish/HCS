@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../l10n/labels.dart';
 import '../services/app_tour.dart';
+import 'tour_target.dart';
 import '../theme/type_face.dart';
 import '../theme/app_colors.dart';
 import 'horseshoe_glyph.dart';

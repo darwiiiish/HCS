@@ -12,6 +12,7 @@ import 'package:hcs_app/screens/horse_reports_screen.dart';
 import 'package:hcs_app/screens/horse_selection_screen.dart';
 import 'package:hcs_app/services/app_preferences.dart';
 import 'package:hcs_app/services/app_tour.dart';
+import 'package:hcs_app/widgets/tour_target.dart';
 
 import 'fixtures/fixture_app.dart';
 import 'fixtures/fixture_auth_service.dart';

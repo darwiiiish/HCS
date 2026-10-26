@@ -21,6 +21,7 @@ import 'package:hcs_app/screens/login_screen.dart';
 import 'package:hcs_app/screens/support_chat_screen.dart';
 import 'package:hcs_app/services/app_preferences.dart';
 import 'package:hcs_app/services/app_tour.dart';
+import 'package:hcs_app/widgets/tour_target.dart';
 import 'package:hcs_app/services/auth_service.dart';
 import 'package:hcs_app/services/horse_alerts.dart';
 import 'package:integration_test/integration_test.dart';

@@ -14,6 +14,7 @@ import '../models/member.dart';
 import '../navigation/app_routes.dart';
 import '../navigation/route_visibility.dart';
 import '../services/app_tour.dart';
+import '../widgets/tour_target.dart';
 import '../theme/app_colors.dart';
 import '../widgets/app_nav_bar.dart';
 import '../widgets/camera/footage_viewer.dart';

@@ -27,6 +27,7 @@ import 'services/theme_controller.dart';
 import 'theme/app_colors.dart';
 import 'theme/app_theme.dart';
 import 'widgets/tour_overlay.dart';
+import 'widgets/tour_target.dart';
 
 // DevicePreview wraps the app in a fake phone frame for previewing on a
 // desktop or in a browser. It must never turn on for a real phone/tablet
