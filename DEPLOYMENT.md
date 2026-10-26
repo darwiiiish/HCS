@@ -205,10 +205,8 @@ and https://live.horsecaresolutions.com, set in
 `lib/data/api/api_config.dart`):
 
 ```bash
-flutter build appbundle --release \
-  --dart-define=HCS_EMAIL=HCS@horsecaresolutions.com
-flutter build ipa --release \
-  --dart-define=HCS_EMAIL=HCS@horsecaresolutions.com
+flutter build appbundle --release
+flutter build ipa --release
 ```
 
 The menu's Privacy policy row is built into every build: it opens the landing
@@ -217,9 +215,9 @@ ask for the address in their listing: `https://horsecaresolutions.com/privacy`
 picks the language. `--dart-define=PRIVACY_POLICY_URL=<address>` points a build
 somewhere else.
 
-`HCS_EMAIL` is the address the sign-in page's "Email HCS"
-button opens. Signed-in members chat with HCS support in the app itself
-(menu → Support); that works without it.
+Members reach HCS from the app itself: **Request Access** on the sign-in page
+files a message in the admin site's Inbox, and signed-in members chat with HCS
+support (menu → Support). Neither needs a build setting.
 
 Upload the `.aab` to Google Play and the `.ipa` to App Store Connect.
 
