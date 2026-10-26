@@ -235,11 +235,14 @@ Upload the `.aab` to Google Play and the `.ipa` to App Store Connect.
    `flutter run --release`).
 2. Create the app in Play Console with Play App Signing on. The package name
    (`com.hcs.hcs_app`) cannot change after it is published.
-3. Fill in the listing, the **Data safety** form (name, email, support
-   messages, a device id for notifications, and stall video shown to the
-   member; none sold, none for ads), the content rating and the privacy
-   policy address. A new personal developer account must first run a closed
-   test (12 testers, 14 days); an organization account does not.
+3. Fill in the listing, the **Data safety** form, the content rating and the
+   privacy policy address from [store/google-play/LISTING.md](store/google-play/LISTING.md):
+   it has the text in English, Arabic and Hebrew, every form's answers, and
+   the graphics in `store/google-play/graphics/`. (Data safety: name, email,
+   support messages and a notification id; none sold, none for ads; the app
+   uploads no video, it only shows the stall's.) A new personal developer
+   account must first run a closed test (12 testers, 14 days); an
+   organization account does not.
 4. Reviewers cannot get past the sign-in without an account: give Play and
    Apple a demo member (with a horse and some days of data) under *App
    access* / *Review notes*.
