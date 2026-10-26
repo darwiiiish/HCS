@@ -232,6 +232,10 @@ class _Preview extends StatelessWidget {
             Image.network(
               recordingLink(thumb).toString(),
               fit: BoxFit.cover,
+              // Shown at 64 x 40, 256 px wide on the densest screens. Decoded
+              // at the picture's own 480 px, a report with many clips holds
+              // several times the memory it uses.
+              cacheWidth: 256,
               errorBuilder: (_, _, _) => const SizedBox.shrink(),
             ),
             Center(child: play),
