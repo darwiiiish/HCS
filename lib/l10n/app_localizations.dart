@@ -586,6 +586,18 @@ abstract class AppLocalizations {
   /// **'HCS admin'**
   String get roleHcsAdmin;
 
+  /// No description provided for @planCaring.
+  ///
+  /// In en, this message translates to:
+  /// **'Caring Plan'**
+  String get planCaring;
+
+  /// No description provided for @planDiagnosing.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnosing Plan'**
+  String get planDiagnosing;
+
   /// No description provided for @memberFallbackName.
   ///
   /// In en, this message translates to:

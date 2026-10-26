@@ -91,6 +91,8 @@
   "profileMembership": "Membership",
   "rolePrivateMember": "Private member",
   "roleHcsAdmin": "HCS admin",
+  "planCaring": "Caring Plan",
+  "planDiagnosing": "Diagnosing Plan",
   "memberFallbackName": "Member",
   "languageSheetTitle": "Language",
   "languageChangeFailed": "Could not switch the language. {reason}",
