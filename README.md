@@ -293,7 +293,7 @@ message if one is missing or wrong.
 - **Horse events** are what the pipelines detect: `drink`, `feed`,
   `activity`, `posture`, `care`. A horse's **day** (the dashboard) is computed
   from them on every request. A **daily report** is stored for each finished
-  day, at 00:15 club time.
+  day, at 00:00:30 club time, just after midnight.
 - A horse's "day" is the club's calendar day (`CLUB_TIMEZONE`), not UTC's.
 
 Full schema: [backend/prisma/schema.prisma](backend/prisma/schema.prisma).
