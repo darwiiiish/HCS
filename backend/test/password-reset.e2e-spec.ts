@@ -1,5 +1,6 @@
 import { Language, Role } from '@prisma/client';
 import { MailTransport, OutgoingEmail, SentEmail } from '../src/messages/mail-transport';
+import { RESEND_AFTER_SECONDS } from '../src/password-reset/password-reset.service';
 import { createUser, Harness, login, startApp } from './harness';
 
 /** The SMTP relay, in memory. */
@@ -43,6 +44,13 @@ describe('forgot password', () => {
     await until(() => mail.sent.length > 0);
     return /\b(\d{6})\b/.exec(mail.sent[mail.sent.length - 1].text)![1];
   }
+
+  /** Past the wait before a member can be sent another code. */
+  const letCodeBeReplaced = (email: string) =>
+    h.prisma.passwordReset.updateMany({
+      where: { user: { email } },
+      data: { createdAt: new Date(Date.now() - (RESEND_AFTER_SECONDS + 1) * 1000) },
+    });
 
   const wrongCode = (code: string) => (code === '000000' ? '111111' : '000000');
 
@@ -125,6 +133,7 @@ describe('forgot password', () => {
     mail.sent = [];
     let second = first;
     while (second === first) {
+      await letCodeBeReplaced(email);
       second = await codeFor(email);
       mail.sent = [];
     }
@@ -140,6 +149,18 @@ describe('forgot password', () => {
     }
     await h.http().post('/auth/forgot-password/check').send({ email, code }).expect(400);
     expect(await h.prisma.passwordReset.count({ where: { user: { email } } })).toBe(0);
+  });
+
+  it('does not replace a code, or send another, within a minute of the last', async () => {
+    const email = await member();
+    const code = await codeFor(email);
+    mail.sent = [];
+
+    await ask(email).expect(204);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(mail.sent).toEqual([]);
+    // The code the member was sent still works.
+    await h.http().post('/auth/forgot-password/check').send({ email, code }).expect(204);
   });
 
   it('refuses an expired code', async () => {

@@ -12,6 +12,12 @@ export const CODE_LENGTH = 6;
 export const CODE_TTL_MINUTES = 10;
 /** Checks made against one code, right or wrong, before it is thrown away. */
 export const MAX_ATTEMPTS = 6;
+/**
+ * How long after a code is emailed before another is. Anyone can ask for a
+ * code for any address, so without this a stranger could keep replacing a
+ * member's code (and its attempts) before they typed it, and fill their inbox.
+ */
+export const RESEND_AFTER_SECONDS = 60;
 
 const REFUSED = 'That code is wrong or has expired';
 
@@ -32,7 +38,8 @@ export class PasswordResetService {
 
   /**
    * Emails a fresh code to the member with [email], replacing any earlier
-   * one. Does nothing for an address that is not an active member's, and
+   * one. Does nothing for an address that is not an active member's, nor
+   * within RESEND_AFTER_SECONDS of the last code (which still works), and
    * does not wait for the email to go.
    */
   async request(email: string): Promise<void> {
@@ -40,6 +47,9 @@ export class PasswordResetService {
       where: { email: normaliseEmail(email) },
     });
     if (!user?.isActive) return;
+
+    const earlier = await this.prisma.passwordReset.findUnique({ where: { userId: user.id } });
+    if (earlier && Date.now() - earlier.createdAt.getTime() < RESEND_AFTER_SECONDS * 1000) return;
 
     const code = String(randomInt(10 ** CODE_LENGTH)).padStart(CODE_LENGTH, '0');
     const fields = {

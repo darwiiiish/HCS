@@ -1,7 +1,10 @@
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { IANAZone } from 'luxon';
 import { DEFAULT_LONG_LIE_MINUTES } from '../days/day-summary';
+
+/** What .env.example and the docs put where a secret goes. */
+const PLACEHOLDER_SECRETS = new Set(['change-me', 'changeme', 'secret', 'password']);
 
 /**
  * Typed access to the environment (see .env.example), checked once at
@@ -16,6 +19,8 @@ export class AppConfig implements OnModuleInit {
     const problems: string[] = [];
     if (!this.config.get('JWT_ACCESS_SECRET')) {
       problems.push('JWT_ACCESS_SECRET is required');
+    } else {
+      problems.push(...this.secretProblems());
     }
     if (this.mediaApiUrl && !this.config.get('MEDIA_SECRET')) {
       problems.push('MEDIA_SECRET is required when MEDIA_API_URL is set');
@@ -42,6 +47,27 @@ export class AppConfig implements OnModuleInit {
     if (problems.length) {
       throw new Error(`Invalid environment:\n  - ${problems.join('\n  - ')}`);
     }
+  }
+
+  /**
+   * JWT_ACCESS_SECRET signs every sign-in token (and, from it, camera tickets
+   * and recording links), so whoever knows it can sign in as anyone, an admin
+   * included. The placeholder in .env.example is public: a server that still
+   * has it does not start in production. A short one only draws a warning,
+   * since stopping a server that is running on a real secret would be worse.
+   */
+  private secretProblems(): string[] {
+    const secret = this.config.get<string>('JWT_ACCESS_SECRET') ?? '';
+    if (process.env.NODE_ENV !== 'production') return [];
+    if (PLACEHOLDER_SECRETS.has(secret.trim().toLowerCase())) {
+      return ['JWT_ACCESS_SECRET is still the placeholder from .env.example: anyone could sign in as an admin'];
+    }
+    if (secret.length < 32) {
+      new Logger(AppConfig.name).warn(
+        'JWT_ACCESS_SECRET is shorter than 32 characters: replace it with a long random one (signs everyone out)',
+      );
+    }
+    return [];
   }
 
   get port(): number {

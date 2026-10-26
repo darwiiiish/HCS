@@ -4,8 +4,8 @@ import { Public } from '../core/decorators';
 import { ContactDto } from './conversation.dto';
 import { ConversationsService } from './conversations.service';
 
-/** Messages per 10 minutes from one email address (see RateLimitGuard). */
-const CONTACT_LIMIT = { default: { limit: 5, ttl: 10 * 60_000 } };
+/** Messages per 10 minutes from one address (see RateLimitGuard): a mobile carrier shares one among many phones, so not too few. */
+const CONTACT_LIMIT = { default: { limit: 10, ttl: 10 * 60_000 } };
 
 /** The landing page's contact form. */
 @Public()
