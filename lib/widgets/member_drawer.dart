@@ -8,6 +8,7 @@ import '../config/hcs_contact.dart';
 import '../l10n/labels.dart';
 import '../models/app_language.dart';
 import '../models/member.dart';
+import '../services/member_scope.dart';
 import '../navigation/app_routes.dart';
 import '../services/app_tour.dart';
 import 'tour_target.dart';
@@ -36,8 +37,12 @@ class MemberDrawer extends StatelessWidget {
   /// `endDrawer`.
   final bool end;
 
+  /// The member as HCS has them now; see [MemberScope].
+  Member _latest(BuildContext context) => MemberScope.latest(context, member);
+
   void _openProfile(BuildContext context) {
     HapticFeedback.selectionClick();
+    final current = _latest(context);
     // Look the navigator up before the drawer's own route goes away.
     final navigator = Navigator.of(context);
     navigator.pop();
@@ -46,7 +51,7 @@ class MemberDrawer extends StatelessWidget {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       barrierColor: AppColors.scrim,
-      builder: (_) => _MemberProfileSheet(member: member),
+      builder: (_) => _MemberProfileSheet(member: current),
     );
   }
 
@@ -55,6 +60,7 @@ class MemberDrawer extends StatelessWidget {
   void _startTour(BuildContext context) {
     HapticFeedback.selectionClick();
     final tour = TourScope.find(context);
+    final member = _latest(context);
     final name = member.nameIn(context.l10n);
     final navigator = Navigator.of(context);
     navigator
@@ -136,6 +142,7 @@ class MemberDrawer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final latest = _latest(context);
     final l = context.l10n;
     final languages = LanguageScope.maybeOf(context);
     final themes = ThemeScope.maybeOf(context);
@@ -161,9 +168,9 @@ class MemberDrawer extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
               child: Row(
                 children: [
-                  _Avatar(member: member, size: 48),
+                  _Avatar(member: latest, size: 48),
                   const SizedBox(width: 14),
-                  Expanded(child: _MemberName(member: member)),
+                  Expanded(child: _MemberName(member: latest)),
                 ],
               ),
             ),
@@ -444,6 +451,8 @@ class _MemberProfileSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    // Follows the member while the sheet is open.
+    final member = MemberScope.latest(context, this.member);
     final rows = <(String, String)>[
       (l.profileName, member.nameIn(l)),
       (l.profileSignedInAs, member.email.isEmpty ? '—' : member.email),

@@ -21,6 +21,7 @@ import 'services/auth_scope.dart';
 import 'services/firebase_phone_push.dart';
 import 'services/horse_alerts.dart';
 import 'services/language_controller.dart';
+import 'services/member_scope.dart';
 import 'services/support_alerts.dart';
 import 'services/support_inbox.dart';
 import 'services/theme_controller.dart';
@@ -114,6 +115,10 @@ class _MyAppState extends State<MyApp> {
   final _navigator = GlobalKey<NavigatorState>();
   final _messenger = GlobalKey<ScaffoldMessengerState>();
   StreamSubscription<void>? _sessionEnded;
+  StreamSubscription<Member>? _members;
+
+  /// The signed-in member as HCS last told the app; see [MemberScope].
+  Member? _member;
   late final LanguageController _languages = LanguageController(
     auth: widget.router.authService,
     initial: widget.initialLanguage,
@@ -155,6 +160,9 @@ class _MyAppState extends State<MyApp> {
     super.initState();
     _support.start();
     unawaited(_horseAlerts.start());
+    _members = widget.router.authService.member.listen(
+      (member) => setState(() => _member = member),
+    );
     _sessionEnded = widget.router.authService.sessionEnded.listen(
       (_) => _onSessionEnded(),
     );
@@ -163,6 +171,7 @@ class _MyAppState extends State<MyApp> {
   @override
   void dispose() {
     _sessionEnded?.cancel();
+    _members?.cancel();
     _languages
       ..removeListener(_rebuildAll)
       ..dispose();
@@ -251,29 +260,33 @@ class _MyAppState extends State<MyApp> {
       auth: widget.router.authService,
       child: LanguageScope(
         controller: _languages,
-        child: ThemeScope(
-          controller: _themes,
-          child: TourScope(
-            tour: _tour,
-            child: SupportInboxScope(
-              inbox: _support,
-              child: MaterialApp(
-                onGenerateTitle: (context) =>
-                    AppLocalizations.of(context).appTitle,
-                navigatorKey: _navigator,
-                scaffoldMessengerKey: _messenger,
-                debugShowCheckedModeBanner: false,
-                theme: appTheme(_themes.palette),
-                // The app's own widgets change palette at once, so Material's
-                // follow them rather than fading across.
-                themeAnimationStyle: AnimationStyle.noAnimation,
-                locale: _languages.locale,
-                supportedLocales: AppLocalizations.supportedLocales,
-                localizationsDelegates: AppLocalizations.localizationsDelegates,
-                builder: _appBuilder,
-                navigatorObservers: [routeVisibility],
-                home: widget.router.home(),
-                onGenerateRoute: widget.router.onGenerateRoute,
+        child: MemberScope(
+          member: _member,
+          child: ThemeScope(
+            controller: _themes,
+            child: TourScope(
+              tour: _tour,
+              child: SupportInboxScope(
+                inbox: _support,
+                child: MaterialApp(
+                  onGenerateTitle: (context) =>
+                      AppLocalizations.of(context).appTitle,
+                  navigatorKey: _navigator,
+                  scaffoldMessengerKey: _messenger,
+                  debugShowCheckedModeBanner: false,
+                  theme: appTheme(_themes.palette),
+                  // The app's own widgets change palette at once, so Material's
+                  // follow them rather than fading across.
+                  themeAnimationStyle: AnimationStyle.noAnimation,
+                  locale: _languages.locale,
+                  supportedLocales: AppLocalizations.supportedLocales,
+                  localizationsDelegates:
+                      AppLocalizations.localizationsDelegates,
+                  builder: _appBuilder,
+                  navigatorObservers: [routeVisibility],
+                  home: widget.router.home(),
+                  onGenerateRoute: widget.router.onGenerateRoute,
+                ),
               ),
             ),
           ),
