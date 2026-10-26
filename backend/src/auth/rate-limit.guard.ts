@@ -15,6 +15,9 @@ import { normaliseEmail } from '../core/email';
  * - signing in: the email being tried, so guessing one account's password
  *   is slowed down wherever the guesses come from;
  * - refreshing or signing out: that session's refresh token;
+ * - the public contact form: the caller's address, since the email there is
+ *   whoever the sender types, and counting by it would let one sender mail
+ *   as many different people as they like through HCS;
  * - anything else: the caller's address (through the gateway, TRUST_PROXY).
  */
 @Injectable()
@@ -22,6 +25,8 @@ export class RateLimitGuard extends ThrottlerGuard {
   protected override async getTracker(req: Record<string, any>): Promise<string> {
     const userId: unknown = req.user?.id;
     if (typeof userId === 'string') return `user:${userId}`;
+
+    if (isContactForm(req)) return `ip:${req.ip}`;
 
     const email: unknown = req.body?.email;
     if (typeof email === 'string' && email.trim()) {
@@ -33,4 +38,9 @@ export class RateLimitGuard extends ThrottlerGuard {
     }
     return `ip:${req.ip}`;
   }
+}
+
+/** The landing page's and the app's Request Access form: POST /contact. */
+export function isContactForm(req: Record<string, any>): boolean {
+  return req.method === 'POST' && req.route?.path === '/contact';
 }

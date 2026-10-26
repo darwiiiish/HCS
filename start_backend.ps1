@@ -15,9 +15,7 @@
 #   .\start_backend.ps1 -Demo
 #   cd backend; npm install; npm run seed; cd ..  # creates the first admin (once)
 #
-# The app then uses it with:
-#   .\emulator.ps1     # desktop preview, API at http://localhost:3000
-#   .\physical.ps1     # USB phone, tunnels :3000 and :8888 with adb reverse
+# The mobile app does not use it: it always talks to the live server.
 
 param(
     [switch]$Demo,

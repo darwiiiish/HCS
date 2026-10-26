@@ -92,11 +92,21 @@ describe('the club’s emails', () => {
     expect(acknowledgement('ar', 'سارة', 'حجز', 'هل يوجد مكان؟', 'HCS').text).toContain('مرحبًا سارة');
   });
 
+  it('sends the confirmation as branded HTML, escaped, right to left in Arabic', () => {
+    const { html } = acknowledgement('en', 'Sara', 'Booking', 'Is <b>there</b> room?\nThanks', 'HCS');
+    expect(html).toContain('hcs-capital-horse-logo-v5.png');
+    expect(html).toContain('Hello Sara');
+    expect(html).toContain('Is &lt;b&gt;there&lt;/b&gt; room?<br>Thanks');
+    expect(html).not.toContain('<b>there</b>');
+    expect(acknowledgement('ar', 'سارة', 'حجز', 'هل يوجد مكان؟', 'HCS').html).toContain('dir="rtl"');
+  });
+
   it('quotes what a reply answers', () => {
-    const text = replyEmail('Yes, Tuesday.', 'HCS', { name: 'Sara', at: new Date(0), text: 'When?' });
+    const { text, html } = replyEmail('Yes, Tuesday.', 'HCS', { name: 'Sara', at: new Date(0), text: 'When?' });
     expect(text).toMatch(/^Yes, Tuesday\.\n\n— HCS/);
     expect(text).toContain('Sara wrote:\n> When?');
-    expect(replyEmail('Yes.', 'HCS', null)).toBe('Yes.\n\n— HCS');
+    expect(html).toContain('Sara wrote:');
+    expect(replyEmail('Yes.', 'HCS', null).text).toBe('Yes.\n\n— HCS');
   });
 
   it('says in the member’s language that their support message arrived', () => {

@@ -12,6 +12,7 @@ import { HorsesModule } from './horses/horses.module';
 import { MediaModule } from './media/media.module';
 import { MeModule } from './me/me.module';
 import { MessagesModule } from './messages/messages.module';
+import { PasswordResetModule } from './password-reset/password-reset.module';
 import { PushModule } from './push/push.module';
 import { RealtimeModule } from './realtime/realtime.module';
 import { RecordingsModule } from './recordings/recordings.module';
@@ -58,6 +59,9 @@ import { UsersModule } from './users/users.module';
 
     // Whoever contacts the club, and the club's replies: the admin Inbox.
     MessagesModule,
+
+    // Forgot password: needs the users to reset and the mail to send.
+    PasswordResetModule,
   ],
   controllers: [HealthController],
 })

@@ -156,12 +156,6 @@ describe('the Inbox', () => {
       await h.http().post('/contact').send({ name: 'Sara', email: 'sara@example.com', subject: 'x', message: '   ' }).expect(400);
     });
 
-    it('limits how often one address can use it', async () => {
-      const form = { name: 'Flood', email: 'flood@example.com', subject: 'x', message: 'y' };
-      for (let i = 0; i < 5; i++) await h.http().post('/contact').send(form).expect(204);
-      await h.http().post('/contact').send(form).expect(429);
-      await settled();
-    });
   });
 
   describe('email to the club', () => {
@@ -555,7 +549,23 @@ describe('the Inbox', () => {
       });
     });
   });
+
+  // Last: it uses up the test's whole allowance of contact forms.
+  describe('the contact form limit', () => {
+    it('limits how often one sender can use it, whoever they say they are', async () => {
+      // A different email each time: counting by the email typed would let
+      // one sender mail as many people as they like through HCS.
+      let status = 204;
+      for (let i = 0; i < 15 && status === 204; i++) {
+        const form = { name: 'Flood', email: `flood${i}@example.com`, subject: 'x', message: 'y' };
+        status = (await h.http().post('/contact').send(form)).status;
+      }
+      expect(status).toBe(429);
+      await settled();
+    });
+  });
 });
+
 
 async function waitFor(check: () => Promise<boolean>): Promise<void> {
   for (let i = 0; i < 100; i++) {

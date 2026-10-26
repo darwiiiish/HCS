@@ -70,8 +70,24 @@ model User {
   assigned      Conversation[] @relation("ConversationAssignee")
   messages      Message[]
   pushDevices   PushDevice[]
+  passwordReset PasswordReset?
 
   @@map("users")
+}
+
+/// The code emailed to a member who forgot their password, one at a time per
+/// member (asking again replaces it). Only its hash is kept; [attempts]
+/// counts the guesses made at it.
+model PasswordReset {
+  userId    String   @id @map("user_id") @db.Uuid
+  codeHash  String   @map("code_hash")
+  expiresAt DateTime @map("expires_at") @db.Timestamptz
+  attempts  Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("password_resets")
 }
 
 model RefreshToken {

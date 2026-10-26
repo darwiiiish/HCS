@@ -24,4 +24,24 @@ describe('AppConfig', () => {
   it('refuses a short webhook token', () => {
     expect(() => configWith({ MAIL_WEBHOOK_TOKEN: 'short' }).onModuleInit()).toThrow('MAIL_WEBHOOK_TOKEN');
   });
+
+  describe('the signing secret', () => {
+    const before = process.env.NODE_ENV;
+    afterEach(() => {
+      process.env.NODE_ENV = before;
+    });
+
+    it('may not be the public placeholder in production', () => {
+      process.env.NODE_ENV = 'production';
+      expect(() => configWith({ JWT_ACCESS_SECRET: 'change-me' }).onModuleInit()).toThrow('placeholder');
+      expect(() => configWith({ JWT_ACCESS_SECRET: ' Change-Me ' }).onModuleInit()).toThrow('placeholder');
+    });
+
+    it('is accepted when it is a real one, and the placeholder only matters in production', () => {
+      process.env.NODE_ENV = 'production';
+      expect(() => configWith({ JWT_ACCESS_SECRET: 'k'.repeat(64) }).onModuleInit()).not.toThrow();
+      process.env.NODE_ENV = 'test';
+      expect(() => configWith({ JWT_ACCESS_SECRET: 'change-me' }).onModuleInit()).not.toThrow();
+    });
+  });
 });
