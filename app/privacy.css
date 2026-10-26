@@ -1,4 +1,9 @@
 /* The privacy policy: a quiet reading page on the site's night colours. */
+
+/* The layout starts every page with the homepage's opening locked (html
+   overflow hidden) until its preloader lifts it. This page has no opening,
+   so nothing would ever lift it and the page could not be scrolled. */
+html[data-intro]:has(.privacy) { overflow: auto; }
 .privacy { min-height: 100svh; padding-block-end: 6rem; color: var(--parchment); background: var(--night); }
 .privacy__bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.25rem var(--gutter); border-block-end: 1px solid color-mix(in srgb, var(--parchment) 12%, transparent); }
 .privacy__brand img { width: 6.5rem; height: auto; }

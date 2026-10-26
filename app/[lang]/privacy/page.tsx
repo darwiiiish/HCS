@@ -74,7 +74,7 @@ export default async function PrivacyPage({
         ))}
 
         <p className="privacy__back">
-          <a href={`/${active}`}>← {t.back}</a>
+          <a href={`/${active}`}>{active === "ar" ? "→" : "←"} {t.back}</a>
         </p>
       </article>
     </main>
