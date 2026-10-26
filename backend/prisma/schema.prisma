@@ -12,6 +12,12 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+/// What a member has signed up for with HCS. Set by an admin.
+enum MembershipPlan {
+  caring
+  diagnosing
+}
+
 enum Role {
   admin
   member
@@ -56,6 +62,8 @@ model User {
   passwordHash String     @map("password_hash")
   fullName     String     @map("full_name")
   role         Role       @default(member)
+  /// The plan an admin has put the member on.
+  plan         MembershipPlan @default(caring)
   isActive     Boolean    @default(true) @map("is_active")
   /// The languages an admin lets this member use the app in; never empty.
   languages    Language[] @default([en])

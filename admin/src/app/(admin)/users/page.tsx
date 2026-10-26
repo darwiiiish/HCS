@@ -13,7 +13,7 @@ import {
   Table,
 } from '@/components/ui';
 import { UserFormModal } from '@/components/user-forms';
-import { languageLabel } from '@/lib/types';
+import { languageLabel, planLabel } from '@/lib/types';
 import { useUsers } from '@/lib/queries';
 
 export default function UsersPage() {
@@ -45,7 +45,7 @@ export default function UsersPage() {
       ) : users.data?.length === 0 ? (
         <Empty>No members{deferred ? ' match that search' : ' yet'}.</Empty>
       ) : (
-        <Table head={['Name', 'Email', 'Role', 'Horses', 'Languages', 'Status']}>
+        <Table head={['Name', 'Email', 'Role', 'Plan', 'Horses', 'Languages', 'Status']}>
           {users.data?.map((user) => (
             <tr key={user.id} className="hover:bg-surface-low">
               <td className="px-4 py-3 font-semibold">
@@ -56,6 +56,9 @@ export default function UsersPage() {
               <td className="px-4 py-3 text-muted">{user.email}</td>
               <td className="px-4 py-3">
                 <Badge tone={user.role === 'admin' ? 'gold' : 'neutral'}>{user.role}</Badge>
+              </td>
+              <td className="px-4 py-3">
+                <Badge tone={user.plan === 'diagnosing' ? 'ok' : 'neutral'}>{planLabel(user.plan)}</Badge>
               </td>
               <td className="px-4 py-3">{user.horseCount ?? 0}</td>
               <td className="px-4 py-3 text-muted">
