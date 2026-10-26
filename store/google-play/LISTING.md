@@ -209,7 +209,7 @@ on HCS's behalf, which Play does not count as "sharing".
 |---|---|
 | Package name | `com.hcs.hcs_app` (cannot change after publishing) |
 | Version | 1.0.0 (build 1) |
-| Build | `flutter build appbundle --release --dart-define=HCS_EMAIL=HCS@horsecaresolutions.com` |
+| Build | `flutter build appbundle --release` |
 | Output | `build/app/outputs/bundle/release/app-release.aab` (about 85 MB; Play delivers about 45 MB per phone) |
 | App signing | Play App Signing on; the upload key from `tool/create_upload_key.ps1` |
 | Native debug symbols | Included in the bundle |

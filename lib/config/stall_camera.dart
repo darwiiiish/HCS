@@ -7,7 +7,4 @@ import '../models/horse.dart';
 extension StallCamera on Horse {
   String get liveFrame =>
       'assets/images/stalls/bay${coatPreset.homeBay}_live.jpg';
-
-  String get clipFrame =>
-      'assets/images/stalls/bay${coatPreset.homeBay}_clip.jpg';
 }

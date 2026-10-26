@@ -18,7 +18,7 @@ import '../services/theme_controller.dart';
 import '../theme/app_colors.dart';
 import '../theme/type_face.dart';
 import 'appearance_sheet.dart';
-import 'hcs_contact_sheet.dart';
+import '../utils/open_external.dart';
 import 'language_sheet.dart';
 import 'support_badge.dart';
 

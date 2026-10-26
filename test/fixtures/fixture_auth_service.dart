@@ -85,7 +85,18 @@ class FixtureAuthService implements AuthService {
     if (refuseLanguage || current == null) {
       throw StateError('HCS refused the language');
     }
-    return _emit(current.withLanguage(language));
+    // HCS answers with the member as they now are.
+    return _emit(
+      Member(
+        id: current.id,
+        email: current.email,
+        fullName: current.fullName,
+        role: current.role,
+        plan: current.plan,
+        languages: current.languages,
+        language: language,
+      ),
+    );
   }
 
   /// What [requestAccess] was given, one map per request, and the failure it

@@ -191,12 +191,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get membershipEmailSubject => 'Membership enquiry';
 
   @override
-  String get callOffice => 'Call HCS';
-
-  @override
-  String get emailOffice => 'Email HCS';
-
-  @override
   String get accessNameHint => 'Your name';
 
   @override
@@ -446,18 +440,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get timelineEating => 'Eating';
 
   @override
-  String get liveStanding => 'Resting upright';
-
-  @override
-  String get liveRolling => 'Rolling';
-
-  @override
-  String get liveLyingDown => 'Resting';
-
-  @override
-  String get liveWatching => 'Watching';
-
-  @override
   String durationHoursMinutes(int hours, int minutes) {
     return '${hours}h ${minutes}m';
   }
@@ -540,9 +522,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fullScreen => 'Full screen';
 
   @override
-  String get cameraDefault => 'CAM 01';
-
-  @override
   String get badgeLive => 'LIVE';
 
   @override
@@ -553,14 +532,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get badgeConnecting => 'CONNECTING';
-
-  @override
-  String get badgeSample => 'SAMPLE IMAGE';
-
-  @override
-  String sampleImageOf(String title) {
-    return 'Sample image, not footage of $title';
-  }
 
   @override
   String get hydrationTitle => 'Hydration';
@@ -751,9 +722,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timeInBox => 'Time in box';
-
-  @override
-  String get verified => 'Verified';
 
   @override
   String get openReportByDate => 'Open a report by date';
@@ -1218,9 +1186,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tourReportShareBody =>
       'Send it as a PDF to your vet or trainer, or print it.';
-
-  @override
-  String get watchRecording => 'Watch recording';
 
   @override
   String get playRecording => 'Play';

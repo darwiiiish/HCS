@@ -430,18 +430,6 @@ abstract class AppLocalizations {
   /// **'Membership enquiry'**
   String get membershipEmailSubject;
 
-  /// No description provided for @callOffice.
-  ///
-  /// In en, this message translates to:
-  /// **'Call HCS'**
-  String get callOffice;
-
-  /// No description provided for @emailOffice.
-  ///
-  /// In en, this message translates to:
-  /// **'Email HCS'**
-  String get emailOffice;
-
   /// No description provided for @accessNameHint.
   ///
   /// In en, this message translates to:
@@ -898,30 +886,6 @@ abstract class AppLocalizations {
   /// **'Eating'**
   String get timelineEating;
 
-  /// No description provided for @liveStanding.
-  ///
-  /// In en, this message translates to:
-  /// **'Resting upright'**
-  String get liveStanding;
-
-  /// No description provided for @liveRolling.
-  ///
-  /// In en, this message translates to:
-  /// **'Rolling'**
-  String get liveRolling;
-
-  /// No description provided for @liveLyingDown.
-  ///
-  /// In en, this message translates to:
-  /// **'Resting'**
-  String get liveLyingDown;
-
-  /// No description provided for @liveWatching.
-  ///
-  /// In en, this message translates to:
-  /// **'Watching'**
-  String get liveWatching;
-
   /// No description provided for @durationHoursMinutes.
   ///
   /// In en, this message translates to:
@@ -1048,12 +1012,6 @@ abstract class AppLocalizations {
   /// **'Full screen'**
   String get fullScreen;
 
-  /// No description provided for @cameraDefault.
-  ///
-  /// In en, this message translates to:
-  /// **'CAM 01'**
-  String get cameraDefault;
-
   /// No description provided for @badgeLive.
   ///
   /// In en, this message translates to:
@@ -1077,18 +1035,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'CONNECTING'**
   String get badgeConnecting;
-
-  /// No description provided for @badgeSample.
-  ///
-  /// In en, this message translates to:
-  /// **'SAMPLE IMAGE'**
-  String get badgeSample;
-
-  /// No description provided for @sampleImageOf.
-  ///
-  /// In en, this message translates to:
-  /// **'Sample image, not footage of {title}'**
-  String sampleImageOf(String title);
 
   /// No description provided for @hydrationTitle.
   ///
@@ -1377,12 +1323,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Time in box'**
   String get timeInBox;
-
-  /// No description provided for @verified.
-  ///
-  /// In en, this message translates to:
-  /// **'Verified'**
-  String get verified;
 
   /// No description provided for @openReportByDate.
   ///
@@ -2187,12 +2127,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Send it as a PDF to your vet or trainer, or print it.'**
   String get tourReportShareBody;
-
-  /// Stall camera recording of a visit.
-  ///
-  /// In en, this message translates to:
-  /// **'Watch recording'**
-  String get watchRecording;
 
   /// Stall camera recording of a visit.
   ///

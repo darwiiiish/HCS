@@ -1,11 +1,10 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Answers every network image request with the same picture, a stall
-/// still from the app's assets, so screens with clip thumbnails can be
+/// still kept with the fixtures, so screens with clip thumbnails can be
 /// seen (and their goldens drawn) as they look with real pictures.
 ///
 ///     setUp(() async => HttpOverrides.global = await FakeNetworkImages.load());
@@ -16,11 +15,8 @@ class FakeNetworkImages extends HttpOverrides {
   final List<int> _bytes;
 
   static Future<FakeNetworkImages> load([
-    String asset = 'assets/images/stalls/bay1_clip.jpg',
-  ]) async {
-    final data = await rootBundle.load(asset);
-    return FakeNetworkImages._(data.buffer.asUint8List());
-  }
+    String path = 'test/fixtures/images/stall_still.jpg',
+  ]) async => FakeNetworkImages._(File(path).readAsBytesSync());
 
   @override
   HttpClient createHttpClient(SecurityContext? context) => _Client(_bytes);

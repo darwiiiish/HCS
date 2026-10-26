@@ -191,12 +191,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get membershipEmailSubject => 'استفسار عن العضوية';
 
   @override
-  String get callOffice => 'اتصل بـ HCS';
-
-  @override
-  String get emailOffice => 'راسل HCS';
-
-  @override
   String get accessNameHint => 'اسمك';
 
   @override
@@ -443,18 +437,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get timelineEating => 'يأكل';
 
   @override
-  String get liveStanding => 'يستريح واقفًا';
-
-  @override
-  String get liveRolling => 'يتمرّغ';
-
-  @override
-  String get liveLyingDown => 'يستريح';
-
-  @override
-  String get liveWatching => 'قيد المراقبة';
-
-  @override
   String durationHoursMinutes(int hours, int minutes) {
     return '$hours س $minutes د';
   }
@@ -536,9 +518,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get fullScreen => 'ملء الشاشة';
 
   @override
-  String get cameraDefault => 'كاميرا 01';
-
-  @override
   String get badgeLive => 'مباشر';
 
   @override
@@ -549,14 +528,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get badgeConnecting => 'جارٍ الاتصال';
-
-  @override
-  String get badgeSample => 'صورة توضيحية';
-
-  @override
-  String sampleImageOf(String title) {
-    return 'صورة توضيحية، وليست تصويرًا لـ $title';
-  }
 
   @override
   String get hydrationTitle => 'الترطيب';
@@ -755,9 +726,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get timeInBox => 'الوقت في المربط';
-
-  @override
-  String get verified => 'مؤكَّد';
 
   @override
   String get openReportByDate => 'فتح تقرير حسب التاريخ';
@@ -1231,9 +1199,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get tourReportShareBody =>
       'أرسله ملف PDF إلى طبيبك البيطري أو مدرّبك، أو اطبعه.';
-
-  @override
-  String get watchRecording => 'مشاهدة التسجيل';
 
   @override
   String get playRecording => 'تشغيل';

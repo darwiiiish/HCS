@@ -187,12 +187,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get membershipEmailSubject => 'פנייה בנושא חברות';
 
   @override
-  String get callOffice => 'התקשר ל-HCS';
-
-  @override
-  String get emailOffice => 'שלח אימייל ל-HCS';
-
-  @override
   String get accessNameHint => 'שמך';
 
   @override
@@ -440,18 +434,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get timelineEating => 'אוכל';
 
   @override
-  String get liveStanding => 'נח בעמידה';
-
-  @override
-  String get liveRolling => 'מתגלגל';
-
-  @override
-  String get liveLyingDown => 'נח';
-
-  @override
-  String get liveWatching => 'במעקב';
-
-  @override
   String durationHoursMinutes(int hours, int minutes) {
     return '$hours ש\' $minutes ד\'';
   }
@@ -533,9 +515,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get fullScreen => 'מסך מלא';
 
   @override
-  String get cameraDefault => 'מצלמה 01';
-
-  @override
   String get badgeLive => 'חי';
 
   @override
@@ -546,14 +525,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get badgeConnecting => 'מתחבר';
-
-  @override
-  String get badgeSample => 'תמונה להמחשה';
-
-  @override
-  String sampleImageOf(String title) {
-    return 'תמונה להמחשה, לא צילום של $title';
-  }
 
   @override
   String get hydrationTitle => 'שתייה';
@@ -743,9 +714,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get timeInBox => 'זמן בתא';
-
-  @override
-  String get verified => 'מאומת';
 
   @override
   String get openReportByDate => 'פתיחת דוח לפי תאריך';
@@ -1204,9 +1172,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get tourReportShareBody => 'שלח כ-PDF לווטרינר או למאמן, או הדפס.';
-
-  @override
-  String get watchRecording => 'צפייה בהקלטה';
 
   @override
   String get playRecording => 'הפעלה';

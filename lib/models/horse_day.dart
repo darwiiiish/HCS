@@ -67,9 +67,6 @@ class HorseDay {
   /// is doing now.
   final List<Posture> behaviour;
 
-  /// What the horse is doing now; null until a camera has seen it today.
-  Posture? get currentPosture => behaviour.isEmpty ? null : behaviour.last;
-
   /// What the horse has done since midnight, one thing at a time, oldest
   /// first: out of its stall, drinking, eating, or its posture. The last
   /// entry is now.
@@ -257,12 +254,6 @@ class Activity {
   final List<ActivitySession> sessions;
 
   double get hours => sessions.fold(0, (sum, s) => sum + s.seconds) / 3600;
-
-  double hoursIn(ActivityPlace place) =>
-      sessions
-          .where((s) => s.place == place)
-          .fold(0, (sum, s) => sum + s.seconds) /
-      3600;
 
   bool get goalMet => hours >= goalHours;
 }
