@@ -71,17 +71,6 @@ class Member {
     final words = displayName.split(' ').where((w) => w.isNotEmpty);
     return words.take(2).map((word) => word[0]).join().toUpperCase();
   }
-
-  /// This member as they now are, after picking [language].
-  Member withLanguage(AppLanguage language) => Member(
-    id: id,
-    email: email,
-    fullName: fullName,
-    role: role,
-    plan: plan,
-    languages: languages,
-    language: language,
-  );
 }
 
 enum MemberRole { member, admin }

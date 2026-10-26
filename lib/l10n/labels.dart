@@ -42,13 +42,6 @@ extension PostureKindLabel on PostureKind {
     PostureKind.rolling => l.postureRolling,
     PostureKind.lyingDown => l.postureLyingDown,
   };
-
-  /// How the live feed describes a horse in this posture right now.
-  String liveLabel(AppLocalizations l) => switch (this) {
-    PostureKind.standing => l.liveStanding,
-    PostureKind.rolling => l.liveRolling,
-    PostureKind.lyingDown => l.liveLyingDown,
-  };
 }
 
 extension BehaviourKindLabel on BehaviourKind {

@@ -37,15 +37,6 @@ void main() {
     },
   );
 
-  test('keeps the plan when the member picks another language', () {
-    final member = Member.fromJson(json({'plan': 'diagnosing'}));
-
-    expect(
-      member.withLanguage(member.language).plan,
-      MembershipPlan.diagnosing,
-    );
-  });
-
   group('when an admin changes the plan', () {
     const signedIn = Member(id: 'member-1', email: 'sara@example.com');
     final moved = Member.fromJson({

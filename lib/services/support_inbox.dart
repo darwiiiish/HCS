@@ -57,8 +57,6 @@ class SupportInbox extends ChangeNotifier with WidgetsBindingObserver {
   /// open.
   int get unread => _chatOpen ? 0 : _unread;
 
-  bool get chatOpen => _chatOpen;
-
   void start() {
     WidgetsBinding.instance.addObserver(this);
     alerts.onTap = () {

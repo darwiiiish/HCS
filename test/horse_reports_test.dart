@@ -91,7 +91,6 @@ Future<void> _pumpReports(
   await tester.runAsync(() async {
     final context = tester.element(find.byType(HorseReportsScreen));
     await precacheImage(AssetImage(target.liveFrame), context);
-    await precacheImage(AssetImage(target.clipFrame), context);
   });
   await tester.pumpAndSettle();
 }
@@ -126,7 +125,6 @@ Future<void> _pumpDaily(
   await tester.runAsync(() async {
     final context = tester.element(find.byType(DailyReportScreen));
     await precacheImage(AssetImage(target.liveFrame), context);
-    await precacheImage(AssetImage(target.clipFrame), context);
   });
   await tester.pumpAndSettle();
 }

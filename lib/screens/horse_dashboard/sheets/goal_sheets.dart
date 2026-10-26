@@ -4,7 +4,7 @@ import '../../../l10n/labels.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_fonts.dart';
 import '../../../theme/telemetry_text.dart';
-import '../../../widgets/hcs_contact_sheet.dart';
+import '../../../utils/open_external.dart';
 import '../sheet_parts.dart';
 import '../vital.dart';
 

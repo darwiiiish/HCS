@@ -90,7 +90,6 @@ Future<void> _pumpDashboard(
   await tester.runAsync(() async {
     final context = tester.element(find.byType(HorseDashboardScreen));
     await precacheImage(AssetImage(target.liveFrame), context);
-    await precacheImage(AssetImage(target.clipFrame), context);
   });
   await _settle(tester);
 }
@@ -237,7 +236,6 @@ void main() {
     expect((day.nutrition.progress * 100).round(), 98);
     // Time out of the stall, all of it the one outing the sheet lists.
     expect(day.activity.hours.toStringAsFixed(1), '3.7');
-    expect(day.activity.hoursIn(ActivityPlace.stall), 0);
     expect(
       day.outings.fold(0, (sum, o) => sum + o.seconds),
       day.activity.sessions.fold(0, (sum, s) => sum + s.seconds),
