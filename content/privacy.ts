@@ -84,7 +84,7 @@ export const privacy: Record<Lang, PrivacyPolicy> = {
       {
         heading: "How long we keep it",
         body: [
-          "Camera recordings are kept for a limited time, normally 14 days, and then deleted. Your account, your horse’s daily reports and your messages are kept while your membership is active. When you ask us to delete your account, we delete it and the personal information tied to it, except what we must keep by law. Sign-in sessions expire after 30 days without use.",
+          "Camera recordings are kept for a limited time, normally 30 days, and then deleted. Your account, your horse’s daily reports and your messages are kept while your membership is active. When you ask us to delete your account, we delete it and the personal information tied to it, except what we must keep by law. Sign-in sessions expire after 30 days without use.",
         ],
       },
       {
@@ -172,7 +172,7 @@ export const privacy: Record<Lang, PrivacyPolicy> = {
       {
         heading: "كم نحتفظ بها",
         body: [
-          "تُحفظ تسجيلات الكاميرا مدة محدودة، عادةً 14 يومًا، ثم تُحذف. أما حسابك وتقارير حصانك اليومية ورسائلك فتبقى ما دامت عضويتك فعّالة. وعند طلبك حذف حسابك نحذفه مع المعلومات الشخصية المرتبطة به، عدا ما يوجب القانون حفظه. وتنتهي جلسات الدخول بعد 30 يومًا دون استخدام.",
+          "تُحفظ تسجيلات الكاميرا مدة محدودة، عادةً 30 يومًا، ثم تُحذف. أما حسابك وتقارير حصانك اليومية ورسائلك فتبقى ما دامت عضويتك فعّالة. وعند طلبك حذف حسابك نحذفه مع المعلومات الشخصية المرتبطة به، عدا ما يوجب القانون حفظه. وتنتهي جلسات الدخول بعد 30 يومًا دون استخدام.",
         ],
       },
       {
