@@ -176,29 +176,25 @@ seed again leaves an existing admin alone. On a server, use the command in
 ### Step 3: run the mobile app
 
 ```powershell
-.\emulator.ps1     # in Edge, inside a phone frame; talks to http://localhost:3000
-.\physical.ps1     # on a phone over USB; tunnels the API and video with adb reverse
+.\emulator.ps1     # in Edge, inside a phone frame
+.\physical.ps1     # on a phone over USB
 ```
+
+The app always talks to the live server: the API at
+https://api.horsecaresolutions.com and camera video at
+https://live.horsecaresolutions.com (see
+[lib/data/api/api_config.dart](lib/data/api/api_config.dart)). It never uses
+the development stack on this machine.
 
 Or with plain Flutter:
 
 ```bash
 flutter pub get
-flutter run                                            # Android emulator: API at http://10.0.2.2:3000
-flutter run --dart-define=API_BASE_URL=http://192.168.1.50:3000   # a phone on your Wi-Fi
+flutter run
 ```
 
 Sign in with a **member** account. Create one in the admin website (Members),
 give it a horse (Horses), and the horse appears in the app's stable.
-
-The app needs two addresses, both given at build time:
-
-| `--dart-define` | Default | Meaning |
-|---|---|---|
-| `API_BASE_URL` | `http://10.0.2.2:3000` on the Android emulator, `http://localhost:3000` elsewhere | The API (REST and Socket.IO) |
-| `MEDIA_BASE_URL` | the API's host, port 8888 | The live-video relay |
-
-A release build must be given both (see [DEPLOYMENT.md](DEPLOYMENT.md) step 8).
 
 ---
 
@@ -324,7 +320,7 @@ in all three places or none.
 1. An admin gives a camera its RTSP address. The API registers it with the
    relay, and rechecks every 30 seconds.
 2. The app asks for a ticket (`GET /me/horses/:id/cameras`) and plays
-   `<MEDIA_BASE_URL>/cam-<id>/index.m3u8` with it.
+   `https://live.horsecaresolutions.com/cam-<id>/index.m3u8` with it.
 3. The relay asks the API (`POST /media/auth`) whether that viewer may watch.
    Only the owner of the horse that is in that stall right now (or an admin)
    may.
@@ -385,7 +381,7 @@ address `rtsp://demo-camera:8554/stall`.
 |---|---|
 | `start_backend.ps1` says the API is not answering | `docker compose logs -f api`. A bad setting in `.env` stops it with a message saying which |
 | Port 3000, 3001, 5432 or 8888 already in use | Another program, or the API running with `npm run start:dev` at the same time as Docker. Stop one |
-| The app cannot connect from a phone | On USB, use `physical.ps1`. On Wi-Fi, use your PC's address in `API_BASE_URL` and allow ports 3000 and 8888 in the firewall |
+| The app cannot connect from a phone | Check that https://api.horsecaresolutions.com/health answers `{"status":"ok"}` and the phone is online |
 | The app signs in, but the stable is empty | That member owns no horses yet; give them one in the admin website |
 | Live video never starts | The camera must be reachable from the Docker host; check it with **Watch live** in the admin website. Video does not work with the API running through npm |
 | `npm run test:e2e` fails to connect | Start the database (`docker compose up -d db`) and create `hcs_test` (§5) |
