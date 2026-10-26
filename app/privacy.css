@@ -1,0 +1,16 @@
+/* The privacy policy: a quiet reading page on the site's night colours. */
+.privacy { min-height: 100svh; padding-block-end: 6rem; color: var(--parchment); background: var(--night); }
+.privacy__bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.25rem var(--gutter); border-block-end: 1px solid color-mix(in srgb, var(--parchment) 12%, transparent); }
+.privacy__brand img { width: 6.5rem; height: auto; }
+.privacy__lang { padding: 0.55rem 0.9rem; color: var(--sand); font-size: 0.9rem; text-decoration: none; border: 1px solid color-mix(in srgb, var(--sand) 40%, transparent); }
+.privacy__lang:hover, .privacy__lang:focus-visible { color: var(--night); background: var(--sand); }
+.privacy__body { max-width: 46rem; margin-inline: auto; padding: clamp(2.5rem, 6vw, 5rem) var(--gutter) 0; line-height: 1.75; }
+.privacy__body h1 { margin: 0 0 0.5rem; color: var(--parchment); font-family: var(--font-display), serif; font-size: clamp(2.2rem, 6vw, 3.4rem); font-weight: 400; line-height: 1.15; }
+.privacy__updated { margin-block: 0 2rem; color: color-mix(in srgb, var(--parchment) 55%, transparent); font-size: 0.9rem; }
+.privacy__body h2 { margin: 2.6rem 0 0.7rem; color: var(--sand); font-family: var(--font-display), serif; font-size: 1.45rem; font-weight: 400; line-height: 1.3; }
+.privacy__body p { margin-block: 0 1rem; color: color-mix(in srgb, var(--parchment) 86%, transparent); }
+.privacy__body ul { margin-block: 0 1rem; padding-inline-start: 1.3rem; }
+.privacy__body li { margin-block-end: 0.6rem; color: color-mix(in srgb, var(--parchment) 86%, transparent); }
+.privacy__body li::marker { color: var(--limestone); }
+.privacy__back { margin-block-start: 3rem; }
+.privacy__back a { color: var(--sand); }

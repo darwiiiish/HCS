@@ -91,7 +91,7 @@ export default function ContactClose({ contact, footer, navLabel, sections, lang
           </nav>
         </div>
         <div className="contact__footer-bottom">
-          <p>© {new Date().getFullYear()} HCS. {footer.rights}</p>
+          <p>© {new Date().getFullYear()} HCS. {footer.rights} · <a href={`/${lang}/privacy`}>{footer.privacy}</a></p>
           <p>{footer.disclosure}</p>
         </div>
       </footer>

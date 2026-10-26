@@ -433,7 +433,7 @@ export const copy = {
       },
       closing: "HCS is a monitoring aid. It does not replace a veterinarian, and it does not diagnose.",
     },
-    footer: { status: "Horse behaviour monitoring · in development", disclosure: "HCS is a monitoring aid, not a veterinary diagnostic service.", about: "Camera-based monitoring that watches your horse through the night and alerts you when it matters.", groups: ["Discover", "Platform"], guides: "Guides", contact: "Contact", message: "Send a message", rights: "All rights reserved." },
+    footer: { status: "Horse behaviour monitoring · in development", disclosure: "HCS is a monitoring aid, not a veterinary diagnostic service.", about: "Camera-based monitoring that watches your horse through the night and alerts you when it matters.", groups: ["Discover", "Platform"], guides: "Guides", contact: "Contact", message: "Send a message", privacy: "Privacy policy", rights: "All rights reserved." },
   },
   ar: {
     dir: "rtl" as const,
@@ -862,7 +862,7 @@ export const copy = {
       },
       closing: "HCS أداة مساعدة للمراقبة. لا تغني عن الطبيب البيطري ولا تشخّص.",
     },
-    footer: { status: "مراقبة سلوك الخيل · قيد التطوير", disclosure: "HCS أداة مساعدة للمراقبة وليس خدمة تشخيص بيطري.", about: "مراقبة بالكاميرا تسهر على حصانك طوال الليل، وتنبّهك حين يهمّ الأمر.", groups: ["اكتشف", "المنصة"], guides: "أدلة", contact: "تواصل", message: "أرسل رسالة", rights: "جميع الحقوق محفوظة." },
+    footer: { status: "مراقبة سلوك الخيل · قيد التطوير", disclosure: "HCS أداة مساعدة للمراقبة وليس خدمة تشخيص بيطري.", about: "مراقبة بالكاميرا تسهر على حصانك طوال الليل، وتنبّهك حين يهمّ الأمر.", groups: ["اكتشف", "المنصة"], guides: "أدلة", contact: "تواصل", message: "أرسل رسالة", privacy: "سياسة الخصوصية", rights: "جميع الحقوق محفوظة." },
   },
 } as const;
 

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy · HCS</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://horsecaresolutions.com/en/privacy">
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #120d08; color: #f5efda; font-family: system-ui, sans-serif; }
+  main { padding: 2rem; text-align: center; }
+  a { color: #c8a679; font-size: 1.2rem; }
+  p { margin: 1rem 0; }
+</style>
+</head>
+<body>
+<main>
+  <p><a href="/en/privacy">Privacy Policy</a></p>
+  <p><a href="/ar/privacy" lang="ar" dir="rtl">سياسة الخصوصية</a></p>
+</main>
+<script>
+  // `/privacy` is the address given to the app stores: send the visitor to
+  // their language. The two links above are for anyone without scripts.
+  var language = (navigator.language || "").toLowerCase().indexOf("ar") === 0 ? "ar" : "en";
+  location.replace("/" + language + "/privacy");
+</script>
+</body>
+</html>
