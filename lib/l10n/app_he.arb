@@ -88,6 +88,8 @@
   "profileMembership": "חברות",
   "rolePrivateMember": "חבר פרטי",
   "roleHcsAdmin": "מנהל HCS",
+  "planCaring": "תוכנית טיפול",
+  "planDiagnosing": "תוכנית אבחון",
   "memberFallbackName": "חבר",
   "languageSheetTitle": "שפה",
   "languageChangeFailed": "לא ניתן היה להחליף את השפה. {reason}",

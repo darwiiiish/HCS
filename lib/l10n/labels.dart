@@ -129,6 +129,14 @@ extension MemberRoleLabel on MemberRole {
   };
 }
 
+extension MembershipPlanLabel on MembershipPlan {
+  /// What the profile says the member has subscribed to.
+  String label(AppLocalizations l) => switch (this) {
+    MembershipPlan.caring => l.planCaring,
+    MembershipPlan.diagnosing => l.planDiagnosing,
+  };
+}
+
 extension MemberName on Member {
   /// [displayName], or "Member" in the app's language when there is none.
   String nameIn(AppLocalizations l) =>

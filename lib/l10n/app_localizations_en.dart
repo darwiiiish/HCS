@@ -275,6 +275,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get roleHcsAdmin => 'HCS admin';
 
   @override
+  String get planCaring => 'Caring Plan';
+
+  @override
+  String get planDiagnosing => 'Diagnosing Plan';
+
+  @override
   String get memberFallbackName => 'Member';
 
   @override

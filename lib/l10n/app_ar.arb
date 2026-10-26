@@ -88,6 +88,8 @@
   "profileMembership": "العضوية",
   "rolePrivateMember": "عضو خاص",
   "roleHcsAdmin": "مسؤول HCS",
+  "planCaring": "خطة الرعاية",
+  "planDiagnosing": "خطة التشخيص",
   "memberFallbackName": "عضو",
   "languageSheetTitle": "اللغة",
   "languageChangeFailed": "تعذّر تغيير اللغة. {reason}",

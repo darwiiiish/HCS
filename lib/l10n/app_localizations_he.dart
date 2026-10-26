@@ -269,6 +269,12 @@ class AppLocalizationsHe extends AppLocalizations {
   String get roleHcsAdmin => 'מנהל HCS';
 
   @override
+  String get planCaring => 'תוכנית טיפול';
+
+  @override
+  String get planDiagnosing => 'תוכנית אבחון';
+
+  @override
   String get memberFallbackName => 'חבר';
 
   @override
