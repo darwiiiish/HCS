@@ -41,7 +41,7 @@ export const privacy: Record<Lang, PrivacyPolicy> = {
         list: [
           "Your account: your name, your email address, your language, and your password, which we keep only as a one-way scrambled value (a hash) that nobody at HCS can read. HCS creates member accounts; you do not sign up inside the app.",
           "Your horse and its stall: the horse’s details (name, breed, age and similar) and which stall it stands in.",
-          "Stall camera data: video from the camera in your horse’s stall and what our software detects in it, such as eating, drinking, lying down, leaving the stall, and people entering. From this we build your horse’s daily reports. A camera can also record a person who is in the stall.",
+          "Stall camera data: video from the camera in your horse’s stall and what our AI system detects in it, such as eating, drinking, lying down, leaving the stall, and people entering (see “How our AI reads the camera stream” below). From this we build your horse’s daily reports. A camera can also record a person who is in the stall.",
           "Your messages: what you write in the app’s Support chat, and what you send through our website’s contact form or Request Access form (name, email address, subject and message).",
           "Notification details: if you allow notifications, a code that identifies your phone to Google (Android) or Apple (iPhone) so HCS can send you alerts about your horse.",
           "Technical information: your internet (IP) address and the time of requests, used to keep the service secure and to slow down abuse, and a sign-in token on your phone that keeps you signed in.",
@@ -63,6 +63,17 @@ export const privacy: Record<Lang, PrivacyPolicy> = {
           "To look after the service: finding faults, preventing misuse and keeping it safe.",
         ],
         body: [],
+      },
+      {
+        heading: "How our AI reads the camera stream",
+        body: [
+          "HCS uses an artificial intelligence (computer vision) system that watches the stream from the camera in your horse’s stall and learns what your horse is doing: whether it is standing or lying down, eating, drinking, moving about, or out of its stall, and when a person comes in. From this it builds your horse’s daily reports and sends you alerts, for example when a horse has been lying down for a long time.",
+        ],
+        list: [
+          "The analysis is automatic and runs on HCS’s own servers. The stream is not sent to any outside AI service.",
+          "When a person comes into the stall, it only notes that someone was there and for how long. It does not identify who they are.",
+          "It is a monitoring aid and can make mistakes. It is not a veterinary diagnosis: if you are worried about your horse, call your vet.",
+        ],
       },
       {
         heading: "Who else handles it",
@@ -129,7 +140,7 @@ export const privacy: Record<Lang, PrivacyPolicy> = {
         list: [
           "حسابك: اسمك وبريدك الإلكتروني ولغتك وكلمة مرورك، ونحتفظ بها في صورة مشفّرة باتجاه واحد (hash) لا يستطيع أحد في HCS قراءتها. تنشئ HCS حسابات الأعضاء، فلا تُسجّل حسابًا بنفسك داخل التطبيق.",
           "حصانك وإسطبله: بيانات الحصان (الاسم والسلالة والعمر وما شابه) ومكان وقوفه.",
-          "بيانات كاميرا الإسطبل: الفيديو من كاميرا إسطبل حصانك وما يرصده برنامجنا فيه، مثل الأكل والشرب والاستلقاء ومغادرة الإسطبل ودخول الأشخاص. ومنها نُعدّ التقارير اليومية لحصانك. وقد تسجّل الكاميرا شخصًا موجودًا في الإسطبل.",
+          "بيانات كاميرا الإسطبل: الفيديو من كاميرا إسطبل حصانك وما يرصده نظام الذكاء الاصطناعي لدينا فيه، مثل الأكل والشرب والاستلقاء ومغادرة الإسطبل ودخول الأشخاص (انظر «كيف يقرأ الذكاء الاصطناعي بث الكاميرا» أدناه). ومنها نُعدّ التقارير اليومية لحصانك. وقد تسجّل الكاميرا شخصًا موجودًا في الإسطبل.",
           "رسائلك: ما تكتبه في دردشة الدعم داخل التطبيق، وما ترسله عبر نموذج التواصل أو نموذج طلب العضوية في موقعنا (الاسم والبريد والموضوع والرسالة).",
           "بيانات الإشعارات: إن سمحت بالإشعارات، رمز يعرّف هاتفك لدى Google (أندرويد) أو Apple (آيفون) كي ترسل HCS تنبيهات عن حصانك.",
           "معلومات تقنية: عنوان الإنترنت (IP) ووقت الطلبات، ونستخدمها لحماية الخدمة والحدّ من إساءة الاستخدام، ورمز دخول على هاتفك يُبقيك مسجّلًا.",
@@ -151,6 +162,17 @@ export const privacy: Record<Lang, PrivacyPolicy> = {
           "للعناية بالخدمة: اكتشاف الأعطال ومنع إساءة الاستخدام وحفظ الأمان.",
         ],
         body: [],
+      },
+      {
+        heading: "كيف يقرأ الذكاء الاصطناعي بث الكاميرا",
+        body: [
+          "تستخدم HCS نظام ذكاء اصطناعي (رؤية حاسوبية) يراقب البث القادم من كاميرا إسطبل حصانك ويتعلّم ما يفعله حصانك: هل هو واقف أم مستلقٍ، وهل يأكل أو يشرب أو يتحرك، وهل هو خارج إسطبله، ومتى يدخل شخص. ومن ذلك يُعدّ التقارير اليومية لحصانك ويرسل لك تنبيهات، مثل أن يبقى الحصان مستلقيًا مدة طويلة.",
+        ],
+        list: [
+          "التحليل تلقائي ويعمل على خوادم HCS نفسها. ولا يُرسل البث إلى أي خدمة ذكاء اصطناعي خارجية.",
+          "حين يدخل شخص إلى الإسطبل، يسجّل النظام فقط أن شخصًا كان هناك وكم بقي، ولا يتعرّف على هويته.",
+          "هو أداة مساعدة للمراقبة وقد يخطئ، وليس تشخيصًا بيطريًا: إن كنت قلقًا على حصانك فاتصل بطبيبك البيطري.",
+        ],
       },
       {
         heading: "من يتعامل معها غيرنا",
