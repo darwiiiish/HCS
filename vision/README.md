@@ -131,4 +131,4 @@ cd vision && python -m unittest test_worker
 | `RECORD_CRF` | `30` | x264 quality: higher is smaller and softer (28 sharper, 33 smaller) |
 | `RECORD_PRESET` | `veryfast` | x264 speed: slower is smaller but takes more CPU |
 | `OV_THREADS` | `0` | CPU threads for OpenVINO (0 = it decides) |
-| `MODEL` | `models/posture4-overhead/posture4.xml` | |
+| `MODEL` | `models/posture4-person-edits/posture4.xml` | The posture model; `models/posture4-overhead/` is the one it replaced |
