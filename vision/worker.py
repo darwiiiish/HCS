@@ -68,6 +68,13 @@ AWAY_CLIP = float(os.environ.get("AWAY_CLIP", "15"))     # seconds of the horse 
 CLIP_MAX = float(os.environ.get("RECORD_MAX", "600"))    # longest clip: a longer spell keeps its start
 CARE_CLIP_MAX = float(os.environ.get("CARE_RECORD_MAX", "2700"))  # a groom's visit: entry to exit, up to 45 min
 SEGMENT = int(os.environ.get("SEGMENT_SECONDS", "10"))   # length of the buffer's pieces
+# How a finished clip is saved. The buffer copies the camera's stream as it is, but a clip is
+# written smaller: a 720p stream at 1.2 Mbps is ~9 MB a minute, which is far too much to keep
+# for hundreds of horses for weeks, and a horse is as easy to read at 480p and 12 frames a second.
+RECORD_HEIGHT = int(os.environ.get("RECORD_HEIGHT", "480"))  # tallest picture kept (never enlarged); 0 = copy the camera's stream untouched
+RECORD_FPS = float(os.environ.get("RECORD_FPS", "12"))       # most frames a second kept (a slower camera is left as it is)
+RECORD_CRF = int(os.environ.get("RECORD_CRF", "30"))         # x264 quality: higher is smaller and softer
+RECORD_PRESET = os.environ.get("RECORD_PRESET", "veryfast")  # x264 speed: slower is smaller but takes more CPU
 KEEP_DAYS = float(os.environ.get("RECORDINGS_KEEP_DAYS", "30"))
 # How far back the buffer reaches: the longest clip, with room to spare for
 # spells confirmed late (AWAY_AFTER) and pieces still being written.
@@ -377,12 +384,14 @@ class Buffer(threading.Thread):
         listing.write_text("".join(f"file '{p.as_posix()}'\n" for _, p in chosen))
         offset = max(0.0, start - chosen[0][0])
         try:
+            # Writing a clip smaller takes CPU, so at a lower priority than watching the camera,
+            # and a long clip (a groom's visit, up to 45 minutes) is given time to be written.
             subprocess.run(
-                ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0",
-                 "-ss", f"{offset:.2f}", "-i", str(listing), "-t", f"{end - start:.2f}",
-                 "-c", "copy", "-movflags", "+faststart", str(out)],
+                ["nice", "-n", "10", "ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "concat",
+                 "-safe", "0", "-ss", f"{offset:.2f}", "-i", str(listing), "-t", f"{end - start:.2f}",
+                 "-an", *clip_encoding(), "-movflags", "+faststart", str(out)],
                 check=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
-                timeout=120)
+                timeout=120 + (end - start))
         except (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError) as e:
             log.warning("%s: cannot cut %s: %s", self.cam, out.name,
                         getattr(e, "stderr", b"").decode(errors="replace").strip()[-200:] or e)
@@ -394,6 +403,16 @@ class Buffer(threading.Thread):
             return True
         out.unlink(missing_ok=True)
         return False
+
+
+def clip_encoding() -> list[str]:
+    """ffmpeg's options for how a clip is written: re-encoded smaller (H.264, which
+    every phone plays), or the camera's stream copied when RECORD_HEIGHT is 0."""
+    if RECORD_HEIGHT <= 0:
+        return ["-c", "copy"]
+    return ["-vf", f"scale=-2:min(ih\\,{RECORD_HEIGHT})", "-fpsmax", f"{RECORD_FPS:g}",
+            "-c:v", "libx264", "-preset", RECORD_PRESET, "-crf", str(RECORD_CRF),
+            "-profile:v", "main", "-pix_fmt", "yuv420p", "-g", "48"]
 
 
 def make_thumbnail(clip: Path, at: float) -> bool:
