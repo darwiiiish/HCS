@@ -37,8 +37,15 @@ final bool _showDevicePreview =
     defaultTargetPlatform == TargetPlatform.macOS ||
     defaultTargetPlatform == TargetPlatform.linux;
 
+/// The app is used upright only: turning the phone leaves it as it is. The
+/// platform files say the same (AndroidManifest's screenOrientation, Info.plist's
+/// supported orientations), so it holds from the first frame as well.
+Future<void> lockToPortrait() =>
+    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await lockToPortrait();
   // Month and weekday names in Arabic and Hebrew (lib/utils/formatters.dart);
   // without this they fall back to English on a real phone.
   await Future.wait([
