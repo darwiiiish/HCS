@@ -492,54 +492,61 @@ class _MemberProfileSheet extends StatelessWidget {
             color: AppColors.surfaceContainerHigh.withValues(alpha: 0.8),
           ),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 36,
-              height: 4,
-              decoration: BoxDecoration(
-                color: AppColors.surfaceContainerHigh,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            const SizedBox(height: 20),
-            _Avatar(member: member, size: 72),
-            const SizedBox(height: 14),
-            _MemberName(member: member, center: true),
-            const SizedBox(height: 20),
-            for (final (i, (label, value)) in rows.indexed) ...[
-              if (i > 0)
-                Divider(
-                  height: 1,
-                  color: AppColors.surfaceContainerHigh.withValues(alpha: 0.7),
+        // Scrolls on a screen too small for all of it, rather than overflow.
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 36,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceContainerHigh,
+                  borderRadius: BorderRadius.circular(2),
                 ),
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 13),
-                child: Row(
-                  children: [
-                    Flexible(child: Text(label.toUpperCase(), style: _label())),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Text(
-                        value,
-                        textAlign: TextAlign.end,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontFamily: AppFonts.sans,
-                          fontSize: 14,
-                          height: 18 / 14,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.onSurface,
-                        ),
-                      ),
+              ),
+              const SizedBox(height: 20),
+              _Avatar(member: member, size: 72),
+              const SizedBox(height: 14),
+              _MemberName(member: member, center: true),
+              const SizedBox(height: 20),
+              for (final (i, (label, value)) in rows.indexed) ...[
+                if (i > 0)
+                  Divider(
+                    height: 1,
+                    color: AppColors.surfaceContainerHigh.withValues(
+                      alpha: 0.7,
                     ),
-                  ],
+                  ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 13),
+                  // The label over its value, so the value has the whole width:
+                  // a name and an address show in full, and one too long even
+                  // for that wraps rather than being cut short.
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(label.toUpperCase(), style: _label()),
+                        const SizedBox(height: 6),
+                        Text(
+                          value,
+                          style: TextStyle(
+                            fontFamily: AppFonts.sans,
+                            fontSize: 14,
+                            height: 18 / 14,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.onSurface,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-              ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
