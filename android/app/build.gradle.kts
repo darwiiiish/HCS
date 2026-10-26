@@ -34,10 +34,9 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
+        // The app's identity on Google Play and in Firebase
+        // (google-services.json): it can never change once published.
         applicationId = "com.hcs.hcs_app"
-        // You can update the following values to match your application needs.
-        // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
@@ -64,15 +63,24 @@ android {
             signingConfig = if (hasReleaseKey) {
                 signingConfigs.getByName("release")
             } else {
-                // Still builds, so `flutter run --release` works, but Google
-                // Play refuses a bundle signed this way.
-                logger.warn(
-                    "WARNING: android/key.properties is missing, so this release is signed " +
-                        "with the debug key and cannot be uploaded to Google Play. " +
-                        "Run tool/create_upload_key.ps1 first."
-                )
+                // Still builds an APK, so `flutter run --release` works; the
+                // bundle Google Play takes is refused below instead.
                 signingConfigs.getByName("debug")
             }
+        }
+    }
+}
+
+// A bundle signed with the debug key is refused by Google Play only after it
+// has been uploaded; fail the build that would make one instead.
+if (!hasReleaseKey) {
+    gradle.taskGraph.whenReady {
+        if (allTasks.any { it.path == ":app:bundleRelease" }) {
+            throw GradleException(
+                "android/key.properties is missing, so this bundle would be signed with " +
+                    "the debug key and Google Play would refuse it. " +
+                    "Run tool/create_upload_key.ps1 first."
+            )
         }
     }
 }

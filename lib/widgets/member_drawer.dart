@@ -10,6 +10,7 @@ import '../models/app_language.dart';
 import '../models/member.dart';
 import '../navigation/app_routes.dart';
 import '../services/app_tour.dart';
+import 'tour_target.dart';
 import '../services/auth_scope.dart';
 import '../services/language_controller.dart';
 import '../services/theme_controller.dart';

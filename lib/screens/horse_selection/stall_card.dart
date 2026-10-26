@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/horse.dart';
 import '../../services/app_tour.dart';
+import '../../widgets/tour_target.dart';
 import '../../l10n/labels.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/type_face.dart';

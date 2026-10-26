@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../services/app_tour.dart';
+import '../../widgets/tour_target.dart';
 import '../../theme/app_colors.dart';
 import '../../l10n/labels.dart';
 import 'daily_report_text.dart';

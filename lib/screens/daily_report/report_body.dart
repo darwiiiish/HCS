@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../models/horse.dart';
 import '../../models/horse_report.dart';
 import '../../services/app_tour.dart';
+import '../../widgets/tour_target.dart';
 import '../../l10n/labels.dart';
 import '../../theme/app_colors.dart';
 import '../../theme/app_fonts.dart';

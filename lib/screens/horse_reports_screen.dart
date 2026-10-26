@@ -9,6 +9,7 @@ import '../models/horse_report.dart';
 import '../models/member.dart';
 import '../navigation/app_routes.dart';
 import '../services/app_tour.dart';
+import '../widgets/tour_target.dart';
 import '../theme/app_colors.dart';
 import '../widgets/app_nav_bar.dart';
 import '../widgets/live_read.dart';
