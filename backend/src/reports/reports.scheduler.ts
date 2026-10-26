@@ -7,12 +7,19 @@ import { JobLock } from '../core/job-lock';
 import { ReportAlerts } from '../push/report-alerts';
 import { ReportsService } from './reports.service';
 
-/** At 00:15 club time. */
-const NIGHTLY_AT = '15 0 * * *';
+/**
+ * At 00:00:30 club time (cron's first field is the second): the owner's phone
+ * says 12:00 AM, as they expect, and the half minute lets the last detections
+ * of the day, which the vision pipeline confirms over a few seconds, arrive.
+ * A detection that is later still rebuilds its day's report
+ * (ReportsService.rebuildIfPast), and an owner is told once however often it
+ * is rebuilt, so nothing depends on waiting longer than this.
+ */
+export const NIGHTLY_AT = '30 0 0 * * *';
 
 /**
- * Files yesterday's reports shortly after the club's midnight, and tells
- * each owner theirs is ready.
+ * Files yesterday's reports just after the club's midnight, and tells each
+ * owner theirs is ready.
  *
  * Registered at startup rather than with @Cron, so the timezone comes from
  * AppConfig (CLUB_TIMEZONE) once .env is loaded, not from whatever
@@ -52,7 +59,7 @@ export class ReportsScheduler implements OnApplicationBootstrap {
           this.logger.log(`Built ${built} daily reports`);
           await this.alerts.announce(date);
         },
-        // Held a minute, so other copies firing at 00:15 too skip it.
+        // Held a minute, so other copies firing at the same time skip it.
         { holdMs: 60_000, timeoutMs: 30 * 60_000 },
       );
     } catch (error) {

@@ -148,7 +148,7 @@ now, which the admin website shows under the camera:
   second (`horse.day.updated`).
 - **A detection for a day that is already over** (one that arrived late) gets
   that day's report rebuilt. Reports an admin has edited are left alone.
-- **At 00:15 club time** (`CLUB_TIMEZONE`) the API files yesterday's report
+- **At 00:00:30 club time** (`CLUB_TIMEZONE`) the API files yesterday's report
   for every horse.
 - **A horse lying down for `LONG_LIE_MINUTES`** (default 180) gets a
   `long_lie` alert on its day (`alerts`), shown on the owner's dashboard and

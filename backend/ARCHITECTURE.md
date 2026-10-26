@@ -341,7 +341,7 @@ body says what is being asked.
   (`days/day-summary.ts`). Nothing is cached. Each figure is measured
   against its full-day target, and the wellness score is the plain average
   of the four (water, nutrition, activity, daily care), as the app shows them.
-- **Finished days** are stored in `daily_reports`. At 00:15 club time
+- **Finished days** are stored in `daily_reports`. At 00:00:30 club time
   (`ReportsScheduler`) yesterday's report is built for every horse. A late
   detection rebuilds its day. An admin can regenerate a report, or reword
   it; a reworded report is left alone by later automatic rebuilds.
@@ -370,7 +370,7 @@ app and the admin website listen for these exact strings.
 | What | When | Where |
 |---|---|---|
 | Sync cameras to the relay | at startup (retried until the relay answers), then every 30 s | `media/media-relay.service.ts` |
-| File yesterday's reports | 00:15 in `CLUB_TIMEZONE` | `reports/reports.scheduler.ts` |
+| File yesterday's reports | 00:00:30 in `CLUB_TIMEZONE` | `reports/reports.scheduler.ts` |
 | Email queued answers through Brevo's SMTP relay, retrying failures | right after each answer, and every 15 s | `messages/outbox.service.ts` |
 
 All three run through `JobLock` (a Postgres advisory lock), so with several
