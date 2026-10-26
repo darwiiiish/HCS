@@ -2,6 +2,7 @@
 
     cd vision && python -m unittest test_worker
 """
+import http.client
 import json
 import shutil
 import subprocess
@@ -9,6 +10,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 
@@ -520,6 +522,127 @@ class SmallClipsTest(unittest.TestCase):
         finally:
             worker.RECORD_HEIGHT = keep
         self.assertIn("libx264", worker.clip_encoding())
+
+
+class ClipsKeepGoingTest(unittest.TestCase):
+    """The clip thread must outlive anything that goes wrong: with it dead, detections go on
+    without any clip and nothing looks wrong (4 days of drinks and feeds went without clips)."""
+
+    def test_a_round_that_raises_is_logged_and_the_next_one_still_runs(self):
+        class Breaks(FakeBuffer):
+            def cut(self, start, end, out):
+                raise ValueError("max() arg is an empty sequence")
+
+        c = worker.Clipper("cam", Breaks(), FakeApi())
+        c.begin("cam-0-drink", 0)
+        c.finish("cam-0-drink", 40)
+        with self.assertLogs(worker.log, level="ERROR"):
+            c.round(1000)  # does not raise
+        with self.assertLogs(worker.log, level="ERROR"):
+            c.round(1015)
+
+    def test_a_clip_that_cannot_be_made_is_given_up_without_holding_up_the_others(self):
+        class BreaksFirst(FakeBuffer):
+            def cut(self, start, end, out):
+                if out.name == "cam-0-drink.mp4":
+                    raise ValueError("bad clip")
+                return super().cut(start, end, out)
+
+        buffer, api = BreaksFirst(), FakeApi()
+        c = worker.Clipper("cam", buffer, api)
+        for name in ("cam-0-drink", "cam-1-feed"):
+            c.begin(name, 0)
+            c.finish(name, 40)
+        with self.assertLogs(worker.log, level="ERROR"):
+            for _ in range(worker.Clipper.MAX_ERRORS):
+                c.step(1000)
+        self.assertEqual([a["externalId"] for a in api.attached], ["cam-1-feed"])  # the good one went through
+        self.assertNotIn("cam-0-drink", c.clips)  # and the bad one is dropped, not retried for ever
+
+    def test_a_clip_whose_video_is_older_than_the_buffer_is_given_up_not_raised(self):
+        class Gone(FakeBuffer):
+            def cut(self, start, end, out):
+                return False  # what Buffer.cut says when no piece covers it any more
+
+        c = worker.Clipper("cam", Gone(), FakeApi())
+        c.begin("cam-0-drink", 0)
+        c.finish("cam-0-drink", 40)
+        c.step(1000)
+        self.assertNotIn("cam-0-drink", c.clips)
+
+
+@unittest.skipUnless(shutil.which("ffmpeg"), "needs ffmpeg")
+class BufferGapTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.recordings, worker.RECORDINGS = worker.RECORDINGS, self.tmp
+        self.buffer = worker.Buffer("cam 1", "unused")
+        self.buffer.dir.mkdir(parents=True)
+        for start in (1000, 1010, 1020):
+            subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i",
+                            "testsrc=size=320x240:rate=10", "-t", "10", "-c:v", "libx264", "-g", "10",
+                            "-f", "mpegts", str(self.buffer.dir / f"{start}.ts")], check=True)
+
+    def tearDown(self):
+        worker.RECORDINGS = self.recordings
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_a_clip_ending_before_the_oldest_piece_cannot_be_cut_and_does_not_raise(self):
+        self.assertFalse(self.buffer.cut(500, 510, self.tmp / "old.mp4"))
+        self.assertFalse((self.tmp / "old.mp4").exists())
+
+
+class ApiFailuresTest(unittest.TestCase):
+    """Every way a call can fail ends in 'try again later', never in an exception."""
+
+    def api(self):
+        a = worker.Api("cam", "key")
+        a.add({"kind": "drink", "externalId": "x"})
+        return a
+
+    def failing(self, error):
+        def urlopen(req, timeout=None):
+            raise error
+        return mock.patch.object(worker.urllib.request, "urlopen", urlopen)
+
+    def test_a_reply_cut_short_by_an_api_restart(self):
+        for error in (http.client.IncompleteRead(b"{"), http.client.BadStatusLine(""),
+                      ConnectionResetError(), TimeoutError(), ValueError("not json")):
+            with self.failing(error), self.assertLogs(worker.log, level="WARNING"):
+                a = self.api()
+                self.assertIsNone(a.attach([{"externalId": "x", "clip": "x.mp4"}]))
+                a.flush()
+                self.assertEqual(len(a.queue), 1)  # kept for the next try
+                a.heartbeat({})
+
+    def test_a_reply_that_is_not_json(self):
+        class Html:
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def read(self): return b"<html>Bad gateway</html>"
+
+        with mock.patch.object(worker.urllib.request, "urlopen", lambda req, timeout=None: Html()),                 self.assertLogs(worker.log, level="WARNING"):
+            self.assertIsNone(self.api().attach([]))
+
+
+class BufferWatchdogTest(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("sleep"), "needs sleep")
+    def test_a_capture_that_goes_quiet_is_killed_so_it_can_start_again(self):
+        tmp = Path(tempfile.mkdtemp())
+        recordings, worker.RECORDINGS = worker.RECORDINGS, tmp
+        stall, worker.STALL = worker.STALL, 1.0
+        try:
+            buffer = worker.Buffer("cam", "unused")
+            buffer.dir.mkdir(parents=True)
+            buffer._command = lambda: ["sleep", "60"]  # alive, but writing nothing
+            started = time.time()
+            with self.assertLogs(worker.log, level="WARNING") as logs:
+                buffer._capture()
+            self.assertLess(time.time() - started, 15)
+            self.assertTrue(any("nothing written" in line for line in logs.output))
+        finally:
+            worker.STALL, worker.RECORDINGS = stall, recordings
+            shutil.rmtree(tmp, ignore_errors=True)
 
 
 if __name__ == "__main__":
