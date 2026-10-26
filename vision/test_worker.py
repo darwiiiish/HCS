@@ -2,6 +2,7 @@
 
     cd vision && python -m unittest test_worker
 """
+import json
 import shutil
 import subprocess
 import tempfile
@@ -442,6 +443,83 @@ class BufferTest(unittest.TestCase):
 
     def test_waits_until_the_end_is_written(self):
         self.assertIsNone(self.buffer.cut(1015, 1025, self.tmp / "clip.mp4"))
+
+
+def probe(clip: Path) -> dict:
+    """The first video stream's height and frame rate, and the clip's length."""
+    out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                          "stream=codec_name,height,r_frame_rate:format=duration", "-of", "json", str(clip)],
+                         capture_output=True, text=True).stdout
+    info = json.loads(out)
+    stream = info["streams"][0]
+    num, den = stream["r_frame_rate"].split("/")
+    return {"codec": stream["codec_name"], "height": stream["height"],
+            "fps": float(num) / float(den), "length": float(info["format"]["duration"])}
+
+
+@unittest.skipUnless(shutil.which("ffmpeg"), "needs ffmpeg")
+class SmallClipsTest(unittest.TestCase):
+    """A clip is written smaller than the camera's stream, so hundreds of horses fit."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.recordings, worker.RECORDINGS = worker.RECORDINGS, self.tmp
+        self.buffer = worker.Buffer("cam 1", "unused")
+        self.buffer.dir.mkdir(parents=True)
+        # A 720p, 20 frames a second camera, noisy as a real picture is: three 10 s pieces.
+        for start in (1000, 1010, 1020):
+            subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i",
+                            "testsrc2=size=1280x720:rate=20,noise=alls=20:allf=t", "-t", "10", "-c:v", "libx264",
+                            "-b:v", "1200k", "-g", "20", "-f", "mpegts", str(self.buffer.dir / f"{start}.ts")],
+                           check=True)
+
+    def tearDown(self):
+        worker.RECORDINGS = self.recordings
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_a_clip_is_480p_at_12_frames_a_second_and_smaller(self):
+        small, copied = self.tmp / "small.mp4", self.tmp / "copied.mp4"
+        self.assertTrue(self.buffer.cut(1005, 1015, small))
+        keep, worker.RECORD_HEIGHT = worker.RECORD_HEIGHT, 0
+        try:
+            self.assertTrue(self.buffer.cut(1005, 1015, copied))
+        finally:
+            worker.RECORD_HEIGHT = keep
+        info = probe(small)
+        self.assertEqual(info["codec"], "h264")
+        self.assertEqual(info["height"], 480)
+        self.assertLessEqual(info["fps"], 12)
+        self.assertAlmostEqual(info["length"], 10, delta=1.5)
+        # Pure noise, which compresses worst: real footage is ~13 times smaller.
+        self.assertLess(small.stat().st_size * 2, copied.stat().st_size)
+
+    def test_height_0_keeps_the_cameras_own_stream(self):
+        keep, worker.RECORD_HEIGHT = worker.RECORD_HEIGHT, 0
+        try:
+            out = self.tmp / "copied.mp4"
+            self.assertTrue(self.buffer.cut(1005, 1015, out))
+        finally:
+            worker.RECORD_HEIGHT = keep
+        info = probe(out)
+        self.assertEqual((info["height"], info["fps"]), (720, 20))
+
+    def test_a_smaller_picture_is_never_enlarged_nor_a_slower_camera_sped_up(self):
+        for start in (1000, 1010, 1020):  # replace the pieces with a 240p, 10 frames a second camera
+            subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i",
+                            "testsrc=size=320x240:rate=10", "-t", "10", "-c:v", "libx264", "-g", "10",
+                            "-f", "mpegts", str(self.buffer.dir / f"{start}.ts")], check=True)
+        out = self.tmp / "clip.mp4"
+        self.assertTrue(self.buffer.cut(1005, 1015, out))
+        info = probe(out)
+        self.assertEqual((info["height"], info["fps"]), (240, 10))
+
+    def test_the_encoding_options(self):
+        keep, worker.RECORD_HEIGHT = worker.RECORD_HEIGHT, 0
+        try:
+            self.assertEqual(worker.clip_encoding(), ["-c", "copy"])
+        finally:
+            worker.RECORD_HEIGHT = keep
+        self.assertIn("libx264", worker.clip_encoding())
 
 
 if __name__ == "__main__":
