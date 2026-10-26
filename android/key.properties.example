@@ -1,0 +1,9 @@
+# Copy to key.properties (which git ignores) and fill in, or let
+# tool/create_upload_key.ps1 write it for you. Never commit the real file or
+# the .jks it points to, and keep a backup of both: losing the upload key
+# means asking Google to reset it.
+# Forward slashes, even on Windows: a backslash is an escape in this file.
+storeFile=C:/Users/you/hcs-keys/hcs-upload.jks
+storePassword=
+keyAlias=upload
+keyPassword=

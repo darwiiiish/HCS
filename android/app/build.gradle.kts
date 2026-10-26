@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -10,6 +12,13 @@ plugins {
 if (file("google-services.json").exists()) {
     apply(plugin = "com.google.gms.google-services")
 }
+
+// The upload key a Play Store release is signed with: android/key.properties
+// (never committed; see key.properties.example and tool/create_upload_key.ps1).
+val keyProperties = Properties()
+val keyPropertiesFile = rootProject.file("key.properties")
+val hasReleaseKey = keyPropertiesFile.exists()
+if (hasReleaseKey) keyPropertiesFile.inputStream().use { keyProperties.load(it) }
 
 android {
     namespace = "com.hcs.hcs_app"
@@ -39,11 +48,31 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (hasReleaseKey) {
+            create("release") {
+                keyAlias = keyProperties.getProperty("keyAlias")
+                keyPassword = keyProperties.getProperty("keyPassword")
+                storeFile = file(keyProperties.getProperty("storeFile"))
+                storePassword = keyProperties.getProperty("storePassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (hasReleaseKey) {
+                signingConfigs.getByName("release")
+            } else {
+                // Still builds, so `flutter run --release` works, but Google
+                // Play refuses a bundle signed this way.
+                logger.warn(
+                    "WARNING: android/key.properties is missing, so this release is signed " +
+                        "with the debug key and cannot be uploaded to Google Play. " +
+                        "Run tool/create_upload_key.ps1 first."
+                )
+                signingConfigs.getByName("debug")
+            }
         }
     }
 }
