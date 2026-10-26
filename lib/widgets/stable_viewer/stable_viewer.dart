@@ -199,6 +199,7 @@ class _StableViewerState extends State<StableViewer> {
   String get _stageJs => stableStageScript(
     viewerId: _id,
     capPixelDensity: !kIsWeb,
+    capFrameRate: !kIsWeb,
     camera: widget.camera,
     turntablePattern: widget.turntablePattern,
     keyLight: widget.keyLight,

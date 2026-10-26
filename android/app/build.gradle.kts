@@ -60,6 +60,12 @@ android {
 
     buildTypes {
         release {
+            // Native debug symbols go into the bundle, so Google Play can read
+            // a crash in native code (the engine, the WebView plugin) instead
+            // of warning that none were uploaded.
+            ndk {
+                debugSymbolLevel = "SYMBOL_TABLE"
+            }
             signingConfig = if (hasReleaseKey) {
                 signingConfigs.getByName("release")
             } else {

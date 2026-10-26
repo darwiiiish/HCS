@@ -42,6 +42,80 @@ String _pixelDensityCapJs(bool capPixelDensity) {
 })();''';
 }
 
+/// How often the yard is redrawn while nothing in it is moving fast: the
+/// horse shifting its weight needs no more than the 30 frames a second it was
+/// animated at, and a phone's screen asks for 60, 90 or 120. Drawn at the
+/// screen's rate it kept the phone's CPU and GPU near full for as long as the
+/// yard was on screen (measured on device: ~90% of a core in the app and
+/// ~40% in the WebView, against ~40% and ~15% for a screen without it).
+const int kStageIdleFps = 30;
+
+/// How often it is redrawn while something moves fast: the ring turning, the
+/// light fading, a finger on the stage and the camera settling after it.
+const int kStageActiveFps = 60;
+
+/// Caps how often the page redraws; see [kStageIdleFps]. model-viewer, and the
+/// ring and light animations below, ask the browser for a frame with
+/// `requestAnimationFrame`, so this answers those requests no faster than the
+/// rate that suits what is happening: [kStageIdleFps], or [kStageActiveFps]
+/// for as long as `__stageBoost` says something is moving. Every callback
+/// asking in the same frame gets the same answer, and nothing is run twice or
+/// out of order, only later.
+///
+/// Phone only, as the resolution cap is: on the web this page is the Flutter
+/// app's own.
+String _frameCapJs(bool capFrameRate) {
+  if (!capFrameRate) {
+    return '''
+window.__stageBoost = function () {};
+window.__stageBoostTo = function () {};''';
+  }
+  return '''
+(function () {
+  var raf = window.requestAnimationFrame.bind(window);
+  var caf = window.cancelAnimationFrame.bind(window);
+  var IDLE_GAP = 1000 / $kStageIdleFps - 3;
+  var ACTIVE_GAP = 1000 / $kStageActiveFps - 3;
+  var busyUntil = 0, last = -1e9, decidedAt = -1, decided = true;
+  var next = 1, live = {};
+  // Full rate for [ms] more, or until then if that is later.
+  window.__stageBoost = function (ms) {
+    busyUntil = Math.max(busyUntil, performance.now() + ms);
+  };
+  // Full rate until [ms] from now, sooner than before if need be.
+  window.__stageBoostTo = function (ms) {
+    busyUntil = performance.now() + ms;
+  };
+  function allowed(t) {
+    if (t === decidedAt) return decided;
+    decidedAt = t;
+    var gap = performance.now() < busyUntil ? ACTIVE_GAP : IDLE_GAP;
+    decided = t - last >= gap;
+    if (decided) last = t;
+    return decided;
+  }
+  window.requestAnimationFrame = function (callback) {
+    var id = next++;
+    function step(t) {
+      if (allowed(t)) {
+        delete live[id];
+        callback(t);
+      } else {
+        live[id] = raf(step);
+      }
+    }
+    live[id] = raf(step);
+    return id;
+  };
+  window.cancelAnimationFrame = function (id) {
+    if (live[id] !== undefined) {
+      caf(live[id]);
+      delete live[id];
+    }
+  };
+})();''';
+}
+
 /// The script that runs beside the model-viewer element [viewerId]: the
 /// `tone-mapping` attribute, and the stage the screen turns the ring with.
 ///
@@ -60,6 +134,7 @@ String _pixelDensityCapJs(bool capPixelDensity) {
 String stableStageScript({
   required String viewerId,
   required bool capPixelDensity,
+  required bool capFrameRate,
   required StableCameraRig camera,
   required String turntablePattern,
   required KeyLightRig keyLight,
@@ -68,6 +143,7 @@ String stableStageScript({
   required StableLook look,
 }) {
   return '''
+${_frameCapJs(capFrameRate)}
 ${_pixelDensityCapJs(capPixelDensity)}
 (function () {
   var el = document.getElementById("$viewerId");
@@ -343,6 +419,7 @@ ${_pixelDensityCapJs(capPixelDensity)}
       paint(to);
       return;
     }
+    window.__stageBoost(ms + 300);
     var started = 0;
     var step = function (now) {
       if (!started) started = now;
@@ -443,6 +520,7 @@ ${_pixelDensityCapJs(capPixelDensity)}
       return;
     }
     show(stage.shown.concat([bay]));
+    window.__stageBoost(ms + 300);
     var started = 0;
     var step = function (now) {
       if (!started) started = now;
@@ -606,7 +684,10 @@ ${_pixelDensityCapJs(capPixelDensity)}
     send("hcsHorseTap", bay);
   }
 
+  // A finger on the stage orbits or zooms the camera, which wants the full
+  // rate while it is down and while the camera settles after it lifts.
   window.addEventListener("pointerdown", function (event) {
+    window.__stageBoost(60000);
     fingers++;
     press = fingers === 1 && event.isPrimary && over(event)
       ? {id: event.pointerId, x: event.clientX, y: event.clientY,
@@ -614,6 +695,7 @@ ${_pixelDensityCapJs(capPixelDensity)}
       : null;
   }, true);
   window.addEventListener("pointerup", function (event) {
+    if (fingers <= 1) window.__stageBoostTo(1200);
     fingers = Math.max(0, fingers - 1);
     var down = press;
     press = null;
@@ -625,6 +707,7 @@ ${_pixelDensityCapJs(capPixelDensity)}
     if (bay) report(bay);
   }, true);
   window.addEventListener("pointercancel", function () {
+    if (fingers <= 1) window.__stageBoostTo(1200);
     fingers = Math.max(0, fingers - 1);
     press = null;
   }, true);
