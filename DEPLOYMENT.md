@@ -229,8 +229,10 @@ Upload the `.aab` to Google Play and the `.ipa` to App Store Connect.
 
 1. Once: `.\tool\create_upload_key.ps1` makes the upload key outside the
    project and writes `android/key.properties` (git ignores both). Back up
-   the `.jks` and its password. Without `key.properties` a release is signed
-   with the debug key, which Play refuses (Gradle warns).
+   the `.jks` and its password. Without `key.properties`, `flutter build
+   appbundle` stops with a message saying so, rather than make a bundle signed
+   with the debug key, which Play refuses (an APK still builds, for
+   `flutter run --release`).
 2. Create the app in Play Console with Play App Signing on. The package name
    (`com.hcs.hcs_app`) cannot change after it is published.
 3. Fill in the listing, the **Data safety** form (name, email, support
