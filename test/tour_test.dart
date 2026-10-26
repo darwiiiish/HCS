@@ -258,7 +258,7 @@ void main() {
       TourStop.drawerLanguage,
       TourStop.drawerAppearance,
       TourStop.drawerSupport,
-      // The fixtures have no privacy policy, so that row is not there.
+      TourStop.drawerPrivacy,
       TourStop.drawerLogOut,
       TourStop.finish,
     ]);

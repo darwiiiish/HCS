@@ -6,6 +6,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import '../config/hcs_contact.dart';
 import '../l10n/labels.dart';
+import '../models/app_language.dart';
 import '../models/member.dart';
 import '../navigation/app_routes.dart';
 import '../services/app_tour.dart';
@@ -215,15 +216,19 @@ class MemberDrawer extends StatelessWidget {
                 onTap: () => _openSupport(context),
               ),
             ),
-            if (HcsContact.privacyPolicyUri case final policy?)
-              TourTarget(
-                stop: TourStop.drawerPrivacy,
-                child: _DrawerItem(
-                  icon: Icons.privacy_tip_outlined,
-                  label: l.drawerPrivacy,
-                  onTap: () => _openPrivacyPolicy(context, policy),
+            TourTarget(
+              stop: TourStop.drawerPrivacy,
+              child: _DrawerItem(
+                icon: Icons.privacy_tip_outlined,
+                label: l.drawerPrivacy,
+                onTap: () => _openPrivacyPolicy(
+                  context,
+                  HcsContact.privacyPolicyFor(
+                    languages?.current ?? AppLanguage.english,
+                  ),
                 ),
               ),
+            ),
             const Spacer(),
             Divider(
               height: 1,
