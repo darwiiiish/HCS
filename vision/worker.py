@@ -45,7 +45,7 @@ import openvino as ov  # noqa: E402
 HERE = Path(__file__).resolve().parent
 API_URL = os.environ.get("API_URL", "http://api:3000").rstrip("/")
 RELAY_RTSP = os.environ.get("RELAY_RTSP", "rtsp://yolo:{key}@media:8554/cam-{camera_id}")
-MODEL = os.environ.get("MODEL", str(HERE / "models/posture4-overhead/posture4.xml"))
+MODEL = os.environ.get("MODEL", str(HERE / "models/posture4-person-edits/posture4.xml"))
 FPS = float(os.environ.get("FPS", "1"))                  # frames analysed per second, per camera
 CONF = float(os.environ.get("CONF", "0.35"))             # lowest box confidence that counts
 CONFIRM = int(os.environ.get("CONFIRM", "5"))            # samples in a row before a change is believed
@@ -115,7 +115,7 @@ class Sight:
 
 
 class PostureModel:
-    """The posture4-overhead YOLO26s, exported to OpenVINO at 384x640 (NMS-free)."""
+    """The posture4-person-edits YOLO26s, exported to OpenVINO at 384x640 (NMS-free)."""
 
     def __init__(self, path: str):
         config = {"PERFORMANCE_HINT": "LATENCY"}
