@@ -1,4 +1,4 @@
-import { Language, Role, User } from '@prisma/client';
+import { Language, MembershipPlan, Role, User } from '@prisma/client';
 import {
   ArrayNotEmpty,
   ArrayUnique,
@@ -18,6 +18,8 @@ export interface UserDto {
   email: string;
   fullName: string;
   role: Role;
+  /** The plan an admin has put the member on. */
+  plan: MembershipPlan;
   isActive: boolean;
   /** The languages an admin lets the member use the app in; never empty. */
   languages: Language[];
@@ -35,6 +37,7 @@ export function toUserDto(
     email: user.email,
     fullName: user.fullName,
     role: user.role,
+    plan: user.plan,
     isActive: user.isActive,
     languages: user.languages,
     language: user.language,
@@ -62,6 +65,11 @@ export class CreateUserDto {
   @IsEnum(Role)
   role?: Role;
 
+  /** Defaults to the Caring Plan. */
+  @IsOptional()
+  @IsEnum(MembershipPlan)
+  plan?: MembershipPlan;
+
   /** Defaults to English alone. */
   @IsOptional()
   @IsArray()
@@ -85,6 +93,11 @@ export class UpdateUserDto {
   @IsOptional()
   @IsEnum(Role)
   role?: Role;
+
+  /** Moves the member onto this plan. */
+  @IsOptional()
+  @IsEnum(MembershipPlan)
+  plan?: MembershipPlan;
 
   @IsOptional()
   @IsBoolean()

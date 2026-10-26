@@ -1,6 +1,8 @@
 // The API's shapes, as backend/src returns them.
 
 export type Role = 'admin' | 'member';
+/** What a member has signed up for with HCS; an admin sets it. */
+export type MembershipPlan = 'caring' | 'diagnosing';
 /** A language the mobile app is offered in. */
 export type Language = 'en' | 'ar' | 'he';
 export type CoatPreset = 'black' | 'chestnut' | 'pinto' | 'dapple_grey' | 'grey' | 'bay';
@@ -11,6 +13,7 @@ export interface User {
   email: string;
   fullName: string;
   role: Role;
+  plan: MembershipPlan;
   isActive: boolean;
   /** The languages the member may switch the app between; never empty. */
   languages: Language[];
@@ -159,6 +162,15 @@ export const LANGUAGES: { value: Language; label: string; native: string }[] = [
   { value: 'ar', label: 'Arabic', native: 'العربية' },
   { value: 'he', label: 'Hebrew', native: 'עברית' },
 ];
+
+/** In the order they are offered in the member form. */
+export const PLANS: { value: MembershipPlan; label: string }[] = [
+  { value: 'caring', label: 'Caring Plan' },
+  { value: 'diagnosing', label: 'Diagnosing Plan' },
+];
+
+export const planLabel = (plan: MembershipPlan) =>
+  PLANS.find((p) => p.value === plan)?.label ?? plan;
 
 export const languageLabel = (language: Language) =>
   LANGUAGES.find((l) => l.value === language)?.label ?? language;

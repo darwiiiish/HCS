@@ -54,6 +54,7 @@ export class UsersService {
           email: normaliseEmail(body.email),
           fullName: body.fullName.trim(),
           role: body.role,
+          plan: body.plan,
           passwordHash: await hashPassword(body.password),
           languages,
           language: defaultLanguage(languages),
@@ -90,6 +91,7 @@ export class UsersService {
           email: body.email ? normaliseEmail(body.email) : undefined,
           fullName: body.fullName?.trim(),
           role: body.role,
+          plan: body.plan,
           isActive: body.isActive,
           languages,
           language,
@@ -101,7 +103,10 @@ export class UsersService {
     }
 
     if (before.isActive && !user.isActive) await this.endSessions(id);
-    if (languages && !sameLanguages(before.languages, languages)) {
+    if (
+      (languages && !sameLanguages(before.languages, languages)) ||
+      user.plan !== before.plan
+    ) {
       this.realtime.profileChanged(id);
     }
     this.realtime.adminChanged('users');
