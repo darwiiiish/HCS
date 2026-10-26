@@ -23,11 +23,11 @@ if (-not $Phone) {
 }
 
 $devices = flutter devices --machine 2>$null | Out-String | ConvertFrom-Json
-$phone = $devices | Where-Object { -not $_.emulator -and $_.targetPlatform -match '^(android|ios)' } | Select-Object -First 1
-if (-not $phone) {
+$device = $devices | Where-Object { -not $_.emulator -and $_.targetPlatform -match '^(android|ios)' } | Select-Object -First 1
+if (-not $device) {
     Write-Host "No phone found. Plug it in, turn on USB debugging and tap Allow on the phone."
     exit 1
 }
-Write-Host "Running the journeys on $($phone.name) ($($phone.id)). Keep the phone unlocked."
-flutter test integration_test/app_journey_test.dart -d $phone.id
+Write-Host "Running the journeys on $($device.name) ($($device.id)). Keep the phone unlocked."
+flutter test integration_test/app_journey_test.dart -d $device.id
 exit $LASTEXITCODE

@@ -44,33 +44,37 @@ class WellnessCard extends StatelessWidget {
               progress: score / 100,
               tint: AppColors.primaryContainer,
               stroke: 8,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text.rich(
-                    TextSpan(
-                      // A whole number when it is one, else to a tenth.
-                      text: score == score.roundToDouble()
-                          ? '${score.round()}'
-                          : score.toStringAsFixed(1),
-                      style: TelemetryText.serif(28, weight: FontWeight.w600),
-                      children: [
-                        TextSpan(
-                          text: '%',
-                          style: TelemetryText.serif(
-                            14,
-                            color: AppColors.onSurfaceVariant,
+              // Scaled down to fit inside the ring when the phone's text is large.
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text.rich(
+                      TextSpan(
+                        // A whole number when it is one, else to a tenth.
+                        text: score == score.roundToDouble()
+                            ? '${score.round()}'
+                            : score.toStringAsFixed(1),
+                        style: TelemetryText.serif(28, weight: FontWeight.w600),
+                        children: [
+                          TextSpan(
+                            text: '%',
+                            style: TelemetryText.serif(
+                              14,
+                              color: AppColors.onSurfaceVariant,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    context.l10n.score,
-                    style: TelemetryText.mono(8.5, spacing: 1.6),
-                  ),
-                ],
+                    const SizedBox(height: 2),
+                    Text(
+                      context.l10n.score,
+                      style: TelemetryText.mono(8.5, spacing: 1.6),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

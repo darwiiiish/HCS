@@ -80,7 +80,14 @@ class EnterStallButton extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(context.l10n.openDashboard, style: labelStyle),
+            // Wraps rather than overflows at large text sizes.
+            Flexible(
+              child: Text(
+                context.l10n.openDashboard,
+                textAlign: TextAlign.center,
+                style: labelStyle,
+              ),
+            ),
             const SizedBox(width: 10),
             // Points the way the text reads.
             Icon(

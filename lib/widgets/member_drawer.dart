@@ -161,97 +161,120 @@ class MemberDrawer extends StatelessWidget {
               ),
       ),
       child: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
-              child: Row(
+        // Scrolls when the menu does not fit: a short phone, or large text.
+        // With room to spare the footer still sits at the bottom.
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: constraints.maxHeight),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  _Avatar(member: latest, size: 48),
-                  const SizedBox(width: 14),
-                  Expanded(child: _MemberName(member: latest)),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+                        child: Row(
+                          children: [
+                            _Avatar(member: latest, size: 48),
+                            const SizedBox(width: 14),
+                            Expanded(child: _MemberName(member: latest)),
+                          ],
+                        ),
+                      ),
+                      Divider(
+                        height: 1,
+                        color: AppColors.surfaceContainerHigh.withValues(
+                          alpha: 0.8,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      TourTarget(
+                        stop: TourStop.drawerProfile,
+                        child: _DrawerItem(
+                          icon: Icons.person_outline,
+                          label: l.drawerProfile,
+                          onTap: () => _openProfile(context),
+                        ),
+                      ),
+                      TourTarget(
+                        stop: TourStop.drawerAcademy,
+                        child: _DrawerItem(
+                          icon: Icons.school_outlined,
+                          label: l.drawerAcademy,
+                          onTap: () => _startTour(context),
+                        ),
+                      ),
+                      if (languages != null && languages.canSwitch)
+                        TourTarget(
+                          stop: TourStop.drawerLanguage,
+                          child: _DrawerItem(
+                            icon: Icons.translate,
+                            label: l.drawerLanguage,
+                            detail: languages.current.nativeName,
+                            onTap: () => _chooseLanguage(context, languages),
+                          ),
+                        ),
+                      if (themes != null)
+                        TourTarget(
+                          stop: TourStop.drawerAppearance,
+                          child: _DrawerItem(
+                            icon: Icons.contrast,
+                            label: l.drawerAppearance,
+                            detail: themes.mode.label(l),
+                            onTap: () => _chooseAppearance(context, themes),
+                          ),
+                        ),
+                      TourTarget(
+                        stop: TourStop.drawerSupport,
+                        child: _DrawerItem(
+                          icon: Icons.support_agent_outlined,
+                          label: l.drawerSupport,
+                          trailing: const SupportCount(),
+                          onTap: () => _openSupport(context),
+                        ),
+                      ),
+                      TourTarget(
+                        stop: TourStop.drawerPrivacy,
+                        child: _DrawerItem(
+                          icon: Icons.privacy_tip_outlined,
+                          label: l.drawerPrivacy,
+                          onTap: () => _openPrivacyPolicy(
+                            context,
+                            HcsContact.privacyPolicyFor(
+                              languages?.current ?? AppLanguage.english,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Divider(
+                        height: 1,
+                        color: AppColors.surfaceContainerHigh.withValues(
+                          alpha: 0.8,
+                        ),
+                      ),
+                      TourTarget(
+                        stop: TourStop.drawerLogOut,
+                        child: _DrawerItem(
+                          icon: Icons.logout,
+                          label: l.drawerLogOut,
+                          onTap: () => _logOut(context),
+                        ),
+                      ),
+                      const _AppVersion(),
+                    ],
+                  ),
                 ],
               ),
             ),
-            Divider(
-              height: 1,
-              color: AppColors.surfaceContainerHigh.withValues(alpha: 0.8),
-            ),
-            const SizedBox(height: 8),
-            TourTarget(
-              stop: TourStop.drawerProfile,
-              child: _DrawerItem(
-                icon: Icons.person_outline,
-                label: l.drawerProfile,
-                onTap: () => _openProfile(context),
-              ),
-            ),
-            TourTarget(
-              stop: TourStop.drawerAcademy,
-              child: _DrawerItem(
-                icon: Icons.school_outlined,
-                label: l.drawerAcademy,
-                onTap: () => _startTour(context),
-              ),
-            ),
-            if (languages != null && languages.canSwitch)
-              TourTarget(
-                stop: TourStop.drawerLanguage,
-                child: _DrawerItem(
-                  icon: Icons.translate,
-                  label: l.drawerLanguage,
-                  detail: languages.current.nativeName,
-                  onTap: () => _chooseLanguage(context, languages),
-                ),
-              ),
-            if (themes != null)
-              TourTarget(
-                stop: TourStop.drawerAppearance,
-                child: _DrawerItem(
-                  icon: Icons.contrast,
-                  label: l.drawerAppearance,
-                  detail: themes.mode.label(l),
-                  onTap: () => _chooseAppearance(context, themes),
-                ),
-              ),
-            TourTarget(
-              stop: TourStop.drawerSupport,
-              child: _DrawerItem(
-                icon: Icons.support_agent_outlined,
-                label: l.drawerSupport,
-                trailing: const SupportCount(),
-                onTap: () => _openSupport(context),
-              ),
-            ),
-            TourTarget(
-              stop: TourStop.drawerPrivacy,
-              child: _DrawerItem(
-                icon: Icons.privacy_tip_outlined,
-                label: l.drawerPrivacy,
-                onTap: () => _openPrivacyPolicy(
-                  context,
-                  HcsContact.privacyPolicyFor(
-                    languages?.current ?? AppLanguage.english,
-                  ),
-                ),
-              ),
-            ),
-            const Spacer(),
-            Divider(
-              height: 1,
-              color: AppColors.surfaceContainerHigh.withValues(alpha: 0.8),
-            ),
-            TourTarget(
-              stop: TourStop.drawerLogOut,
-              child: _DrawerItem(
-                icon: Icons.logout,
-                label: l.drawerLogOut,
-                onTap: () => _logOut(context),
-              ),
-            ),
-            const _AppVersion(),
-          ],
+          ),
         ),
       ),
     );
@@ -495,7 +518,7 @@ class _MemberProfileSheet extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 13),
                 child: Row(
                   children: [
-                    Text(label.toUpperCase(), style: _label()),
+                    Flexible(child: Text(label.toUpperCase(), style: _label())),
                     const SizedBox(width: 16),
                     Expanded(
                       child: Text(

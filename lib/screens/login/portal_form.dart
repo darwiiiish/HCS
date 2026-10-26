@@ -407,14 +407,27 @@ class SignInButton extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 10),
-            Text(busyLabel ?? l.signingIn, style: labelStyle),
+            Flexible(
+              child: Text(
+                busyLabel ?? l.signingIn,
+                textAlign: TextAlign.center,
+                style: labelStyle,
+              ),
+            ),
           ],
         );
       case PortalState.idle:
         return Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(label ?? l.signIn, style: labelStyle),
+            // Wraps rather than overflows at large text sizes.
+            Flexible(
+              child: Text(
+                label ?? l.signIn,
+                textAlign: TextAlign.center,
+                style: labelStyle,
+              ),
+            ),
             const SizedBox(width: 10),
             // Points the way the text reads: right in English, left in
             // Arabic and Hebrew.
