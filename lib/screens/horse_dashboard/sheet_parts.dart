@@ -232,80 +232,94 @@ class SummaryCard extends StatelessWidget {
         ),
         border: Border.all(color: tint.withValues(alpha: 0.35)),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label.toUpperCase(),
-                  style: TelemetryText.mono(9.5, color: tint, spacing: 1.4),
-                ),
-                const SizedBox(height: 8),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(
-                    value,
-                    maxLines: 1,
-                    style: TelemetryText.serif(30),
-                  ),
-                ),
-                if (goal != null) ...[
-                  const SizedBox(height: 6),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        goal.toUpperCase(),
-                        style: TelemetryText.mono(
-                          9.5,
-                          color: AppColors.onSurfaceVariant,
-                          spacing: 1.2,
-                        ),
-                      ),
-                      if (onTap != null) ...[const SizedBox(width: 5), info],
-                    ],
-                  ),
-                ],
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
+      child: LayoutBuilder(
+        builder: (context, box) => Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    sideLabel.toUpperCase(),
-                    style: TelemetryText.mono(
-                      9.5,
-                      color: AppColors.onSurfaceVariant,
-                      spacing: 1.2,
+                    label.toUpperCase(),
+                    style: TelemetryText.mono(9.5, color: tint, spacing: 1.4),
+                  ),
+                  const SizedBox(height: 8),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      value,
+                      maxLines: 1,
+                      style: TelemetryText.serif(30),
                     ),
                   ),
-                  if (onTap != null && goal == null) ...[
-                    const SizedBox(width: 5),
-                    info,
+                  if (goal != null) ...[
+                    const SizedBox(height: 6),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Wraps rather than overflows at large text sizes.
+                        Flexible(
+                          child: Text(
+                            goal.toUpperCase(),
+                            style: TelemetryText.mono(
+                              9.5,
+                              color: AppColors.onSurfaceVariant,
+                              spacing: 1.2,
+                            ),
+                          ),
+                        ),
+                        if (onTap != null) ...[const SizedBox(width: 5), info],
+                      ],
+                    ),
                   ],
                 ],
               ),
-              const SizedBox(height: 6),
-              Text(
-                sideValue,
-                style: TelemetryText.mono(
-                  12,
-                  color: sideTint ?? tint,
-                  weight: FontWeight.w700,
-                ),
+            ),
+            const SizedBox(width: 12),
+            // At most half the card, so large text wraps here instead of
+            // pushing the figure on the left out of it.
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: box.maxWidth * 0.5),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          sideLabel.toUpperCase(),
+                          textAlign: TextAlign.end,
+                          style: TelemetryText.mono(
+                            9.5,
+                            color: AppColors.onSurfaceVariant,
+                            spacing: 1.2,
+                          ),
+                        ),
+                      ),
+                      if (onTap != null && goal == null) ...[
+                        const SizedBox(width: 5),
+                        info,
+                      ],
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    sideValue,
+                    textAlign: TextAlign.end,
+                    style: TelemetryText.mono(
+                      12,
+                      color: sideTint ?? tint,
+                      weight: FontWeight.w700,
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
     final explain = onTap;

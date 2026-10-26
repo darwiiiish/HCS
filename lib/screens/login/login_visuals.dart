@@ -166,15 +166,19 @@ class RequestAccessPill extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              l.requestAccess,
-              style: TextStyle(
-                fontFamily: AppFonts.sans,
-                fontSize: 11,
-                height: 14 / 11,
-                fontWeight: FontWeight.w600,
-                letterSpacing: tracking(2.2),
-                color: AppColors.primary.withValues(alpha: 0.9),
+            // Wraps rather than overflows at large text sizes.
+            Flexible(
+              child: Text(
+                l.requestAccess,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: AppFonts.sans,
+                  fontSize: 11,
+                  height: 14 / 11,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: tracking(2.2),
+                  color: AppColors.primary.withValues(alpha: 0.9),
+                ),
               ),
             ),
             const SizedBox(width: 6),

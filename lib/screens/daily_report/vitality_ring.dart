@@ -23,27 +23,31 @@ class VitalityRing extends StatelessWidget {
         curve: Curves.easeOutCubic,
         builder: (context, value, child) =>
             CustomPaint(painter: _RingPainter(value), child: child),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              percentLabel(score),
-              style: DailyReportText.serif(
-                36,
-                color: AppColors.primary,
-                height: 1.1,
+        // Scaled down to fit inside the ring when the phone's text is large.
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                percentLabel(score),
+                style: DailyReportText.serif(
+                  36,
+                  color: AppColors.primary,
+                  height: 1.1,
+                ),
               ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              context.l10n.vitality,
-              style: DailyReportText.label(
-                9,
-                color: AppColors.onSurfaceVariant.withValues(alpha: 0.8),
-                spacing: 2.2,
+              const SizedBox(height: 4),
+              Text(
+                context.l10n.vitality,
+                style: DailyReportText.label(
+                  9,
+                  color: AppColors.onSurfaceVariant.withValues(alpha: 0.8),
+                  spacing: 2.2,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

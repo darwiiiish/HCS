@@ -94,7 +94,10 @@ class ClipTile extends StatelessWidget {
         child: InkWell(
           onTap: onPlay,
           child: AspectRatio(
-            aspectRatio: 16 / 11,
+            // A little taller when the phone's text is large, for its caption.
+            aspectRatio: MediaQuery.textScalerOf(context).scale(10) > 15
+                ? 16 / 13
+                : 16 / 11,
             child: Stack(
               fit: StackFit.expand,
               children: [
