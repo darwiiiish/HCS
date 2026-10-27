@@ -84,6 +84,11 @@ services:
       TRUST_PROXY: "1"
       # The YOLO pipeline's recordings of visits, played to admins.
       RECORDINGS_DIR: /recordings
+      # The VLM check in the admin website (a Claude model reads a camera
+      # frame); off without a key.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_BASE_URL: ${ANTHROPIC_BASE_URL:-}
+      VLM_MODEL: ${VLM_MODEL:-claude-haiku-5-5}
     volumes:
       - recordings:/recordings:ro
     networks: [edge, data]

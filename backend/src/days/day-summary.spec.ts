@@ -91,6 +91,27 @@ describe('summariseDay', () => {
     expect(totals.wellness).toBe(1);
   });
 
+  it('counts time out of the stall as activity outside it', () => {
+    const { totals, day } = summariseDay(
+      [
+        event(EventKind.activity, '06:00', '06:30', { name: 'Stall Movement', place: 'stall' }),
+        event(EventKind.away, '09:00', '11:00', { clip: 'stall-1-1-away.mp4' }),
+      ],
+      targets,
+      window,
+      afterTheDay,
+    );
+    expect(totals.activeHours).toBe(2.5);
+    expect(day.activity.score).toBe(0.625);
+    expect(day.activity.sessions[0]).toMatchObject({
+      name: 'Out of the Stall',
+      place: 'paddock',
+      minutes: 120,
+      clip: 'stall-1-1-away.mp4',
+    });
+    expect(day.away).toHaveLength(1);
+  });
+
   it('alerts while the horse has been lying down too long, and only then', () => {
     const lying = event(EventKind.posture, '01:00', null, { posture: 'lying_down' });
     const at = (hhmm: string) => new Date(`2026-05-01T${hhmm}:00Z`);

@@ -143,9 +143,13 @@ export function summariseDay(
 
   const drinks = of(EventKind.drink).filter(inDay).sort(newestFirst);
   const feeds = of(EventKind.feed).filter(inDay).sort(newestFirst);
-  const sessions = of(EventKind.activity).filter(inDay).sort(newestFirst);
   const care = of(EventKind.care).filter(inDay).sort(newestFirst);
   const away = of(EventKind.away).filter(inDay).sort(newestFirst);
+  // The stall camera cannot follow the horse outside, so each spell out of
+  // the stall counts as time on the move there, beside the movement it saw.
+  const sessions = [...of(EventKind.activity).filter(inDay), ...away.map(asOuting)].sort(
+    newestFirst,
+  );
   const postures = of(EventKind.posture).sort(
     (a, b) => a.startedAt.getTime() - b.startedAt.getTime(),
   );
@@ -323,6 +327,17 @@ function secondsOf(e: HorseEvent, now: Date): number {
 
 function minutesOf(e: HorseEvent, now: Date): number {
   return secondsOf(e, now) / 60;
+}
+
+/** Name of the activity session a spell out of the stall becomes. */
+export const OUTING_NAME = 'Out of the Stall';
+
+/** A spell out of the stall, as an activity session outside it. */
+function asOuting(e: HorseEvent): HorseEvent {
+  const data: ActivityData & Clipped = { name: OUTING_NAME, place: 'paddock' };
+  const clip = clipOf(e);
+  if (clip) data.clip = clip;
+  return { ...e, kind: EventKind.activity, data: data as unknown as Prisma.JsonObject };
 }
 
 /** The stall camera's clip of [e], played through /me/horses/:id/recordings. */

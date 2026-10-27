@@ -118,4 +118,4 @@ cd vision && python -m unittest test_worker
 | `SEGMENT_SECONDS` | `10` | length of the buffer's pieces |
 | `RECORDINGS_KEEP_DAYS` | `14` | |
 | `OV_THREADS` | `0` | CPU threads for OpenVINO (0 = it decides) |
-| `MODEL` | `models/posture4-overhead/posture4.xml` | |
+| `MODEL` | `models/posture4-person-edits/posture4.xml` | |

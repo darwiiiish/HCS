@@ -21,6 +21,7 @@ and attached to it afterwards (POST /ingest/clips).
 import argparse
 import json
 import logging
+import math
 import os
 import re
 import subprocess
@@ -41,10 +42,11 @@ import openvino as ov  # noqa: E402
 HERE = Path(__file__).resolve().parent
 API_URL = os.environ.get("API_URL", "http://api:3000").rstrip("/")
 RELAY_RTSP = os.environ.get("RELAY_RTSP", "rtsp://yolo:{key}@media:8554/cam-{camera_id}")
-MODEL = os.environ.get("MODEL", str(HERE / "models/posture4-overhead/posture4.xml"))
+MODEL = os.environ.get("MODEL", str(HERE / "models/posture4-person-edits/posture4.xml"))
 FPS = float(os.environ.get("FPS", "1"))                  # frames analysed per second, per camera
 CONF = float(os.environ.get("CONF", "0.35"))             # lowest box confidence that counts
 CONFIRM = int(os.environ.get("CONFIRM", "5"))            # samples in a row before a change is believed
+VISIT_CONFIRM = int(os.environ.get("VISIT_CONFIRM", "3"))  # samples in a row with a person that start a visit
 VISIT_GAP = float(os.environ.get("VISIT_GAP", "60"))     # seconds without a person that end a stall visit
 VISIT_MIN = float(os.environ.get("VISIT_MIN", "60"))     # shortest stall visit that counts as care
 ZONE_CONFIRM = int(os.environ.get("ZONE_CONFIRM", "3"))  # samples of the head in a zone that start eating/drinking
@@ -52,6 +54,9 @@ ZONE_GAP = float(os.environ.get("ZONE_GAP", "20"))       # seconds out of the zo
 ZONE_MIN = float(os.environ.get("ZONE_MIN", "10"))       # shortest spell that counts
 AWAY_AFTER = float(os.environ.get("AWAY_AFTER", "120"))  # seconds with no horse in view before it is out
 AWAY_BACK = float(os.environ.get("AWAY_BACK", "10"))     # seconds of horse in view that bring it back
+MOVE_STEP = float(os.environ.get("MOVE_STEP", "0.02"))   # frame widths a second the horse's box travels when it walks
+MOVE_GAP = float(os.environ.get("MOVE_GAP", "30"))       # seconds standing still that end a spell of movement
+MOVE_MIN = float(os.environ.get("MOVE_MIN", "20"))       # shortest spell of movement that counts
 RECORDINGS = Path(os.environ.get("RECORDINGS_DIR", "/recordings"))
 RECORD = os.environ.get("RECORD", "1") == "1"            # keep a video clip of each detection
 CLIP_KINDS = set(os.environ.get("CLIP_KINDS", "posture,feed,drink,away,care").split(","))
@@ -73,6 +78,7 @@ OV_THREADS = int(os.environ.get("OV_THREADS", "0"))      # 0 = OpenVINO decides
 POSTURES = {0: "standing", 1: "lying_down"}
 PERSON, HEAD = 2, 3
 VISIT_TASK = "Stall visit"
+MOVE_NAME = "Stall Movement"
 
 log = logging.getLogger("vision")
 
@@ -88,6 +94,7 @@ class Sight:
     conf: float = 0.0
     person: bool = False
     heads: list = field(default_factory=list)  # (x, y) centres of horse heads, 0-1 of the frame
+    box: tuple | None = None        # the posture box, (x1, y1, x2, y2) 0-1 of the frame
 
     @property
     def horse(self) -> bool:
@@ -95,7 +102,7 @@ class Sight:
 
 
 class PostureModel:
-    """The posture4-overhead YOLO26s, exported to OpenVINO at 384x640 (NMS-free)."""
+    """The posture4-person-edits YOLO26s, exported to OpenVINO at 384x640 (NMS-free)."""
 
     def __init__(self, path: str):
         config = {"PERFORMANCE_HINT": "LATENCY"}
@@ -135,6 +142,7 @@ def best_of(dets: np.ndarray, to_frame=lambda x, y: (x, y)) -> Sight:
             sight.heads.append(to_frame((x1 + x2) / 2, (y1 + y2) / 2))
         elif cls in POSTURES and score > sight.conf:
             sight.posture, sight.conf = POSTURES[cls], float(score)
+            sight.box = (*to_frame(x1, y1), *to_frame(x2, y2))
     return sight
 
 
@@ -195,12 +203,14 @@ class Sessions:
 
 
 class Visits(Sessions):
-    """A person in the stall: a visit, once seen CONFIRM samples in a row,
+    """A person in the stall: a visit, once seen VISIT_CONFIRM samples in a row,
     lasting until nobody is seen for VISIT_GAP; it counts from VISIT_MIN on,
     so someone passing the door does not."""
 
     def __init__(self):
-        super().__init__(CONFIRM, VISIT_GAP, VISIT_MIN)
+        # Fewer than CONFIRM: the model finds a person in only about half the
+        # frames that show one, and VISIT_MIN already keeps out the passer-by.
+        super().__init__(VISIT_CONFIRM, VISIT_GAP, VISIT_MIN)
 
 
 class Away(Sessions):
@@ -209,6 +219,28 @@ class Away(Sessions):
 
     def __init__(self):
         super().__init__(max(1, round(AWAY_AFTER * FPS)), AWAY_BACK, AWAY_AFTER)
+
+
+class Moving(Sessions):
+    """The horse walking about its stall: the centre of its box travelling
+    MOVE_STEP of the frame a second or more while it stands, for MOVE_MIN
+    seconds or longer, until it has kept still for MOVE_GAP."""
+
+    def __init__(self):
+        super().__init__(2, MOVE_GAP, MOVE_MIN)
+        self.was = None  # (ts, centre) of the last standing sample
+
+    def moved(self, ts: float, sight: Sight) -> bool:
+        """Whether the horse has walked since the sample before this one."""
+        if sight.posture != "standing" or sight.box is None:
+            self.was = None
+            return False
+        x1, y1, x2, y2 = sight.box
+        centre = ((x1 + x2) / 2, (y1 + y2) / 2)
+        was, self.was = self.was, (ts, centre)
+        if was is None or not 0 < ts - was[0] <= 3:  # a frame lost for long says nothing about the walk
+            return False
+        return math.dist(centre, was[1]) / (ts - was[0]) >= MOVE_STEP
 
 
 @dataclass
@@ -606,6 +638,7 @@ class Watcher:
     def __init__(self, name: str, clipper: Clipper | None = None):
         self.name, self.clipper = name, clipper
         self.debounce, self.visits, self.away, self.zones = Debounce(), Visits(), Away(), Zones()
+        self.moving = Moving()
 
     def status(self) -> dict:
         return {"posture": self.debounce.current if not self.away.present else None,
@@ -647,6 +680,15 @@ class Watcher:
             events.append(event)
             if self._clips(zone.event_kind):
                 self.clipper.finish(event["externalId"], end)
+
+        walk = self._spell(self.moving, ts, self.moving.moved(ts, sight), "activity",
+                           lambda start: f"{name}-{int(start)}-activity")
+        if walk:
+            start, end = walk
+            log.info("%s: moving about the stall, %.0f s", name, end - start)
+            events.append({"kind": "activity", "startedAt": utc_iso(start), "endedAt": utc_iso(end),
+                           "externalId": f"{name}-{int(start)}-activity",
+                           "data": {"name": MOVE_NAME, "place": "stall"}})
 
         visit = self._spell(self.visits, ts, sight.person, "care", lambda start: f"{name}-{int(start)}-care")
         if visit:
@@ -740,7 +782,7 @@ def test_video(model: PostureModel, path: str, zones: list):
         for event in watcher.see(t, sight):
             print(f"  {event['kind']:8} {json.dumps(event['data'])}")
     # Close whatever is still going at the end of the file, as if the video went on empty.
-    for event in watcher.see(t + max(VISIT_GAP, ZONE_GAP, AWAY_AFTER) + 1, Sight()):
+    for event in watcher.see(t + max(VISIT_GAP, ZONE_GAP, AWAY_AFTER, MOVE_GAP) + 1, Sight()):
         if event["kind"] != "away":
             print(f"  {event['kind']:8} {json.dumps(event['data'])}  (at the end)")
     print(f"{Path(path).name}: {n} samples, {counts}, {spent / max(n, 1) * 1000:.0f} ms/frame")

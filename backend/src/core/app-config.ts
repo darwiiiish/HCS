@@ -141,6 +141,28 @@ export class AppConfig implements OnModuleInit {
   }
 
   /**
+   * The Claude API key for the VLM check (admin website: a camera's frame
+   * read by a vision-language model). Unset: the check is off.
+   */
+  get anthropicApiKey(): string | undefined {
+    return this.config.get<string>('ANTHROPIC_API_KEY') || undefined;
+  }
+
+  /**
+   * Another endpoint speaking the Claude Messages API for the VLM check,
+   * e.g. OpenRouter (https://openrouter.ai/api); the key then goes as a
+   * bearer token. Unset: Anthropic's own API.
+   */
+  get anthropicBaseUrl(): string | undefined {
+    return this.config.get<string>('ANTHROPIC_BASE_URL') || undefined;
+  }
+
+  /** The Claude model the VLM check asks (OpenRouter: anthropic/claude-haiku-5.5). */
+  get vlmModel(): string {
+    return this.config.get<string>('VLM_MODEL') || 'claude-haiku-5-5';
+  }
+
+  /**
    * How long a horse may lie down before its owner's dashboard and the
    * admin website raise an alert, in minutes.
    */
