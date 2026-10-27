@@ -6,6 +6,7 @@ import 'package:hcs_app/models/camera_stream.dart';
 import 'package:hcs_app/models/horse.dart';
 import 'package:hcs_app/models/horse_day.dart';
 import 'package:hcs_app/models/horse_report.dart';
+import 'package:hcs_app/models/support_chat.dart';
 
 import 'fixture_folio.dart';
 import 'fixture_horse_day.dart';
@@ -13,14 +14,19 @@ import 'fixture_horses.dart';
 
 /// A stable that answers at once from the fixtures: [roster] (by default
 /// [kFixtureHorses]), and the same day and folio for every horse. Tests
-/// change [horses] and [push] updates to act as the club.
+/// change [horses] and [push] updates to act as HCS.
 class FixtureStableRepository implements StableRepository {
   FixtureStableRepository({
     this.roster = kFixtureHorses,
     DateTime Function()? today,
+    this.latency = Duration.zero,
   }) : _today = today ?? DateTime.now;
 
-  /// The member's horses; change it as an admin at the club would, then
+  /// How long a horse's day and its folio take to arrive, as over a real
+  /// network; none by default.
+  final Duration latency;
+
+  /// The member's horses; change it as an admin at HCS would, then
   /// [push] [HorsesChanged].
   List<Horse> roster;
   final DateTime Function() _today;
@@ -32,7 +38,7 @@ class FixtureStableRepository implements StableRepository {
   int folioReads = 0;
   int cameraReads = 0;
 
-  /// Acts as the club pushing [update].
+  /// Acts as HCS pushing [update].
   void push(StableUpdate update) => _updates.add(update);
 
   @override
@@ -48,6 +54,7 @@ class FixtureStableRepository implements StableRepository {
   @override
   Future<HorseDay> dayFor(Horse horse) async {
     dayReads++;
+    if (latency > Duration.zero) await Future<void>.delayed(latency);
     return kFixtureHorseDay;
   }
 
@@ -63,7 +70,134 @@ class FixtureStableRepository implements StableRepository {
   @override
   Future<List<DailyReport>> folioFor(Horse horse) async {
     folioReads++;
+    if (latency > Duration.zero) await Future<void>.delayed(latency);
     return fixtureFolio(_today());
+  }
+
+  /// The member's chat with HCS support, oldest first; tests answer as
+  /// support with [answer].
+  final List<SupportMessage> support = [];
+
+  /// How often the member's typing was passed on to support.
+  int typingPings = 0;
+
+  /// Whether a conversation is open, so the next message joins it rather
+  /// than being answered automatically, as the API does.
+  bool _supportOpen = false;
+
+  /// How much of [support] the member has read: all of it when they last
+  /// opened the chat, as the API counts.
+  int _supportRead = 0;
+
+  @override
+  Future<SupportChat> supportChat() async {
+    _supportRead = support.length;
+    return SupportChat(messages: List.of(support));
+  }
+
+  @override
+  Future<SupportUnread> supportUnread() async {
+    final unread = support
+        .skip(_supportRead)
+        .where((m) => m.fromSupport)
+        .toList();
+    return SupportUnread(
+      count: unread.length,
+      latestId: unread.lastOrNull?.id,
+      latestText: unread.lastOrNull?.text,
+    );
+  }
+
+  /// Set to make the next write to support fail, as with no signal.
+  bool failNextWrite = false;
+
+  @override
+  Future<SupportChat> writeToSupport(
+    String message, {
+    String? replyToId,
+  }) async {
+    if (failNextWrite) {
+      failNextWrite = false;
+      throw Exception('offline');
+    }
+    _addSupport(fromSupport: false, text: message, replyToId: replyToId);
+    if (!_supportOpen) {
+      _supportOpen = true;
+      _addSupport(fromSupport: true, text: supportReceivedText);
+    }
+    return supportChat();
+  }
+
+  @override
+  Future<SupportChat> reactInSupport(String messageId, String? emoji) async {
+    _updateSupport(messageId, (m) => m.copyWith(memberReaction: () => emoji));
+    return supportChat();
+  }
+
+  @override
+  Future<void> typingToSupport() async => typingPings++;
+
+  /// The phones registered for notifications, token → platform.
+  final phones = <String, String>{};
+
+  @override
+  Future<void> registerPhone(String token, String platform) async =>
+      phones[token] = platform;
+
+  /// The API's automatic answer to the first message of a conversation.
+  static const supportReceivedText =
+      'We have received your message and will respond as soon as possible.';
+
+  /// Acts as HCS support answering in the chat, perhaps a particular
+  /// message.
+  void answer(String text, {String? replyToId}) {
+    _addSupport(fromSupport: true, text: text, replyToId: replyToId);
+    push(const MessagesChanged());
+  }
+
+  /// Acts as support's Inbox loading the chat (two ticks), or opening it
+  /// (two blue ticks).
+  void receiptAll(ReceiptStatus status) {
+    for (final m in List.of(support)) {
+      if (!m.fromSupport) {
+        _updateSupport(m.id, (m) => m.copyWith(status: status));
+      }
+    }
+    push(const MessagesChanged());
+  }
+
+  /// Acts as support putting [emoji] on the message [id].
+  void supportReacts(String id, String? emoji) {
+    _updateSupport(id, (m) => m.copyWith(supportReaction: () => emoji));
+    push(const MessagesChanged());
+  }
+
+  void _updateSupport(
+    String id,
+    SupportMessage Function(SupportMessage) change,
+  ) {
+    final index = support.indexWhere((m) => m.id == id);
+    support[index] = change(support[index]);
+  }
+
+  void _addSupport({
+    required bool fromSupport,
+    required String text,
+    String? replyToId,
+  }) {
+    final quoted = replyToId == null
+        ? null
+        : support.firstWhere((m) => m.id == replyToId);
+    support.add(
+      SupportMessage(
+        id: 'm-${support.length + 1}',
+        fromSupport: fromSupport,
+        text: text,
+        createdAt: _today(),
+        status: fromSupport ? null : ReceiptStatus.sent,
+        replyTo: quoted == null ? null : SupportQuote.of(quoted),
+      ),
+    );
   }
 
   @override

@@ -2,6 +2,7 @@ import '../models/camera_stream.dart';
 import '../models/horse.dart';
 import '../models/horse_day.dart';
 import '../models/horse_report.dart';
+import '../models/support_chat.dart';
 import 'stable_update.dart';
 
 /// Where the screens get the member's stable from: their horses, what each
@@ -9,7 +10,7 @@ import 'stable_update.dart';
 /// when any of that changes.
 ///
 /// The screens depend on this, not on where the data lives:
-/// [ApiStableRepository] reads the club's API, and the tests use fixtures.
+/// [ApiStableRepository] reads HCS's API, and the tests use fixtures.
 abstract interface class StableRepository {
   /// The signed-in member's horses, in the order the stable ring shows them.
   /// May be empty, and has no fixed length.
@@ -29,7 +30,33 @@ abstract interface class StableRepository {
   /// [horse]'s daily reports, newest first; today's, built live, leads.
   Future<List<DailyReport>> folioFor(Horse horse);
 
-  /// Tells the screens what changed at the club since they last read it, so
+  /// The member's chat with HCS support. Reading it marks support's answers
+  /// read.
+  Future<SupportChat> supportChat();
+
+  /// Writes [message] to HCS support, perhaps answering the earlier message
+  /// [replyToId], and gives back the chat with it. The first message of a
+  /// new conversation is answered at once, automatically, to say it arrived.
+  Future<SupportChat> writeToSupport(String message, {String? replyToId});
+
+  /// Puts the member's [emoji] (one of [supportReactions]) on [messageId],
+  /// in place of any they put before; null takes it off.
+  Future<SupportChat> reactInSupport(String messageId, String? emoji);
+
+  /// How many of support's answers the member has not read yet, and the
+  /// newest. Reading this marks nothing read.
+  Future<SupportUnread> supportUnread();
+
+  /// Tells HCS support the member is writing; sent every few seconds while
+  /// they type. Best effort: a failure is not worth telling them about.
+  Future<void> typingToSupport();
+
+  /// Tells HCS to send its notifications about the member's horses to the
+  /// phone with Firebase [token], on [platform] (`android` or `ios`), until
+  /// they sign out of it. Registering it again changes nothing.
+  Future<void> registerPhone(String token, String platform);
+
+  /// Tells the screens what changed at HCS since they last read it, so
   /// they can read it again. Broadcast; never errors.
   Stream<StableUpdate> get updates;
 }

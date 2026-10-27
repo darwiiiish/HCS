@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
-import '../config/club_contact.dart';
+import '../config/hcs_contact.dart';
 import '../l10n/labels.dart';
 import '../models/member.dart';
 import '../navigation/app_routes.dart';
@@ -15,14 +15,16 @@ import '../services/theme_controller.dart';
 import '../theme/app_colors.dart';
 import '../theme/type_face.dart';
 import 'appearance_sheet.dart';
-import 'club_contact_sheet.dart';
+import 'hcs_contact_sheet.dart';
 import 'language_sheet.dart';
+import 'support_badge.dart';
 
 /// The menu behind the hamburger at the top left of the stable, the
 /// dashboard and the reports: who is signed in, their profile, the Academy's
-/// guided tour of the app, how to reach the club, its privacy policy, the way out,
+/// guided tour of the app, the chat with HCS support, its privacy policy,
+/// the way out,
 /// and which version of the app this is. It switches the app between dark and light and, with more than
-/// one language allowed them by the club, between those.
+/// one language allowed them by HCS, between those.
 class MemberDrawer extends StatelessWidget {
   const MemberDrawer({super.key, required this.member, this.end = false});
 
@@ -59,15 +61,12 @@ class MemberDrawer extends StatelessWidget {
     tour?.start(memberId: member.id, name: name);
   }
 
-  void _contactClub(BuildContext context) {
-    final l = context.l10n;
+  void _openSupport(BuildContext context) {
+    HapticFeedback.selectionClick();
     final navigator = Navigator.of(context);
-    navigator.pop();
-    showClubContactSheet(
-      navigator.context,
-      title: l.contactTitle,
-      message: l.contactMessage,
-    );
+    navigator
+      ..pop()
+      ..openSupport();
   }
 
   void _chooseLanguage(BuildContext context, LanguageController languages) {
@@ -208,14 +207,15 @@ class MemberDrawer extends StatelessWidget {
                 ),
               ),
             TourTarget(
-              stop: TourStop.drawerContact,
+              stop: TourStop.drawerSupport,
               child: _DrawerItem(
                 icon: Icons.support_agent_outlined,
-                label: l.drawerContact,
-                onTap: () => _contactClub(context),
+                label: l.drawerSupport,
+                trailing: const SupportCount(),
+                onTap: () => _openSupport(context),
               ),
             ),
-            if (ClubContact.privacyPolicyUri case final policy?)
+            if (HcsContact.privacyPolicyUri case final policy?)
               TourTarget(
                 stop: TourStop.drawerPrivacy,
                 child: _DrawerItem(
@@ -270,8 +270,8 @@ TextStyle _label() => TextStyle(
   color: AppColors.outline,
 );
 
-/// Which build of the app this is, at the foot of the menu, for telling the
-/// club when something is wrong.
+/// The HCS logo and which version of the app this is, at the foot of the menu, for telling
+/// HCS when something is wrong.
 class _AppVersion extends StatelessWidget {
   const _AppVersion();
 
@@ -284,12 +284,30 @@ class _AppVersion extends StatelessWidget {
       builder: (context, snapshot) {
         final info = snapshot.data;
         return Padding(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
-          child: Text(
-            info == null
-                ? ''
-                : context.l10n.appVersion(info.version, info.buildNumber),
-            style: _label(),
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 14),
+          child: Row(
+            children: [
+              // The logo is cream on nothing, so it sits on a small dark chip
+              // and reads the same in the light and the dark theme.
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0E0805),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Image.asset(
+                  'assets/images/hcs_logo.png',
+                  height: 22,
+                  filterQuality: FilterQuality.medium,
+                  semanticLabel: context.l10n.appTitle,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Text(
+                info == null ? '' : context.l10n.appVersion(info.version),
+                style: _label(),
+              ),
+            ],
           ),
         );
       },
@@ -369,6 +387,7 @@ class _DrawerItem extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.detail,
+    this.trailing,
   });
 
   final IconData icon;
@@ -377,6 +396,9 @@ class _DrawerItem extends StatelessWidget {
 
   /// A current setting, at the far end of the row.
   final String? detail;
+
+  /// Anything else at the far end of the row, in place of [detail].
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -393,7 +415,7 @@ class _DrawerItem extends StatelessWidget {
         ),
       ),
       trailing: detail == null
-          ? null
+          ? trailing
           : Text(
               detail!,
               style: TextStyle(

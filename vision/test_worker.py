@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 
 import worker
-from worker import (AWAY_AFTER, CONFIRM, MOVE_GAP, MOVE_MIN, MOVE_STEP, VISIT_GAP, VISIT_MIN, ZONE_GAP, Away,
+from worker import (AWAY_AFTER, AWAY_CLIP, CLIP_AFTER, CONFIRM, MOVE_GAP, MOVE_MIN, MOVE_STEP, VISIT_GAP, VISIT_MIN, ZONE_GAP, Away,
                     Debounce, Moving, Sight, Visits, Watcher, Zones, best_of)
 
 
@@ -191,14 +191,18 @@ class FakeClipper:
     def __init__(self):
         self.calls = []
 
-    def begin(self, external_id, start):
-        self.calls.append(("begin", external_id, start))
+    def begin(self, external_id, start, most=worker.CLIP_MAX):
+        self.calls.append(("begin", external_id, start) if most == worker.CLIP_MAX
+                          else ("begin", external_id, start, most))
+
+    def hold(self, external_id, start, end):
+        self.calls.append(("hold", external_id, start, end))
 
     def finish(self, external_id, end):
         self.calls.append(("finish", external_id, end))
 
-    def moment(self, external_id, at, after):
-        self.calls.append(("moment", external_id, at))
+    def moment(self, external_id, at, after, slot="clip"):
+        self.calls.append(("moment", external_id, at) if slot == "clip" else ("moment", external_id, at, after, slot))
 
 
 class WatcherTest(unittest.TestCase):
@@ -213,7 +217,8 @@ class WatcherTest(unittest.TestCase):
         care = [e for e in events if e["kind"] == "care"]
         self.assertEqual(len(care), 1)
         visit = [c for c in clips.calls if c[1] == care[0]["externalId"]]
-        self.assertEqual(visit, [("begin", "cam-0-care", 0), ("finish", "cam-0-care", VISIT_MIN + 9)])
+        self.assertEqual(visit, [("begin", "cam-0-care", 0, worker.CARE_CLIP_MAX),
+                                 ("finish", "cam-0-care", VISIT_MIN + 9)])
 
     def test_a_short_visit_throws_its_clip_away(self):
         clips = FakeClipper()
@@ -238,6 +243,25 @@ class WatcherTest(unittest.TestCase):
         self.assertIn(("finish", drink["externalId"], 59), clips.calls)
         self.assertIn(("moment", posture["externalId"], 0), clips.calls)
 
+    def test_an_outing_gets_a_clip_of_leaving_and_one_of_coming_back(self):
+        clips = FakeClipper()
+        w, events = Watcher("cam", clips), []
+        horse = Sight(posture="standing", conf=0.9)
+        for t in range(10):
+            events += w.see(t, horse)
+        back = 10 + int(AWAY_AFTER) + 300
+        for t in range(10, back):
+            events += w.see(t, Sight())
+        for t in range(back, back + 30):
+            events += w.see(t, horse)
+        away, = [e for e in events if e["kind"] == "away"]
+        self.assertEqual(away["externalId"], "cam-10-away")
+        self.assertEqual([c for c in clips.calls if c[1] == "cam-10-away"], [
+            ("hold", "cam-10-away", 10 - AWAY_CLIP, 10 + CLIP_AFTER),
+            ("finish", "cam-10-away", back - 1),
+            ("moment", "cam-10-away", back - 1, AWAY_CLIP, "returnClip"),
+        ])
+
     def test_kinds_left_out_of_clip_kinds_get_none(self):
         clips = FakeClipper()
         w = Watcher("cam", clips)
@@ -255,10 +279,12 @@ class WatcherTest(unittest.TestCase):
         for t in range(CONFIRM):
             w.see(t, Sight(posture="standing", conf=0.9))
         self.assertEqual(w.status()["posture"], "standing")
+        self.assertIsNone(w.status()["outSince"])
         for t in range(CONFIRM, CONFIRM + int(AWAY_AFTER) + 1):
             w.see(t, Sight())
+        # Out since the first moment it was missed, not since it was believed gone.
         self.assertEqual(w.status(), {"posture": None, "confidence": None, "person": False, "horse": False,
-                                      "doing": None})
+                                      "doing": None, "outSince": worker.utc_iso(CONFIRM)})
 
     def test_status_says_when_the_horse_is_drinking(self):
         w = Watcher("cam")
@@ -317,6 +343,35 @@ class ClipperTest(unittest.TestCase):
         self.assertEqual(api.attached, [{"externalId": "cam-100-w1", "clip": "cam-100-w1.mp4"}])
         self.assertEqual(c.clips, {})
 
+    def test_an_outing_keeps_only_its_leaving_and_its_coming_back(self):
+        buffer, api = FakeBuffer(), FakeApi()
+        c = worker.Clipper("cam", buffer, api)
+        c.hold("cam-0-away", -15, 5)
+        self.round(c, now=200)
+        self.assertEqual(buffer.cuts, [(-15, 5, "cam-0-away.mp4")])  # cut while the video is still there
+        self.assertEqual(api.attached, [])  # still out: not posted yet
+        c.finish("cam-0-away", 5000)
+        c.moment("cam-0-away", 5000, 15, slot="returnClip")
+        self.round(c, now=5100)
+        self.assertEqual(buffer.cuts[1:], [(5000 - worker.CLIP_BEFORE, 5015, "cam-0-away-returnClip.mp4")])
+        self.assertEqual(api.attached, [
+            {"externalId": "cam-0-away", "clip": "cam-0-away.mp4"},
+            {"externalId": "cam-0-away", "clip": "cam-0-away-returnClip.mp4", "slot": "returnClip"},
+        ])
+        self.assertEqual(c.clips, {})
+
+    def test_a_groom_visit_is_kept_whole_past_the_usual_longest_clip(self):
+        buffer, api = FakeBuffer(), FakeApi()
+        c = worker.Clipper("cam", buffer, api)
+        c.begin("cam-0-care", 0, most=worker.CARE_CLIP_MAX)
+        c.begin("cam-0-w1", 0)
+        end = worker.CLIP_MAX + 900  # a visit 25 minutes long
+        c.finish("cam-0-care", end)
+        c.finish("cam-0-w1", end)
+        self.round(c, now=end + 60)
+        self.assertIn((-worker.CLIP_BEFORE, end + worker.CLIP_AFTER, "cam-0-care.mp4"), buffer.cuts)
+        self.assertIn((-worker.CLIP_BEFORE, worker.CLIP_MAX + worker.CLIP_AFTER, "cam-0-w1.mp4"), buffer.cuts)
+
     def test_waits_for_the_video(self):
         buffer, api = FakeBuffer(ready=False), FakeApi()
         c = worker.Clipper("cam", buffer, api)
@@ -372,6 +427,18 @@ class BufferTest(unittest.TestCase):
         length = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of",
                                        "csv=p=0", str(out)], capture_output=True, text=True).stdout)
         self.assertAlmostEqual(length, 10, delta=1.5)
+
+    def test_a_cut_clip_gets_a_thumbnail_and_a_dropped_one_loses_it(self):
+        out = self.tmp / "cam-1005-w1.mp4"
+        self.assertTrue(self.buffer.cut(1005, 1015, out))
+        self.assertTrue(worker.make_thumbnail(out, 5))
+        self.assertGreater(out.with_suffix(".jpg").stat().st_size, 0)
+        self.assertEqual(worker.thumbnail_all(), 0)  # it already has one
+        out.with_suffix(".jpg").unlink()
+        self.assertEqual(worker.thumbnail_all(), 1)  # an earlier clip gets one
+        clipper = worker.Clipper("cam", self.buffer, FakeApi())
+        clipper._drop(worker.Clip("cam-1005-w1", 0))
+        self.assertFalse(out.exists() or out.with_suffix(".jpg").exists())
 
     def test_waits_until_the_end_is_written(self):
         self.assertIsNone(self.buffer.cut(1015, 1025, self.tmp / "clip.mp4"))

@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { CamerasModule } from '../cameras/cameras.module';
+import { PushModule } from '../push/push.module';
 import { ReportsModule } from '../reports/reports.module';
 import { AdminEventsController } from './admin-events.controller';
 import { EventsService } from './events.service';
@@ -12,7 +13,7 @@ import { IngestController } from './ingest.controller';
  * the report of a day that is already over.
  */
 @Module({
-  imports: [ReportsModule, CamerasModule],
+  imports: [ReportsModule, CamerasModule, PushModule],
   controllers: [IngestController, AdminEventsController],
   providers: [EventsService],
 })

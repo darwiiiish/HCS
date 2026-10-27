@@ -6,11 +6,14 @@ import 'package:flutter/services.dart';
 
 import '../l10n/labels.dart';
 import '../models/app_language.dart';
+import '../models/horse_tap_streak.dart';
 import '../services/app_tour.dart';
 import '../services/language_controller.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_fonts.dart';
 import '../theme/type_face.dart';
+import 'horse_glyph.dart';
+import 'horseshoe_glyph.dart';
 import 'motion.dart';
 import 'tappable.dart';
 
@@ -21,6 +24,11 @@ const _kLostAfter = Duration(milliseconds: 2500);
 
 /// How dark the page is around what the tour lights.
 const double _kScrimOpacity = 0.7;
+
+/// Where the horse at the front stands in the stage the tour lights, as a
+/// share of its width and height: the middle of its face and neck. The
+/// yard's camera never moves, so it is always there (measured on a phone).
+const Offset _kHorseInStage = Offset(0.45, 0.32);
 
 /// The Academy's tour, laid over the whole app: the page dimmed around the
 /// part of it the tour is on, a gold ring round that part, and a card beside
@@ -114,7 +122,12 @@ class _TourOverlayState extends State<TourOverlay>
       });
       return;
     }
-    if (stop == _stop && _presence.status != AnimationStatus.reverse) return;
+    if (stop == _stop && _presence.status != AnimationStatus.reverse) {
+      // Still at this stop, with something on it moved on: a tap on the
+      // horse ticked off.
+      setState(() {});
+      return;
+    }
     final still = reduceMotion(context);
     setState(() {
       _stop = stop;
@@ -164,8 +177,8 @@ class _TourOverlayState extends State<TourOverlay>
     if (stop.spotlit) {
       final target = _tour.target(stop);
       if (target == null) {
-        final later = _tour.nextOnScreenAfter(stop);
-        if (later != null) return _tour.jumpTo(later);
+        final next = _nextStop(stop);
+        if (next != null) return _tour.jumpTo(next);
         missing += dt;
       } else {
         missing = Duration.zero;
@@ -201,6 +214,25 @@ class _TourOverlayState extends State<TourOverlay>
     } else {
       _missing = missing;
     }
+  }
+
+  /// Where to go from [stop], whose part is not on screen; null to wait.
+  ///
+  /// A page still loading holds the tour: on the member's arrival there, it
+  /// goes to that page's first stop and waits for it to come. Otherwise,
+  /// once the member is on another page, it picks up at that page's first
+  /// stop, so every part of it is shown in turn; on this page, it passes on
+  /// to the next part that is there (a horse's card when there is none).
+  TourStop? _nextStop(TourStop stop) {
+    final loading = _tour.loadingPage;
+    if (loading != null) {
+      return loading == stop.page
+          ? null
+          : _tour.firstOnPageAfter(stop, loading);
+    }
+    final later = _tour.nextOnScreenAfter(stop);
+    if (later == null || later.page == stop.page) return later;
+    return _tour.firstOnPageAfter(stop, later.page) ?? later;
   }
 
   static bool _near(Rect a, Rect b) =>
@@ -252,6 +284,12 @@ class _TourOverlayState extends State<TourOverlay>
     if (lost && _missing < _kLostAfter) return const SizedBox.shrink();
     final hole = _hole;
     final target = stop.action ? _tour.target(stop) : null;
+    // At the stage, once there is a horse in it to tap, the member is set
+    // to tap it once and then twice.
+    final practised =
+        stop == TourStop.stage && (_tour.target(stop)?.widget.ready ?? false)
+        ? _tour.practised
+        : null;
     return Stack(
       children: [
         Positioned.fill(
@@ -261,7 +299,8 @@ class _TourOverlayState extends State<TourOverlay>
                 hole: hole,
                 pulse: _pulse,
                 ring: AppPalette.dark.primary,
-                calling: stop.action,
+                calling:
+                    stop.action || (practised != null && !_tour.practiceDone),
               ),
             ),
           ),
@@ -270,6 +309,8 @@ class _TourOverlayState extends State<TourOverlay>
           child: _Barrier(hole: stop.action || stop.tryIt ? hole : null),
         ),
         if (hole != null && stop.action) _pointer(context, hole),
+        if (hole != null && practised != null && !_tour.practiceDone)
+          _tapHint(hole, twice: practised.contains(HorseTapReaction.nudge)),
         Positioned.fill(
           child: _placeCard(
             context,
@@ -284,6 +325,7 @@ class _TourOverlayState extends State<TourOverlay>
                   stop: stop,
                   name: _tour.memberName,
                   languages: LanguageScope.maybeOf(context),
+                  practised: practised,
                   canGoBack: _tour.canGoBack,
                   onBack: _onBack,
                   onNext: _onNext,
@@ -324,6 +366,30 @@ class _TourOverlayState extends State<TourOverlay>
             color: Colors.white,
             shadows: [Shadow(color: Color(0xCC000000), blurRadius: 12)],
           ),
+        ),
+      ),
+    );
+  }
+
+  /// A finger on the horse showing the tap to make next: one press, or two
+  /// in quick succession with a 2× beside it, each sending out a ripple.
+  Widget _tapHint(Rect hole, {required bool twice}) {
+    const box = _TapHint.box;
+    final horse = Offset(
+      hole.left + hole.width * _kHorseInStage.dx,
+      hole.top + hole.height * _kHorseInStage.dy,
+    );
+    return Positioned(
+      left: horse.dx - box / 2,
+      top: horse.dy - box / 2,
+      width: box,
+      height: box,
+      child: IgnorePointer(
+        child: _TapHint(
+          key: ValueKey(twice ? 'tour-hint-twice' : 'tour-hint-once'),
+          animation: _pulse,
+          twice: twice,
+          ring: AppPalette.dark.primary,
         ),
       ),
     );
@@ -480,6 +546,7 @@ class _TourCard extends StatelessWidget {
     required this.stop,
     required this.name,
     required this.languages,
+    required this.practised,
     required this.canGoBack,
     required this.onBack,
     required this.onNext,
@@ -495,6 +562,10 @@ class _TourCard extends StatelessWidget {
   /// The languages the member may pick the tour's from, at
   /// [TourStop.language].
   final LanguageController? languages;
+
+  /// How the horse has answered so far, at a [TourStop.stage] with a horse
+  /// to tap; null where there is nothing to practise.
+  final Set<HorseTapReaction>? practised;
   final bool canGoBack;
   final VoidCallback onBack;
   final VoidCallback onNext;
@@ -521,6 +592,11 @@ class _TourCard extends StatelessWidget {
       _ => l.tourNext,
     };
     final onPrimary = showMe ?? onNext;
+    // At the stage, the way on stays locked until the horse has answered
+    // both ways.
+    final practised = this.practised;
+    final locked =
+        practised != null && practised.length < HorseTapReaction.values.length;
 
     return Material(
       type: MaterialType.transparency,
@@ -550,13 +626,14 @@ class _TourCard extends StatelessWidget {
                   height: 40,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: AppColors.wordmarkGradient,
-                    ),
+                    color: AppColors.action,
                   ),
-                  child: Icon(stop.icon, size: 20, color: AppColors.onPrimary),
+                  alignment: Alignment.center,
+                  child: _StopMark(
+                    stop: stop,
+                    size: 24,
+                    color: AppColors.onAction,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -596,10 +673,18 @@ class _TourCard extends StatelessWidget {
                     key: const ValueKey('tour-end'),
                     label: l.tourEnd,
                     onTap: onEnd,
-                    child: Icon(
-                      Icons.close,
-                      size: 20,
-                      color: AppColors.onSurfaceVariant,
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.only(start: 8),
+                      child: Text(
+                        l.tourSkip.toUpperCase(),
+                        style: TextStyle(
+                          fontFamily: AppFonts.mono,
+                          fontSize: kMinFontSize,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: tracking(1.4),
+                          color: AppColors.onSurfaceVariant,
+                        ),
+                      ),
                     ),
                   ),
               ],
@@ -611,6 +696,19 @@ class _TourCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    // What to do with the horse comes first, where it is
+                    // seen even when the card is short of room.
+                    if (practised != null) ...[
+                      _TapPractice(practised: practised),
+                      if (locked) ...[
+                        const SizedBox(height: 10),
+                        _Prompt(
+                          icon: Icons.lock_outline,
+                          text: l.tourPracticeLocked,
+                        ),
+                      ],
+                      const SizedBox(height: 12),
+                    ],
                     Text(
                       body,
                       style: TextStyle(
@@ -630,23 +728,7 @@ class _TourCard extends StatelessWidget {
             ),
             if (stop.action) ...[
               const SizedBox(height: 10),
-              Row(
-                children: [
-                  Icon(Icons.touch_app, size: 16, color: AppColors.primary),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      l.tourDoIt,
-                      style: TextStyle(
-                        fontFamily: AppFonts.sans,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+              _Prompt(icon: Icons.touch_app, text: l.tourDoIt),
             ],
             const SizedBox(height: 12),
             Padding(
@@ -670,11 +752,18 @@ class _TourCard extends StatelessWidget {
                       ),
                     ),
                   const Spacer(),
-                  _PrimaryButton(
-                    key: const ValueKey('tour-next'),
-                    label: primary,
-                    onTap: onPrimary,
-                  ),
+                  if (locked)
+                    _PrimaryButton(
+                      key: const ValueKey('tour-next-locked'),
+                      label: primary,
+                      onTap: null,
+                    )
+                  else
+                    _PrimaryButton(
+                      key: const ValueKey('tour-next'),
+                      label: primary,
+                      onTap: onPrimary,
+                    ),
                 ],
               ),
             ),
@@ -729,13 +818,401 @@ class _TourCard extends StatelessWidget {
         l.drawerAppearance,
         l.tourDrawerAppearanceBody,
       ),
-      TourStop.drawerContact => (l.drawerContact, l.tourDrawerContactBody),
+      TourStop.drawerSupport => (l.drawerSupport, l.tourDrawerSupportBody),
       TourStop.drawerPrivacy => (l.drawerPrivacy, l.tourDrawerPrivacyBody),
       TourStop.drawerAcademy => (l.drawerAcademy, l.tourDrawerAcademyBody),
       TourStop.drawerLogOut => (l.drawerLogOut, l.tourDrawerLogOutBody),
       TourStop.finish => (l.tourFinishTitle, l.tourFinishBody),
     };
   }
+}
+
+/// What the member must do to carry on, in the tour's gold.
+/// A stop's mark: its icon, or the stable glyph drawn for it.
+class _StopMark extends StatelessWidget {
+  const _StopMark({
+    required this.stop,
+    required this.size,
+    required this.color,
+  });
+
+  final TourStop stop;
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return switch (stop.glyph) {
+      TourGlyph.horse => HorseGlyph(
+        pose: HorsePose.standing,
+        size: size,
+        color: color,
+      ),
+      TourGlyph.horseLying => HorseGlyph(
+        pose: HorsePose.lyingDown,
+        size: size,
+        color: color,
+      ),
+      TourGlyph.horseNeighing => HorseGlyph(
+        pose: HorsePose.standing,
+        size: size,
+        color: color,
+        neighing: true,
+      ),
+      TourGlyph.horseshoe => HorseshoeGlyph(
+        filled: true,
+        size: size,
+        color: color,
+      ),
+      // Icons sit a touch inside their box; drawn marks fill theirs.
+      null => Icon(stop.icon, size: size - 4, color: color),
+    };
+  }
+}
+
+class _Prompt extends StatelessWidget {
+  const _Prompt({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon, size: 16, color: AppColors.action),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            text,
+            style: TextStyle(
+              fontFamily: AppFonts.sans,
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: AppColors.primary,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The two ways to tap the horse the stage has the member make, as numbered
+/// steps: tap once for a nudge, then twice quickly for a rear-up. The step
+/// to do next is lit; each is ticked off as the horse answers it, and a well
+/// done follows once it has answered both.
+class _TapPractice extends StatelessWidget {
+  const _TapPractice({required this.practised});
+
+  final Set<HorseTapReaction> practised;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final once = practised.contains(HorseTapReaction.nudge);
+    final twice = practised.contains(HorseTapReaction.rearUp);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _PracticeStep(
+          key: const ValueKey('tour-practice-once'),
+          number: 1,
+          taps: 1,
+          title: l.tourTapOnce,
+          result: l.tourTapOnceResult,
+          done: once,
+          current: !once,
+        ),
+        const SizedBox(height: 8),
+        _PracticeStep(
+          key: const ValueKey('tour-practice-twice'),
+          number: 2,
+          taps: 2,
+          title: l.tourTapTwice,
+          result: l.tourTapTwiceResult,
+          done: twice,
+          current: once && !twice,
+        ),
+        if (once && twice) ...[
+          const SizedBox(height: 10),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              l.tourPracticeDone,
+              style: TextStyle(
+                fontFamily: AppFonts.sans,
+                fontSize: 13,
+                fontWeight: FontWeight.w700,
+                color: AppColors.primary,
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// One way of tapping the horse: its number (a tick once done), what to do,
+/// with as many fingers as taps, and what the horse does in answer.
+class _PracticeStep extends StatelessWidget {
+  const _PracticeStep({
+    super.key,
+    required this.number,
+    required this.taps,
+    required this.title,
+    required this.result,
+    required this.done,
+    required this.current,
+  });
+
+  final int number;
+  final int taps;
+  final String title;
+  final String result;
+  final bool done;
+
+  /// Whether this is the step to do next, lit for the member.
+  final bool current;
+
+  @override
+  Widget build(BuildContext context) {
+    final duration = reduceMotion(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 240);
+    final lit = done || current;
+    return Semantics(
+      checked: done,
+      child: AnimatedContainer(
+        duration: duration,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        decoration: BoxDecoration(
+          color: current
+              ? AppColors.primary.withValues(alpha: 0.12)
+              : AppColors.surfaceContainer,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            width: current ? 1.5 : 1,
+            color: current
+                ? AppColors.primary
+                : done
+                ? AppColors.primary.withValues(alpha: 0.4)
+                : AppColors.surfaceContainerHigh,
+          ),
+        ),
+        child: Row(
+          children: [
+            AnimatedSwitcher(
+              duration: duration,
+              transitionBuilder: (child, animation) =>
+                  ScaleTransition(scale: animation, child: child),
+              child: done
+                  ? Icon(
+                      Icons.check_circle,
+                      key: const ValueKey(true),
+                      size: 28,
+                      color: AppColors.action,
+                    )
+                  : Container(
+                      key: const ValueKey(false),
+                      width: 28,
+                      height: 28,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: current
+                            ? AppColors.action
+                            : AppColors.surfaceContainerHigh,
+                      ),
+                      child: Text(
+                        '$number',
+                        style: TextStyle(
+                          fontFamily: AppFonts.sans,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                          color: current
+                              ? AppColors.onAction
+                              : AppColors.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontFamily: AppFonts.sans,
+                      fontSize: 14,
+                      height: 18 / 14,
+                      fontWeight: FontWeight.w700,
+                      color: lit
+                          ? AppColors.onSurface
+                          : AppColors.onSurfaceVariant,
+                    ),
+                  ),
+                  Text(
+                    result,
+                    style: TextStyle(
+                      fontFamily: AppFonts.sans,
+                      fontSize: 12,
+                      height: 16 / 12,
+                      color: AppColors.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 6),
+            // As many fingers as taps.
+            for (var i = 0; i < taps; i++)
+              Icon(
+                Icons.touch_app,
+                size: 18,
+                color: lit
+                    ? AppColors.action
+                    : AppColors.onSurfaceVariant.withValues(alpha: 0.6),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A finger pressing on the middle of its box, once or ([twice]) twice in
+/// quick succession, each press sending out a ripple in [ring], over and
+/// over in time with [animation]. A double is marked 2× as well, so it reads
+/// as two taps at a glance. Still, with no ripples, when motion is reduced.
+class _TapHint extends StatelessWidget {
+  const _TapHint({
+    super.key,
+    required this.animation,
+    required this.twice,
+    required this.ring,
+  });
+
+  /// The side of the square the hint is drawn in.
+  static const double box = 120;
+
+  final Animation<double> animation;
+  final bool twice;
+  final Color ring;
+
+  /// Where in each round of [animation] the finger comes down.
+  List<double> get _presses => twice ? const [0.12, 0.3] : const [0.12];
+
+  /// How far down the finger is at [t]: 0 up, 1 pressed.
+  double _down(double t) {
+    var down = 0.0;
+    for (final at in _presses) {
+      final d = 1 - (t - at).abs() / 0.07;
+      if (d > down) down = d;
+    }
+    return down;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const finger = 52.0;
+    return AnimatedBuilder(
+      animation: animation,
+      builder: (context, _) {
+        final t = animation.value;
+        final down = _down(t);
+        return Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned.fill(
+              child: CustomPaint(
+                painter: _RipplePainter(t: t, presses: _presses, ring: ring),
+              ),
+            ),
+            // The fingertip on the middle of the box.
+            Positioned(
+              left: box / 2 - finger * 0.42,
+              top: box / 2 - finger * 0.1 + 6 * down,
+              child: Transform.scale(
+                scale: 1 - 0.12 * down,
+                child: const Icon(
+                  Icons.touch_app,
+                  size: finger,
+                  color: Colors.white,
+                  shadows: [Shadow(color: Color(0xCC000000), blurRadius: 12)],
+                ),
+              ),
+            ),
+            if (twice)
+              Positioned(
+                left: box / 2 + 22,
+                top: box / 2 + 4,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(10),
+                    color: AppColors.action,
+                    boxShadow: const [
+                      BoxShadow(color: Color(0x88000000), blurRadius: 8),
+                    ],
+                  ),
+                  child: Text(
+                    '2×',
+                    textDirection: TextDirection.ltr,
+                    style: TextStyle(
+                      fontFamily: AppFonts.sans,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.onAction,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// The ripples of [_TapHint]'s presses, each spreading out from the middle
+/// and fading as it goes.
+class _RipplePainter extends CustomPainter {
+  _RipplePainter({required this.t, required this.presses, required this.ring});
+
+  final double t;
+  final List<double> presses;
+  final Color ring;
+
+  /// How much of a round a ripple takes to spread out and fade.
+  static const _spread = 0.4;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final centre = size.center(Offset.zero);
+    for (final at in presses) {
+      final r = (t - at) / _spread;
+      if (r < 0 || r > 1) continue;
+      canvas.drawCircle(
+        centre,
+        8 + 44 * r,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3 * (1 - r) + 1
+          ..color = ring.withValues(alpha: 0.95 * (1 - r)),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RipplePainter old) =>
+      old.t != t || old.ring != ring || old.presses != presses;
 }
 
 /// The languages the member may have the tour in, each named in itself
@@ -881,7 +1358,7 @@ class _LanguageOption extends StatelessWidget {
                   ),
                 )
               else if (selected)
-                Icon(Icons.check_circle, size: 20, color: AppColors.primary),
+                Icon(Icons.check_circle, size: 20, color: AppColors.action),
             ],
           ),
         ),
@@ -894,10 +1371,15 @@ class _PrimaryButton extends StatelessWidget {
   const _PrimaryButton({super.key, required this.label, required this.onTap});
 
   final String label;
-  final VoidCallback onTap;
+
+  /// Null while the way on is locked: the button shows, greyed, with a
+  /// padlock, and does nothing.
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
+    final enabled = onTap != null;
+    final ink = enabled ? AppColors.onAction : AppColors.onSurfaceVariant;
     return Tappable(
       label: label,
       onTap: onTap,
@@ -906,7 +1388,8 @@ class _PrimaryButton extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 18),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(21),
-          gradient: LinearGradient(colors: AppColors.wordmarkGradient),
+          // The flat gold of OPEN DASHBOARD.
+          color: enabled ? AppColors.action : AppColors.surfaceContainerHigh,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -918,11 +1401,15 @@ class _PrimaryButton extends StatelessWidget {
                 fontSize: 13,
                 fontWeight: FontWeight.w800,
                 letterSpacing: tracking(1.4),
-                color: AppColors.onPrimary,
+                color: ink,
               ),
             ),
             const SizedBox(width: 8),
-            Icon(Icons.arrow_forward, size: 18, color: AppColors.onPrimary),
+            Icon(
+              enabled ? Icons.arrow_forward : Icons.lock_outline,
+              size: 18,
+              color: ink,
+            ),
           ],
         ),
       ),

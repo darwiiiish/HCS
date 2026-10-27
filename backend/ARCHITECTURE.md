@@ -115,6 +115,7 @@ variables it needs, so the compose file shows who receives what.
 | `RATE_LIMIT_PER_MINUTE` | api | Requests per member per minute (default 300) |
 | `API_DOCS` | api | Serve `/docs` (on in development, off by default on a server) |
 | `BACKUP_KEEP_DAYS` | backup | How many days of dumps to keep (default 14) |
+| `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` | api | Notifications to members' phones (a vital at 100%, the daily report ready); unset, they are only logged |
 
 `backend/.env` is separate. It is only for running the API with npm on
 your machine.
@@ -202,6 +203,17 @@ backend/src/
 
   me/                  the mobile app's reads        /me/...
 
+  messages/            the admin Inbox: the contact  /contact, /me/support,
+                       form and email to the club,   /admin/conversations,
+                       answered through Brevo        /mail/* (Brevo webhooks)
+                       (EMAIL_SETUP.md), and the
+                       app's support chat, answered
+                       in the app
+
+  password-reset/      forgot password: a code emailed   /auth/forgot-password,
+                       to the member, then a new         /auth/reset-password
+                       password
+
   cli/create-admin.ts  creates the first admin on a server (node dist/cli/create-admin.js)
 ```
 
@@ -269,6 +281,18 @@ body says what is being asked.
 4. Deactivating a user or resetting their password revokes their refresh
    tokens, sends `session.revoked`, and drops their sockets.
 
+### Forgot password
+1. `POST /auth/forgot-password {email}` emails a 6-digit code (valid 10
+   minutes, in the member's language) and always answers 204, so it never
+   says whether the address belongs to a member. Only the code's hash is
+   stored, in `password_resets`: one row per member, a new code replaces the
+   old. Five asks per 10 minutes per address.
+2. `POST /auth/forgot-password/check {email, code}` tells the app the code is
+   right before it shows the new-password step (204, or 400 wrong/expired).
+3. `POST /auth/reset-password {email, code, password}` checks the code again,
+   spends it, sets the password and ends every session, as an admin's reset
+   does. Each check counts as an attempt; after 6 the code is thrown away.
+
 ### The app opens
 1. `GET /me/horses`: the member's horses, in ring order.
 2. A Socket.IO connection to `:3000` with `auth: { token }`. The gateway
@@ -314,8 +338,9 @@ body says what is being asked.
 
 ### A horse's day and its reports
 - **Today** is computed on every request from `horse_events`
-  (`days/day-summary.ts`). Nothing is cached. Targets are pro-rated by how
-  much of the day has passed.
+  (`days/day-summary.ts`). Nothing is cached. Each figure is measured
+  against its full-day target, and the wellness score is the plain average
+  of the four (water, nutrition, activity, daily care), as the app shows them.
 - **Finished days** are stored in `daily_reports`. At 00:15 club time
   (`ReportsScheduler`) yesterday's report is built for every horse. A late
   detection rebuilds its day. An admin can regenerate a report, or reword
@@ -333,6 +358,9 @@ reports) is followed by realtime events:
 | `report.updated {horseId, date}` | owner, admins | refetch reports |
 | `ingest.event` | admins | a detection arrived |
 | `session.revoked` | that user | sign out |
+| `messages.changed` | that member | support answered in their chat: refetch it |
+| `support.typing` | that member | an admin is writing in their chat (shown for a few seconds) |
+| `conversation.typing {conversationId}` | admins | the member is writing in that support chat |
 
 The names are defined once in `realtime/realtime.events.ts`. The Flutter
 app and the admin website listen for these exact strings.
@@ -343,8 +371,9 @@ app and the admin website listen for these exact strings.
 |---|---|---|
 | Sync cameras to the relay | at startup (retried until the relay answers), then every 30 s | `media/media-relay.service.ts` |
 | File yesterday's reports | 00:15 in `CLUB_TIMEZONE` | `reports/reports.scheduler.ts` |
+| Email queued answers through Brevo's SMTP relay, retrying failures | right after each answer, and every 15 s | `messages/outbox.service.ts` |
 
-Both run through `JobLock` (a Postgres advisory lock), so with several
+All three run through `JobLock` (a Postgres advisory lock), so with several
 copies of the API each job runs on one copy only.
 
 ## 6. Scaling

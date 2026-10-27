@@ -13,6 +13,7 @@ abstract final class AppRoutes {
   static const dashboard = '/dashboard';
   static const reports = '/reports';
   static const dailyReport = '/daily-report';
+  static const support = '/support';
 }
 
 /// What [AppRoutes.stable] opens with.
@@ -92,6 +93,9 @@ extension AppNavigation on NavigatorState {
     AppRoutes.dailyReport,
     arguments: DailyReportRouteArgs(horse: horse, report: report, clock: clock),
   );
+
+  /// The member's chat with HCS support.
+  Future<void> openSupport() => pushNamed<void>(AppRoutes.support);
 
   /// A fresh portal with nothing left behind it, so back cannot return to
   /// the stable.

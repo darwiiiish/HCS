@@ -13,8 +13,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get appTitle => 'HCS';
 
   @override
-  String get signedOutByClub =>
-      'המועדון ניתק אותך מהחשבון. התחבר שוב כדי להמשיך.';
+  String get signedOutByHcs => 'HCS ניתקה אותך מהחשבון. התחבר שוב כדי להמשיך.';
 
   @override
   String get tryAgain => 'נסה שוב';
@@ -37,7 +36,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get errorWrongCredentials => 'האימייל והסיסמה אינם תואמים לאף חבר.';
 
   @override
-  String get errorBadEmail => 'הזן את כתובת האימייל הרשומה במועדון.';
+  String get errorBadEmail => 'הזן את כתובת האימייל הרשומה ב-HCS.';
 
   @override
   String get errorTooManyAttempts => 'יותר מדי ניסיונות. המתן דקה ונסה שוב.';
@@ -96,30 +95,137 @@ class AppLocalizationsHe extends AppLocalizations {
   String get forgotTitle => 'שכחת את הסיסמה?';
 
   @override
-  String get forgotMessage =>
-      'משרד המועדון מאפס סיסמאות. בקש מהם סיסמה חדשה, ואז התחבר איתה כאן.';
+  String get forgotEmailMessage =>
+      'הזן את כתובת האימייל הרשומה ב-HCS ונשלח אליך קוד בן 6 ספרות.';
 
   @override
-  String get forgotEmailSubject => 'איפוס סיסמה';
+  String get forgotSendCode => 'שליחת קוד';
+
+  @override
+  String get forgotSending => 'שולח…';
+
+  @override
+  String get forgotCodeTitle => 'בדוק את האימייל';
+
+  @override
+  String forgotCodeMessage(String email) {
+    return 'שלחנו קוד בן 6 ספרות אל $email. הקוד תקף ל-10 דקות.';
+  }
+
+  @override
+  String get forgotCodeHint => 'קוד בן 6 ספרות';
+
+  @override
+  String get forgotCodeMissing => 'הזן את הקוד בן 6 הספרות מההודעה.';
+
+  @override
+  String get forgotCodeWrong => 'הקוד שגוי או שפג תוקפו.';
+
+  @override
+  String get forgotContinue => 'המשך';
+
+  @override
+  String get forgotChecking => 'בודק…';
+
+  @override
+  String get forgotResend => 'שליחת קוד חדש';
+
+  @override
+  String get forgotResent => 'קוד חדש בדרך אליך.';
+
+  @override
+  String get forgotWrongEmail => 'האימייל שגוי?';
+
+  @override
+  String get forgotNewTitle => 'בחירת סיסמה חדשה';
+
+  @override
+  String forgotNewMessage(int count) {
+    return 'השתמש ב-$count תווים לפחות.';
+  }
+
+  @override
+  String get forgotNewPasswordHint => 'סיסמה חדשה';
+
+  @override
+  String get forgotConfirmHint => 'אימות הסיסמה החדשה';
+
+  @override
+  String forgotPasswordShort(int count) {
+    return 'השתמש ב-$count תווים לפחות.';
+  }
+
+  @override
+  String get forgotPasswordMismatch => 'שתי הסיסמאות אינן תואמות.';
+
+  @override
+  String get forgotSave => 'שינוי סיסמה';
+
+  @override
+  String get forgotSaving => 'שומר…';
+
+  @override
+  String get forgotDoneTitle => 'הסיסמה שונתה';
+
+  @override
+  String get forgotDoneMessage => 'אפשר עכשיו להתחבר עם הסיסמה החדשה.';
+
+  @override
+  String get forgotBackToSignIn => 'חזרה להתחברות';
 
   @override
   String get requestAccess => 'בקשת חברות';
 
   @override
-  String get membershipTitle => 'הצטרפות למועדון';
+  String get membershipTitle => 'הצטרפות ל-HCS';
 
   @override
   String get membershipMessage =>
-      'מזכירות המועדון מסדרת את החברות. צור קשר והם יפתחו לך חשבון וימסרו לך את פרטי ההתחברות.';
+      'צוות HCS מסדר את החברות. צור קשר והם יפתחו לך חשבון וימסרו לך את פרטי ההתחברות.';
 
   @override
   String get membershipEmailSubject => 'פנייה בנושא חברות';
 
   @override
-  String get callOffice => 'התקשר למשרד המועדון';
+  String get callOffice => 'התקשר ל-HCS';
 
   @override
-  String get emailOffice => 'שלח אימייל למשרד המועדון';
+  String get emailOffice => 'שלח אימייל ל-HCS';
+
+  @override
+  String get accessNameHint => 'שמך';
+
+  @override
+  String get accessEmailHint => 'האימייל שלך';
+
+  @override
+  String get accessMessageHint =>
+      'ספר לנו:\n• כמה סוסים?\n• יש מצלמות באורווה?\n• יש Wi-Fi / אינטרנט?\n• האם המצלמות תומכות ב-RTSP?';
+
+  @override
+  String get accessNameMissing => 'הזן את שמך.';
+
+  @override
+  String get accessEmailInvalid => 'הזן כתובת אימייל תקינה.';
+
+  @override
+  String get accessMessageMissing => 'כתוב הודעה קצרה.';
+
+  @override
+  String get accessSend => 'שליחת הבקשה';
+
+  @override
+  String get accessSending => 'שולח…';
+
+  @override
+  String get accessSentTitle => 'הבקשה נשלחה';
+
+  @override
+  String get accessSentMessage => 'תודה. צוות HCS ייצור איתך קשר בקרוב.';
+
+  @override
+  String get accessTooMany =>
+      'יותר מדי בקשות מהכתובת הזו. נסה שוב בעוד כמה דקות.';
 
   @override
   String get drawerProfile => 'פרופיל';
@@ -128,20 +234,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get drawerLanguage => 'שפה';
 
   @override
-  String get drawerContact => 'יצירת קשר עם המועדון';
-
-  @override
   String get drawerPrivacy => 'מדיניות פרטיות';
 
   @override
   String get drawerLogOut => 'התנתקות';
-
-  @override
-  String get contactTitle => 'יצירת קשר עם המועדון';
-
-  @override
-  String get contactMessage =>
-      'לכל עניין שקשור לסוסים שלך, לחברות שלך או לאפליקציה, משרד המועדון כאן כדי לעזור.';
 
   @override
   String get logOutTitle => 'לצאת מהאורווה?';
@@ -153,8 +249,8 @@ class AppLocalizationsHe extends AppLocalizations {
   String get stay => 'הישאר';
 
   @override
-  String appVersion(String version, String build) {
-    return 'גרסה $version ($build)';
+  String appVersion(String version) {
+    return 'גרסה $version';
   }
 
   @override
@@ -170,7 +266,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get rolePrivateMember => 'חבר פרטי';
 
   @override
-  String get roleClubAdmin => 'מנהל המועדון';
+  String get roleHcsAdmin => 'מנהל HCS';
 
   @override
   String get memberFallbackName => 'חבר';
@@ -205,13 +301,13 @@ class AppLocalizationsHe extends AppLocalizations {
   String get noHorsesInStable => 'עדיין אין סוסים באורווה שלך.';
 
   @override
-  String get cantReachClub => 'אין חיבור למועדון';
+  String get cantReachHcs => 'אין חיבור ל-HCS';
 
   @override
   String get loadingHorses => 'טוען את הסוסים שלך';
 
   @override
-  String get fetchingHorses => 'מביאים את הסוסים שלך מהמועדון.';
+  String get fetchingHorses => 'מביאים את הסוסים שלך מ-HCS.';
 
   @override
   String get emptyChip => 'ריק';
@@ -221,7 +317,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get noHorsesMessage =>
-      'האורווה מוכנה ומחכה. הסוסים שלך יופיעו כאן ברגע שהמועדון ישייך אותם אליך.';
+      'האורווה מוכנה ומחכה. הסוסים שלך יופיעו כאן ברגע ש-HCS תשייך אותם אליך.';
 
   @override
   String get soundOff => 'השתקת הצליל';
@@ -317,18 +413,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get noStall => 'ללא תא';
 
   @override
-  String get statusStabled => 'באורווה';
-
-  @override
-  String get statusTraining => 'באימון';
-
-  @override
-  String get statusTurnedOut => 'במרעה';
-
-  @override
-  String get statusVeterinary => 'אצל הווטרינר';
-
-  @override
   String get postureStanding => 'עומד';
 
   @override
@@ -336,6 +420,18 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get postureLyingDown => 'שוכב';
+
+  @override
+  String get timelineOut => 'בחוץ';
+
+  @override
+  String get timelineIn => 'בפנים';
+
+  @override
+  String get timelineDrinking => 'שותה';
+
+  @override
+  String get timelineEating => 'אוכל';
 
   @override
   String get liveStanding => 'נח בעמידה';
@@ -370,30 +466,14 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String durationSeconds(int seconds) {
+    return '$seconds שנ\'';
+  }
+
+  @override
   String hoursValue(String hours) {
     return '$hours ש\'';
   }
-
-  @override
-  String litresValue(String litres) {
-    return '$litres ל\'';
-  }
-
-  @override
-  String litresSpaced(String litres) {
-    return '$litres ל\'';
-  }
-
-  @override
-  String kilogramsValue(String kilograms) {
-    return '$kilograms ק\"ג';
-  }
-
-  @override
-  String get unitLitres => 'ל\'';
-
-  @override
-  String get unitKilograms => 'ק\"ג';
 
   @override
   String get unitHours => 'ש\'';
@@ -433,7 +513,7 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get behaviourEmpty => 'מצלמת התא עוד לא ראתה את הסוס הזה נרגע היום.';
+  String get behaviourEmpty => 'מצלמת התא עוד לא ראתה את הסוס הזה היום.';
 
   @override
   String behaviourNow(String time) {
@@ -470,20 +550,17 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get hydrationTitle => 'נתוני שתייה';
+  String get hydrationTitle => 'שתייה';
 
   @override
-  String hydrationSource(String plate) {
-    return '$plate • חיישן השוקת האוטומטית';
-  }
+  String get hydrationDescription =>
+      'זמן השתייה היומי ומספר אירועי השתייה בשוקת האוטומטית.';
 
   @override
-  String get totalIntake => 'סך השתייה';
+  String get drinkingTime => 'זמן שתייה';
 
   @override
-  String litresTotal(int litres) {
-    return '$litres ליטר';
-  }
+  String get drinksNone => 'עוד לא נרשמה שתייה היום.';
 
   @override
   String get frequency => 'תדירות';
@@ -500,53 +577,126 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get tagWaterer => 'שוקת';
+  String get nutritionTitle => 'צריכת מזון';
 
   @override
-  String drinkNote(int seconds, String rate) {
-    return '$seconds שנ\' בשוקת · ~$rate ל\'/דקה';
-  }
+  String get nutritionDescription =>
+      'זמן האכילה היומי ומספר אירועי האכילה באבוס.';
 
   @override
-  String get nutritionTitle => 'תזונה והאכלה';
+  String get eatingTime => 'זמן אכילה';
 
   @override
-  String nutritionSource(String plate) {
-    return '$plate • אבוס ומשקל מדויק';
-  }
-
-  @override
-  String get dailyIntake => 'צריכה יומית';
-
-  @override
-  String consumedPercent(String percent) {
-    return 'נאכלו $percent';
-  }
-
-  @override
-  String get rations => 'מנות';
-
-  @override
-  String feedsComplete(int count) {
+  String eatingEvents(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count האכלות הושלמו',
-      one: 'האכלה אחת הושלמה',
+      other: '$count אכילות',
+      one: 'אכילה אחת',
     );
     return '$_temp0';
   }
 
   @override
-  String get tagManger => 'אבוס';
+  String get feedsNone => 'עוד לא נרשמה אכילה היום.';
 
   @override
-  String get activityTitle => 'תנועה ופעילות יומית';
+  String get activityTitle => 'פעילות ותנועה';
 
   @override
-  String activitySource(String plate) {
-    return '$plate והמרעה • ראייה ממוחשבת';
+  String get activityDescription => 'כל תנועה של הסוס מחוץ לתא (הבוקס).';
+
+  @override
+  String get goalWhy => 'למה היעד הזה?';
+
+  @override
+  String goalWhyTitle(String hours) {
+    return 'למה $hours שעות?';
   }
+
+  @override
+  String goalWhyBody(String hours) {
+    return 'המטרה היא לתת לסוסים חופש יומי לנוע, לרעות ולהתרועע, כדי לתמוך ברווחתם הגופנית והנפשית ולהפחית את הסיכונים שבשהייה ממושכת בתא. $hours שעות הן יעד מוצע לניהול האורווה, ולא מינימום שהוכח מדעית.';
+  }
+
+  @override
+  String get goalSources => 'מקורות';
+
+  @override
+  String get sourceBhs => 'יציאה יומית למרעה וקשר חברתי.';
+
+  @override
+  String get sourceRspcaUk => 'פעילות גופנית יומית וגישה למרעה.';
+
+  @override
+  String get sourceRspcaAuExercise =>
+      'תנועה תומכת במחזור הדם ועוזרת למנוע הצטברות נוזלים ברגליים.';
+
+  @override
+  String get sourceRspcaAuStabling =>
+      'שהייה ממושכת בתא מגבילה תנועה, רעייה ומגע חברתי.';
+
+  @override
+  String goalValue(String value) {
+    return 'יעד $value';
+  }
+
+  @override
+  String goalWhyMinutesTitle(String minutes) {
+    return 'למה $minutes דקות?';
+  }
+
+  @override
+  String drinkingGoalBody(String minutes) {
+    return 'סוסים שותים בפרקים קצרים, פחות מדקה בכל פעם וכמה פעמים ביום: כ-$minutes דקות בסך הכול. זהו יעד לניהול האורווה ולא מינימום שהוכח מדעית, כי גם סוג השוקת משפיע על משך השתייה.';
+  }
+
+  @override
+  String eatingGoalBody(String hours) {
+    return 'סוסי אורווה אוכלים את מנת המספוא שלהם במשך 5 עד 6 שעות ביום, ולכן $hours שעות הן המינימום. סוסים עם גישה חופשית לחציר אוכלים כ-12 שעות, כך שיותר עדיף.';
+  }
+
+  @override
+  String get sourceGiannone =>
+      'המחקר העדכני ביותר: מצלמה עם בינה מלאכותית צפתה בסוס אורווה 24 ימים. הוא שתה בפרקים קצרים, בעיקר בין 16:00 ל-22:00, והשתייה השתנתה מיום ליום.';
+
+  @override
+  String get sourceNymanDahlborn =>
+      'סוסי אורווה שתו 16 עד 21 פעמים ביום, 10 עד 52 שניות בכל פעם.';
+
+  @override
+  String get sourceIowaState =>
+      'סוס מבלה 5 עד 6 דקות ביום בשתייה, בכמה ביקורים במים.';
+
+  @override
+  String get sourceRagnarsson =>
+      'סוסי אורווה אכלו את מנת המספוא שלהם במשך 5.1 עד 6.1 שעות ביום (81 עד 96 דקות לכל ק״ג חומר יבש).';
+
+  @override
+  String get sourceAuer =>
+      'סקירה של חלוקת הזמן ביממה: סוסי אורווה במנות מוגבלות אכלו 10 עד 16% מהיממה (2.4 עד 3.8 שעות), ועם גישה חופשית לחציר עד 64%.';
+
+  @override
+  String get sourceFreeHay =>
+      'סקירת המחקר: סוסי אורווה עם גישה חופשית לחציר אוכלים כ-12 שעות ביום (Ralston 1986).';
+
+  @override
+  String get outingTitle => 'מחוץ לתא';
+
+  @override
+  String get outingLeaving => 'יציאה';
+
+  @override
+  String get outingBack => 'חזרה';
+
+  @override
+  String get outingNoVideo => 'אין וידאו';
+
+  @override
+  String get outingStillOut => 'עדיין בחוץ';
+
+  @override
+  String get outingsNone => 'הסוס עוד לא יצא מהתא היום.';
 
   @override
   String get activeTime => 'זמן פעילות';
@@ -568,21 +718,14 @@ class AppLocalizationsHe extends AppLocalizations {
   String get goalNotYet => 'עוד לא';
 
   @override
-  String get paddock => 'מרעה';
+  String get careTitle => 'טיפול יומי';
 
   @override
-  String get stallMovement => 'תנועה בתא';
+  String get careDescription =>
+      'כל ביקור של המטפל בתא, מתועד מהכניסה ועד היציאה.';
 
   @override
-  String get tagPaddock => 'מרעה';
-
-  @override
-  String get careTitle => 'יומן טיפול וטיפוח';
-
-  @override
-  String careSource(String plate, String groom) {
-    return '$plate • מטפל $groom';
-  }
+  String get careNone => 'עוד לא נרשמו ביקורי מטפל היום.';
 
   @override
   String get boxEntries => 'כניסות לתא';
@@ -594,11 +737,6 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get timeInBox => 'זמן בתא';
-
-  @override
-  String tagEntry(String number) {
-    return 'כניסה $number';
-  }
 
   @override
   String get verified => 'מאומת';
@@ -683,23 +821,65 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get dayHighlights => 'רגעי היום';
-
-  @override
-  String momentsCount(int count) {
+  String drinksCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count רגעים',
-      one: 'רגע אחד',
+      other: '$count שתיות',
+      one: 'שתייה אחת',
     );
     return '$_temp0';
   }
 
   @override
-  String momentSemantics(String title, String time, String place) {
-    return '$title, $time ב$place. תמונה להמחשה, לא צילום';
+  String mealsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count פעמים',
+      two: 'פעמיים',
+      one: 'פעם אחת',
+    );
+    return '$_temp0';
   }
+
+  @override
+  String get reportVideos => 'סרטונים';
+
+  @override
+  String videosCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count סרטונים',
+      one: 'סרטון אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get videosNone => 'אין סרטונים שמורים ליום הזה.';
+
+  @override
+  String get videoCare => 'ביקור מטפל';
+
+  @override
+  String get videoGroupOutings => 'מחוץ לתא';
+
+  @override
+  String get videoOut => 'יצא מהתא';
+
+  @override
+  String get videoIn => 'חזר לתא';
+
+  @override
+  String get copyLink => 'העתקת קישור';
+
+  @override
+  String get linkCopied => 'הקישור הועתק';
+
+  @override
+  String get watchVideo => 'צפייה בסרטון';
 
   @override
   String get narrativeRestlessTitle => 'חסר מנוחה ומתגלגל';
@@ -720,10 +900,22 @@ class AppLocalizationsHe extends AppLocalizations {
   String get narrativeOffFeedMood => 'בררן ליד האבוס';
 
   @override
-  String get narrativeHighEnergyTitle => 'דהירה ואנרגיה גבוהה';
+  String get narrativeNoCareTitle => 'ללא ביקור מטפל';
 
   @override
-  String get narrativeHighEnergyMood => 'מלא ריצה ולהוט לזוז';
+  String get narrativeNoCareMood => 'ללא ביקור של המטפל';
+
+  @override
+  String get narrativeLongOutingTitle => 'יום ארוך בחוץ';
+
+  @override
+  String get narrativeLongOutingMood => 'מחוץ לתא רוב היום';
+
+  @override
+  String get narrativeHighEnergyTitle => 'יום פעיל';
+
+  @override
+  String get narrativeHighEnergyMood => 'פעיל ובתנועה';
 
   @override
   String get narrativeDeepRestTitle => 'מנוחה עמוקה ושקט';
@@ -748,6 +940,12 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get narrativeQuietMood => 'שקט מהרגיל';
+
+  @override
+  String get narrativeUnseenTitle => 'מחוץ לטווח';
+
+  @override
+  String get narrativeUnseenMood => 'מחוץ לטווח מצלמת התא';
 
   @override
   String get drawerAcademy => 'אקדמיה';
@@ -779,7 +977,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get tourEnd => 'סיום הסיור';
 
   @override
-  String get tourDoIt => 'הקש על הכפתור המודגש כדי להמשיך';
+  String get tourSkip => 'דלג';
+
+  @override
+  String get tourDoIt => 'הקש על הכפתור המודגש';
 
   @override
   String tourWelcomeTitle(String name) {
@@ -787,186 +988,182 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get tourWelcomeBody =>
-      'בוא נעבור יחד על האורווה שלך, חלק אחרי חלק. הסיור לוקח בערך דקה, ואפשר לסיים אותו מתי שתרצה.';
+  String get tourWelcomeBody => 'סיור של דקה באורווה שלך. אפשר לסיים בכל רגע.';
 
   @override
   String get tourStageTitle => 'חצר האורווה שלך';
 
   @override
   String get tourStageBody =>
-      'הסוס שלך, חי בתלת־ממד בתא משלו. גרור כדי להסתכל מסביב, צבוט כדי להתקרב, והקש על הסוס כדי להגיד שלום. קדימה, נסה עכשיו.';
+      'הסוס שלך, חי בתלת־ממד. גרור כדי להסתכל, צבוט כדי להתקרב. נסה:';
 
   @override
-  String get tourCardTitle => 'הכרטיס של הסוס';
+  String get tourTapOnce => 'הקש פעם אחת';
 
   @override
-  String get tourCardBody =>
-      'מי בחזית ובאיזה תא הוא נמצא. אם יש לך כמה סוסים, החלק את הכרטיס או הקש על הנקודות כדי להחליף סוס.';
+  String get tourTapOnceResult => 'הוא מנענע את ראשו';
+
+  @override
+  String get tourTapTwice => 'הקש פעמיים, מהר';
+
+  @override
+  String get tourTapTwiceResult => 'הוא מתרומם על רגליו';
+
+  @override
+  String get tourPracticeDone => 'כל הכבוד! ככה הסוס עונה לך.';
+
+  @override
+  String get tourPracticeLocked => 'נסה את שתיהן כדי להמשיך';
+
+  @override
+  String get tourCardTitle => 'כרטיס הסוס';
+
+  @override
+  String get tourCardBody => 'שם ותא. החלק כדי להחליף סוס.';
 
   @override
   String get tourTranslatorTitle => 'מתרגם הסוס';
 
   @override
   String get tourTranslatorBody =>
-      'כשהסוס צוהל, התיבה הזו מנחשת מה הוא אולי אומר. זה סתם בשביל הכיף, אף פעם לא ייעוץ רפואי. הקש עליה כדי לקרוא את כל מה שהוא אמר.';
+      'ניחוש משעשע לכל צהלה, לא ייעוץ רפואי. הקש כדי לראות את כולן.';
 
   @override
   String get tourSoundTitle => 'צלילי האורווה';
 
   @override
-  String get tourSoundBody =>
-      'כאן מפעילים או משתיקים את צלילי החצר. הבחירה שלך נשמרת.';
+  String get tourSoundBody => 'צליל פועל או כבוי. הבחירה נשמרת.';
 
   @override
-  String get tourEnterTitle => 'היכנס לתא';
+  String get tourEnterTitle => 'פתח את לוח המעקב';
 
   @override
   String get tourEnterBody =>
-      'הקש על \"פתיחת לוח המעקב\" כדי לראות איך הסוס שלך מרגיש היום.';
+      'הקש על \"פתיחת לוח המעקב\" כדי לראות את היום של הסוס.';
 
   @override
-  String get tourCameraTitle => 'מצלמת התא בשידור חי';
+  String get tourCameraTitle => 'מצלמה חיה';
 
   @override
-  String get tourCameraBody =>
-      'צפה בסוס שלך ממש עכשיו. הקש על מסך מלא כדי להסתכל מקרוב. התג מראה אם השידור חי, מתחבר או לא מחובר.';
+  String get tourCameraBody => 'הסוס שלך, עכשיו. הקש על מסך מלא כדי להתקרב.';
 
   @override
-  String get tourWellnessTitle => 'החיוניות של היום';
+  String get tourWellnessTitle => 'הציון של היום';
 
   @override
-  String get tourWellnessBody =>
-      'ציון אחד לכל היום, שנבנה משתייה, תזונה, פעילות וטיפול. מבט אחד כאן בכל יום מספר לך מה שלום הסוס.';
+  String get tourWellnessBody => 'מים, מזון, תנועה וטיפול במספר אחד.';
 
   @override
   String get tourVitalsTitle => 'ארבעת המדדים';
 
   @override
   String get tourVitalsBody =>
-      'כל טבעת היא חלק אחד מהיום. הקש על כל אחת מהן כדי לראות את היומן המלא שלה: כל שתייה, כל ארוחה וכל ביקור, עם השעה.';
+      'הקש על אחד כדי לראות כל אירוע, את הסרטון ואת היעד.';
 
   @override
   String get tourBehaviourTitle => 'ציר ההתנהגות';
 
   @override
   String get tourBehaviourBody =>
-      'מתי הסוס עמד, נח או התגלגל היום; העיגול המואר הוא מה שהוא עושה עכשיו. התגלגלות רבה מהרגיל שווה מילה עם המועדון.';
+      'היום מחצות; העיגול המואר הוא עכשיו. מתגלגל יותר מהרגיל? ספר ל-HCS.';
 
   @override
   String get tourReportsTabTitle => 'דוחות יומיים';
 
   @override
-  String get tourReportsTabBody =>
-      'הקש על לשונית הדוחות כדי להסתכל על הימים האחרונים.';
+  String get tourReportsTabBody => 'הקש על סמל הדוחות כדי להסתכל אחורה.';
 
   @override
-  String get tourMeanTitle => 'הימים במבט אחד';
+  String get tourMeanTitle => 'מבט על 7 ימים';
 
   @override
-  String get tourMeanBody =>
-      'החיוניות בימים האחרונים, עם הממוצע שלהם. יום שנמוך בהרבה מהממוצע הוא היום שכדאי לקרוא במלואו.';
+  String get tourMeanBody => 'ממוצע השבוע. קרא כל יום שנמוך ממנו בהרבה.';
 
   @override
-  String get tourCalendarTitle => 'כל יום שתרצה';
+  String get tourCalendarTitle => 'כל תאריך';
 
   @override
-  String get tourCalendarBody => 'פתח את הדוח של כל תאריך מלוח השנה.';
+  String get tourCalendarBody => 'בחר יום כדי לפתוח את הדוח שלו.';
 
   @override
   String get tourFeedTitle => 'פתח דוח';
 
   @override
-  String get tourFeedBody =>
-      'כל יום נכתב כדוח. הקש על הדוח החדש ביותר כדי לראות איך דוח בנוי.';
+  String get tourFeedBody => 'הקש על החדש ביותר.';
 
   @override
   String get tourHomeTabTitle => 'חזרה לאורווה';
 
   @override
-  String get tourHomeTabBody =>
-      'הקש על הבית כדי לחזור לחצר. הסרגל הזה מעביר אותך בין הדוחות, האורווה ולוח המעקב מכל מקום.';
+  String get tourHomeTabBody => 'הקש על סמל הבית. הסרגל הזה מוביל לכל מקום.';
 
   @override
-  String get tourMenuTitle => 'פתח את התפריט';
+  String get tourMenuTitle => 'התפריט';
 
   @override
-  String get tourMenuBody =>
-      'כל מה שקשור אליך ולאפליקציה נמצא בתפריט. הקש עליו כדי להציץ פנימה.';
+  String get tourMenuBody => 'החשבון וההגדרות שלך. הקש כדי לפתוח.';
 
   @override
   String get tourFinishTitle => 'הכול מוכן';
 
   @override
-  String get tourFinishBody =>
-      'זה הכול. סגור את התפריט מתי שתרצה, ותהנה מהזמן עם הסוסים שלך.';
+  String get tourFinishBody => 'סגור את התפריט ותהנה מהסוסים.';
 
   @override
-  String get tourLanguageTitle => 'בחר את השפה שלך';
+  String get tourLanguageTitle => 'בחר שפה';
 
   @override
-  String get tourLanguageBody =>
-      'הסיור, והאפליקציה אחריו, יהיו בשפה שתבחר. אפשר לשנות אותה בכל עת מהתפריט.';
+  String get tourLanguageBody => 'לסיור ולאפליקציה. אפשר לשנות בכל עת מהתפריט.';
 
   @override
   String get tourReportDayTitle => 'דוח לכל יום';
 
   @override
-  String get tourReportDayBody =>
-      'כל דוח מכסה יום שלם, שמופיע כאן למעלה. הוא נכתב בסוף היום, בשעה 12:00 בחצות, ותקבל התראה ברגע שהוא מוכן.';
+  String get tourReportDayBody => 'מוכן בחצות, עם התראה.';
 
   @override
-  String get tourReportVitalityTitle => 'החיוניות של היום';
+  String get tourReportVitalityTitle => 'הציון של היום';
 
   @override
-  String get tourReportVitalityBody =>
-      'הציון של היום בטבעת אחת, עם משפט על איך היה הסוס.';
+  String get tourReportVitalityBody => 'טבעת אחת ושורה על מצב הסוס.';
 
   @override
   String get tourReportPillarsTitle => 'ארבעת העמודים';
 
   @override
   String get tourReportPillarsBody =>
-      'כמה הסוס שתה ואכל, כמה זמן הוא זז וכמה ביקורי טיפול היו לו, ולכל אחד מהם איך היום עבר מול היעד.';
+      'מים, מזון, תנועה וטיפול, כל אחד מול היעד שלו.';
 
   @override
-  String get tourReportMomentsTitle => 'רגעי היום';
+  String get tourReportMomentsTitle => 'סרטונים';
 
   @override
   String get tourReportMomentsBody =>
-      'הרגעים שמצלמת התא בחרה מהיום, כל אחד עם השעה והמקום. גלול למטה כדי לראות את כולם.';
+      'כל שתייה, ארוחה, ביקור ויציאה. הקש לצפייה; לכל אחד קישור לשיתוף.';
 
   @override
   String get tourReportBackTitle => 'חזרה לדוחות';
 
   @override
-  String get tourReportBackBody => 'הקש על חזרה כדי לחזור לרשימת הדוחות.';
+  String get tourReportBackBody => 'הקש על חזרה.';
 
   @override
-  String get tourDrawerProfileBody =>
-      'השם שלך, כתובת המייל שאיתה אתה נכנס, והחברות שלך.';
+  String get tourDrawerProfileBody => 'השם, המייל והחברות שלך.';
 
   @override
-  String get tourDrawerAcademyBody =>
-      'הסיור הזה. פתח אותו שוב בכל פעם שתרצה תזכורת.';
+  String get tourDrawerAcademyBody => 'הפעל את הסיור שוב בכל עת.';
 
   @override
-  String get tourDrawerLanguageBody =>
-      'החלף את שפת האפליקציה בין השפות שהמועדון מציע לך, בכל עת.';
+  String get tourDrawerLanguageBody => 'שנה את שפת האפליקציה.';
 
   @override
   String get tourDrawerAppearanceBody => 'כהה, בהיר או לפי הטלפון.';
 
   @override
-  String get tourDrawerContactBody =>
-      'התקשר או שלח מייל למשרד המועדון בהקשה אחת, בכל עניין שקשור לסוסים, לחברות או לאפליקציה.';
+  String get tourDrawerPrivacyBody => 'איך HCS מגנה על הנתונים שלך.';
 
   @override
-  String get tourDrawerPrivacyBody => 'איך המועדון שומר על המידע שלך.';
-
-  @override
-  String get tourDrawerLogOutBody =>
-      'מנתק אותך בטלפון הזה. תצטרך את המייל והסיסמה שלך כדי לחזור.';
+  String get tourDrawerLogOutBody => 'התנתקות בטלפון הזה.';
 
   @override
   String get reportShare => 'שיתוף או הורדה';
@@ -1000,8 +1197,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get tourReportShareTitle => 'שיתוף או הורדה';
 
   @override
-  String get tourReportShareBody =>
-      'שלח את הדוח הזה כ-PDF לווטרינר או למאמן, שמור אותו בטלפון, או הדפס אותו.';
+  String get tourReportShareBody => 'שלח כ-PDF לווטרינר או למאמן, או הדפס.';
 
   @override
   String get watchRecording => 'צפייה בהקלטה';
@@ -1011,4 +1207,96 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get pauseRecording => 'השהיה';
+
+  @override
+  String get drawerSupport => 'תמיכה';
+
+  @override
+  String get tourDrawerSupportBody => 'צ\'אט עם צוות HCS, כאן.';
+
+  @override
+  String get supportTitle => 'תמיכת HCS';
+
+  @override
+  String get supportTyping => 'מקלידים…';
+
+  @override
+  String get supportTypingLabel => 'צוות התמיכה של HCS מקליד';
+
+  @override
+  String get supportEmpty =>
+      'איך אפשר לעזור? כתבו לתמיכה של HCS על הסוסים, על החברות או על האפליקציה, והצוות יענה כאן.';
+
+  @override
+  String get supportHint => 'הודעה';
+
+  @override
+  String get supportSend => 'שליחה';
+
+  @override
+  String get supportSendFailed => 'לא ניתן היה לשלוח את ההודעה. נסו שוב.';
+
+  @override
+  String get supportYou => 'את/ה';
+
+  @override
+  String get supportYesterday => 'אתמול';
+
+  @override
+  String get supportReply => 'תשובה';
+
+  @override
+  String get supportCopy => 'העתקה';
+
+  @override
+  String get supportCopied => 'ההודעה הועתקה';
+
+  @override
+  String get supportCancelReply => 'ביטול תשובה';
+
+  @override
+  String get supportRetry => 'ניסיון חוזר';
+
+  @override
+  String get supportDelete => 'מחיקה';
+
+  @override
+  String get supportReactFailed => 'לא ניתן היה לשמור את התגובה. נסו שוב.';
+
+  @override
+  String get supportStatusSending => 'שולח';
+
+  @override
+  String get supportStatusSent => 'נשלחה';
+
+  @override
+  String get supportStatusDelivered => 'נמסרה';
+
+  @override
+  String get supportStatusSeen => 'נקראה';
+
+  @override
+  String get supportStatusFailed => 'לא נשלחה. הקישו לניסיון חוזר.';
+
+  @override
+  String supportReactWith(String emoji) {
+    return 'תגובה עם $emoji';
+  }
+
+  @override
+  String get supportChannel => 'הודעות מתמיכת HCS';
+
+  @override
+  String get horseAlertsChannel => 'היום של הסוס שלך';
+
+  @override
+  String supportUnread(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count הודעות שלא נקראו מתמיכת HCS',
+      one: 'הודעה אחת שלא נקראה מתמיכת HCS',
+    );
+    return '$_temp0';
+  }
 }

@@ -5,7 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { EventFormModal } from '@/components/event-form';
 import { HorseFormModal } from '@/components/horse-form';
-import { coatLabel, describeEvent, statusLabel } from '@/components/horse-rows';
+import { coatLabel, describeEvent } from '@/components/horse-rows';
 import { RecordingModal } from '@/components/recording-player';
 import { ReportFormModal } from '@/components/report-form';
 import {
@@ -19,6 +19,7 @@ import {
   Loading,
   PageHeader,
   percent,
+  span,
   Table,
   time,
 } from '@/components/ui';
@@ -111,8 +112,6 @@ export default function HorsePage() {
             </dd>
             <dt className="text-muted">Stall</dt>
             <dd>{h.stall?.code ?? '—'}</dd>
-            <dt className="text-muted">Status</dt>
-            <dd>{statusLabel(h.status)}</dd>
             <dt className="text-muted">3D coat</dt>
             <dd>
               {coatLabel(h.coatPreset)} <span className="text-muted">({h.coat})</span>
@@ -157,10 +156,13 @@ export default function HorsePage() {
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
               <Stat label="Wellness" value={percent(day.data.wellness)} />
               <Stat
-                label="Water"
-                value={`${day.data.hydration.events.reduce((s, e) => s + e.litres, 0).toFixed(1)} / ${day.data.hydration.target} L`}
+                label="Drinking"
+                value={`${span(day.data.hydration.events.reduce((s, e) => s + e.seconds, 0))} / ${span(day.data.hydration.targetSeconds)}`}
               />
-              <Stat label="Ration eaten" value={percent(day.data.nutrition.consumed)} />
+              <Stat
+                label="Eating"
+                value={`${span(day.data.nutrition.feeds.reduce((s, e) => s + e.seconds, 0))} / ${span(day.data.nutrition.targetSeconds)}`}
+              />
               <Stat
                 label="Active"
                 value={`${(day.data.activity.sessions.reduce((s, e) => s + e.minutes, 0) / 60).toFixed(1)} / ${day.data.activity.goalHours} h`}
@@ -235,7 +237,7 @@ export default function HorsePage() {
         {reports.isPending ? (
           <Loading />
         ) : reports.data?.length ? (
-          <Table head={['Day', 'Title', 'Wellness', 'Water', 'Active', 'Care', '']}>
+          <Table head={['Day', 'Title', 'Wellness', 'Drinking', 'Eating', 'Active', 'Care', '']}>
             {reports.data.map((report) => (
               <tr key={report.date}>
                 <td className="px-4 py-2 tabular-nums">{report.date}</td>
@@ -248,7 +250,10 @@ export default function HorsePage() {
                 </td>
                 <td className="px-4 py-2">{percent(report.wellness)}</td>
                 <td className="px-4 py-2">
-                  {report.litres} / {report.litresTarget} L
+                  {span(report.drinkingSeconds)} · {report.drinks}×
+                </td>
+                <td className="px-4 py-2">
+                  {span(report.eatingSeconds)} · {report.meals}×
                 </td>
                 <td className="px-4 py-2">
                   {report.activeHours} / {report.activeGoalHours} h

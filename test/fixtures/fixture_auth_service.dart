@@ -6,12 +6,12 @@ import 'package:hcs_app/services/auth_service.dart';
 
 /// Lets anyone in, after [delay], as the member with the email typed in,
 /// except with [rejectPassword], which it refuses. Tests [endSession] to act
-/// as the club signing the member out, set [unreachable] to act as a club
-/// that cannot be reached when the app opens, and [clubChanges] to act as an
+/// as HCS signing the member out, set [unreachable] to act as HCS
+/// that cannot be reached when the app opens, and [hcsChanges] to act as an
 /// admin changing the member.
 ///
-/// Like the club's, it hands out each signed-in member on [member], and keeps
-/// the language they pick; [languages] are the ones the club allows them.
+/// Like HCS's, it hands out each signed-in member on [member], and keeps
+/// the language they pick; [languages] are the ones HCS allows them.
 class FixtureAuthService implements AuthService {
   FixtureAuthService({
     this.delay = const Duration(seconds: 1),
@@ -28,14 +28,14 @@ class FixtureAuthService implements AuthService {
 
   final String? rejectPassword;
 
-  /// While set, [restore] fails with this as the reason the club could not
+  /// While set, [restore] fails with this as the reason HCS could not
   /// be reached.
   Object? unreachable;
 
   /// The languages a member who signs in is allowed.
   final List<AppLanguage> languages;
 
-  /// While true, [setLanguage] fails as a club that cannot be reached would.
+  /// While true, [setLanguage] fails as HCS that cannot be reached would.
   bool refuseLanguage = false;
 
   bool signedOut = false;
@@ -45,8 +45,8 @@ class FixtureAuthService implements AuthService {
 
   void endSession() => _ended.add(null);
 
-  /// The club changes the signed-in member to [member], and says so.
-  void clubChanges(Member member) => _emit(member);
+  /// HCS changes the signed-in member to [member], and says so.
+  void hcsChanges(Member member) => _emit(member);
 
   @override
   Future<Member> signIn({
@@ -65,7 +65,7 @@ class FixtureAuthService implements AuthService {
   @override
   Future<Member?> restore() async {
     final cause = unreachable;
-    if (cause != null) throw ClubUnreachable(cause);
+    if (cause != null) throw HcsUnreachable(cause);
     final member = remembered;
     return member == null ? null : _emit(member);
   }
@@ -83,9 +83,70 @@ class FixtureAuthService implements AuthService {
   Future<Member> setLanguage(AppLanguage language) async {
     final current = _current;
     if (refuseLanguage || current == null) {
-      throw StateError('The club refused the language');
+      throw StateError('HCS refused the language');
     }
     return _emit(current.withLanguage(language));
+  }
+
+  /// What [requestAccess] was given, one map per request, and the failure it
+  /// is to raise instead while [refuseRequest] is set.
+  final requests = <Map<String, String>>[];
+  AuthFailure? refuseRequest;
+
+  @override
+  Future<void> requestAccess({
+    required String name,
+    required String email,
+    required String message,
+    required String subject,
+    required AppLanguage language,
+  }) async {
+    final failure = refuseRequest;
+    if (failure != null) throw AuthException(failure);
+    requests.add({
+      'name': name,
+      'email': email,
+      'message': message,
+      'subject': subject,
+      'language': language.code,
+    });
+  }
+
+  /// The emails [requestPasswordReset] was asked to send a code to, and the
+  /// failure it is to raise instead while [refuseReset] is set.
+  final resetRequests = <String>[];
+  AuthFailure? refuseReset;
+
+  /// The code HCS "emailed", which [checkResetCode] and [resetPassword]
+  /// accept.
+  String resetCode = '123456';
+
+  /// What [resetPassword] was given, one map per password changed.
+  final passwordResets = <Map<String, String>>[];
+
+  @override
+  Future<void> requestPasswordReset({required String email}) async {
+    final failure = refuseReset;
+    if (failure != null) throw AuthException(failure);
+    resetRequests.add(email);
+  }
+
+  @override
+  Future<void> checkResetCode({
+    required String email,
+    required String code,
+  }) async {
+    if (code != resetCode) throw const AuthException(AuthFailure.badCode);
+  }
+
+  @override
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String password,
+  }) async {
+    await checkResetCode(email: email, code: code);
+    passwordResets.add({'email': email, 'code': code, 'password': password});
   }
 
   Member _emit(Member member) {

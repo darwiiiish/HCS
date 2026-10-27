@@ -13,8 +13,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appTitle => 'HCS';
 
   @override
-  String get signedOutByClub =>
-      'سجّل النادي خروجك. سجّل الدخول مرة أخرى للمتابعة.';
+  String get signedOutByHcs =>
+      'سجّلت HCS خروجك. سجّل الدخول مرة أخرى للمتابعة.';
 
   @override
   String get tryAgain => 'حاول مرة أخرى';
@@ -38,7 +38,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'البريد الإلكتروني وكلمة المرور لا يطابقان أي عضو.';
 
   @override
-  String get errorBadEmail => 'أدخل البريد الإلكتروني المسجّل لدى النادي.';
+  String get errorBadEmail => 'أدخل البريد الإلكتروني المسجّل لدى HCS.';
 
   @override
   String get errorTooManyAttempts =>
@@ -98,30 +98,138 @@ class AppLocalizationsAr extends AppLocalizations {
   String get forgotTitle => 'نسيت كلمة المرور؟';
 
   @override
-  String get forgotMessage =>
-      'يعيد مكتب النادي تعيين كلمات المرور. اطلب منهم كلمة جديدة، ثم سجّل الدخول بها هنا.';
+  String get forgotEmailMessage =>
+      'أدخل البريد الإلكتروني المسجّل لدى HCS وسنرسل إليك رمزًا من 6 أرقام.';
 
   @override
-  String get forgotEmailSubject => 'إعادة تعيين كلمة المرور';
+  String get forgotSendCode => 'إرسال الرمز';
+
+  @override
+  String get forgotSending => 'جارٍ الإرسال…';
+
+  @override
+  String get forgotCodeTitle => 'تحقّق من بريدك';
+
+  @override
+  String forgotCodeMessage(String email) {
+    return 'أرسلنا رمزًا من 6 أرقام إلى $email. الرمز صالح لمدة 10 دقائق.';
+  }
+
+  @override
+  String get forgotCodeHint => 'الرمز المكوّن من 6 أرقام';
+
+  @override
+  String get forgotCodeMissing => 'أدخل الرمز المكوّن من 6 أرقام من الرسالة.';
+
+  @override
+  String get forgotCodeWrong => 'الرمز خاطئ أو انتهت صلاحيته.';
+
+  @override
+  String get forgotContinue => 'متابعة';
+
+  @override
+  String get forgotChecking => 'جارٍ التحقّق…';
+
+  @override
+  String get forgotResend => 'إرسال رمز جديد';
+
+  @override
+  String get forgotResent => 'رمز جديد في الطريق إليك.';
+
+  @override
+  String get forgotWrongEmail => 'البريد خاطئ؟';
+
+  @override
+  String get forgotNewTitle => 'اختر كلمة مرور جديدة';
+
+  @override
+  String forgotNewMessage(int count) {
+    return 'استخدم $count أحرف على الأقل.';
+  }
+
+  @override
+  String get forgotNewPasswordHint => 'كلمة المرور الجديدة';
+
+  @override
+  String get forgotConfirmHint => 'تأكيد كلمة المرور الجديدة';
+
+  @override
+  String forgotPasswordShort(int count) {
+    return 'استخدم $count أحرف على الأقل.';
+  }
+
+  @override
+  String get forgotPasswordMismatch => 'كلمتا المرور غير متطابقتين.';
+
+  @override
+  String get forgotSave => 'تغيير كلمة المرور';
+
+  @override
+  String get forgotSaving => 'جارٍ الحفظ…';
+
+  @override
+  String get forgotDoneTitle => 'تم تغيير كلمة المرور';
+
+  @override
+  String get forgotDoneMessage =>
+      'يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة.';
+
+  @override
+  String get forgotBackToSignIn => 'العودة إلى تسجيل الدخول';
 
   @override
   String get requestAccess => 'طلب العضوية';
 
   @override
-  String get membershipTitle => 'انضم إلى النادي';
+  String get membershipTitle => 'انضم إلى HCS';
 
   @override
   String get membershipMessage =>
-      'يرتّب سكرتير النادي العضويات. تواصل معهم وسيُنشئون حسابك ويعطونك بيانات الدخول.';
+      'يرتّب فريق HCS العضويات. تواصل معهم وسيُنشئون حسابك ويعطونك بيانات الدخول.';
 
   @override
   String get membershipEmailSubject => 'استفسار عن العضوية';
 
   @override
-  String get callOffice => 'اتصل بمكتب النادي';
+  String get callOffice => 'اتصل بـ HCS';
 
   @override
-  String get emailOffice => 'راسل مكتب النادي';
+  String get emailOffice => 'راسل HCS';
+
+  @override
+  String get accessNameHint => 'اسمك';
+
+  @override
+  String get accessEmailHint => 'بريدك الإلكتروني';
+
+  @override
+  String get accessMessageHint =>
+      'أخبرنا:\n• كم عدد الخيول؟\n• هل توجد كاميرات في الإسطبل؟\n• هل يوجد واي فاي / إنترنت؟\n• هل تدعم الكاميرات RTSP؟';
+
+  @override
+  String get accessNameMissing => 'أدخل اسمك.';
+
+  @override
+  String get accessEmailInvalid => 'أدخل بريدًا إلكترونيًا صحيحًا.';
+
+  @override
+  String get accessMessageMissing => 'اكتب رسالة قصيرة.';
+
+  @override
+  String get accessSend => 'إرسال الطلب';
+
+  @override
+  String get accessSending => 'جارٍ الإرسال…';
+
+  @override
+  String get accessSentTitle => 'تم إرسال الطلب';
+
+  @override
+  String get accessSentMessage => 'شكرًا لك. سيتواصل معك فريق HCS قريبًا.';
+
+  @override
+  String get accessTooMany =>
+      'طلبات كثيرة من هذا العنوان. حاول مرة أخرى بعد دقائق.';
 
   @override
   String get drawerProfile => 'الملف الشخصي';
@@ -130,20 +238,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get drawerLanguage => 'اللغة';
 
   @override
-  String get drawerContact => 'تواصل مع النادي';
-
-  @override
   String get drawerPrivacy => 'سياسة الخصوصية';
 
   @override
   String get drawerLogOut => 'تسجيل الخروج';
-
-  @override
-  String get contactTitle => 'تواصل مع النادي';
-
-  @override
-  String get contactMessage =>
-      'لأي شيء يخص خيولك أو عضويتك أو هذا التطبيق، مكتب النادي في خدمتك.';
 
   @override
   String get logOutTitle => 'مغادرة الإسطبل؟';
@@ -155,8 +253,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get stay => 'البقاء';
 
   @override
-  String appVersion(String version, String build) {
-    return 'الإصدار $version ($build)';
+  String appVersion(String version) {
+    return 'الإصدار $version';
   }
 
   @override
@@ -172,7 +270,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rolePrivateMember => 'عضو خاص';
 
   @override
-  String get roleClubAdmin => 'مسؤول النادي';
+  String get roleHcsAdmin => 'مسؤول HCS';
 
   @override
   String get memberFallbackName => 'عضو';
@@ -207,13 +305,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noHorsesInStable => 'لا توجد خيول في إسطبلك بعد.';
 
   @override
-  String get cantReachClub => 'تعذّر الوصول إلى النادي';
+  String get cantReachHcs => 'تعذّر الوصول إلى HCS';
 
   @override
   String get loadingHorses => 'جارٍ تحميل خيولك';
 
   @override
-  String get fetchingHorses => 'نجلب خيولك من النادي.';
+  String get fetchingHorses => 'نجلب خيولك من HCS.';
 
   @override
   String get emptyChip => 'فارغ';
@@ -223,7 +321,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noHorsesMessage =>
-      'الإسطبل مفروش وبانتظارها. ستظهر خيولك هنا فور أن يخصّصها النادي لك.';
+      'الإسطبل مفروش وبانتظارها. ستظهر خيولك هنا فور أن تخصّصها HCS لك.';
 
   @override
   String get soundOff => 'إيقاف الصوت';
@@ -318,18 +416,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noStall => 'بلا مربط';
 
   @override
-  String get statusStabled => 'في الإسطبل';
-
-  @override
-  String get statusTraining => 'في التدريب';
-
-  @override
-  String get statusTurnedOut => 'في المرعى';
-
-  @override
-  String get statusVeterinary => 'عند الطبيب البيطري';
-
-  @override
   String get postureStanding => 'واقف';
 
   @override
@@ -337,6 +423,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get postureLyingDown => 'مستلقٍ';
+
+  @override
+  String get timelineOut => 'بالخارج';
+
+  @override
+  String get timelineIn => 'بالداخل';
+
+  @override
+  String get timelineDrinking => 'يشرب';
+
+  @override
+  String get timelineEating => 'يأكل';
 
   @override
   String get liveStanding => 'يستريح واقفًا';
@@ -371,30 +469,14 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String durationSeconds(int seconds) {
+    return '$seconds ث';
+  }
+
+  @override
   String hoursValue(String hours) {
     return '$hours س';
   }
-
-  @override
-  String litresValue(String litres) {
-    return '$litres ل';
-  }
-
-  @override
-  String litresSpaced(String litres) {
-    return '$litres ل';
-  }
-
-  @override
-  String kilogramsValue(String kilograms) {
-    return '$kilograms كغ';
-  }
-
-  @override
-  String get unitLitres => 'ل';
-
-  @override
-  String get unitKilograms => 'كغ';
 
   @override
   String get unitHours => 'س';
@@ -434,8 +516,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get behaviourEmpty =>
-      'لم ترَ كاميرا المربط هذا الحصان يهدأ بعد اليوم.';
+  String get behaviourEmpty => 'لم ترَ كاميرا المربط هذا الحصان بعد اليوم.';
 
   @override
   String behaviourNow(String time) {
@@ -472,20 +553,17 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get hydrationTitle => 'قياسات الترطيب';
+  String get hydrationTitle => 'الترطيب';
 
   @override
-  String hydrationSource(String plate) {
-    return '$plate • مستشعر المشرب الآلي';
-  }
+  String get hydrationDescription =>
+      'وقت الشرب اليومي وعدد مرات الشرب عند المشرب الآلي.';
 
   @override
-  String get totalIntake => 'إجمالي الشرب';
+  String get drinkingTime => 'وقت الشرب';
 
   @override
-  String litresTotal(int litres) {
-    return '$litres لتر';
-  }
+  String get drinksNone => 'لم يُسجَّل أي شرب بعد اليوم.';
 
   @override
   String get frequency => 'عدد المرات';
@@ -506,57 +584,131 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get tagWaterer => 'المشرب';
+  String get nutritionTitle => 'استهلاك الغذاء';
 
   @override
-  String drinkNote(int seconds, String rate) {
-    return '$seconds ث عند المشرب · ~$rate ل/د';
-  }
+  String get nutritionDescription =>
+      'وقت الأكل اليومي وعدد مرات الأكل عند المعلف.';
 
   @override
-  String get nutritionTitle => 'التغذية والوجبات';
+  String get eatingTime => 'وقت الأكل';
 
   @override
-  String nutritionSource(String plate) {
-    return '$plate • المعلف والميزان الدقيق';
-  }
-
-  @override
-  String get dailyIntake => 'الاستهلاك اليومي';
-
-  @override
-  String consumedPercent(String percent) {
-    return 'استُهلك $percent';
-  }
-
-  @override
-  String get rations => 'الحصص';
-
-  @override
-  String feedsComplete(int count) {
+  String eatingEvents(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count وجبة مكتملة',
-      many: '$count وجبة مكتملة',
-      few: '$count وجبات مكتملة',
-      two: 'وجبتان مكتملتان',
-      one: 'وجبة واحدة مكتملة',
-      zero: 'لا وجبات بعد',
+      other: '$count مرة أكل',
+      many: '$count مرة أكل',
+      few: '$count مرات أكل',
+      two: 'مرتا أكل',
+      one: 'مرة أكل واحدة',
+      zero: 'لم يأكل بعد',
     );
     return '$_temp0';
   }
 
   @override
-  String get tagManger => 'المعلف';
+  String get feedsNone => 'لم يُسجَّل أي أكل بعد اليوم.';
 
   @override
-  String get activityTitle => 'الحركة والنشاط اليومي';
+  String get activityTitle => 'النشاط والحركة';
 
   @override
-  String activitySource(String plate) {
-    return '$plate والمرعى • الرؤية بالذكاء الاصطناعي';
+  String get activityDescription =>
+      'أي حركة يقوم بها الحصان خارج المربط (البوكس).';
+
+  @override
+  String get goalWhy => 'لماذا هذا الهدف؟';
+
+  @override
+  String goalWhyTitle(String hours) {
+    return 'لماذا $hours ساعات؟';
   }
+
+  @override
+  String goalWhyBody(String hours) {
+    return 'الهدف هو منح الخيول حرية يومية للحركة والرعي والتواصل مع غيرها، بما يدعم صحتها الجسدية والنفسية ويقلل المخاطر المرتبطة بالحبس لفترات طويلة. $hours ساعات هدف مقترح لإدارة الإسطبل، وليس حدًّا أدنى مثبتًا علميًا.';
+  }
+
+  @override
+  String get goalSources => 'المصادر';
+
+  @override
+  String get sourceBhs => 'الخروج اليومي إلى المرعى والتواصل مع الخيول الأخرى.';
+
+  @override
+  String get sourceRspcaUk => 'التمرين اليومي وإتاحة الوصول إلى المرعى.';
+
+  @override
+  String get sourceRspcaAuExercise =>
+      'الحركة تدعم الدورة الدموية وتساعد على منع تجمّع السوائل في الأرجل.';
+
+  @override
+  String get sourceRspcaAuStabling =>
+      'الحبس الطويل يقيّد الحركة والرعي والتواصل مع الخيول الأخرى.';
+
+  @override
+  String goalValue(String value) {
+    return 'الهدف $value';
+  }
+
+  @override
+  String goalWhyMinutesTitle(String minutes) {
+    return 'لماذا $minutes دقائق؟';
+  }
+
+  @override
+  String drinkingGoalBody(String minutes) {
+    return 'تشرب الخيول على دفعات قصيرة، أقل من دقيقة كل مرة وعدة مرات في اليوم: نحو $minutes دقائق في المجموع. وهو هدف لإدارة الإسطبل وليس حدًّا أدنى مثبتًا علميًا، إذ يؤثر نوع المشرب أيضًا في مدة الشرب.';
+  }
+
+  @override
+  String eatingGoalBody(String hours) {
+    return 'تستغرق خيول الإسطبل من 5 إلى 6 ساعات يوميًا لتأكل حصتها من العلف الخشن، لذا فإن $hours ساعات هي الحد الأدنى. والخيول التي يتاح لها الدريس بحرية تأكل نحو 12 ساعة، فالأكثر أفضل.';
+  }
+
+  @override
+  String get sourceGiannone =>
+      'أحدث دراسة: راقبت كاميرا بالذكاء الاصطناعي حصانًا في الإسطبل 24 يومًا. شرب على دفعات قصيرة، أغلبها بين 4 و10 مساءً، وتفاوت شربه من يوم لآخر.';
+
+  @override
+  String get sourceNymanDahlborn =>
+      'شربت خيول الإسطبل من 16 إلى 21 مرة يوميًا، من 10 إلى 52 ثانية كل مرة.';
+
+  @override
+  String get sourceIowaState =>
+      'يقضي الحصان من 5 إلى 6 دقائق يوميًا في الشرب، على عدة زيارات للماء.';
+
+  @override
+  String get sourceRagnarsson =>
+      'استغرقت خيول الإسطبل من 5.1 إلى 6.1 ساعات يوميًا لتأكل حصتها من العلف الخشن (81 إلى 96 دقيقة لكل كغ من المادة الجافة).';
+
+  @override
+  String get sourceAuer =>
+      'مراجعة لتوزيع وقت الخيول على مدار 24 ساعة: أكلت خيول الإسطبل ذات الحصص المقننة 10 إلى 16% من اليوم (2.4 إلى 3.8 ساعات)، ومع إتاحة الدريس بحرية حتى 64%.';
+
+  @override
+  String get sourceFreeHay =>
+      'مراجعة للأبحاث: تأكل خيول الإسطبل التي يتاح لها الدريس بحرية نحو 12 ساعة يوميًا (Ralston 1986).';
+
+  @override
+  String get outingTitle => 'خارج المربط';
+
+  @override
+  String get outingLeaving => 'الخروج';
+
+  @override
+  String get outingBack => 'العودة';
+
+  @override
+  String get outingNoVideo => 'لا يوجد فيديو';
+
+  @override
+  String get outingStillOut => 'ما زال بالخارج';
+
+  @override
+  String get outingsNone => 'لم يخرج الحصان من المربط بعد اليوم.';
 
   @override
   String get activeTime => 'وقت النشاط';
@@ -578,21 +730,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get goalNotYet => 'ليس بعد';
 
   @override
-  String get paddock => 'المرعى';
+  String get careTitle => 'الرعاية اليومية';
 
   @override
-  String get stallMovement => 'الحركة في المربط';
+  String get careDescription =>
+      'كل زيارة للسائس إلى المربط، مسجّلة من دخوله حتى خروجه.';
 
   @override
-  String get tagPaddock => 'المرعى';
-
-  @override
-  String get careTitle => 'سجل الرعاية والعناية اليومية';
-
-  @override
-  String careSource(String plate, String groom) {
-    return '$plate • السائس $groom';
-  }
+  String get careNone => 'لم تُسجَّل أي زيارة للسائس بعد اليوم.';
 
   @override
   String get boxEntries => 'زيارات المربط';
@@ -604,11 +749,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get timeInBox => 'الوقت في المربط';
-
-  @override
-  String tagEntry(String number) {
-    return 'زيارة $number';
-  }
 
   @override
   String get verified => 'مؤكَّد';
@@ -697,27 +837,76 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get dayHighlights => 'أبرز لحظات اليوم';
-
-  @override
-  String momentsCount(int count) {
+  String drinksCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count لحظة',
-      many: '$count لحظة',
-      few: '$count لحظات',
-      two: 'لحظتان',
-      one: 'لحظة واحدة',
-      zero: 'لا لحظات',
+      other: '$count مرة شرب',
+      many: '$count مرة شرب',
+      few: '$count مرات شرب',
+      two: 'مرتا شرب',
+      one: 'مرة شرب',
+      zero: 'لا شرب',
     );
     return '$_temp0';
   }
 
   @override
-  String momentSemantics(String title, String time, String place) {
-    return '$title، $time في $place. صورة توضيحية، وليست تصويرًا';
+  String mealsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مرة',
+      many: '$count مرة',
+      few: '$count مرات',
+      two: 'مرتان',
+      one: 'مرة واحدة',
+      zero: 'لا مرات',
+    );
+    return '$_temp0';
   }
+
+  @override
+  String get reportVideos => 'الفيديوهات';
+
+  @override
+  String videosCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count فيديو',
+      many: '$count فيديو',
+      few: '$count فيديوهات',
+      two: 'فيديوهان',
+      one: 'فيديو واحد',
+      zero: 'لا فيديو',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get videosNone => 'لا توجد فيديوهات محفوظة لهذا اليوم.';
+
+  @override
+  String get videoCare => 'زيارة السائس';
+
+  @override
+  String get videoGroupOutings => 'خارج المربط';
+
+  @override
+  String get videoOut => 'خرج من المربط';
+
+  @override
+  String get videoIn => 'عاد إلى المربط';
+
+  @override
+  String get copyLink => 'نسخ الرابط';
+
+  @override
+  String get linkCopied => 'تم نسخ الرابط';
+
+  @override
+  String get watchVideo => 'مشاهدة الفيديو';
 
   @override
   String get narrativeRestlessTitle => 'قلق وكثير التمرّغ';
@@ -738,10 +927,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get narrativeOffFeedMood => 'انتقائيًا عند المعلف';
 
   @override
-  String get narrativeHighEnergyTitle => 'خَبَب وطاقة عالية';
+  String get narrativeNoCareTitle => 'بلا زيارة من السائس';
 
   @override
-  String get narrativeHighEnergyMood => 'كثير الجري ومتحمّسًا للحركة';
+  String get narrativeNoCareMood => 'بلا زيارة من السائس';
+
+  @override
+  String get narrativeLongOutingTitle => 'يوم طويل في الخارج';
+
+  @override
+  String get narrativeLongOutingMood => 'خارج المربط معظم اليوم';
+
+  @override
+  String get narrativeHighEnergyTitle => 'يوم نشيط';
+
+  @override
+  String get narrativeHighEnergyMood => 'نشيطًا كثير الحركة';
 
   @override
   String get narrativeDeepRestTitle => 'راحة عميقة وهدوء';
@@ -766,6 +967,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get narrativeQuietMood => 'أهدأ من المعتاد';
+
+  @override
+  String get narrativeUnseenTitle => 'بعيد عن الكاميرا';
+
+  @override
+  String get narrativeUnseenMood => 'بعيدًا عن نظر كاميرا المربط';
 
   @override
   String get drawerAcademy => 'الأكاديمية';
@@ -797,7 +1004,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tourEnd => 'إنهاء الجولة';
 
   @override
-  String get tourDoIt => 'انقر على الزر المضيء للمتابعة';
+  String get tourSkip => 'تخطي';
+
+  @override
+  String get tourDoIt => 'انقر على الزر المضيء';
 
   @override
   String tourWelcomeTitle(String name) {
@@ -806,185 +1016,181 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tourWelcomeBody =>
-      'لنتجوّل معاً في إسطبلك، جزءاً بعد جزء. لن تستغرق الجولة أكثر من دقيقة، ويمكنك إنهاؤها متى شئت.';
+      'جولة سريعة في إسطبلك لمدة دقيقة. أنهِها متى شئت.';
 
   @override
   String get tourStageTitle => 'ساحة إسطبلك';
 
   @override
   String get tourStageBody =>
-      'حصانك، حيّاً ثلاثي الأبعاد في مربطه. اسحب للتجوّل، وباعِد إصبعيك للاقتراب، وانقر على حصانك لتحيّيه. هيا، جرّب الآن.';
+      'حصانك حيّاً بتقنية ثلاثية الأبعاد. اسحب للتجوّل وباعِد إصبعيك للتقريب. جرّب:';
 
   @override
-  String get tourCardTitle => 'بطاقة حصانك';
+  String get tourTapOnce => 'انقر مرة واحدة';
 
   @override
-  String get tourCardBody =>
-      'الحصان الذي في المقدمة ورقم مربطه. إن كانت لديك عدة خيول، فاسحب البطاقة أو انقر على النقاط لتغيير الحصان.';
+  String get tourTapOnceResult => 'يهزّ رأسه';
+
+  @override
+  String get tourTapTwice => 'انقر مرتين بسرعة';
+
+  @override
+  String get tourTapTwiceResult => 'ينتصب على قائمتيه';
+
+  @override
+  String get tourPracticeDone => 'أحسنت! هكذا يجيبك حصانك.';
+
+  @override
+  String get tourPracticeLocked => 'جرّب الحركتين لتتابع';
+
+  @override
+  String get tourCardTitle => 'بطاقة الحصان';
+
+  @override
+  String get tourCardBody => 'الاسم والمربط. اسحب للتبديل بين الخيول.';
 
   @override
   String get tourTranslatorTitle => 'مترجم الحصان';
 
   @override
   String get tourTranslatorBody =>
-      'حين يصهل حصانك، يخمّن هذا المربع ما قد يقوله. إنه للتسلية فقط، وليس نصيحة صحية أبداً. انقر عليه لتقرأ كل ما قاله.';
+      'تخمين طريف لكل صهيل، لا نصيحة صحية. انقر لرؤيتها كلها.';
 
   @override
   String get tourSoundTitle => 'أصوات الإسطبل';
 
   @override
-  String get tourSoundBody =>
-      'شغّل صوت الساحة أو أوقفه من هنا. سيُحفظ اختيارك.';
+  String get tourSoundBody => 'شغّل الصوت أو أوقفه. يُحفظ اختيارك.';
 
   @override
-  String get tourEnterTitle => 'ادخل المربط';
+  String get tourEnterTitle => 'افتح لوحة المتابعة';
 
   @override
-  String get tourEnterBody =>
-      'انقر «فتح لوحة المتابعة» لترى كيف حال حصانك اليوم.';
+  String get tourEnterBody => 'انقر «فتح لوحة المتابعة» لترى يوم حصانك.';
 
   @override
-  String get tourCameraTitle => 'كاميرا المربط المباشرة';
+  String get tourCameraTitle => 'الكاميرا المباشرة';
 
   @override
-  String get tourCameraBody =>
-      'شاهد حصانك الآن. انقر «ملء الشاشة» لنظرة أقرب. وتخبرك الشارة إن كان البث مباشراً أو جارياً الاتصال به أو غير متصل.';
+  String get tourCameraBody => 'حصانك الآن. انقر «ملء الشاشة» لنظرة أقرب.';
 
   @override
-  String get tourWellnessTitle => 'حيوية اليوم';
+  String get tourWellnessTitle => 'درجة اليوم';
 
   @override
-  String get tourWellnessBody =>
-      'درجة واحدة لليوم كله، مبنية على الترطيب والتغذية والنشاط والرعاية. نظرة واحدة هنا كل يوم تخبرك بحال حصانك.';
+  String get tourWellnessBody => 'الماء والعلف والحركة والرعاية في رقم واحد.';
 
   @override
   String get tourVitalsTitle => 'المؤشرات الأربعة';
 
   @override
-  String get tourVitalsBody =>
-      'كل حلقة جزء من اليوم. انقر على أيٍّ منها لترى سجلّه الكامل: كل شربة، وكل وجبة، وكل زيارة، مع وقت حدوثها.';
+  String get tourVitalsBody => 'انقر على أيٍّ منها لترى كل حدث وفيديو وهدفه.';
 
   @override
   String get tourBehaviourTitle => 'السلوك خلال اليوم';
 
   @override
   String get tourBehaviourBody =>
-      'متى وقف حصانك أو استراح أو تمرّغ اليوم؛ والدائرة المضيئة هي ما يفعله الآن. وإن تمرّغ أكثر من المعتاد فالأمر يستحق كلمة مع النادي.';
+      'اليوم منذ منتصف الليل؛ والدائرة المضيئة هي الآن. يتمرّغ أكثر من المعتاد؟ أخبر HCS.';
 
   @override
   String get tourReportsTabTitle => 'التقارير اليومية';
 
   @override
-  String get tourReportsTabBody =>
-      'انقر على علامة التقارير لتراجع الأيام الماضية.';
+  String get tourReportsTabBody => 'انقر على أيقونة التقارير لتراجع ما مضى.';
 
   @override
-  String get tourMeanTitle => 'الأيام في لمحة';
+  String get tourMeanTitle => 'نظرة على 7 أيام';
 
   @override
-  String get tourMeanBody =>
-      'الحيوية خلال الأيام الأخيرة مع متوسطها. اليوم الذي يقلّ كثيراً عن المتوسط هو الذي يستحق القراءة كاملاً.';
+  String get tourMeanBody => 'متوسط الأسبوع. اقرأ أي يوم يقلّ عنه كثيراً.';
 
   @override
-  String get tourCalendarTitle => 'أي يوم تريده';
+  String get tourCalendarTitle => 'أي تاريخ';
 
   @override
-  String get tourCalendarBody => 'افتح تقرير أي تاريخ من التقويم.';
+  String get tourCalendarBody => 'اختر يوماً لتفتح تقريره.';
 
   @override
   String get tourFeedTitle => 'افتح تقريراً';
 
   @override
-  String get tourFeedBody =>
-      'يُكتب كل يوم في تقرير. انقر على أحدث تقرير لترى كيف يُرتَّب التقرير.';
+  String get tourFeedBody => 'انقر على أحدث تقرير.';
 
   @override
   String get tourHomeTabTitle => 'العودة إلى الإسطبل';
 
   @override
   String get tourHomeTabBody =>
-      'انقر على الرئيسية لتعود إلى ساحتك. هذا الشريط ينقلك بين التقارير والإسطبل ولوحة المتابعة من أي مكان.';
+      'انقر على أيقونة الرئيسية. هذا الشريط يوصلك إلى أي مكان.';
 
   @override
-  String get tourMenuTitle => 'افتح القائمة';
+  String get tourMenuTitle => 'القائمة';
 
   @override
-  String get tourMenuBody =>
-      'كل ما يخصّك ويخصّ التطبيق موجود في القائمة. انقر عليها لترى ما بداخلها.';
+  String get tourMenuBody => 'حسابك وإعداداتك. انقر لفتحها.';
 
   @override
   String get tourFinishTitle => 'أنت جاهز';
 
   @override
-  String get tourFinishBody =>
-      'هذا كل شيء. أغلق القائمة متى شئت، واستمتع بوقتك مع خيولك.';
+  String get tourFinishBody => 'أغلق القائمة واستمتع بخيولك.';
 
   @override
   String get tourLanguageTitle => 'اختر لغتك';
 
   @override
-  String get tourLanguageBody =>
-      'ستكون الجولة، والتطبيق بعدها، باللغة التي تختارها. ويمكنك تغييرها في أي وقت من القائمة.';
+  String get tourLanguageBody => 'للجولة وللتطبيق. غيّرها متى شئت من القائمة.';
 
   @override
-  String get tourReportDayTitle => 'تقرير لكل يوم';
+  String get tourReportDayTitle => 'تقرير كل يوم';
 
   @override
-  String get tourReportDayBody =>
-      'يغطّي كل تقرير يوماً كاملاً، مذكوراً هنا في الأعلى. يُكتب في نهاية اليوم عند الساعة 12:00 منتصف الليل، ويصلك إشعار فور جاهزيته.';
+  String get tourReportDayBody => 'جاهز عند منتصف الليل، مع إشعار.';
 
   @override
-  String get tourReportVitalityTitle => 'حيوية اليوم';
+  String get tourReportVitalityTitle => 'درجة اليوم';
 
   @override
-  String get tourReportVitalityBody =>
-      'درجة اليوم في حلقة واحدة، مع جملة عن حال حصانك.';
+  String get tourReportVitalityBody => 'حلقة واحدة وسطر عن حال حصانك.';
 
   @override
   String get tourReportPillarsTitle => 'الركائز الأربع';
 
   @override
   String get tourReportPillarsBody =>
-      'كم شرب حصانك وأكل، وكم تحرّك، وكم زيارة رعاية حظي بها، ولكلٍّ منها كيف كان اليوم مقارنةً بهدفه.';
+      'الماء والعلف والحركة والرعاية، كلٌّ مقارنةً بهدفه.';
 
   @override
-  String get tourReportMomentsTitle => 'أبرز لحظات اليوم';
+  String get tourReportMomentsTitle => 'الفيديوهات';
 
   @override
   String get tourReportMomentsBody =>
-      'اللحظات التي التقطتها كاميرا المربط من اليوم، لكلٍّ منها الوقت والمكان. مرّر للأسفل لتراها كلها.';
+      'كل شربة ووجبة وزيارة وخروج. انقر للمشاهدة؛ ولكلٍّ رابط للمشاركة.';
 
   @override
   String get tourReportBackTitle => 'العودة إلى التقارير';
 
   @override
-  String get tourReportBackBody => 'انقر على الرجوع لتعود إلى قائمة التقارير.';
+  String get tourReportBackBody => 'انقر على الرجوع.';
 
   @override
-  String get tourDrawerProfileBody =>
-      'اسمك، والبريد الإلكتروني الذي تسجّل الدخول به، وعضويتك.';
+  String get tourDrawerProfileBody => 'اسمك وبريدك وعضويتك.';
 
   @override
-  String get tourDrawerAcademyBody =>
-      'هذه الجولة. افتحها مجدداً متى أردت تذكيراً.';
+  String get tourDrawerAcademyBody => 'أعد هذه الجولة متى شئت.';
 
   @override
-  String get tourDrawerLanguageBody =>
-      'بدّل لغة التطبيق بين اللغات التي يتيحها لك ناديك، في أي وقت.';
+  String get tourDrawerLanguageBody => 'غيّر لغة التطبيق.';
 
   @override
   String get tourDrawerAppearanceBody => 'داكن، أو فاتح، أو حسب هاتفك.';
 
   @override
-  String get tourDrawerContactBody =>
-      'اتصل بمكتب النادي أو راسِله بنقرة واحدة، لأي أمر يخص خيولك أو عضويتك أو التطبيق.';
+  String get tourDrawerPrivacyBody => 'كيف تحمي HCS بياناتك.';
 
   @override
-  String get tourDrawerPrivacyBody => 'كيف يحافظ النادي على معلوماتك.';
-
-  @override
-  String get tourDrawerLogOutBody =>
-      'يُخرجك من حسابك على هذا الهاتف. ستحتاج إلى بريدك الإلكتروني وكلمة المرور للعودة.';
+  String get tourDrawerLogOutBody => 'تسجيل الخروج من هذا الهاتف.';
 
   @override
   String get reportShare => 'مشاركة أو تنزيل';
@@ -1018,7 +1224,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tourReportShareBody =>
-      'أرسل هذا التقرير كملف PDF إلى طبيبك البيطري أو مدرّبك، أو احفظه على هاتفك، أو اطبعه.';
+      'أرسله ملف PDF إلى طبيبك البيطري أو مدرّبك، أو اطبعه.';
 
   @override
   String get watchRecording => 'مشاهدة التسجيل';
@@ -1028,4 +1234,98 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pauseRecording => 'إيقاف مؤقت';
+
+  @override
+  String get drawerSupport => 'الدعم';
+
+  @override
+  String get tourDrawerSupportBody => 'تحدّث مع فريق HCS هنا مباشرة.';
+
+  @override
+  String get supportTitle => 'دعم HCS';
+
+  @override
+  String get supportTyping => 'يكتب…';
+
+  @override
+  String get supportTypingLabel => 'دعم HCS يكتب الآن';
+
+  @override
+  String get supportEmpty =>
+      'كيف يمكننا مساعدتك؟ اكتب إلى دعم HCS بخصوص خيولك أو عضويتك أو التطبيق، وسيرد عليك الفريق هنا.';
+
+  @override
+  String get supportHint => 'رسالة';
+
+  @override
+  String get supportSend => 'أرسل';
+
+  @override
+  String get supportSendFailed => 'تعذّر إرسال رسالتك. حاول مرة أخرى.';
+
+  @override
+  String get supportYou => 'أنت';
+
+  @override
+  String get supportYesterday => 'أمس';
+
+  @override
+  String get supportReply => 'رد';
+
+  @override
+  String get supportCopy => 'نسخ';
+
+  @override
+  String get supportCopied => 'تم نسخ الرسالة';
+
+  @override
+  String get supportCancelReply => 'إلغاء الرد';
+
+  @override
+  String get supportRetry => 'حاول مرة أخرى';
+
+  @override
+  String get supportDelete => 'حذف';
+
+  @override
+  String get supportReactFailed => 'تعذّر حفظ تفاعلك. حاول مرة أخرى.';
+
+  @override
+  String get supportStatusSending => 'جارٍ الإرسال';
+
+  @override
+  String get supportStatusSent => 'تم الإرسال';
+
+  @override
+  String get supportStatusDelivered => 'تم التسليم';
+
+  @override
+  String get supportStatusSeen => 'تمت المشاهدة';
+
+  @override
+  String get supportStatusFailed => 'لم تُرسل. انقر للمحاولة مرة أخرى.';
+
+  @override
+  String supportReactWith(String emoji) {
+    return 'تفاعل بـ $emoji';
+  }
+
+  @override
+  String get supportChannel => 'رسائل دعم HCS';
+
+  @override
+  String get horseAlertsChannel => 'يوم حصانك';
+
+  @override
+  String supportUnread(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count رسالة غير مقروءة من دعم HCS',
+      few: '$count رسائل غير مقروءة من دعم HCS',
+      two: 'رسالتان غير مقروءتين من دعم HCS',
+      one: 'رسالة واحدة غير مقروءة من دعم HCS',
+    );
+    return '$_temp0';
+  }
 }

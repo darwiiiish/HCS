@@ -84,6 +84,24 @@ services:
       TRUST_PROXY: "1"
       # The YOLO pipeline's recordings of visits, played to admins.
       RECORDINGS_DIR: /recordings
+      # Email through Brevo (EMAIL_SETUP.md). Without MAIL_FROM nothing
+      # is emailed; the Inbox still works.
+      MAIL_FROM: ${MAIL_FROM:-}
+      MAIL_FROM_NAME: ${MAIL_FROM_NAME:-HCS}
+      MAIL_REPLY_TO: ${MAIL_REPLY_TO:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      MAIL_WEBHOOK_TOKEN: ${MAIL_WEBHOOK_TOKEN:-}
+      # Notifications to members' phones through Firebase (backend/src/push).
+      # Without them, notifications are only logged.
+      FIREBASE_PROJECT_ID: ${FIREBASE_PROJECT_ID:-}
+      FIREBASE_CLIENT_EMAIL: ${FIREBASE_CLIENT_EMAIL:-}
+      FIREBASE_PRIVATE_KEY: ${FIREBASE_PRIVATE_KEY:-}
+      # The API's public address, for the horse's face beside its
+      # notifications, which the phone fetches itself. Unset, they have none.
+      PUBLIC_API_URL: ${PUBLIC_API_URL:-}
       # The VLM check in the admin website (a Claude model reads a camera
       # frame); off without a key.
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}

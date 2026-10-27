@@ -200,18 +200,62 @@ In the admin website, in this order:
 
 ## 8. The mobile app
 
-Build it against the server's names:
+The app always talks to the live server (https://api.horsecaresolutions.com
+and https://live.horsecaresolutions.com, set in
+`lib/data/api/api_config.dart`):
 
 ```bash
 flutter build appbundle --release \
-  --dart-define=API_BASE_URL=https://api.club.com \
-  --dart-define=MEDIA_BASE_URL=https://live.club.com
+  --dart-define=HCS_EMAIL=HCS@horsecaresolutions.com \
+  --dart-define=PRIVACY_POLICY_URL=https://horsecaresolutions.com/privacy
 flutter build ipa --release \
-  --dart-define=API_BASE_URL=https://api.club.com \
-  --dart-define=MEDIA_BASE_URL=https://live.club.com
+  --dart-define=HCS_EMAIL=HCS@horsecaresolutions.com \
+  --dart-define=PRIVACY_POLICY_URL=https://horsecaresolutions.com/privacy
 ```
 
+`PRIVACY_POLICY_URL` adds the menu's Privacy row; both stores also ask for
+the same address in their listing. The page is the landing site's
+`/en/privacy` and `/ar/privacy` (`/privacy` picks the language).
+
+`HCS_EMAIL` is the address the sign-in page's "Email HCS"
+button opens. Signed-in members chat with HCS support in the app itself
+(menu → Support); that works without it.
+
 Upload the `.aab` to Google Play and the `.ipa` to App Store Connect.
+
+### Before the first store release
+
+**Google Play**
+
+1. Once: `.\tool\create_upload_key.ps1` makes the upload key outside the
+   project and writes `android/key.properties` (git ignores both). Back up
+   the `.jks` and its password. Without `key.properties` a release is signed
+   with the debug key, which Play refuses (Gradle warns).
+2. Create the app in Play Console with Play App Signing on. The package name
+   (`com.hcs.hcs_app`) cannot change after it is published.
+3. Fill in the listing, the **Data safety** form (name, email, support
+   messages, a device id for notifications, and stall video shown to the
+   member; none sold, none for ads), the content rating and the privacy
+   policy address. A new personal developer account must first run a closed
+   test (12 testers, 14 days); an organization account does not.
+4. Reviewers cannot get past the sign-in without an account: give Play and
+   Apple a demo member (with a horse and some days of data) under *App
+   access* / *Review notes*.
+
+**App Store** (needs a Mac with Xcode)
+
+1. Apple Developer account, then in Xcode set the team on both targets
+   (`Runner`, `NotificationService`). The extension needs its own App ID
+   (`com.hcs.hcsApp.NotificationService`) and the Push Notifications
+   capability on `Runner`.
+2. Add `ios/Runner/GoogleService-Info.plist` (Firebase console, iOS app
+   `com.hcs.hcsApp`) and upload the APNs key under Firebase → Cloud
+   Messaging, or no notification reaches an iPhone.
+3. `ios/Runner/PrivacyInfo.xcprivacy` is the app's privacy manifest; the
+   **App Privacy** answers in App Store Connect must match it (name, email,
+   support messages, device id; not tracking) and add the stall video.
+4. Same demo member and review notes as for Google.
+
 Members sign in with the email and password from step 7.
 
 The app only knows the names, so moving to another server later only means
@@ -261,3 +305,16 @@ first: `docker compose restart backup` writes one immediately.
 
 Worth adding: an outside uptime check (e.g. UptimeRobot, free) on
 `https://api.club.com/health`, so someone is told when the site is down.
+
+## 12. Email: HCS@horsecaresolutions.com and the Inbox
+
+The admin website's **Inbox** collects everyone who contacts HCS: the
+landing page's contact form, members writing from the app (menu →
+**Messages**), and anyone emailing **HCS@horsecaresolutions.com**. Admins
+answer there, and each answer is emailed from that address.
+
+Brevo sends and receives the email. Until it is set up nothing breaks:
+the form and the app still reach the Inbox, and the API logs who it would
+have emailed. To switch it on, follow **[EMAIL_SETUP.md](EMAIL_SETUP.md)**
+step by step (the Brevo account, DNS records, the two webhooks, `.env`,
+and the checks to run).

@@ -29,16 +29,38 @@ export interface DailyReportDto {
   litres: number;
   litresTarget: number;
   kilograms: number;
+  /** Time at the waterer and the feeder, and how many drinks and meals. */
+  drinkingSeconds: number;
+  drinks: number;
+  eatingSeconds: number;
+  meals: number;
   eaten: number;
   activeHours: number;
   activeGoalHours: number;
   careVisits: number;
   careScheduled: number;
   moments: ReportMoment[];
+  /**
+   * The day's videos, earliest first, each with a link anyone can open to
+   * watch just the clip; only in the folio, empty elsewhere.
+   */
+  videos: ReportVideo[];
   /** True for today's live report, which will change until the day ends. */
   provisional: boolean;
   /** True when an admin has rewritten the words. */
   edited: boolean;
+}
+
+/** A clip of the day: what it shows, when, how long, and a link to it. */
+export interface ReportVideo {
+  kind: 'drinking' | 'eating' | 'care' | 'out' | 'in';
+  at: string;
+  /** How long the event lasted; null for a moment ('in'). */
+  seconds: number | null;
+  /** Relative to the API: /recordings/<file>?exp=..&sig=.. */
+  url: string;
+  /** Its thumbnail the same way; null when it has none. */
+  thumb: string | null;
 }
 
 export function toReportDto(report: DailyReport): DailyReportDto {
@@ -52,12 +74,17 @@ export function toReportDto(report: DailyReport): DailyReportDto {
     litres: num(report.litres),
     litresTarget: num(report.litresTarget),
     kilograms: num(report.kilograms),
+    drinkingSeconds: report.drinkingSeconds,
+    drinks: report.drinks,
+    eatingSeconds: report.eatingSeconds,
+    meals: report.meals,
     eaten: num(report.eaten),
     activeHours: num(report.activeHours),
     activeGoalHours: num(report.activeGoalHours),
     careVisits: report.careVisits,
     careScheduled: report.careScheduled,
     moments: report.moments as unknown as ReportMoment[],
+    videos: [],
     provisional: false,
     edited: report.editedById !== null,
   };

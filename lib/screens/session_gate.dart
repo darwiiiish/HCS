@@ -10,10 +10,10 @@ import '../widgets/load_states.dart';
 /// The first page: picks a remembered session back up if there is one, and
 /// opens the stable for it, or the portal if not. While it asks it shows
 /// the app's background, so the launch is one steady colour, with a spinner
-/// added only if the club is slow to answer.
+/// added only if HCS is slow to answer.
 ///
-/// If the club cannot be reached, the member is not sent to the portal: their
-/// session is still good, and signing in would need the club too. They are
+/// If HCS cannot be reached, the member is not sent to the portal: their
+/// session is still good, and signing in would need HCS too. They are
 /// told so and can try again.
 class SessionGate extends StatefulWidget {
   const SessionGate({
@@ -79,7 +79,7 @@ class _SessionGateState extends State<SessionGate> {
           return Scaffold(
             backgroundColor: AppColors.surface,
             body: LoadFailureView(
-              error: error is ClubUnreachable ? error.cause : error,
+              error: error is HcsUnreachable ? error.cause : error,
               onRetry: () => setState(_restore),
             ),
           );

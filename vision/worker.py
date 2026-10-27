@@ -6,7 +6,8 @@ model about once a second, and posts to the API
   - `posture`: whenever the horse's posture (standing / lying down) changes;
   - `feed` / `drink`: each spell of the horse's head in a feeder or waterer
     area an admin drew over the camera's picture (fetched from the API);
-  - `away`: each spell of the horse out of its stall (no horse in view);
+  - `away`: each spell of the horse out of its stall (no horse in view),
+    with a clip of it leaving and another of it coming back;
   - `care`: each visit of a person to the stall;
   - a heartbeat with what the camera sees right now, for the admin website.
 
@@ -51,7 +52,7 @@ VISIT_GAP = float(os.environ.get("VISIT_GAP", "60"))     # seconds without a per
 VISIT_MIN = float(os.environ.get("VISIT_MIN", "60"))     # shortest stall visit that counts as care
 ZONE_CONFIRM = int(os.environ.get("ZONE_CONFIRM", "3"))  # samples of the head in a zone that start eating/drinking
 ZONE_GAP = float(os.environ.get("ZONE_GAP", "20"))       # seconds out of the zone that end it
-ZONE_MIN = float(os.environ.get("ZONE_MIN", "10"))       # shortest spell that counts
+ZONE_MIN = float(os.environ.get("ZONE_MIN", "30"))       # shortest spell that counts (the API drops shorter ones too)
 AWAY_AFTER = float(os.environ.get("AWAY_AFTER", "120"))  # seconds with no horse in view before it is out
 AWAY_BACK = float(os.environ.get("AWAY_BACK", "10"))     # seconds of horse in view that bring it back
 MOVE_STEP = float(os.environ.get("MOVE_STEP", "0.02"))   # frame widths a second the horse's box travels when it walks
@@ -63,12 +64,14 @@ CLIP_KINDS = set(os.environ.get("CLIP_KINDS", "posture,feed,drink,away,care").sp
 CLIP_BEFORE = float(os.environ.get("CLIP_BEFORE", "5"))  # seconds of video before a detection starts
 CLIP_AFTER = float(os.environ.get("CLIP_AFTER", "5"))    # and after it ends
 POSTURE_CLIP = float(os.environ.get("POSTURE_CLIP", "30"))  # seconds kept after a posture change
+AWAY_CLIP = float(os.environ.get("AWAY_CLIP", "15"))     # seconds of the horse walking out, and of it walking back in
 CLIP_MAX = float(os.environ.get("RECORD_MAX", "600"))    # longest clip: a longer spell keeps its start
+CARE_CLIP_MAX = float(os.environ.get("CARE_RECORD_MAX", "2700"))  # a groom's visit: entry to exit, up to 45 min
 SEGMENT = int(os.environ.get("SEGMENT_SECONDS", "10"))   # length of the buffer's pieces
 KEEP_DAYS = float(os.environ.get("RECORDINGS_KEEP_DAYS", "14"))
 # How far back the buffer reaches: the longest clip, with room to spare for
 # spells confirmed late (AWAY_AFTER) and pieces still being written.
-BUFFER_SECONDS = CLIP_MAX + CLIP_BEFORE + CLIP_AFTER + AWAY_AFTER + 4 * SEGMENT
+BUFFER_SECONDS = max(CLIP_MAX, CARE_CLIP_MAX) + CLIP_BEFORE + CLIP_AFTER + AWAY_AFTER + 4 * SEGMENT
 BATCH_SECONDS = float(os.environ.get("BATCH_SECONDS", "15"))
 HEARTBEAT_SECONDS = float(os.environ.get("HEARTBEAT_SECONDS", "60"))
 CONFIG_SECONDS = float(os.environ.get("CONFIG_SECONDS", "60"))
@@ -393,6 +396,49 @@ class Buffer(threading.Thread):
         return False
 
 
+def make_thumbnail(clip: Path, at: float) -> bool:
+    """Saves the frame [at] seconds into [clip] as a small JPEG beside it
+    (same name, .jpg): the picture the app shows for the clip."""
+    out = clip.with_suffix(".jpg")
+    if not clip.exists():
+        return False
+    try:
+        subprocess.run(
+            ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-ss", f"{max(0.0, at):.2f}",
+             "-i", str(clip), "-frames:v", "1", "-vf", "scale=480:-2", "-q:v", "5", str(out)],
+            check=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+            timeout=30)
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError) as e:
+        log.warning("cannot make a thumbnail of %s: %s", clip.name, e)
+        out.unlink(missing_ok=True)
+        return False
+    return out.exists()
+
+
+def clip_length(clip: Path) -> float | None:
+    """How long [clip] runs, in seconds; None when it cannot be read."""
+    try:
+        probe = subprocess.run(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(clip)],
+            check=True, capture_output=True, text=True, timeout=30)
+        return float(probe.stdout.strip())
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError, ValueError):
+        return None
+
+
+def thumbnail_all() -> int:
+    """Makes the thumbnail of every kept clip that has none yet (once, for
+    clips cut before thumbnails were made). Returns how many it made."""
+    made = 0
+    for clip in sorted(RECORDINGS.glob("*.mp4")):
+        if clip.with_suffix(".jpg").exists():
+            continue
+        length = clip_length(clip)
+        if length and make_thumbnail(clip, length / 2):
+            made += 1
+    return made
+
+
 def piece_time(path: Path) -> int:
     try:
         return int(path.stem)
@@ -410,10 +456,17 @@ class Clip:
     cut: bool = False
     attempts: int = 0
     opened: float = field(default_factory=time.time)
+    fixed: bool = False          # [end] was set at the start, and the detection's own end does not move it
+    most: float = CLIP_MAX       # the longest this clip runs: a longer spell keeps its start
+    slot: str = "clip"           # which of the detection's clips: "clip", or "returnClip" for an away's coming back
+
+    @property
+    def key(self) -> str:
+        return self.external_id if self.slot == "clip" else f"{self.external_id}-{self.slot}"
 
     @property
     def file(self) -> str:
-        return f"{safe_name(self.external_id)}.mp4"
+        return f"{safe_name(self.key)}.mp4"
 
 
 class Clipper(threading.Thread):
@@ -430,10 +483,17 @@ class Clipper(threading.Thread):
         self.lock = threading.Lock()
 
     # Called by the Watcher, from the camera's thread.
-    def begin(self, external_id: str, start: float):
-        """A spell has begun; its end is not known yet."""
+    def begin(self, external_id: str, start: float, most: float = CLIP_MAX):
+        """A spell has begun; its end is not known yet. Its clip runs to its
+        end, or [most] seconds at the longest."""
         with self.lock:
-            self.clips.setdefault(external_id, Clip(external_id, start - CLIP_BEFORE))
+            self.clips.setdefault(external_id, Clip(external_id, start - CLIP_BEFORE, most=most))
+
+    def hold(self, external_id: str, start: float, end: float):
+        """A spell has begun, but only [start] to [end] of it is kept: cut as
+        soon as the video is there, attached once the spell is over."""
+        with self.lock:
+            self.clips.setdefault(external_id, Clip(external_id, start, end, fixed=True))
 
     def finish(self, external_id: str, end: float | None):
         """The spell is over: [end] when it counts, None when it does not."""
@@ -445,20 +505,22 @@ class Clipper(threading.Thread):
                 self.clips.pop(external_id)
                 (RECORDINGS / clip.file).unlink(missing_ok=True)
                 return
-            if not clip.cut:
-                clip.end = min(end + CLIP_AFTER, clip.start + CLIP_BEFORE + CLIP_MAX + CLIP_AFTER)
+            if not clip.cut and not clip.fixed:
+                clip.end = min(end + CLIP_AFTER, clip.start + CLIP_BEFORE + clip.most + CLIP_AFTER)
             clip.closed = True
 
-    def moment(self, external_id: str, at: float, after: float):
-        """A detection at one instant (a posture change): [after] seconds of what follows."""
+    def moment(self, external_id: str, at: float, after: float, slot: str = "clip"):
+        """A detection at one instant (a posture change, an away's coming
+        back): [after] seconds of what follows."""
+        clip = Clip(external_id, at - CLIP_BEFORE, at + after, closed=True, slot=slot)
         with self.lock:
-            self.clips.setdefault(external_id, Clip(external_id, at - CLIP_BEFORE, at + after, closed=True))
+            self.clips.setdefault(clip.key, clip)
 
     def forget(self, external_id: str):
         """The API turned the detection down: it will never have a clip."""
         with self.lock:
-            clip = self.clips.get(external_id)
-        if clip:
+            clips = [c for c in self.clips.values() if c.external_id == external_id]
+        for clip in clips:
             self._drop(clip)
 
     def run(self):
@@ -474,7 +536,7 @@ class Clipper(threading.Thread):
         for clip in clips:
             if not clip.cut:
                 if clip.end is None:
-                    longest = clip.start + CLIP_BEFORE + CLIP_MAX + CLIP_AFTER
+                    longest = clip.start + CLIP_BEFORE + clip.most + CLIP_AFTER
                     if now < longest:
                         continue
                     clip.end = longest  # still going on: keep its start
@@ -486,6 +548,8 @@ class Clipper(threading.Thread):
                     continue
                 clip.cut = True
                 log.info("%s: clip %s, %.0f s", self.cam, clip.file, clip.end - clip.start)
+                # The middle of the clip: the horse at the waterer, walking out.
+                make_thumbnail(RECORDINGS / clip.file, (clip.end - clip.start) / 2)
             if clip.closed:
                 ready.append(clip)
             elif now - clip.opened > self.OPEN_FOR:
@@ -494,14 +558,15 @@ class Clipper(threading.Thread):
             self._attach(ready)
 
     def _attach(self, clips: list[Clip]):
-        result = self.api.attach([{"externalId": c.external_id, "clip": c.file} for c in clips])
+        result = self.api.attach([{"externalId": c.external_id, "clip": c.file}
+                                  | ({"slot": c.slot} if c.slot != "clip" else {}) for c in clips])
         if result is None:
             return  # API unreachable: try again next round
         missing = set(result.get("missing", []))
         for clip in clips:
             if clip.external_id not in missing:
                 with self.lock:
-                    self.clips.pop(clip.external_id, None)
+                    self.clips.pop(clip.key, None)
                 continue
             # Not stored (yet): still queued, or the API turned it down (e.g. too unsure).
             clip.attempts += 1
@@ -510,15 +575,16 @@ class Clipper(threading.Thread):
 
     def _drop(self, clip: Clip):
         with self.lock:
-            self.clips.pop(clip.external_id, None)
+            self.clips.pop(clip.key, None)
         (RECORDINGS / clip.file).unlink(missing_ok=True)
+        (RECORDINGS / clip.file).with_suffix(".jpg").unlink(missing_ok=True)
 
 
 def prune_recordings():
     """Deletes recordings older than KEEP_DAYS, every hour."""
     while True:
         cutoff = time.time() - KEEP_DAYS * 86400
-        for f in RECORDINGS.glob("*.mp4"):
+        for f in [*RECORDINGS.glob("*.mp4"), *RECORDINGS.glob("*.jpg")]:
             try:
                 if f.stat().st_mtime < cutoff:
                     f.unlink()
@@ -645,7 +711,9 @@ class Watcher:
                 "confidence": round(self.debounce.conf, 3) if self.debounce.current and not self.away.present
                 else None,
                 "person": self.visits.present, "horse": not self.away.present,
-                "doing": self.zones.doing() if not self.away.present else None}
+                "doing": self.zones.doing() if not self.away.present else None,
+                # Out of the stall since when: the API counts the spell while it runs.
+                "outSince": utc_iso(self.away.start) if self.away.present else None}
 
     def see(self, ts: float, sight: Sight) -> list[dict]:
         events = []
@@ -661,11 +729,11 @@ class Watcher:
             if self._clips("posture"):
                 self.clipper.moment(external_id, started, POSTURE_CLIP)
 
-        out = self._spell(self.away, ts, not sight.horse, "away", lambda start: f"{name}-{int(start)}-away")
+        out = self._away(ts, sight)
         if out:
             log.info("%s: out of the stall for %.0f min", name, (out[1] - out[0]) / 60)
             events.append({"kind": "away", "startedAt": utc_iso(out[0]), "endedAt": utc_iso(out[1]),
-                           "externalId": f"{name}-{int(out[0])}-away", "data": {}})
+                           "externalId": self._away_id(out[0]), "data": {}})
 
         begun, ended, dropped = self.zones.update(ts, sight.heads)
         for zone, start in begun:
@@ -702,6 +770,25 @@ class Watcher:
     def _clips(self, kind: str) -> bool:
         return self.clipper is not None and kind in CLIP_KINDS
 
+    def _away(self, ts: float, sight: Sight):
+        """Updates the horse's spells out of its stall. Rather than the whole
+        spell, often hours, its clips are the horse walking out (the
+        AWAY_CLIP before it was missed) and walking back in."""
+        away = self.away
+        was, start = away.present, away.start
+        out = away.update(ts, not sight.horse)
+        if self._clips("away"):
+            if not was and away.present:
+                self.clipper.hold(self._away_id(away.start), away.start - AWAY_CLIP, away.start + CLIP_AFTER)
+            elif was and not away.present:
+                self.clipper.finish(self._away_id(start), out[1] if out else None)
+                if out:
+                    self.clipper.moment(self._away_id(start), out[1], AWAY_CLIP, slot="returnClip")
+        return out
+
+    def _away_id(self, start: float) -> str:
+        return f"{self.name}-{int(start)}-away"
+
     def _spell(self, spells: Sessions, ts: float, yes: bool, kind: str, external_id):
         """Updates [spells] like Sessions.update, telling the clipper when a
         spell begins and ends."""
@@ -709,7 +796,9 @@ class Watcher:
         spell = spells.update(ts, yes)
         if self._clips(kind):
             if not was and spells.present:
-                self.clipper.begin(external_id(spells.start), spells.start)
+                # A groom's visit is kept whole, from going in to coming out.
+                most = CARE_CLIP_MAX if kind == "care" else CLIP_MAX
+                self.clipper.begin(external_id(spells.start), spells.start, most)
             elif was and not spells.present:
                 self.clipper.finish(external_id(start), spell[1] if spell else None)
         return spell
@@ -805,6 +894,10 @@ def main():
         raise SystemExit("CAMERAS is empty: see vision/README.md")
     if RECORD:
         threading.Thread(target=prune_recordings, daemon=True, name="prune").start()
+        # Clips cut before thumbnails were made get theirs, once, in the background.
+        threading.Thread(
+            target=lambda: log.info("made %d thumbnail(s) of earlier clips", thumbnail_all()),
+            daemon=True, name="thumbnails").start()
     for cam in cameras:
         threading.Thread(target=watch, args=(model, cam), daemon=True, name=f"watch-{cam['name']}").start()
     log.info("watching %d camera(s), %.1f fps each, API %s", len(cameras), FPS, API_URL)

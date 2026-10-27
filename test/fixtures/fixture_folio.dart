@@ -25,38 +25,58 @@ class _Day {
     required this.title,
     required this.mood,
     required this.wellness,
-    required this.litres,
-    required this.kilograms,
-    required this.eaten,
     required this.activeHours,
     this.careVisits = 5,
+    this.drinkingSeconds = 540,
+    this.eatingSeconds = 3600,
     required this.moments,
+    this.videos = const [],
   });
 
   final String title;
   final String mood;
   final double wellness;
-  final double litres;
-  final double kilograms;
-  final double eaten;
   final double activeHours;
   final int careVisits;
+  final int drinkingSeconds;
+  final int eatingSeconds;
   final List<_Moment> moments;
+  final List<_Video> videos;
 
   DailyReport on(DateTime date) => DailyReport(
     date: date,
     title: title,
     mood: mood,
     wellness: wellness,
-    litres: litres,
-    litresTarget: 38.5,
-    kilograms: kilograms,
-    eaten: eaten,
+    drinkingSeconds: drinkingSeconds,
+    drinks: 5,
+    eatingSeconds: eatingSeconds,
+    meals: 3,
     activeHours: activeHours,
     activeGoalHours: 4,
     careVisits: careVisits,
     careScheduled: 5,
     moments: [for (final m in moments) m.on(date)],
+    videos: [for (final v in videos) v.on(date)],
+  );
+}
+
+/// A video of the fixture folio before it is given a date.
+class _Video {
+  const _Video(this.kind, this.hour, this.minute, this.seconds, this.file);
+
+  final ReportVideoKind kind;
+  final int hour;
+  final int minute;
+  final int? seconds;
+  final String file;
+
+  ReportVideo on(DateTime date) => ReportVideo(
+    kind: kind,
+    at: DateTime(date.year, date.month, date.day, hour, minute),
+    seconds: seconds,
+    url: '/recordings/$file?exp=1&sig=s',
+    thumb: '/recordings/${file.replaceAll('.mp4', '.jpg')}?exp=1&sig=s',
   );
 }
 
@@ -76,31 +96,35 @@ class _Moment {
   );
 }
 
-/// Newest first. The first day is [kFixtureHorseDay]: 36 litres from its five
-/// drinks against a 38.5 litre target, 9.1 kg from its three feeds and 98%
-/// of the ration, 250 minutes on the move and five care visits, with its
-/// moments at the times of the paddock spell and the midday hay.
+/// Newest first. The first day is [kFixtureHorseDay]: 8m 47s at the waterer
+/// over its five drinks, 1h 1m at the feeder over its three meals, 221
+/// minutes out of the stall and five care visits, with the videos its camera
+/// kept.
 const List<_Day> _kFortnight = [
   _Day(
     title: 'Vibrant & Calm',
     mood: 'vibrant, calm, and in peak form',
     wellness: 0.96,
-    litres: 36.0,
-    kilograms: 9.1,
-    eaten: 0.98,
-    activeHours: 250 / 60,
+    activeHours: 221 / 60,
+    drinkingSeconds: 338,
+    eatingSeconds: 17640,
     moments: [
-      _Moment(9, 0, 'Meadow Paddock', 'Morning Paddock Turnout'),
+      _Moment(8, 40, 'Meadow Paddock', 'Morning Paddock Turnout'),
       _Moment(12, 30, 'Smart Stable', 'Midday Nutrition & Rest'),
+    ],
+    videos: [
+      _Video(ReportVideoKind.drinking, 8, 30, 80, 'cam-0830-water.mp4'),
+      _Video(ReportVideoKind.out, 8, 40, 13260, 'cam-9-away.mp4'),
+      _Video(ReportVideoKind.back, 12, 21, null, 'cam-9-away-returnClip.mp4'),
+      _Video(ReportVideoKind.eating, 12, 30, 1680, 'cam-1230-feed.mp4'),
+      _Video(ReportVideoKind.care, 13, 30, 1320, 'cam-1330-care.mp4'),
+      _Video(ReportVideoKind.drinking, 14, 22, 105, 'cam-1422-water.mp4'),
     ],
   ),
   _Day(
     title: 'Canter & High Energy',
     mood: 'full of running and eager on the track',
     wellness: 0.95,
-    litres: 39.4,
-    kilograms: 9.8,
-    eaten: 0.96,
     activeHours: 5.1,
     moments: [
       _Moment(10, 15, 'Schooling Ring', 'Canter Sets'),
@@ -111,9 +135,6 @@ const List<_Day> _kFortnight = [
     title: 'Deep Rest & Cadence',
     mood: 'deeply rested and quiet in the box',
     wellness: 0.97,
-    litres: 34.8,
-    kilograms: 8.7,
-    eaten: 0.99,
     activeHours: 2.2,
     moments: [
       _Moment(11, 5, 'Smart Stable', 'Long Lie-Down'),
@@ -124,9 +145,6 @@ const List<_Day> _kFortnight = [
     title: 'Light Training & Grooming',
     mood: 'supple, settled and well groomed',
     wellness: 0.94,
-    litres: 37.1,
-    kilograms: 9.0,
-    eaten: 0.94,
     activeHours: 3.4,
     moments: [
       _Moment(8, 45, 'Arena', 'Warmup Circuit'),
@@ -137,9 +155,6 @@ const List<_Day> _kFortnight = [
     title: 'Paddock Liberty & Sunlight',
     mood: 'bright and carefree out in the sun',
     wellness: 0.96,
-    litres: 38.2,
-    kilograms: 9.4,
-    eaten: 0.97,
     activeHours: 5.6,
     careVisits: 4,
     moments: [
@@ -151,9 +166,6 @@ const List<_Day> _kFortnight = [
     title: 'Farrier Visit & Stretch',
     mood: 'comfortable in new shoes and loose through the back',
     wellness: 0.962,
-    litres: 35.5,
-    kilograms: 8.9,
-    eaten: 0.97,
     activeHours: 3.0,
     moments: [
       _Moment(10, 0, 'Forge', 'Farrier Visit'),
@@ -164,9 +176,6 @@ const List<_Day> _kFortnight = [
     title: 'Schooling & Settled Appetite',
     mood: 'attentive in schooling and cleared the manger',
     wellness: 0.964,
-    litres: 36.9,
-    kilograms: 9.6,
-    eaten: 1.0,
     activeHours: 3.8,
     moments: [
       _Moment(9, 15, 'Arena', 'Flatwork Session'),
@@ -177,9 +186,6 @@ const List<_Day> _kFortnight = [
     title: 'Long Walk & Easy Breathing',
     mood: 'relaxed and easy-breathing out on the trail',
     wellness: 0.95,
-    litres: 37.6,
-    kilograms: 9.2,
-    eaten: 0.95,
     activeHours: 4.4,
     moments: [
       _Moment(8, 20, 'Hacking Trail', 'Long Walk Out'),
@@ -190,9 +196,6 @@ const List<_Day> _kFortnight = [
     title: 'Restless Evening',
     mood: 'a little unsettled, pacing late in the box',
     wellness: 0.92,
-    litres: 31.2,
-    kilograms: 7.6,
-    eaten: 0.86,
     activeHours: 2.9,
     careVisits: 4,
     moments: [
@@ -204,9 +207,6 @@ const List<_Day> _kFortnight = [
     title: 'Dressage Test & Focus',
     mood: 'focused and soft through the dressage test',
     wellness: 0.96,
-    litres: 36.3,
-    kilograms: 9.3,
-    eaten: 0.97,
     activeHours: 3.6,
     moments: [
       _Moment(10, 30, 'Dressage Arena', 'Collected Trot'),
@@ -217,9 +217,6 @@ const List<_Day> _kFortnight = [
     title: 'Hoof Care & Turnout',
     mood: 'sound on clean legs after hoof care',
     wellness: 0.94,
-    litres: 35.0,
-    kilograms: 9.0,
-    eaten: 0.93,
     activeHours: 4.8,
     moments: [
       _Moment(8, 10, 'Grooming Bay', 'Hoof Pick & Coronet Check'),
@@ -230,9 +227,6 @@ const List<_Day> _kFortnight = [
     title: 'Hill Work & Hydration',
     mood: 'strong on the hills and drinking well',
     wellness: 0.95,
-    litres: 41.3,
-    kilograms: 9.9,
-    eaten: 0.95,
     activeHours: 4.1,
     moments: [
       _Moment(9, 40, 'Hill Track', 'Gradient Intervals'),
@@ -243,9 +237,6 @@ const List<_Day> _kFortnight = [
     title: 'Rain Day in the Box',
     mood: 'content to rest indoors through the rain',
     wellness: 0.93,
-    litres: 32.7,
-    kilograms: 9.5,
-    eaten: 0.99,
     activeHours: 1.6,
     moments: [
       _Moment(10, 50, 'Smart Stable', 'Watching the Rain'),
@@ -256,9 +247,6 @@ const List<_Day> _kFortnight = [
     title: 'Vet Check & Clear Bill',
     mood: 'sound and clear at the vet check',
     wellness: 0.972,
-    litres: 36.4,
-    kilograms: 9.2,
-    eaten: 0.98,
     activeHours: 2.7,
     moments: [
       _Moment(9, 0, 'Vet Bay', 'Routine Examination'),

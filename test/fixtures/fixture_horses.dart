@@ -15,7 +15,6 @@ const List<Horse> kFixtureHorses = [
     coatPreset: HorseCoat.black,
     coat: 'Raven black',
     lineage: 'Friesch Stamboek',
-    status: HorseStatus.training,
     stallCode: '01',
   ),
   Horse(
@@ -28,7 +27,6 @@ const List<Horse> kFixtureHorses = [
     coatPreset: HorseCoat.chestnut,
     coat: 'Chestnut',
     lineage: 'Northern Dancer',
-    status: HorseStatus.stabled,
     stallCode: '02',
   ),
   Horse(
@@ -41,7 +39,6 @@ const List<Horse> kFixtureHorses = [
     coatPreset: HorseCoat.pinto,
     coat: 'Pinto',
     lineage: 'Tobiano Line',
-    status: HorseStatus.turnedOut,
     stallCode: '03',
   ),
   Horse(
@@ -54,7 +51,6 @@ const List<Horse> kFixtureHorses = [
     coatPreset: HorseCoat.dappleGrey,
     coat: 'Dapple grey',
     lineage: 'Cartujano',
-    status: HorseStatus.turnedOut,
     stallCode: '04',
   ),
   Horse(
@@ -67,7 +63,6 @@ const List<Horse> kFixtureHorses = [
     coatPreset: HorseCoat.grey,
     coat: 'Grey',
     lineage: 'Al-Khamis',
-    status: HorseStatus.stabled,
     stallCode: '05',
   ),
   Horse(
@@ -80,7 +75,6 @@ const List<Horse> kFixtureHorses = [
     coatPreset: HorseCoat.bay,
     coat: 'Bay',
     lineage: 'Kuhaylan',
-    status: HorseStatus.veterinary,
     stallCode: '06',
   ),
 ];

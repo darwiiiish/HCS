@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 /// A language the app is offered in. Which of these a member may switch
-/// between is the club's choice, made per member on the admin website.
+/// between is HCS's choice, made per member on the admin website.
 enum AppLanguage {
   english('en', 'English'),
   arabic('ar', 'العربية'),

@@ -4,7 +4,6 @@ export type Role = 'admin' | 'member';
 /** A language the mobile app is offered in. */
 export type Language = 'en' | 'ar' | 'he';
 export type CoatPreset = 'black' | 'chestnut' | 'pinto' | 'dapple_grey' | 'grey' | 'bay';
-export type HorseStatus = 'stabled' | 'training' | 'turned_out' | 'veterinary';
 export type EventKind = 'drink' | 'feed' | 'activity' | 'posture' | 'care' | 'away';
 
 export interface User {
@@ -32,7 +31,6 @@ export interface Horse {
   coat: string;
   coatPreset: CoatPreset;
   lineage: string;
-  status: HorseStatus;
   groomName: string;
   targets: { waterLitres: number; feedKg: number; activeHours: number; careVisits: number };
   stall: { id: string; code: string; label: string | null; cameras: number } | null;
@@ -115,8 +113,9 @@ export interface HorseEvent {
 export interface HorseDay {
   date: string;
   wellness: number;
-  hydration: { target: number; events: { at: string; seconds: number; litres: number }[] };
-  nutrition: { consumed: number; ration: number; feeds: { name: string; at: string; minutes: number; kilograms: number }[] };
+  /** Time spent drinking and eating, against a full day's standard (seconds). */
+  hydration: { targetSeconds: number; events: { at: string; seconds: number }[] };
+  nutrition: { targetSeconds: number; feeds: { name: string; at: string; minutes: number; seconds: number }[] };
   activity: { score: number; goalHours: number; sessions: { name: string; at: string; minutes: number; place: string }[] };
   care: { groom: string; scheduled: number; entries: { task: string; note: string; at: string; minutes: number }[] };
   behaviour: { kind: string; at: string; minutes: number | null }[];
@@ -140,10 +139,11 @@ export interface DailyReport {
   title: string;
   mood: string;
   wellness: number;
-  litres: number;
-  litresTarget: number;
-  kilograms: number;
-  eaten: number;
+  /** Time at the waterer and the feeder, and how many times. */
+  drinkingSeconds: number;
+  drinks: number;
+  eatingSeconds: number;
+  meals: number;
   activeHours: number;
   activeGoalHours: number;
   careVisits: number;
@@ -170,13 +170,6 @@ export const COAT_PRESETS: { value: CoatPreset; label: string }[] = [
   { value: 'dapple_grey', label: 'Dapple grey' },
   { value: 'grey', label: 'Grey' },
   { value: 'bay', label: 'Bay' },
-];
-
-export const HORSE_STATUSES: { value: HorseStatus; label: string }[] = [
-  { value: 'stabled', label: 'Stabled' },
-  { value: 'training', label: 'In training' },
-  { value: 'turned_out', label: 'Turned out' },
-  { value: 'veterinary', label: 'Veterinary' },
 ];
 
 /** A vision-language model's reading of one camera frame (VLM check). */
@@ -214,3 +207,72 @@ export interface VlmCheck {
   usage: { inputTokens: number; outputTokens: number };
   latencyMs: number;
 }
+
+// ── The Inbox ────────────────────────────────────────────────────────────────
+
+/** Where a conversation began: the landing page, the app, or an email. */
+export type ConversationSource = 'form' | 'app' | 'email';
+export type ConversationStatus = 'open' | 'closed';
+export type DeliveryStatus =
+  | 'received'
+  | 'queued'
+  | 'sent'
+  | 'delivered'
+  | 'bounced'
+  | 'complained'
+  | 'failed';
+
+export interface ConversationSummary {
+  id: string;
+  contactEmail: string;
+  contactName: string;
+  subject: string;
+  source: ConversationSource;
+  status: ConversationStatus;
+  unread: boolean;
+  lastMessageAt: string;
+  createdAt: string;
+  /** Set when the person is a member of the club. */
+  member: { id: string; fullName: string } | null;
+  /**
+   * A member's support chat: when they last opened it, so support's messages
+   * from before then are seen. Null otherwise.
+   */
+  memberReadAt: string | null;
+  /** Answered in the member's app rather than by email. */
+  chat: boolean;
+  preview: string;
+}
+
+export interface InboxMessage {
+  id: string;
+  direction: 'inbound' | 'outbound';
+  bodyText: string;
+  /** The whole email, quoted history included, when it differs. */
+  fullText: string | null;
+  bodyHtml: string | null;
+  attachments: { filename: string; contentType: string; size: number }[];
+  deliveryStatus: DeliveryStatus;
+  error: string | null;
+  spam: boolean;
+  /** The admin who wrote it; null for the club's automatic emails. */
+  author: { id: string; fullName: string } | null;
+  /** Support chats: the earlier message this one answers. */
+  replyTo: { id: string; fromSupport: boolean; text: string } | null;
+  /** Support chats: the member's emoji on it, and support's. */
+  reactions: { member: string | null; support: string | null };
+  createdAt: string;
+}
+
+/** The emoji a support chat message can take (the API's REACTIONS). */
+export const REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🙏'] as const;
+
+export interface Conversation extends ConversationSummary {
+  messages: InboxMessage[];
+}
+
+export const SOURCE_LABELS: Record<ConversationSource, string> = {
+  form: 'Form',
+  app: 'App chat',
+  email: 'Email',
+};

@@ -7,7 +7,9 @@ import {
 import { Camera, EventKind, EventSource, HorseEvent, Prisma } from '@prisma/client';
 import { AppConfig } from '../core/app-config';
 import { ClubClock } from '../core/club-clock';
+import { ClipSlot } from '../days/event-data';
 import { PrismaService } from '../core/prisma.service';
+import { VitalAlerts } from '../push/vital-alerts';
 import { RealtimeService } from '../realtime/realtime.service';
 import { ReportsService } from '../reports/reports.service';
 import {
@@ -26,8 +28,8 @@ import { chainPostures, EventRow } from './posture-chain';
 /**
  * Records what horses did, from the vision pipelines and from admins, and
  * tells everyone who is looking: the owner's app and the admin website
- * refetch the horse's day, and a day that is already over has its report
- * rebuilt.
+ * refetch the horse's day, the owner's phone hears of a vital filled to
+ * 100%, and a day that is already over has its report rebuilt.
  */
 @Injectable()
 export class EventsService {
@@ -39,6 +41,7 @@ export class EventsService {
     private readonly clock: ClubClock,
     private readonly reports: ReportsService,
     private readonly realtime: RealtimeService,
+    private readonly vitals: VitalAlerts,
   ) {}
 
   /** A batch of detections from the pipeline watching [camera]. */
@@ -88,7 +91,10 @@ export class EventsService {
    * detections, found by externalId among the events of the camera's stall.
    */
   async attachClips(camera: Camera, body: AttachClipsDto): Promise<AttachClipsResult> {
-    const wanted = new Map(body.clips.map((c) => [c.externalId, c.clip]));
+    const wanted = new Map<string, Partial<Record<ClipSlot, string>>>();
+    for (const c of body.clips) {
+      wanted.set(c.externalId, { ...wanted.get(c.externalId), [c.slot ?? 'clip']: c.clip });
+    }
     const found = await this.prisma.horseEvent.findMany({
       where: {
         externalId: { in: [...wanted.keys()] },
@@ -98,13 +104,13 @@ export class EventsService {
     });
     const changed: HorseEvent[] = [];
     for (const event of found) {
-      const clip = wanted.get(event.externalId!)!;
+      const clips = wanted.get(event.externalId!)!;
       const data = event.data as Prisma.JsonObject;
-      if (data.clip === clip) continue;
+      if (Object.entries(clips).every(([slot, clip]) => data[slot] === clip)) continue;
       changed.push(
         await this.prisma.horseEvent.update({
           where: { id: event.id },
-          data: { data: { ...data, clip } },
+          data: { data: { ...data, ...clips } },
         }),
       );
     }
@@ -179,12 +185,16 @@ export class EventsService {
 
   /** Tells apps and admins, and rebuilds reports for finished days. */
   private async announce(
-    rows: { horseId: string; kind: EventKind; startedAt: Date }[],
+    rows: { horseId: string; kind: EventKind; startedAt: Date; endedAt?: Date | string | null }[],
   ): Promise<void> {
     const datesByHorse = new Map<string, Set<string>>();
     for (const row of rows) {
       const dates = datesByHorse.get(row.horseId) ?? new Set<string>();
       dates.add(this.clock.dayOf(row.startedAt).date);
+      // A spell out of the stall across midnight counts on both days.
+      if (row.endedAt && (row.kind === EventKind.away || row.kind === EventKind.activity)) {
+        dates.add(this.clock.dayOf(new Date(row.endedAt)).date);
+      }
       datesByHorse.set(row.horseId, dates);
       this.realtime.ingested(row);
     }
@@ -192,6 +202,8 @@ export class EventsService {
       const horse = await this.prisma.horse.findUnique({ where: { id: horseId } });
       if (!horse) continue;
       this.realtime.horseDayUpdated(horse.id, horse.ownerId);
+      // Today's vitals may have just filled up.
+      if (dates.has(this.clock.day().date)) await this.vitals.check(horse);
       for (const date of dates) {
         await this.reports.rebuildIfPast(horse, date).catch((error) =>
           this.logger.error(`rebuilding ${horseId} ${date} failed`, error),

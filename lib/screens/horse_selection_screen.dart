@@ -18,6 +18,7 @@ import '../services/app_preferences.dart';
 import '../services/app_tour.dart';
 import '../services/language_controller.dart';
 import '../services/stable_soundscape.dart';
+import '../services/volume_keys.dart';
 import '../theme/app_colors.dart';
 import '../theme/stable_look.dart';
 import '../widgets/app_nav_bar.dart';
@@ -33,6 +34,7 @@ import 'horse_selection/stall_card.dart';
 import 'horse_selection/stall_indicator.dart';
 import 'horse_selection/translator_box.dart';
 import 'horse_selection/yard_backdrop.dart';
+import '../widgets/support_badge.dart';
 
 /// The stable yard the member lands in straight after signing in: the six
 /// bays of `horse_stable_ring.glb` laid out in a circle, browsed one at a
@@ -40,7 +42,7 @@ import 'horse_selection/yard_backdrop.dart';
 ///
 /// ### The member's horses, on a ring of six
 ///
-/// The ring always has six bays; the member has however many horses the club
+/// The ring always has six bays; the member has however many horses HCS
 /// has given them — none, one, or a dozen. So the ring is a carousel: each
 /// step turns the next bay to the front and dresses its horse in the coat of
 /// the member's next horse ([StableStage.dress]), and the card names that
@@ -49,8 +51,8 @@ import 'horse_selection/yard_backdrop.dart';
 /// step to and the chevrons go; with none, the yard stands empty and the card
 /// says so.
 ///
-/// The list is read from the club when the screen opens and again whenever
-/// the club says it changed, so a horse an admin assigns walks into the yard
+/// The list is read from HCS when the screen opens and again whenever
+/// HCS says it changed, so a horse an admin assigns walks into the yard
 /// while the member watches. If the horse whose stall the member is in is
 /// taken off them, they are brought back out to the yard and told.
 ///
@@ -252,6 +254,7 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
   int _horseIndex = 0;
 
   StreamSubscription<StableUpdate>? _updates;
+  StreamSubscription<void>? _volumePresses;
 
   bool _modelReady = false;
 
@@ -330,6 +333,8 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
     );
     _clockTimer = Timer.periodic(_kClockCheckEvery, (_) => _syncTime());
     WidgetsBinding.instance.addObserver(this);
+    HardwareKeyboard.instance.addHandler(_onVolumeKey);
+    _volumePresses = VolumeKeys.presses.listen((_) => _unmuteForVolume());
     _stage.onHorseTap = _onHorseTap;
     _stage.onIdleLoop = _onIdleLoop;
     _translator.addListener(_onTranslatorChanged);
@@ -347,6 +352,8 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    HardwareKeyboard.instance.removeHandler(_onVolumeKey);
+    _volumePresses?.cancel();
     _updates?.cancel();
     _translator
       ..removeListener(_onTranslatorChanged)
@@ -463,6 +470,34 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
   void _toggleSound() {
     HapticFeedback.selectionClick();
     setState(_sounds.toggle);
+  }
+
+  static final _volumeKeys = {
+    LogicalKeyboardKey.audioVolumeUp,
+    LogicalKeyboardKey.audioVolumeDown,
+  };
+
+  /// A volume key as Flutter's key events have it: on Android the activity
+  /// reports it too ([VolumeKeys]), as the yard's webview can keep it from
+  /// these; on other platforms these are all there is. Never handled here,
+  /// so the press changes the volume as well.
+  bool _onVolumeKey(KeyEvent event) {
+    if (event is KeyDownEvent && _volumeKeys.contains(event.logicalKey)) {
+      _unmuteForVolume();
+    }
+    return false;
+  }
+
+  /// The phone's volume buttons: while the yard is muted and on screen,
+  /// pressing either brings its sound back, as video apps do. A press heard
+  /// twice (from both sources) unmutes once.
+  void _unmuteForVolume() {
+    if (mounted &&
+        !_sounds.enabled &&
+        !_inStall &&
+        (ModalRoute.of(context)?.isCurrent ?? true)) {
+      setState(_sounds.toggle);
+    }
   }
 
   /// Puts [line] in the translator box in place of whatever was pending, and
@@ -664,11 +699,15 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
   /// The only other horse a tap can reach is the one a turn is carrying away,
   /// until the turn ends; it is not animated, so a tap on it is left alone
   /// rather than waking a horse that is not the one being looked at.
+  ///
+  /// During the Academy's tour, each answer is passed on to it: at the stage
+  /// stop the member is set to see both.
   void _onHorseTap(int bay) {
     if (!mounted || !_modelReady) return;
     final front = _bay;
     if (_horse == null || bay != front.number) return;
-    switch (_taps.tap(DateTime.now())) {
+    final reaction = _taps.tap(DateTime.now());
+    switch (reaction) {
       case null:
         return;
       case HorseTapReaction.rearUp:
@@ -682,6 +721,7 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
         _sounds.play(HorseSound.nudge);
         _captionReaction(_dialogue.randomNudge(context.appLanguage));
     }
+    TourScope.find(context)?.horseAnswered(reaction);
   }
 
   /// The idle of the horse in bay [bay] (1-based) has just started, or come
@@ -840,13 +880,21 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
     );
   }
 
+  /// Whether there is a horse on the stage to tap: the yard is up and a
+  /// horse is standing in the bay at the front.
+  bool get _canTapHorse => _modelReady && _horse != null;
+
   /// Tall/narrow layout: the stage over the sheet, top to bottom.
   Widget _buildPortraitBody(bool compact) {
     return Column(
       children: [
         _buildTopBar(compact),
         Expanded(
-          child: TourTarget(stop: TourStop.stage, child: _buildStage(compact)),
+          child: TourTarget(
+            stop: TourStop.stage,
+            ready: _canTapHorse,
+            child: _buildStage(compact),
+          ),
         ),
         Padding(
           padding: EdgeInsets.fromLTRB(16, 4, 16, compact ? 12 : 22),
@@ -872,6 +920,7 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
                 flex: 6,
                 child: TourTarget(
                   stop: TourStop.stage,
+                  ready: _canTapHorse,
                   child: _buildStage(compact),
                 ),
               ),
@@ -955,7 +1004,7 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
       return [
         StableNoticeCard(
           compact: compact,
-          title: l.cantReachClub,
+          title: l.cantReachHcs,
           message: describeFailure(l, error),
         ),
         gap,
@@ -964,10 +1013,14 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
     }
     if (_horses == null) {
       return [
-        StableNoticeCard(
-          compact: compact,
-          title: l.loadingHorses,
-          message: l.fetchingHorses,
+        // The tour waits here for the horse's card and the way into its stall.
+        TourPending(
+          page: TourPage.stable,
+          child: StableNoticeCard(
+            compact: compact,
+            title: l.loadingHorses,
+            message: l.fetchingHorses,
+          ),
         ),
       ];
     }
@@ -995,6 +1048,8 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
         height: compact ? 58 : 66,
         child: Stack(
           alignment: Alignment.center,
+          // The oversized "HCS" reaches past the bar's top; it is not cut.
+          clipBehavior: Clip.none,
           children: [
             StableWordmark(compact: compact),
             Align(
@@ -1004,10 +1059,13 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
                 builder: (context) => TourTarget(
                   stop: TourStop.menu,
                   onActivate: Scaffold.of(context).openDrawer,
-                  child: CircleIconButton(
-                    icon: Icons.menu,
-                    label: context.l10n.menu,
-                    onTap: () => Scaffold.of(context).openDrawer(),
+                  // With a red count of support's unread answers.
+                  child: SupportBadge(
+                    child: CircleIconButton(
+                      icon: Icons.menu,
+                      label: context.l10n.menu,
+                      onTap: () => Scaffold.of(context).openDrawer(),
+                    ),
                   ),
                 ),
               ),

@@ -42,18 +42,22 @@ Each camera gets its own thread:
    horse's Care vital.
 5. The head (class `head`) inside a feed/water area for `ZONE_CONFIRM`
    samples starts eating/drinking; out of it for `ZONE_GAP` (20 s) ends it.
-   A spell of `ZONE_MIN` (10 s) or more is posted as `feed` (kg) or `drink`
+   A spell of `ZONE_MIN` (30 s) or more is posted as `feed` (kg) or `drink`
    (litres): its minutes times the area's rate. The areas are read from the
    API (`GET /ingest/config`) every minute.
 6. No horse in view for `AWAY_AFTER` (120 s) means it is out of its stall;
    back in view for `AWAY_BACK` (10 s) ends that, posted as `away`.
 7. ffmpeg copies the stream nonstop (no re-encoding, so little CPU) into
    `SEGMENT_SECONDS` (10 s) pieces under `RECORDINGS_DIR/.buffer/<camera>/`,
-   keeping only the last ~15 minutes. When a detection is over, its clip is
+   keeping only the last ~50 minutes (enough for the longest clip). When a detection is over, its clip is
    cut from those pieces, from `CLIP_BEFORE` (5 s) before it to
    `CLIP_AFTER` (5 s) after it (a posture change keeps `POSTURE_CLIP`, 30 s,
    of what follows; a spell longer than `RECORD_MAX` keeps its first 10
-   minutes), saved to `RECORDINGS_DIR` (shared with the API), and attached
+   minutes, but a groom's visit (`care`) is kept whole, entry to exit, up to
+   `CARE_RECORD_MAX`, 45 minutes; an `away` keeps two clips instead of one: the `AWAY_CLIP`, 15 s,
+   of the horse walking out, and as much of it walking back in), saved to
+   `RECORDINGS_DIR` (shared with the API) with its middle frame beside it as
+   a thumbnail (`<clip>.jpg`, which the app shows), and attached
    to the detection (`POST /ingest/clips`). A spell too short to count, or
    a detection the API turned down, has its clip deleted. Clips older than
    `RECORDINGS_KEEP_DAYS` (14) are deleted.
@@ -108,13 +112,15 @@ cd vision && python -m unittest test_worker
 | `CONFIRM` | `5` | samples in a row before a change is accepted |
 | `VISIT_GAP` | `60` | seconds without a person that end a stall visit |
 | `VISIT_MIN` | `60` | shortest stall visit that counts as care |
-| `ZONE_CONFIRM` / `ZONE_GAP` / `ZONE_MIN` | `3` / `20` / `10` | eating/drinking spells |
+| `ZONE_CONFIRM` / `ZONE_GAP` / `ZONE_MIN` | `3` / `20` / `30` | eating/drinking spells |
 | `AWAY_AFTER` / `AWAY_BACK` | `120` / `10` | seconds unseen before out; seen before back |
 | `RECORD` | `1` | keep a video clip of each detection (`0`: none) |
 | `CLIP_KINDS` | `posture,feed,drink,away,care` | which detections get one |
 | `CLIP_BEFORE` / `CLIP_AFTER` | `5` / `5` | seconds of video before and after a detection |
 | `POSTURE_CLIP` | `30` | seconds kept after a posture change |
+| `AWAY_CLIP` | `15` | seconds of the horse walking out of its stall, and back in |
 | `RECORD_MAX` | `600` | longest clip, seconds |
+| `CARE_RECORD_MAX` | `2700` | longest clip of a groom's visit, seconds (the buffer holds this much video) |
 | `SEGMENT_SECONDS` | `10` | length of the buffer's pieces |
 | `RECORDINGS_KEEP_DAYS` | `14` | |
 | `OV_THREADS` | `0` | CPU threads for OpenVINO (0 = it decides) |

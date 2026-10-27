@@ -1,7 +1,10 @@
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { IANAZone } from 'luxon';
 import { DEFAULT_LONG_LIE_MINUTES } from '../days/day-summary';
+
+/** What .env.example and the docs put where a secret goes. */
+const PLACEHOLDER_SECRETS = new Set(['change-me', 'changeme', 'secret', 'password']);
 
 /**
  * Typed access to the environment (see .env.example), checked once at
@@ -16,6 +19,8 @@ export class AppConfig implements OnModuleInit {
     const problems: string[] = [];
     if (!this.config.get('JWT_ACCESS_SECRET')) {
       problems.push('JWT_ACCESS_SECRET is required');
+    } else {
+      problems.push(...this.secretProblems());
     }
     if (this.mediaApiUrl && !this.config.get('MEDIA_SECRET')) {
       problems.push('MEDIA_SECRET is required when MEDIA_API_URL is set');
@@ -34,12 +39,35 @@ export class AppConfig implements OnModuleInit {
     if (!(this.ingestMinConfidence >= 0 && this.ingestMinConfidence <= 1)) {
       problems.push('INGEST_MIN_CONFIDENCE must be between 0 and 1');
     }
+    problems.push(...this.mailProblems());
+    problems.push(...this.firebaseProblems());
     if (!IANAZone.isValidZone(this.clubTimezone)) {
       problems.push(`CLUB_TIMEZONE "${this.clubTimezone}" is not an IANA timezone`);
     }
     if (problems.length) {
       throw new Error(`Invalid environment:\n  - ${problems.join('\n  - ')}`);
     }
+  }
+
+  /**
+   * JWT_ACCESS_SECRET signs every sign-in token (and, from it, camera tickets
+   * and recording links), so whoever knows it can sign in as anyone, an admin
+   * included. The placeholder in .env.example is public: a server that still
+   * has it does not start in production. A short one only draws a warning,
+   * since stopping a server that is running on a real secret would be worse.
+   */
+  private secretProblems(): string[] {
+    const secret = this.config.get<string>('JWT_ACCESS_SECRET') ?? '';
+    if (process.env.NODE_ENV !== 'production') return [];
+    if (PLACEHOLDER_SECRETS.has(secret.trim().toLowerCase())) {
+      return ['JWT_ACCESS_SECRET is still the placeholder from .env.example: anyone could sign in as an admin'];
+    }
+    if (secret.length < 32) {
+      new Logger(AppConfig.name).warn(
+        'JWT_ACCESS_SECRET is shorter than 32 characters: replace it with a long random one (signs everyone out)',
+      );
+    }
+    return [];
   }
 
   get port(): number {
@@ -170,9 +198,125 @@ export class AppConfig implements OnModuleInit {
     return this.number('LONG_LIE_MINUTES', DEFAULT_LONG_LIE_MINUTES);
   }
 
+  /**
+   * The club's email address (e.g. HCS@horsecaresolutions.com): answers to
+   * whoever contacted the club are sent from it. Unset, nothing is emailed:
+   * messages still reach the Inbox, and what would have been sent is logged
+   * (development).
+   */
+  get mailFrom(): string | undefined {
+    return this.config.get<string>('MAIL_FROM') || undefined;
+  }
+
+  /** The name shown beside [mailFrom] in people's mailboxes. */
+  get mailFromName(): string {
+    return this.config.get<string>('MAIL_FROM_NAME') || 'HCS';
+  }
+
+  /**
+   * Where people's replies go: an address at the domain Brevo receives for
+   * the club (e.g. HCS@reply.horsecaresolutions.com), whose email reaches the
+   * Inbox through /mail/inbound. Unset, replies go to [mailFrom].
+   */
+  get mailReplyTo(): string | undefined {
+    return this.config.get<string>('MAIL_REPLY_TO') || undefined;
+  }
+
+  /** Whether email is actually sent. */
+  get mailEnabled(): boolean {
+    return !!this.mailFrom;
+  }
+
+  /** The SMTP relay email is sent through: Brevo's unless set. */
+  get smtpHost(): string {
+    return this.config.get<string>('SMTP_HOST') || 'smtp-relay.brevo.com';
+  }
+
+  get smtpPort(): number {
+    return this.number('SMTP_PORT', 587);
+  }
+
+  /** The relay's login (Brevo: SMTP & API → SMTP). */
+  get smtpUser(): string | undefined {
+    return this.config.get<string>('SMTP_USER') || undefined;
+  }
+
+  get smtpPassword(): string | undefined {
+    return this.config.get<string>('SMTP_PASSWORD') || undefined;
+  }
+
+  /**
+   * The secret Brevo's webhooks send in the X-HCS-Webhook-Token header, so
+   * nobody else can post to /mail/*. Unset, those routes do not exist.
+   */
+  get mailWebhookToken(): string | undefined {
+    return this.config.get<string>('MAIL_WEBHOOK_TOKEN') || undefined;
+  }
+
+  /**
+   * The Firebase service account notifications are sent with (Firebase
+   * console → Project settings → Service accounts → Generate new private
+   * key): the project_id, client_email and private_key of the file it
+   * downloads. Unset, notifications are only logged.
+   */
+  get firebaseCredentials():
+    | { projectId: string; clientEmail: string; privateKey: string }
+    | undefined {
+    const projectId = this.config.get<string>('FIREBASE_PROJECT_ID');
+    const clientEmail = this.config.get<string>('FIREBASE_CLIENT_EMAIL');
+    const privateKey = this.config.get<string>('FIREBASE_PRIVATE_KEY');
+    if (!projectId || !clientEmail || !privateKey) return undefined;
+    // A .env keeps the key on one line, its line breaks written as \n.
+    return { projectId, clientEmail, privateKey: privateKey.replace(/\\n/g, '\n') };
+  }
+
+  /**
+   * Where phones reach the API from outside (e.g.
+   * https://api.horsecaresolutions.com), for links they open without the
+   * app: the horse's face beside a notification. Unset, there are none.
+   */
+  get publicApiUrl(): string | undefined {
+    return this.config.get<string>('PUBLIC_API_URL')?.replace(/\/+$/, '') || undefined;
+  }
+
+  private firebaseProblems(): string[] {
+    const keys = ['FIREBASE_PROJECT_ID', 'FIREBASE_CLIENT_EMAIL', 'FIREBASE_PRIVATE_KEY'];
+    const set = keys.filter((key) => !!this.config.get<string>(key));
+    if (!set.length) return [];
+    if (set.length < keys.length) {
+      return [`${keys.join(', ')} are set together (missing ${keys.filter((k) => !set.includes(k)).join(', ')})`];
+    }
+    return this.firebaseCredentials!.privateKey.includes('PRIVATE KEY')
+      ? []
+      : ['FIREBASE_PRIVATE_KEY must be the private_key of the service account file'];
+  }
+
+  private mailProblems(): string[] {
+    const problems: string[] = [];
+    const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+    const from = this.mailFrom;
+    if (from && !isEmail(from)) {
+      problems.push('MAIL_FROM must be an email address, e.g. HCS@horsecaresolutions.com');
+    }
+    if (this.mailReplyTo && !isEmail(this.mailReplyTo)) {
+      problems.push('MAIL_REPLY_TO must be an email address, e.g. HCS@reply.horsecaresolutions.com');
+    }
+    if (from && (!this.smtpUser || !this.smtpPassword)) {
+      problems.push('SMTP_USER and SMTP_PASSWORD are required when MAIL_FROM is set');
+    }
+    if (!(this.smtpPort > 0)) problems.push('SMTP_PORT must be a positive number');
+    const token = this.mailWebhookToken;
+    if (token && token.length < 24) {
+      problems.push('MAIL_WEBHOOK_TOKEN must be at least 24 characters');
+    }
+    return problems;
+  }
+
   /** [key] as a number; [fallback] when unset (checked in onModuleInit). */
   private number(key: string, fallback: number): number {
-    return Number(this.config.get(key) ?? fallback);
+    // Compose passes an unset "${KEY:-}" through as "": that is unset too.
+    const value = this.config.get<string | number>(key);
+    return Number(value === undefined || value === '' ? fallback : value);
   }
 
   /** "true" or "false" when [key] is set; else on outside production. */

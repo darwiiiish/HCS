@@ -10,13 +10,19 @@ import 'package:intl/intl.dart';
 import 'data/api/api_services.dart';
 import 'l10n/app_localizations.dart';
 import 'models/app_language.dart';
+import 'models/horse.dart';
+import 'models/member.dart';
 import 'navigation/app_router.dart';
 import 'navigation/app_routes.dart';
 import 'navigation/route_visibility.dart';
 import 'services/app_preferences.dart';
 import 'services/app_tour.dart';
 import 'services/auth_scope.dart';
+import 'services/firebase_phone_push.dart';
+import 'services/horse_alerts.dart';
 import 'services/language_controller.dart';
+import 'services/support_alerts.dart';
+import 'services/support_inbox.dart';
 import 'services/theme_controller.dart';
 import 'theme/app_colors.dart';
 import 'theme/app_theme.dart';
@@ -47,7 +53,7 @@ Future<void> main() async {
   final language = await AppPreferences.language() ?? AppLanguage.english;
   // And light or dark as last picked here; the stable's own dark until then.
   final themeMode = await AppPreferences.themeMode() ?? ThemeMode.dark;
-  // The club's API, at API_BASE_URL (see data/api/api_config.dart).
+  // HCS's API on the live server (see data/api/api_config.dart).
   final services = ApiServices();
   final router = AppRouter(
     repository: services.repository,
@@ -71,6 +77,8 @@ class MyApp extends StatefulWidget {
     required this.router,
     this.initialLanguage = AppLanguage.english,
     this.initialThemeMode = ThemeMode.dark,
+    this.supportAlerts,
+    this.phonePush,
   });
 
   /// Builds every page, and the services they run on.
@@ -81,6 +89,14 @@ class MyApp extends StatefulWidget {
 
   /// Light, dark or the phone's own, as last picked on this phone.
   final ThemeMode initialThemeMode;
+
+  /// The phone's notifications for support's answers; the phone's own
+  /// unless a test gives others.
+  final SupportAlerts? supportAlerts;
+
+  /// HCS's notifications about the member's horses; Firebase's unless a
+  /// test gives others.
+  final PhonePush? phonePush;
 
   @override
   State<MyApp> createState() => _MyAppState();
@@ -101,9 +117,36 @@ class _MyAppState extends State<MyApp> {
   /// The Academy's guided tour, which carries on from page to page.
   final _tour = AppTour();
 
+  /// Support's unread answers: the red counters, and a notification when a
+  /// new one arrives. Tapping the notification opens the chat.
+  late final SupportInbox _support = SupportInbox(
+    repository: widget.router.repository,
+    auth: widget.router.authService,
+    alerts: widget.supportAlerts ?? PhoneSupportAlerts(),
+    strings: () => lookupAppLocalizations(_languages.locale),
+    openChat: () => _navigator.currentState?.openSupport(),
+  );
+
+  /// HCS's notifications about the member's horses (a vital at 100%, the
+  /// daily report ready), which the phone shows even while the app is
+  /// closed. Tapping one opens the horse it is about.
+  late final HorseAlerts _horseAlerts = HorseAlerts(
+    repository: widget.router.repository,
+    auth: widget.router.authService,
+    push:
+        widget.phonePush ??
+        FirebasePhonePush(
+          channelName: () =>
+              lookupAppLocalizations(_languages.locale).horseAlertsChannel,
+        ),
+    open: _openHorseAlert,
+  );
+
   @override
   void initState() {
     super.initState();
+    _support.start();
+    unawaited(_horseAlerts.start());
     _sessionEnded = widget.router.authService.sessionEnded.listen(
       (_) => _onSessionEnded(),
     );
@@ -119,7 +162,21 @@ class _MyAppState extends State<MyApp> {
       ..removeListener(_rebuildAll)
       ..dispose();
     _tour.dispose();
+    _support.dispose();
+    _horseAlerts.dispose();
     super.dispose();
+  }
+
+  /// A vital at 100% opens the horse's dashboard; a report, its reports.
+  void _openHorseAlert(HorseAlert alert, Horse horse, Member member) {
+    final navigator = _navigator.currentState;
+    if (navigator == null) return;
+    switch (alert.kind) {
+      case HorseAlertKind.vital:
+        navigator.openDashboard(horse, member: member);
+      case HorseAlertKind.report:
+        navigator.openReports(horse, member: member);
+    }
   }
 
   /// A new language is a new locale for the app, and also a change in how
@@ -138,7 +195,7 @@ class _MyAppState extends State<MyApp> {
     (context as Element).visitChildren(rebuild);
   }
 
-  /// The club signed the member out (deactivated, password reset, or the
+  /// HCS signed the member out (deactivated, password reset, or the
   /// session ran out): back to the portal, wherever they were.
   void _onSessionEnded() {
     _tour.cancel();
@@ -149,7 +206,7 @@ class _MyAppState extends State<MyApp> {
       SnackBar(
         backgroundColor: AppColors.surfaceContainerHigh,
         content: Text(
-          AppLocalizations.of(context).signedOutByClub,
+          AppLocalizations.of(context).signedOutByHcs,
           style: TextStyle(color: AppColors.onSurfaceVariant),
         ),
       ),
@@ -190,23 +247,26 @@ class _MyAppState extends State<MyApp> {
           controller: _themes,
           child: TourScope(
             tour: _tour,
-            child: MaterialApp(
-              onGenerateTitle: (context) =>
-                  AppLocalizations.of(context).appTitle,
-              navigatorKey: _navigator,
-              scaffoldMessengerKey: _messenger,
-              debugShowCheckedModeBanner: false,
-              theme: appTheme(_themes.palette),
-              // The app's own widgets change palette at once, so Material's
-              // follow them rather than fading across.
-              themeAnimationStyle: AnimationStyle.noAnimation,
-              locale: _languages.locale,
-              supportedLocales: AppLocalizations.supportedLocales,
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
-              builder: _appBuilder,
-              navigatorObservers: [routeVisibility],
-              home: widget.router.home(),
-              onGenerateRoute: widget.router.onGenerateRoute,
+            child: SupportInboxScope(
+              inbox: _support,
+              child: MaterialApp(
+                onGenerateTitle: (context) =>
+                    AppLocalizations.of(context).appTitle,
+                navigatorKey: _navigator,
+                scaffoldMessengerKey: _messenger,
+                debugShowCheckedModeBanner: false,
+                theme: appTheme(_themes.palette),
+                // The app's own widgets change palette at once, so Material's
+                // follow them rather than fading across.
+                themeAnimationStyle: AnimationStyle.noAnimation,
+                locale: _languages.locale,
+                supportedLocales: AppLocalizations.supportedLocales,
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                builder: _appBuilder,
+                navigatorObservers: [routeVisibility],
+                home: widget.router.home(),
+                onGenerateRoute: widget.router.onGenerateRoute,
+              ),
             ),
           ),
         ),

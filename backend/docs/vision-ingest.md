@@ -64,16 +64,18 @@ Send up to 500 detections per request. Batches every 10–30 seconds work well.
 
 | `kind` | `data` | Mapping from YOLO |
 |---|---|---|
-| `drink` | `{ "litres": number }` | Horse's head at the waterer. Estimate litres from the duration × flow rate, or read them from a flow sensor. |
-| `feed` | `{ "name": string, "kilograms": number }` | Horse eating at the manger. Kilograms come from the scale, or are estimated. |
+| `drink` | `{ "litres"?: number }` | Horse's head at the waterer, from `startedAt` to `endedAt`. Water is measured by that time; `litres` is optional and is not shown. |
+| `feed` | `{ "name": string, "kilograms"?: number }` | Horse eating at the manger, from `startedAt` to `endedAt`. Feed is measured by that time; `kilograms` is optional and is not shown. |
 | `activity` | `{ "name": string, "place": "paddock" \| "stall", "location"?: string, "quality"?: 0–1 }` | Horse moving. `quality` rates the gait and whether there are signs of distress. |
-| `posture` | `{ "posture": "standing" \| "lying_down" \| "rolling" }` | Send one when the posture changes. Repeated rolling lowers the wellness score. |
+| `posture` | `{ "posture": "standing" \| "lying_down" \| "rolling" }` | Send one when the posture changes. Repeated rolling marks the day restless in the daily report. |
 | `care` | `{ "task": string, "note"?: string }` | A person working in the stall. |
 | `away` | `{}` | The horse out of its stall, from `startedAt` to `endedAt`. |
 
 Any `data` may also carry `"clip"`: the file name (`[\w-]+.mp4`) of the
-detection's video in `RECORDINGS_DIR`. A clip that is cut after the
-detection is posted is attached with `POST /ingest/clips`.
+detection's video in `RECORDINGS_DIR`. An `away` may carry a second,
+`"returnClip"`: the horse coming back in, where `"clip"` is it going out.
+A clip that is cut after the detection is posted is attached with
+`POST /ingest/clips`.
 
 Response:
 
@@ -94,6 +96,9 @@ detections:
 ```json
 { "clips": [{ "externalId": "stall-1-1760420000-water-1", "clip": "stall-1-1760420000-water-1.mp4" }] }
 ```
+
+`"slot": "returnClip"` attaches the clip as an `away`'s coming back rather
+than as its `"clip"`; leave it out otherwise.
 
 Response:
 

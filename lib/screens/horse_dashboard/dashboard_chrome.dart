@@ -5,6 +5,7 @@ import '../../l10n/labels.dart';
 import '../../widgets/round_icon_button.dart';
 import '../../widgets/tappable.dart';
 import '../../theme/telemetry_text.dart';
+import '../../widgets/support_badge.dart';
 
 /// The page behind the dashboard: the stable's obsidian with a little lantern
 /// warmth falling on the top of it, the same light the selection screen
@@ -62,10 +63,13 @@ class DashboardHeader extends StatelessWidget {
       ),
       child: Row(
         children: [
-          RoundIconButton(
-            icon: Icons.menu,
-            label: context.l10n.menu,
-            onTap: () => Scaffold.of(context).openDrawer(),
+          // With a red count of support's unread answers.
+          SupportBadge(
+            child: RoundIconButton(
+              icon: Icons.menu,
+              label: context.l10n.menu,
+              onTap: () => Scaffold.of(context).openDrawer(),
+            ),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -140,44 +144,6 @@ class DashboardPanel extends StatelessWidget {
         splashColor: AppColors.primary.withValues(alpha: 0.06),
         highlightColor: AppColors.primary.withValues(alpha: 0.04),
         child: Padding(padding: padding, child: child),
-      ),
-    );
-  }
-}
-
-/// A small label in a rounded box, in the telemetry type: the bay plate in
-/// the header, and the place and time on a clip.
-class MonoChip extends StatelessWidget {
-  const MonoChip({super.key, required this.label, this.dark = false});
-
-  final String label;
-
-  /// Drawn over a camera frame rather than on the page.
-  final bool dark;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: dark
-            ? Colors.black.withValues(alpha: 0.6)
-            : AppColors.surfaceContainerHigh.withValues(alpha: 0.7),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(
-          color: dark
-              ? Colors.white.withValues(alpha: 0.1)
-              : AppColors.outline.withValues(alpha: 0.25),
-        ),
-      ),
-      child: Text(
-        label,
-        style: TelemetryText.mono(
-          9.5,
-          color: dark ? Colors.white : AppColors.onSurfaceVariant,
-          weight: FontWeight.w700,
-          spacing: 1,
-        ),
       ),
     );
   }

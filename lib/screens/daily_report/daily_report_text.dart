@@ -4,10 +4,6 @@ import '../../theme/app_colors.dart';
 import '../../theme/app_fonts.dart';
 import '../../theme/type_face.dart';
 
-/// Figures that met their mark.
-Color get goodTint =>
-    AppColors.isDark ? const Color(0xCC34D399) : const Color(0xFF1F7A55);
-
 /// The typefaces the daily report is set in.
 abstract final class DailyReportText {
   static TypeFace get serif => TypeFace(

@@ -18,9 +18,16 @@ AuthFailure signInFailure(DioException error) {
   };
 }
 
+/// Why a forgot-password step failed. HCS answers 400 to a code that is
+/// wrong or expired (the app has already checked the rest of what it sent).
+AuthFailure resetFailure(DioException error) =>
+    error.response?.statusCode == 400
+    ? AuthFailure.badCode
+    : signInFailure(error);
+
 /// Why something could not be loaded, as far as the member needs to know.
 enum LoadProblem {
-  /// The phone could not reach the club.
+  /// The phone could not reach HCS.
   unreachable,
 
   /// The horse asked about is no longer the member's.
@@ -29,6 +36,9 @@ enum LoadProblem {
   /// Anything else.
   unknown,
 }
+
+/// `/me/horses/<id>/…`: something of one horse's.
+final _oneHorse = RegExp(r'/me/horses/[^/]+');
 
 LoadProblem loadProblem(Object error) {
   if (error is DioException) {
@@ -41,7 +51,12 @@ LoadProblem loadProblem(Object error) {
       default:
         break;
     }
-    if (error.response?.statusCode == 404) return LoadProblem.horseGone;
+    // Only a horse's own address says so; a 404 anywhere else (an API
+    // older than this app, say) is no reason to talk about horses.
+    if (error.response?.statusCode == 404 &&
+        _oneHorse.hasMatch(error.requestOptions.path)) {
+      return LoadProblem.horseGone;
+    }
   }
   return LoadProblem.unknown;
 }

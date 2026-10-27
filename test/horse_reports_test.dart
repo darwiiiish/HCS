@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -8,11 +9,14 @@ import 'package:hcs_app/config/stall_camera.dart';
 import 'package:hcs_app/models/horse.dart';
 import 'package:hcs_app/models/horse_report.dart';
 import 'package:hcs_app/models/member.dart';
+import 'package:hcs_app/screens/daily_report/video_row.dart';
 import 'package:hcs_app/screens/daily_report_screen.dart';
 import 'package:hcs_app/screens/horse_dashboard_screen.dart';
 import 'package:hcs_app/screens/horse_reports_screen.dart';
 import 'package:hcs_app/theme/app_colors.dart';
+import 'package:hcs_app/widgets/camera/recording_viewer.dart';
 
+import 'fixtures/fake_network_images.dart';
 import 'fixtures/fixture_app.dart';
 import 'fixtures/fixture_folio.dart';
 import 'fixtures/fixture_horse_day.dart';
@@ -131,6 +135,9 @@ void main() {
   // Once for the file: registering the families again in a later test hangs
   // the golden capture.
   setUpAll(_loadFonts);
+  // Clip thumbnails load as a stall still, as they would from the API.
+  setUp(() async => HttpOverrides.global = await FakeNetworkImages.load());
+  tearDown(() => HttpOverrides.global = null);
 
   test('the fixture folio agrees with the design and with the dashboard', () {
     final folio = fixtureFolio(_clock());
@@ -147,11 +154,11 @@ void main() {
     final day = kFixtureHorseDay;
     final today = folio.first;
     expect(today.wellness, day.wellness);
-    expect(today.litres, closeTo(day.hydration.litres, 0.001));
-    expect(today.litresTarget, day.hydration.target);
-    expect(today.kilograms, closeTo(day.nutrition.kilograms, 0.001));
+    expect(today.drinkingSeconds, day.hydration.seconds);
+    expect(today.drinks, day.hydration.events.length);
+    expect(today.eatingSeconds, day.nutrition.seconds);
+    expect(today.meals, day.nutrition.feeds.length);
     expect(today.activeGoalHours, day.activity.goalHours);
-    expect(today.eaten, day.nutrition.consumed);
     expect(today.activeHours, closeTo(day.activity.hours, 0.001));
     expect(today.careVisits, day.care.entries.length);
     expect(today.careScheduled, day.care.scheduled);
@@ -195,22 +202,49 @@ void main() {
     expect(find.text('TODAY, 27 SEP'), findsOneWidget);
     expect(find.text('MARZOUK'), findsOneWidget);
     expect(find.text('STRAIGHT EGYPTIAN ARABIAN'), findsOneWidget);
-    expect(find.text('BAY 05 • STABLED'), findsOneWidget);
+    expect(find.text('BAY 05'), findsOneWidget);
     expect(find.text('96%'), findsOneWidget);
     expect(
       find.text('"Marzouk was vibrant, calm, and in peak form today."'),
       findsOneWidget,
     );
-    expect(find.text('36 L', findRichText: true), findsOneWidget);
-    expect(find.text('94%'), findsOneWidget);
-    expect(find.text('9.1 kg', findRichText: true), findsOneWidget);
-    expect(find.text('98%'), findsOneWidget);
-    expect(find.text('4.2 h', findRichText: true), findsOneWidget);
-    expect(find.text('Active'), findsOneWidget);
+    // Water and feed as the dashboard has them: time, and how many times.
+    expect(find.text('5m 38s', findRichText: true), findsOneWidget);
+    expect(find.text('5 drinks'), findsOneWidget);
+    expect(find.text('4h 54m', findRichText: true), findsOneWidget);
+    expect(find.text('3 times'), findsOneWidget);
+    expect(find.textContaining(' L', findRichText: true), findsNothing);
+    expect(find.textContaining('kg', findRichText: true), findsNothing);
+    expect(find.text('3.7 h', findRichText: true), findsOneWidget);
+    // 3h 41m of a 4-hour goal: past half of it.
+    expect(find.text('Steady'), findsOneWidget);
     expect(find.text('Visits'), findsOneWidget);
-    expect(find.text('2 MOMENTS'), findsOneWidget);
-    expect(find.text('09:00 • Meadow Paddock'), findsOneWidget);
-    expect(find.text('Morning Paddock Turnout'), findsOneWidget);
+    // The day's videos in place of the highlights, filed in groups.
+    expect(find.text('6 VIDEOS'), findsOneWidget);
+    for (final group in [
+      'Hydration',
+      'Nutrition',
+      'Out of the stall',
+      'Care',
+    ]) {
+      expect(find.text(group), findsOneWidget);
+    }
+    expect(find.text('Morning Paddock Turnout'), findsNothing);
+    // A group opens on its videos: when, and for how long.
+    expect(find.text('08:30'), findsNothing);
+    await tester.ensureVisible(find.text('Hydration'));
+    await tester.tap(find.text('Hydration'));
+    await tester.pumpAndSettle();
+    expect(find.text('08:30'), findsOneWidget);
+    expect(find.text('1m 20s'), findsOneWidget);
+    expect(find.text('14:22'), findsOneWidget);
+    // An outing's rows say which way.
+    await tester.ensureVisible(find.text('Out of the stall'));
+    await tester.tap(find.text('Out of the stall'));
+    await tester.pumpAndSettle();
+    expect(find.text('Left the stall'), findsOneWidget);
+    expect(find.text('08:40 · 3h 41m'), findsOneWidget);
+    expect(find.text('Back in the stall'), findsOneWidget);
   });
 
   testWidgets('a past day shows only that day\'s report', (tester) async {
@@ -223,9 +257,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    // Where the horse is now says nothing about yesterday.
     expect(find.text('BAY 05'), findsOneWidget);
-    expect(find.text('BAY 05 • STABLED'), findsNothing);
     // No strip of other days, and no calendar to switch with.
     expect(find.text('TODAY, 27 SEP'), findsNothing);
     expect(find.text('25 SEP'), findsNothing);
@@ -253,18 +285,77 @@ void main() {
     expect(find.textContaining('out in the sun on Wednesday.'), findsOneWidget);
   });
 
-  testWidgets('a highlight shows no stand-in picture, and nothing to play', (
-    tester,
-  ) async {
+  testWidgets('a video plays in the app, not in a browser', (tester) async {
+    final launched = <MethodCall>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('plugins.flutter.io/url_launcher'),
+      (call) async {
+        launched.add(call);
+        return true;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('plugins.flutter.io/url_launcher'),
+        null,
+      ),
+    );
     await _pumpDaily(tester);
 
-    expect(find.text('SAMPLE IMAGE'), findsNothing);
-    expect(find.byType(Image), findsNothing);
-    expect(find.byIcon(Icons.play_arrow_rounded), findsNothing);
-
-    await tester.tap(find.text('Morning Paddock Turnout'));
+    await tester.ensureVisible(find.text('Care'));
+    await tester.tap(find.text('Care'));
     await tester.pumpAndSettle();
-    expect(find.byType(InteractiveViewer), findsNothing);
+    await tester.ensureVisible(find.text('13:30'));
+    await tester.tap(find.text('13:30'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    final viewer = tester.widget<RecordingViewer>(find.byType(RecordingViewer));
+    expect(
+      viewer.url.toString(),
+      endsWith('/recordings/cam-1330-care.mp4?exp=1&sig=s'),
+    );
+    expect(viewer.url.isAbsolute, isTrue);
+    expect(viewer.title, 'Groom visit · 13:30');
+    expect(launched, isEmpty);
+  });
+
+  testWidgets('the link to a video can be copied, to watch it anywhere', (
+    tester,
+  ) async {
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String;
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    await _pumpDaily(tester);
+
+    await tester.ensureVisible(find.text('Care'));
+    await tester.tap(find.text('Care'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('13:30'));
+    final row = find.ancestor(
+      of: find.text('13:30'),
+      matching: find.byType(VideoRow),
+    );
+    await tester.tap(
+      find.descendant(of: row, matching: find.byIcon(Icons.link)),
+    );
+    await tester.pump();
+    expect(copied, endsWith('/recordings/cam-1330-care.mp4?exp=1&sig=s'));
+    expect(Uri.parse(copied!).isAbsolute, isTrue);
+    expect(find.text('Link copied'), findsOneWidget);
   });
 
   testWidgets('every horse\'s daily report fits a narrow phone', (
@@ -344,6 +435,22 @@ void main() {
       await expectLater(
         find.byType(DailyReportScreen),
         matchesGoldenFile('goldens/daily_report.png'),
+      );
+    });
+
+    testWidgets('daily report, groups open', (tester) async {
+      await _pumpDaily(tester);
+      for (final group in ['Hydration', 'Out of the stall']) {
+        await tester.ensureVisible(find.text(group));
+        await tester.tap(find.text(group));
+        await tester.pumpAndSettle();
+      }
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -420));
+      await tester.pumpAndSettle();
+      await letPicturesLoad(tester);
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('goldens/daily_report_groups.png'),
       );
     });
   });

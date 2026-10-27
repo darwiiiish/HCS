@@ -2,14 +2,17 @@ import { Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { SchedulerRegistry } from '@nestjs/schedule';
 import { CronJob } from 'cron';
 import { AppConfig } from '../core/app-config';
+import { ClubClock } from '../core/club-clock';
 import { JobLock } from '../core/job-lock';
+import { ReportAlerts } from '../push/report-alerts';
 import { ReportsService } from './reports.service';
 
 /** At 00:15 club time. */
 const NIGHTLY_AT = '15 0 * * *';
 
 /**
- * Files yesterday's reports shortly after the club's midnight.
+ * Files yesterday's reports shortly after the club's midnight, and tells
+ * each owner theirs is ready.
  *
  * Registered at startup rather than with @Cron, so the timezone comes from
  * AppConfig (CLUB_TIMEZONE) once .env is loaded, not from whatever
@@ -25,6 +28,8 @@ export class ReportsScheduler implements OnApplicationBootstrap {
     private readonly scheduler: SchedulerRegistry,
     private readonly config: AppConfig,
     private readonly lock: JobLock,
+    private readonly alerts: ReportAlerts,
+    private readonly clock: ClubClock,
   ) {}
 
   onApplicationBootstrap(): void {
@@ -42,8 +47,10 @@ export class ReportsScheduler implements OnApplicationBootstrap {
       await this.lock.run(
         'nightly-reports',
         async () => {
+          const { date } = this.clock.yesterday();
           const built = await this.reports.buildYesterday();
           this.logger.log(`Built ${built} daily reports`);
+          await this.alerts.announce(date);
         },
         // Held a minute, so other copies firing at 00:15 too skip it.
         { holdMs: 60_000, timeoutMs: 30 * 60_000 },

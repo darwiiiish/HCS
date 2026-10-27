@@ -45,7 +45,13 @@ export const CLIP_NAME = /^[\w-]+\.mp4$/;
  */
 export interface Clipped {
   clip?: string;
+  /** An away's second clip: the horse coming back in, where [clip] is it going out. */
+  returnClip?: string;
 }
+
+/** The fields of an event's data that may hold one of its clips. */
+export const CLIP_SLOTS = ['clip', 'returnClip'] as const;
+export type ClipSlot = (typeof CLIP_SLOTS)[number];
 
 export type EventData = (
   | DrinkData
@@ -72,8 +78,12 @@ export function parseEventData(
   const d = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
   const parsed = parseKindData(kind, d);
   if ('error' in parsed) return parsed;
-  const clip = text(d.clip);
-  return { data: CLIP_NAME.test(clip) ? { ...parsed.data, clip } : parsed.data };
+  const data: EventData = { ...parsed.data };
+  for (const slot of CLIP_SLOTS) {
+    const clip = text(d[slot]);
+    if (CLIP_NAME.test(clip)) data[slot] = clip;
+  }
+  return { data };
 }
 
 /** The fields particular to [kind]. */
@@ -82,15 +92,13 @@ function parseKindData(
   d: Record<string, unknown>,
 ): { data: EventData } | { error: string } {
   switch (kind) {
+    // Water and feed are measured by time (the event's start and end); a
+    // volume or weight, where the pipeline sends one, is kept but not needed.
     case EventKind.drink: {
-      const litres = positive(d.litres);
-      if (litres === null) return { error: 'drink needs litres > 0' };
-      return { data: { litres } };
+      return { data: { litres: positive(d.litres) ?? 0 } };
     }
     case EventKind.feed: {
-      const kilograms = positive(d.kilograms);
-      if (kilograms === null) return { error: 'feed needs kilograms > 0' };
-      return { data: { name: text(d.name) || 'Feed', kilograms } };
+      return { data: { name: text(d.name) || 'Feed', kilograms: positive(d.kilograms) ?? 0 } };
     }
     case EventKind.activity: {
       const place = d.place as ActivityPlace;

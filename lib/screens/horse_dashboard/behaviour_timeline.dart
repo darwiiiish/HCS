@@ -5,27 +5,27 @@ import 'package:flutter/material.dart';
 import '../../models/horse_day.dart';
 import '../../theme/app_colors.dart';
 import '../../l10n/labels.dart';
+import '../../widgets/horse_glyph.dart';
 import 'dashboard_chrome.dart';
 import '../../theme/telemetry_text.dart';
 import 'vital.dart';
 
-/// The horse's last few postures left to right, the one it is in now lit.
-/// A posture the stall camera kept a clip of plays it when tapped.
+/// Everything the horse has done today, from midnight at the start to now at
+/// the end, the latest lit. It opens on now; earlier spells are a swipe
+/// back. Only to read: the clips are in the vitality sheets.
 class BehaviourTimeline extends StatelessWidget {
-  const BehaviourTimeline({super.key, required this.postures, this.onPlay});
+  const BehaviourTimeline({super.key, required this.entries});
 
-  /// How many postures fit across the panel.
-  static const maxShown = 4;
+  /// Each spell's width, and the link between two.
+  static const nodeWidth = 76.0;
+  static const linkWidth = 18.0;
 
-  /// The day's postures, oldest first; only the last [maxShown] are shown.
-  final List<Posture> postures;
-
-  /// Plays a posture's clip, under a title.
-  final void Function(String clip, String title)? onPlay;
+  /// The day's timeline, oldest first.
+  final List<TimelineEntry> entries;
 
   @override
   Widget build(BuildContext context) {
-    if (postures.isEmpty) {
+    if (entries.isEmpty) {
       return DashboardPanel(
         padding: const EdgeInsets.fromLTRB(20, 22, 20, 22),
         child: Text(
@@ -40,94 +40,140 @@ class BehaviourTimeline extends StatelessWidget {
         ),
       );
     }
-    final shown = postures.length > maxShown
-        ? postures.sublist(postures.length - maxShown)
-        : postures;
     final children = <Widget>[];
-    for (var i = 0; i < shown.length; i++) {
+    for (var i = 0; i < entries.length; i++) {
       if (i > 0) {
         children.add(
-          Expanded(
-            flex: 2,
-            child: Padding(
-              // Level with the middle of the 44px icons.
-              padding: const EdgeInsets.only(bottom: 34),
-              child: Container(
-                height: 1,
-                margin: const EdgeInsets.symmetric(horizontal: 4),
-                color: AppColors.outline.withValues(alpha: 0.35),
-              ),
+          Padding(
+            // Level with the middle of the 44px icons.
+            padding: const EdgeInsets.only(bottom: 34),
+            child: Container(
+              width: linkWidth,
+              height: 1,
+              color: AppColors.outline.withValues(alpha: 0.35),
             ),
           ),
         );
       }
       children.add(
-        Expanded(
-          flex: 5,
-          child: _PostureNode(
-            posture: shown[i],
-            current: i == shown.length - 1,
-            onPlay: onPlay,
-          ),
+        SizedBox(
+          width: nodeWidth,
+          child: _SpellNode(entry: entries[i], latest: i == entries.length - 1),
         ),
       );
     }
     return DashboardPanel(
       padding: const EdgeInsets.fromLTRB(8, 18, 8, 16),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: children,
+      // Earlier spells fade out at the start edge rather than end in a cut.
+      child: ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (bounds) => LinearGradient(
+          begin: AlignmentDirectional.centerStart.resolve(
+            Directionality.of(context),
+          ),
+          end: AlignmentDirectional.centerEnd.resolve(
+            Directionality.of(context),
+          ),
+          colors: const [Color(0x00000000), Color(0xFF000000)],
+          stops: [0, 28 / bounds.width],
+        ).createShader(bounds),
+        child: LayoutBuilder(
+          builder: (context, constraints) => SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            // Starts at the end, on now, and stays there as the day grows.
+            reverse: true,
+            child: ConstrainedBox(
+              // A short day sits in the middle of the panel.
+              constraints: BoxConstraints(minWidth: constraints.maxWidth),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: children,
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
 }
 
-class _PostureNode extends StatelessWidget {
-  const _PostureNode({
-    required this.posture,
-    required this.current,
-    this.onPlay,
-  });
+/// [kind]'s mark: a horse for its postures, the usual icons for the rest.
+class _KindIcon extends StatelessWidget {
+  const _KindIcon({required this.kind, required this.color});
 
-  final Posture posture;
-  final bool current;
-  final void Function(String clip, String title)? onPlay;
+  final BehaviourKind kind;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
-    final icon = switch (posture.kind) {
-      PostureKind.standing => Icons.directions_walk,
-      PostureKind.rolling => Icons.sync,
-      PostureKind.lyingDown => Icons.bedtime_outlined,
+    const size = 22.0;
+    return switch (kind) {
+      BehaviourKind.standing => HorseGlyph(
+        pose: HorsePose.standing,
+        size: size,
+        color: color,
+      ),
+      BehaviourKind.lyingDown => HorseGlyph(
+        pose: HorsePose.lyingDown,
+        size: size,
+        color: color,
+      ),
+      BehaviourKind.rolling => Icon(Icons.sync, size: 20, color: color),
+      BehaviourKind.out => Icon(Icons.logout_rounded, size: 20, color: color),
+      BehaviourKind.back => Icon(Icons.login_rounded, size: 20, color: color),
+      BehaviourKind.drinking => Icon(
+        Icons.water_drop_outlined,
+        size: 20,
+        color: color,
+      ),
+      BehaviourKind.eating => Icon(Icons.grass, size: 20, color: color),
     };
-    final minutes = posture.minutes;
+  }
+}
+
+class _SpellNode extends StatelessWidget {
+  const _SpellNode({required this.entry, required this.latest});
+
+  final TimelineEntry entry;
+
+  /// The most recent spell, lit.
+  final bool latest;
+
+  @override
+  Widget build(BuildContext context) {
     final l = context.l10n;
-    final when = current || minutes == null
-        ? l.behaviourNow(posture.time)
-        : '${posture.time} · ${minutesLabel(l, minutes)}';
+    final seconds = entry.seconds;
+    // Back in is a moment: just when.
+    final when = entry.kind == BehaviourKind.back
+        ? entry.time
+        : seconds == null
+        ? l.behaviourNow(entry.time)
+        : '${entry.time} · ${seconds < 60 ? secondsLabel(l, seconds) : minutesLabel(l, (seconds / 60).round())}';
 
-    final clip = posture.clip;
-    final play = clip == null || onPlay == null
-        ? null
-        : () => onPlay!(clip, '${posture.kind.label(l)} · ${posture.time}');
+    final iconColor = latest
+        ? AppColors.onPrimary
+        : entry.kind == BehaviourKind.rolling
+        ? Vital.nutrition.tint
+        : AppColors.onSurfaceVariant;
 
-    final node = Column(
+    return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
           width: 44,
           height: 44,
+          alignment: Alignment.center,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: current
+            color: latest
                 ? AppColors.primary
                 : AppColors.surfaceContainerHigh.withValues(alpha: 0.8),
             border: Border.all(
-              color: current
+              color: latest
                   ? AppColors.primaryFixed.withValues(alpha: 0.6)
                   : AppColors.outline.withValues(alpha: 0.25),
             ),
-            boxShadow: current
+            boxShadow: latest
                 ? [
                     BoxShadow(
                       color: AppColors.primary.withValues(alpha: 0.35),
@@ -137,27 +183,22 @@ class _PostureNode extends StatelessWidget {
                   ]
                 : null,
           ),
-          child: Icon(
-            play != null ? Icons.play_arrow_rounded : icon,
-            size: 20,
-            color: current
-                ? AppColors.onPrimary
-                : posture.kind == PostureKind.rolling
-                ? Vital.nutrition.tint
-                : AppColors.onSurfaceVariant,
-          ),
+          child: _KindIcon(kind: entry.kind, color: iconColor),
         ),
         const SizedBox(height: 10),
-        Text(
-          posture.kind.label(l),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            fontFamily: AppFonts.sans,
-            fontSize: 12,
-            height: 16 / 12,
-            fontWeight: FontWeight.w700,
-            color: current ? AppColors.primary : AppColors.onSurface,
+        // Shrinks rather than cuts off, with four spells across a phone.
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            entry.kind.label(l),
+            maxLines: 1,
+            style: TextStyle(
+              fontFamily: AppFonts.sans,
+              fontSize: 12,
+              height: 16 / 12,
+              fontWeight: FontWeight.w700,
+              color: latest ? AppColors.primary : AppColors.onSurface,
+            ),
           ),
         ),
         const SizedBox(height: 3),
@@ -170,16 +211,6 @@ class _PostureNode extends StatelessWidget {
           ),
         ),
       ],
-    );
-    if (play == null) return node;
-    return Semantics(
-      button: true,
-      label: l.watchRecording,
-      child: InkWell(
-        onTap: play,
-        borderRadius: BorderRadius.circular(16),
-        child: node,
-      ),
     );
   }
 }

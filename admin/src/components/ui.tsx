@@ -6,7 +6,9 @@ import {
   ButtonHTMLAttributes,
   InputHTMLAttributes,
   ReactNode,
+  Ref,
   SelectHTMLAttributes,
+  TextareaHTMLAttributes,
   useEffect,
 } from 'react';
 
@@ -71,6 +73,12 @@ const control =
 
 export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={cx(control, props.className)} />;
+}
+
+export function Textarea(
+  props: TextareaHTMLAttributes<HTMLTextAreaElement> & { ref?: Ref<HTMLTextAreaElement> },
+) {
+  return <textarea {...props} className={cx(control, 'resize-y', props.className)} />;
 }
 
 export function Select(props: SelectHTMLAttributes<HTMLSelectElement>) {
@@ -219,6 +227,14 @@ export function duration(minutes: number): string {
   const h = Math.floor(minutes / 60);
   const m = Math.round(minutes % 60);
   return h ? `${h} h${m ? ` ${m} min` : ''}` : `${m} min`;
+}
+
+/** 55 → "55 s", 338 → "5 min 38 s", 17640 → "4 h 54 min". */
+export function span(seconds: number): string {
+  if (seconds < 60) return `${Math.round(seconds)} s`;
+  if (seconds >= 3600) return duration(seconds / 60);
+  const s = Math.round(seconds % 60);
+  return `${Math.floor(seconds / 60)} min${s ? ` ${s} s` : ''}`;
 }
 
 export function dateTime(iso: string | null): string {

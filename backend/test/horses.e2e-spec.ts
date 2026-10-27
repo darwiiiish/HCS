@@ -47,7 +47,8 @@ describe('horses', () => {
 
     const mine = await h.http().get('/me/horses').set(bearer(alice.token)).expect(200);
     expect(mine.body.map((x: { name: string }) => x.name)).toEqual(['One', 'Two']);
-    expect(mine.body[0]).toMatchObject({ coatPreset: 'grey', status: 'stabled', stall: null });
+    expect(mine.body[0]).toMatchObject({ coatPreset: 'grey', stall: null });
+    expect(mine.body[0]).not.toHaveProperty('status');
 
     const bobs = await h.http().get('/me/horses').set(bearer(bob.token)).expect(200);
     expect(bobs.body).toHaveLength(1);

@@ -15,7 +15,6 @@ import '../navigation/app_routes.dart';
 import '../navigation/route_visibility.dart';
 import '../services/app_tour.dart';
 import '../theme/app_colors.dart';
-import '../utils/formatters.dart';
 import '../widgets/app_nav_bar.dart';
 import '../widgets/camera/footage_viewer.dart';
 import '../widgets/camera/recording_viewer.dart';
@@ -47,13 +46,13 @@ import 'horse_dashboard/wellness_card.dart';
 ///
 /// ### Live
 ///
-/// The day is read from the club when the screen opens and read again
-/// whenever the club says the horse's cameras have seen something new, so
+/// The day is read from HCS when the screen opens and read again
+/// whenever HCS says the horse's cameras have seen something new, so
 /// the figures move while the member watches.
 ///
 /// ### The camera
 ///
-/// The live feed is the stall camera, played through the club's media relay
+/// The live feed is the stall camera, played through HCS's media relay
 /// with a ticket the API issues for this member and this camera
 /// ([StableRepository.camerasFor]). One [CameraPlayer] plays it for both the
 /// feed and its full-screen view. It plays only while someone can see it:
@@ -61,7 +60,7 @@ import 'horse_dashboard/wellness_card.dart';
 /// background, and joined again at the live edge on return, rather than
 /// resumed from where it stopped and left running behind.
 ///
-/// Tickets are read when the screen opens, when the club changes the
+/// Tickets are read when the screen opens, when HCS changes the
 /// stall's cameras, and after the feed drops. A fresh ticket for the camera
 /// already playing does not interrupt it.
 ///
@@ -228,13 +227,6 @@ class _HorseDashboardScreenState extends State<HorseDashboardScreen>
     _syncPlayer();
   }
 
-  /// What the camera says the horse is doing, before anything is seen today.
-  /// The server's words when it has any, so new detections need no update.
-  String _liveStatus(HorseDay day) =>
-      day.presentation.live ??
-      day.currentPosture?.kind.liveLabel(context.l10n) ??
-      context.l10n.liveWatching;
-
   DateTime Function() get _clock => widget.clock ?? DateTime.now;
 
   @override
@@ -250,13 +242,7 @@ class _HorseDashboardScreenState extends State<HorseDashboardScreen>
 
   void _openVital(HorseDay day, Vital vital) {
     HapticFeedback.selectionClick();
-    showVitalSheet(
-      context,
-      vital: vital,
-      horse: _horse,
-      day: day,
-      onPlayClip: _playClip,
-    );
+    showVitalSheet(context, vital: vital, day: day, onPlayClip: _playClip);
   }
 
   /// Plays the stall camera's [clip] of an event.
@@ -266,11 +252,11 @@ class _HorseDashboardScreenState extends State<HorseDashboardScreen>
     final l = context.l10n;
     try {
       final url = await widget.repository.recordingFor(_horse, clip);
-      navigator.push(
-        RecordingViewer.route(url: url, title: title),
-      );
+      navigator.push(RecordingViewer.route(url: url, title: title));
     } catch (error) {
-      messenger.showSnackBar(SnackBar(content: Text(describeFailure(l, error))));
+      messenger.showSnackBar(
+        SnackBar(content: Text(describeFailure(l, error))),
+      );
     }
   }
 
@@ -280,16 +266,13 @@ class _HorseDashboardScreenState extends State<HorseDashboardScreen>
         .openReports(_horse, member: widget.member, clock: widget.clock);
   }
 
-  void _openLiveFeed(HorseDay day) {
+  void _openLiveFeed() {
     HapticFeedback.selectionClick();
     _fullScreen = true;
     Navigator.of(context).push(
       FootageViewer.route(
         frame: _horse.liveFrame,
-        title: '${_horse.name} · ${sentenceCase(_horse.plate(context.l10n))}',
-        detail:
-            '${_player?.stream.name.toUpperCase() ?? context.l10n.cameraDefault} · '
-            '${_liveStatus(day).toUpperCase()}',
+        title: _horse.name,
         player: _player,
         clock: _clock,
       ),
@@ -355,7 +338,11 @@ class _HorseDashboardScreenState extends State<HorseDashboardScreen>
                       ? _buildDay(context, day)
                       : error != null
                       ? LoadFailureView(error: error, onRetry: reread)
-                      : const LoadingView(),
+                      // The tour waits here for the camera and the vitals.
+                      : const TourPending(
+                          page: TourPage.dashboard,
+                          child: LoadingView(),
+                        ),
                 ),
               ],
             ),
@@ -391,9 +378,7 @@ class _HorseDashboardScreenState extends State<HorseDashboardScreen>
                     child: LiveFeed(
                       frame: _horse.liveFrame,
                       player: _player,
-                      status: _liveStatus(day),
-                      clock: _clock,
-                      onExpand: () => _openLiveFeed(day),
+                      onExpand: _openLiveFeed,
                     ),
                   ),
                 ),
@@ -406,11 +391,7 @@ class _HorseDashboardScreenState extends State<HorseDashboardScreen>
                   2,
                   TourTarget(
                     stop: TourStop.wellness,
-                    child: WellnessCard(
-                      score: day.wellness,
-                      vitals: vitals,
-                      onOpen: open,
-                    ),
+                    child: WellnessCard(vitals: vitals),
                   ),
                 ),
                 const SizedBox(height: 26),
@@ -430,10 +411,7 @@ class _HorseDashboardScreenState extends State<HorseDashboardScreen>
                   4,
                   TourTarget(
                     stop: TourStop.behaviour,
-                    child: BehaviourTimeline(
-                      postures: day.behaviour,
-                      onPlay: _playClip,
-                    ),
+                    child: BehaviourTimeline(entries: day.timeline),
                   ),
                 ),
               ],

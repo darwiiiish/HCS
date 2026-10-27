@@ -5,6 +5,7 @@ import {
   ArrayMinSize,
   IsArray,
   IsEnum,
+  IsIn,
   IsISO8601,
   IsNumber,
   IsObject,
@@ -17,7 +18,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { num } from '../core/number';
-import { CLIP_NAME } from '../days/event-data';
+import { CLIP_NAME, CLIP_SLOTS, ClipSlot } from '../days/event-data';
 
 /**
  * One detection from the YOLO pipeline watching a camera. The camera is the
@@ -77,6 +78,11 @@ export class AttachClipDto {
   @Matches(CLIP_NAME)
   @MaxLength(200)
   clip: string;
+
+  /** Which of the detection's clips this is: "returnClip" for an away's coming back; "clip" when left out. */
+  @IsOptional()
+  @IsIn(CLIP_SLOTS)
+  slot?: ClipSlot;
 }
 
 export class AttachClipsDto {

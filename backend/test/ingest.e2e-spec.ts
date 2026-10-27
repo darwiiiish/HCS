@@ -1,5 +1,5 @@
 import { Role } from '@prisma/client';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { VisionWatch } from '../src/days/vision-watch';
 import { RealtimeService } from '../src/realtime/realtime.service';
@@ -101,11 +101,22 @@ describe('vision ingest', () => {
     expect(day.body.hydration.target).toBe(40);
     expect(day.body.hydration.events.map((e: { litres: number }) => e.litres)).toEqual([4, 6]);
     expect(day.body.hydration.events[1].seconds).toBe(120);
-    expect(day.body.nutrition).toMatchObject({ consumed: 0.25, ration: 10 });
+    // Feed by time: 15 minutes of a day's 5 hours.
+    expect(day.body.nutrition).toMatchObject({ consumed: 0.05, targetSeconds: 18000 });
+    expect(day.body.hydration.targetSeconds).toBe(360);
     // The standing spell was closed by the lie-down; the lie-down is current.
     expect(day.body.behaviour).toEqual([
       { kind: 'standing', at: todayAt(0, 10), minutes: 40, clip: null },
       { kind: 'lying_down', at: todayAt(0, 50), minutes: null, clip: null },
+    ]);
+    // The timeline: one thing at a time, the feed over the start of the lie-down.
+    expect(day.body.timeline.map((t: { kind: string; at: string; seconds: number | null }) => [t.kind, t.at, t.seconds])).toEqual([
+      ['drinking', todayAt(0, 5), 120],
+      ['standing', todayAt(0, 10), 1200],
+      ['drinking', todayAt(0, 30), 60],
+      ['standing', todayAt(0, 31), 540],
+      ['eating', todayAt(0, 40), 900],
+      ['lying_down', todayAt(0, 55), null],
     ]);
   });
 
@@ -114,7 +125,7 @@ describe('vision ingest', () => {
       { kind: 'drink', startedAt: todayAt(0, 5), endedAt: todayAt(0, 7), data: { litres: 6 }, externalId: 'd1' },
       { kind: 'drink', startedAt: todayAt(0, 8), endedAt: todayAt(0, 9), data: { litres: 1 }, confidence: 0.2 },
       { kind: 'feed', startedAt: todayAt(0, 8), data: { name: 'Hay', kilograms: 1 } },
-      { kind: 'drink', startedAt: todayAt(0, 8), endedAt: todayAt(0, 9), data: {} },
+      { kind: 'activity', startedAt: todayAt(0, 8), endedAt: todayAt(0, 9), data: { name: 'Walk', place: 'moon' } },
     ]).expect(200);
     expect(res.body.accepted).toBe(0);
     expect(res.body.duplicates).toBe(1);
@@ -123,7 +134,9 @@ describe('vision ingest', () => {
 
   it('files a report for a finished day when late detections arrive', async () => {
     await ingest([
-      { kind: 'drink', startedAt: yesterdayAt(9), endedAt: yesterdayAt(9, 2), data: { litres: 30 } },
+      { kind: 'drink', startedAt: yesterdayAt(9), endedAt: yesterdayAt(9, 2), data: { litres: 30, clip: 'late-drink.mp4' } },
+      // Too short to be a drink: in neither the figures nor the videos.
+      { kind: 'drink', startedAt: yesterdayAt(9, 30), endedAt: new Date(Date.parse(yesterdayAt(9, 30)) + 20_000).toISOString(), data: { litres: 1, clip: 'late-sip.mp4' } },
       { kind: 'activity', startedAt: yesterdayAt(10), endedAt: yesterdayAt(12), data: { name: 'Paddock Free Roam', place: 'paddock', location: 'Meadow Paddock' } },
     ]).expect(200);
 
@@ -132,11 +145,41 @@ describe('vision ingest', () => {
     expect(today.provisional).toBe(true);
     expect(yesterday).toMatchObject({
       provisional: false,
-      litres: 30,
       litresTarget: 40,
+      drinkingSeconds: 120,
+      drinks: 1,
       activeHours: 2,
       moments: [{ place: 'Meadow Paddock', title: 'Paddock Free Roam' }],
     });
+    // Only clips still kept get a video: with the files gone, none.
+    const dir = process.env.RECORDINGS_DIR!;
+    const clips = ['late-drink.mp4', 'late-drink.jpg', 'late-sip.mp4'].map((f) => join(dir, f));
+    clips.forEach((c) => rmSync(c, { force: true }));
+    const without = await h.http().get(`/me/horses/${horseId}/reports`).set(bearer(member)).expect(200);
+    expect(without.body[1].videos).toEqual([]);
+
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'late-drink.mp4'), 'the horse drinking');
+    writeFileSync(join(dir, 'late-drink.jpg'), 'its middle frame');
+    writeFileSync(join(dir, 'late-sip.mp4'), 'a sip');
+    const again = await h.http().get(`/me/horses/${horseId}/reports`).set(bearer(member)).expect(200);
+    const videos = again.body[1].videos;
+    expect(videos).toEqual([
+      {
+        kind: 'drinking',
+        at: yesterdayAt(9),
+        seconds: 120,
+        url: expect.stringMatching(/^\/recordings\/late-drink\.mp4\?exp=\d+&sig=/),
+        thumb: expect.stringMatching(/^\/recordings\/late-drink\.jpg\?exp=\d+&sig=/),
+      },
+    ]);
+    // Its thumbnail shows for anyone with the link too.
+    const frame = await h.http().get(videos[0].thumb).expect(200);
+    expect(frame.headers['content-type']).toMatch(/image\/jpeg/);
+    // Anyone with the link watches the clip: no sign-in.
+    const watched = await h.http().get(videos[0].url).expect(200);
+    expect(watched.body.toString()).toBe('the horse drinking');
+    clips.forEach((c) => rmSync(c, { force: true }));
   });
 
   it('keeps what the camera sees now, and tells the owner the AI is watching', async () => {
@@ -162,8 +205,33 @@ describe('vision ingest', () => {
     expect(camera.visionStatus).toMatchObject({ posture: 'lying_down', person: true });
 
     const day = await h.http().get(`/me/horses/${horseId}/day`).set(bearer(member)).expect(200);
-    expect(day.body.vision).toMatchObject({ watching: true, inStall: true });
+    expect(day.body.vision).toMatchObject({ watching: true, inStall: true, outSince: null });
     expect(Array.isArray(day.body.alerts)).toBe(true);
+
+    // Out of the stall now: the spell counts while it runs, and the owner is told.
+    const realtime = h.app.get(RealtimeService);
+    const told = jest.spyOn(realtime, 'horseDayUpdated');
+    const since = new Date(Date.now() - 20 * 60_000).toISOString();
+    await h
+      .http()
+      .post('/ingest/heartbeat')
+      .set('x-api-key', apiKey)
+      .send({ posture: null, person: false, horse: false, outSince: since })
+      .expect(204);
+    expect(told).toHaveBeenCalledWith(horseId, expect.any(String));
+    told.mockRestore();
+    const out = await h.http().get(`/me/horses/${horseId}/day`).set(bearer(member)).expect(200);
+    expect(out.body.vision).toMatchObject({ inStall: false, outSince: since });
+    expect(out.body.away[0]).toMatchObject({ ongoing: true });
+    expect(out.body.away[0].minutes).toBeLessThanOrEqual(20);
+    await h
+      .http()
+      .post('/ingest/heartbeat')
+      .set('x-api-key', apiKey)
+      .send({ posture: 'lying_down', confidence: 0.87, person: true, horse: true, outSince: null })
+      .expect(204);
+    const back = await h.http().get(`/me/horses/${horseId}/day`).set(bearer(member)).expect(200);
+    expect(back.body.away.filter((a: { ongoing: boolean }) => a.ongoing)).toEqual([]);
     const past = await h
       .http()
       .get(`/me/horses/${horseId}/day?date=${yesterdayAt(0).slice(0, 10)}`)
@@ -244,7 +312,15 @@ describe('vision ingest', () => {
       { kind: 'care', startedAt: todayAt(0, 2), endedAt: todayAt(0, 3), data: { task: 'Visit', clip: '../etc/passwd' }, externalId: 'c2' },
     ]).expect(200);
     const day = await h.http().get(`/me/horses/${horseId}/day`).set(bearer(member)).expect(200);
-    expect(day.body.away).toEqual([{ at: todayAt(0, 1), until: todayAt(0, 4), minutes: 3, clip: null }]);
+    expect(day.body.away).toEqual([
+      { at: todayAt(0, 1), until: todayAt(0, 4), minutes: 3, seconds: 180, ongoing: false, clip: null, returnClip: null },
+    ]);
+    expect(day.body.activity.sessions).toEqual([expect.objectContaining({ at: todayAt(0, 1), seconds: 180 })]);
+    // The dashboard carries alerts only, never information notices: not the
+    // outings, nor the horse out, a visitor or the camera AI quiet.
+    expect(day.body.presentation.notices.map((n: { tone: string }) => n.tone)).toEqual(
+      day.body.alerts.map(() => 'alert'),
+    );
 
     const events = await h.http().get(`/admin/horses/${horseId}/events`).set(bearer(admin)).expect(200);
     const care = events.body.filter((e: { kind: string }) => e.kind === 'care');
@@ -303,6 +379,34 @@ describe('vision ingest', () => {
     const drink = day.body.hydration.events.find((e: { at: string }) => e.at === todayAt(0, 12));
     expect(drink).toMatchObject({ litres: 4, clip: 'cd1.mp4' });
     expect(day.body.behaviour.find((p: { at: string }) => p.at === todayAt(0, 14))?.clip).toBe('cp1.mp4');
+    // A clip with a thumbnail beside it comes with a link to it; one without, none.
+    const recordings = process.env.RECORDINGS_DIR!;
+    mkdirSync(recordings, { recursive: true });
+    writeFileSync(join(recordings, 'cd1.jpg'), 'the drink, mid-way');
+    const withThumbs = await h.http().get(`/me/horses/${horseId}/day`).set(bearer(member)).expect(200);
+    expect(withThumbs.body.thumbnails).toEqual({
+      'cd1.mp4': expect.stringMatching(/^\/recordings\/cd1\.jpg\?exp=\d+&sig=/),
+    });
+    rmSync(join(recordings, 'cd1.jpg'), { force: true });
+
+    // An away's coming back is attached beside its going out, and its owner may play both.
+    await ingest([
+      { kind: 'away', startedAt: todayAt(0, 15), endedAt: todayAt(0, 16), data: {}, externalId: 'ca1' },
+    ]).expect(200);
+    await attach([{ externalId: 'ca1', clip: 'ca1.mp4', slot: 'elsewhere' }]).expect(400);
+    await attach([
+      { externalId: 'ca1', clip: 'ca1.mp4' },
+      { externalId: 'ca1', clip: 'ca1-returnClip.mp4', slot: 'returnClip' },
+    ]).expect(200);
+    const outing = await h.http().get(`/me/horses/${horseId}/day`).set(bearer(member)).expect(200);
+    expect(outing.body.away.find((a: { at: string }) => a.at === todayAt(0, 15))).toMatchObject({
+      clip: 'ca1.mp4',
+      returnClip: 'ca1-returnClip.mp4',
+    });
+    const dir = process.env.RECORDINGS_DIR!;
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'ca1-returnClip.mp4'), 'the horse coming back');
+    await h.http().get(`/me/horses/${horseId}/recordings/ca1-returnClip.mp4`).set(bearer(member)).expect(200);
 
     // Another stall's camera cannot touch this stall's detections.
     const as = (path: string, body: object) =>
@@ -313,7 +417,7 @@ describe('vision ingest', () => {
     const theirs = await attach([{ externalId: 'cd1', clip: 'evil.mp4' }], otherKey).expect(200);
     expect(theirs.body).toEqual({ attached: [], missing: ['cd1'] });
 
-    await h.prisma.horseEvent.deleteMany({ where: { externalId: { in: ['cd1', 'cp1'] } } });
+    await h.prisma.horseEvent.deleteMany({ where: { externalId: { in: ['cd1', 'cp1', 'ca1'] } } });
   });
 
   it('lets an admin correct the record', async () => {
@@ -325,7 +429,7 @@ describe('vision ingest', () => {
       .expect(201);
     let day = await h.http().get(`/me/horses/${horseId}/day`).set(bearer(member));
     expect(day.body.care.entries).toEqual([
-      { task: 'Hoof Pick', note: 'All good', clip: null, at: todayAt(0, 20), minutes: 20 },
+      { task: 'Hoof Pick', note: 'All good', clip: null, at: todayAt(0, 20), minutes: 20, seconds: 1200 },
     ]);
 
     await h.http().delete(`/admin/events/${created.body.id}`).set(bearer(admin)).expect(204);

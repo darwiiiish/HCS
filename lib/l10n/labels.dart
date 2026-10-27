@@ -27,15 +27,6 @@ extension AppLocalizationsContext on BuildContext {
 // What the models hold, in words. The models carry no words of their own, so
 // that nothing English reaches a screen in Arabic or Hebrew.
 
-extension HorseStatusLabel on HorseStatus {
-  String label(AppLocalizations l) => switch (this) {
-    HorseStatus.stabled => l.statusStabled,
-    HorseStatus.training => l.statusTraining,
-    HorseStatus.turnedOut => l.statusTurnedOut,
-    HorseStatus.veterinary => l.statusVeterinary,
-  };
-}
-
 extension HorsePlate on Horse {
   /// Where the horse is, as it is painted on a stable door: `BAY 05`.
   String plate(AppLocalizations l) => switch (stallCode) {
@@ -60,6 +51,60 @@ extension PostureKindLabel on PostureKind {
   };
 }
 
+extension BehaviourKindLabel on BehaviourKind {
+  /// The spell on the behaviour timeline.
+  String label(AppLocalizations l) => switch (this) {
+    BehaviourKind.standing => l.postureStanding,
+    BehaviourKind.rolling => l.postureRolling,
+    BehaviourKind.lyingDown => l.postureLyingDown,
+    BehaviourKind.out => l.timelineOut,
+    BehaviourKind.back => l.timelineIn,
+    BehaviourKind.drinking => l.timelineDrinking,
+    BehaviourKind.eating => l.timelineEating,
+  };
+}
+
+extension ReportVideoKindLabel on ReportVideoKind {
+  /// What the video shows, in the report's list.
+  String label(AppLocalizations l) => switch (this) {
+    ReportVideoKind.drinking => l.timelineDrinking,
+    ReportVideoKind.eating => l.timelineEating,
+    ReportVideoKind.care => l.videoCare,
+    ReportVideoKind.out => l.videoOut,
+    ReportVideoKind.back => l.videoIn,
+  };
+}
+
+/// The groups a report's videos are filed under, in the order shown: what
+/// each is called and the kinds of video in it.
+List<(String, Set<ReportVideoKind>)> videoGroups(AppLocalizations l) => [
+  (l.pillarHydration, {ReportVideoKind.drinking}),
+  (l.pillarNutrition, {ReportVideoKind.eating}),
+  (l.videoGroupOutings, {ReportVideoKind.out, ReportVideoKind.back}),
+  (l.pillarCare, {ReportVideoKind.care}),
+];
+
+/// [videos] filed under [videoGroups], leaving out the groups with none.
+List<(String, List<ReportVideo>)> groupVideos(
+  AppLocalizations l,
+  List<ReportVideo> videos,
+) => [
+  for (final (title, kinds) in videoGroups(l))
+    (
+      title,
+      [
+        for (final v in videos)
+          if (kinds.contains(v.kind)) v,
+      ],
+    ),
+].where((group) => group.$2.isNotEmpty).toList();
+
+/// `8m 47s` under an hour, `28m` on the minute, `1h 2m` from an hour on.
+String spanLabel(AppLocalizations l, int seconds) =>
+    seconds < 3600 && seconds % 60 != 0
+    ? secondsLabel(l, seconds)
+    : minutesLabel(l, (seconds / 60).round());
+
 extension ThemeModeLabel on ThemeMode {
   /// The appearance, as the menu offers it.
   String label(AppLocalizations l) => switch (this) {
@@ -80,7 +125,7 @@ extension MemberRoleLabel on MemberRole {
   /// What the profile says the member is.
   String label(AppLocalizations l) => switch (this) {
     MemberRole.member => l.rolePrivateMember,
-    MemberRole.admin => l.roleClubAdmin,
+    MemberRole.admin => l.roleHcsAdmin,
   };
 }
 
@@ -96,6 +141,7 @@ extension AuthFailureMessage on AuthFailure {
     AuthFailure.badEmail => l.errorBadEmail,
     AuthFailure.tooManyAttempts => l.errorTooManyAttempts,
     AuthFailure.unreachable => l.errorUnreachable,
+    AuthFailure.badCode => l.forgotCodeWrong,
     AuthFailure.unknown => l.errorUnknown,
   };
 }
@@ -110,7 +156,7 @@ String describeFailure(AppLocalizations l, Object error) =>
 
 extension ReportWords on DailyReport {
   /// The name of the day: the stock narrative's in the app's language, or
-  /// the club's own words as written.
+  /// HCS's own words as written.
   String titleIn(AppLocalizations l) => narrative?.title(l) ?? title;
 
   /// How the horse was, the same way.
@@ -127,9 +173,12 @@ extension ReportWords on DailyReport {
 
 extension ReportNarrativeWords on ReportNarrative {
   String title(AppLocalizations l) => switch (this) {
+    ReportNarrative.unseen => l.narrativeUnseenTitle,
     ReportNarrative.restless => l.narrativeRestlessTitle,
     ReportNarrative.lightOnWater => l.narrativeLightOnWaterTitle,
     ReportNarrative.offFeed => l.narrativeOffFeedTitle,
+    ReportNarrative.noCare => l.narrativeNoCareTitle,
+    ReportNarrative.longOuting => l.narrativeLongOutingTitle,
     ReportNarrative.highEnergy => l.narrativeHighEnergyTitle,
     ReportNarrative.deepRest => l.narrativeDeepRestTitle,
     ReportNarrative.vibrant => l.narrativeVibrantTitle,
@@ -138,9 +187,12 @@ extension ReportNarrativeWords on ReportNarrative {
   };
 
   String mood(AppLocalizations l) => switch (this) {
+    ReportNarrative.unseen => l.narrativeUnseenMood,
     ReportNarrative.restless => l.narrativeRestlessMood,
     ReportNarrative.lightOnWater => l.narrativeLightOnWaterMood,
     ReportNarrative.offFeed => l.narrativeOffFeedMood,
+    ReportNarrative.noCare => l.narrativeNoCareMood,
+    ReportNarrative.longOuting => l.narrativeLongOutingMood,
     ReportNarrative.highEnergy => l.narrativeHighEnergyMood,
     ReportNarrative.deepRest => l.narrativeDeepRestMood,
     ReportNarrative.vibrant => l.narrativeVibrantMood,
@@ -158,6 +210,7 @@ String minutesLabel(AppLocalizations l, int minutes) {
   return l.durationHoursMinutes(h, m);
 }
 
-/// `105` → `1m 45s`.
-String secondsLabel(AppLocalizations l, int seconds) =>
-    l.durationMinutesSeconds(seconds ~/ 60, seconds % 60);
+/// `105` → `1m 45s`; under a minute just the seconds: `55` → `55s`.
+String secondsLabel(AppLocalizations l, int seconds) => seconds < 60
+    ? l.durationSeconds(seconds)
+    : l.durationMinutesSeconds(seconds ~/ 60, seconds % 60);

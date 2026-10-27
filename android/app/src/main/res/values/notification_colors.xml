@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The tint of HCS's notifications: the app's own brown
+         (AppColors.primary in the light theme). -->
+    <color name="notification_accent">#7D5419</color>
+</resources>

@@ -60,17 +60,18 @@ const double _kStallRingRadius = 3;
 /// A prop added far out will do the same again, silently, which is why this is
 /// re-derived and not tuned by eye.
 ///
-/// 4.9% of that stands the camera 3.22m out from the bay — a step closer than
-/// the 3.72m (5.66%) the member first framed by hand, at their request. The
+/// 4.3% of that stands the camera 2.83m out from the bay — closer again than
+/// the 3.22m (4.9%) before it, at the member's request for a bigger horse. The
 /// stall is 1.21m across, and the stage is taller than it is wide, so it is
-/// the *width* that runs out first: at this distance the stall's front fills
-/// nearly the whole frame's width. Below about 4.8% its side walls start being
-/// cut off.
+/// the *width* that runs out first: below about 4.8% the stall's side walls
+/// are cut off at the frame's edges, which is accepted here so the horse fills
+/// more of the stage. The sky behind the yard is drawn by Flutter, not the
+/// render, so it is not enlarged with it.
 ///
 /// Both figures move with the scene, so this must be re-derived whenever
 /// anything in the Blender file changes size or reach — the dressing included:
 /// `python tool/frame_camera.py` does it.
-const double _kOrbitRadius = 4.9;
+const double _kOrbitRadius = 4.3;
 
 /// The closest a pinch may bring the camera to its aim point, in metres.
 ///

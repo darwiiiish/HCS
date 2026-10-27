@@ -106,11 +106,11 @@ abstract class AppLocalizations {
   /// **'HCS'**
   String get appTitle;
 
-  /// No description provided for @signedOutByClub.
+  /// No description provided for @signedOutByHcs.
   ///
   /// In en, this message translates to:
-  /// **'You have been signed out by the club. Sign in again to continue.'**
-  String get signedOutByClub;
+  /// **'HCS has signed you out. Sign in again to continue.'**
+  String get signedOutByHcs;
 
   /// No description provided for @tryAgain.
   ///
@@ -151,7 +151,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorBadEmail.
   ///
   /// In en, this message translates to:
-  /// **'Enter the email address the club has on file.'**
+  /// **'Enter the email address HCS has on file.'**
   String get errorBadEmail;
 
   /// No description provided for @errorTooManyAttempts.
@@ -262,17 +262,149 @@ abstract class AppLocalizations {
   /// **'Forgot your password?'**
   String get forgotTitle;
 
-  /// No description provided for @forgotMessage.
+  /// No description provided for @forgotEmailMessage.
   ///
   /// In en, this message translates to:
-  /// **'Passwords are reset by the club office. Ask them for a new one, then sign in with it here.'**
-  String get forgotMessage;
+  /// **'Enter the email address HCS has on file for you and we will send you a 6-digit code.'**
+  String get forgotEmailMessage;
 
-  /// No description provided for @forgotEmailSubject.
+  /// No description provided for @forgotSendCode.
   ///
   /// In en, this message translates to:
-  /// **'Password reset'**
-  String get forgotEmailSubject;
+  /// **'SEND CODE'**
+  String get forgotSendCode;
+
+  /// No description provided for @forgotSending.
+  ///
+  /// In en, this message translates to:
+  /// **'SENDING…'**
+  String get forgotSending;
+
+  /// No description provided for @forgotCodeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your email'**
+  String get forgotCodeTitle;
+
+  /// No description provided for @forgotCodeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a 6-digit code to {email}. It works for 10 minutes.'**
+  String forgotCodeMessage(String email);
+
+  /// No description provided for @forgotCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'6-digit code'**
+  String get forgotCodeHint;
+
+  /// No description provided for @forgotCodeMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code from the email.'**
+  String get forgotCodeMissing;
+
+  /// No description provided for @forgotCodeWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'That code is wrong or has expired.'**
+  String get forgotCodeWrong;
+
+  /// No description provided for @forgotContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'CONTINUE'**
+  String get forgotContinue;
+
+  /// No description provided for @forgotChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'CHECKING…'**
+  String get forgotChecking;
+
+  /// No description provided for @forgotResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code'**
+  String get forgotResend;
+
+  /// No description provided for @forgotResent.
+  ///
+  /// In en, this message translates to:
+  /// **'A new code is on its way.'**
+  String get forgotResent;
+
+  /// No description provided for @forgotWrongEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong email?'**
+  String get forgotWrongEmail;
+
+  /// No description provided for @forgotNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a new password'**
+  String get forgotNewTitle;
+
+  /// No description provided for @forgotNewMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least {count} characters.'**
+  String forgotNewMessage(int count);
+
+  /// No description provided for @forgotNewPasswordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get forgotNewPasswordHint;
+
+  /// No description provided for @forgotConfirmHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm new password'**
+  String get forgotConfirmHint;
+
+  /// No description provided for @forgotPasswordShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least {count} characters.'**
+  String forgotPasswordShort(int count);
+
+  /// No description provided for @forgotPasswordMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The two passwords do not match.'**
+  String get forgotPasswordMismatch;
+
+  /// No description provided for @forgotSave.
+  ///
+  /// In en, this message translates to:
+  /// **'CHANGE PASSWORD'**
+  String get forgotSave;
+
+  /// No description provided for @forgotSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'SAVING…'**
+  String get forgotSaving;
+
+  /// No description provided for @forgotDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed'**
+  String get forgotDoneTitle;
+
+  /// No description provided for @forgotDoneMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You can now sign in with your new password.'**
+  String get forgotDoneMessage;
+
+  /// No description provided for @forgotBackToSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'BACK TO SIGN IN'**
+  String get forgotBackToSignIn;
 
   /// No description provided for @requestAccess.
   ///
@@ -289,7 +421,7 @@ abstract class AppLocalizations {
   /// No description provided for @membershipMessage.
   ///
   /// In en, this message translates to:
-  /// **'Membership is arranged by the club secretary. Get in touch and they will set up your account and give you your sign-in details.'**
+  /// **'Membership is arranged by the HCS team. Get in touch and they will set up your account and give you your sign-in details.'**
   String get membershipMessage;
 
   /// No description provided for @membershipEmailSubject.
@@ -301,14 +433,80 @@ abstract class AppLocalizations {
   /// No description provided for @callOffice.
   ///
   /// In en, this message translates to:
-  /// **'Call the club office'**
+  /// **'Call HCS'**
   String get callOffice;
 
   /// No description provided for @emailOffice.
   ///
   /// In en, this message translates to:
-  /// **'Email the club office'**
+  /// **'Email HCS'**
   String get emailOffice;
+
+  /// No description provided for @accessNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name'**
+  String get accessNameHint;
+
+  /// No description provided for @accessEmailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your email'**
+  String get accessEmailHint;
+
+  /// No description provided for @accessMessageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us:\n• How many horses?\n• Do you have cameras in the stable?\n• Is there Wi-Fi / internet?\n• Do the cameras support RTSP?'**
+  String get accessMessageHint;
+
+  /// No description provided for @accessNameMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your name.'**
+  String get accessNameMissing;
+
+  /// No description provided for @accessEmailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get accessEmailInvalid;
+
+  /// No description provided for @accessMessageMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a short message.'**
+  String get accessMessageMissing;
+
+  /// No description provided for @accessSend.
+  ///
+  /// In en, this message translates to:
+  /// **'SEND REQUEST'**
+  String get accessSend;
+
+  /// No description provided for @accessSending.
+  ///
+  /// In en, this message translates to:
+  /// **'SENDING…'**
+  String get accessSending;
+
+  /// No description provided for @accessSentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent'**
+  String get accessSentTitle;
+
+  /// No description provided for @accessSentMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you. The HCS team will be in touch with you soon.'**
+  String get accessSentMessage;
+
+  /// No description provided for @accessTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests from this address. Try again in a few minutes.'**
+  String get accessTooMany;
 
   /// No description provided for @drawerProfile.
   ///
@@ -322,12 +520,6 @@ abstract class AppLocalizations {
   /// **'Language'**
   String get drawerLanguage;
 
-  /// No description provided for @drawerContact.
-  ///
-  /// In en, this message translates to:
-  /// **'Contact the club'**
-  String get drawerContact;
-
   /// No description provided for @drawerPrivacy.
   ///
   /// In en, this message translates to:
@@ -339,18 +531,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Log out'**
   String get drawerLogOut;
-
-  /// No description provided for @contactTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Contact the club'**
-  String get contactTitle;
-
-  /// No description provided for @contactMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'For anything about your horses, your membership or this app, the club office is there to help.'**
-  String get contactMessage;
 
   /// No description provided for @logOutTitle.
   ///
@@ -373,8 +553,8 @@ abstract class AppLocalizations {
   /// No description provided for @appVersion.
   ///
   /// In en, this message translates to:
-  /// **'VERSION {version} ({build})'**
-  String appVersion(String version, String build);
+  /// **'VERSION {version}'**
+  String appVersion(String version);
 
   /// No description provided for @profileName.
   ///
@@ -400,11 +580,11 @@ abstract class AppLocalizations {
   /// **'Private member'**
   String get rolePrivateMember;
 
-  /// No description provided for @roleClubAdmin.
+  /// No description provided for @roleHcsAdmin.
   ///
   /// In en, this message translates to:
-  /// **'Club admin'**
-  String get roleClubAdmin;
+  /// **'HCS admin'**
+  String get roleHcsAdmin;
 
   /// No description provided for @memberFallbackName.
   ///
@@ -466,11 +646,11 @@ abstract class AppLocalizations {
   /// **'There are no horses in your stable yet.'**
   String get noHorsesInStable;
 
-  /// No description provided for @cantReachClub.
+  /// No description provided for @cantReachHcs.
   ///
   /// In en, this message translates to:
-  /// **'Can\'t reach the club'**
-  String get cantReachClub;
+  /// **'Can\'t reach HCS'**
+  String get cantReachHcs;
 
   /// No description provided for @loadingHorses.
   ///
@@ -481,7 +661,7 @@ abstract class AppLocalizations {
   /// No description provided for @fetchingHorses.
   ///
   /// In en, this message translates to:
-  /// **'Fetching your horses from the club.'**
+  /// **'Fetching your horses from HCS.'**
   String get fetchingHorses;
 
   /// No description provided for @emptyChip.
@@ -499,7 +679,7 @@ abstract class AppLocalizations {
   /// No description provided for @noHorsesMessage.
   ///
   /// In en, this message translates to:
-  /// **'The yard is bedded down and waiting. Your horses appear here as soon as the club assigns them to you.'**
+  /// **'The yard is bedded down and waiting. Your horses appear here as soon as HCS assigns them to you.'**
   String get noHorsesMessage;
 
   /// No description provided for @soundOff.
@@ -664,30 +844,6 @@ abstract class AppLocalizations {
   /// **'NO STALL'**
   String get noStall;
 
-  /// No description provided for @statusStabled.
-  ///
-  /// In en, this message translates to:
-  /// **'Stabled'**
-  String get statusStabled;
-
-  /// No description provided for @statusTraining.
-  ///
-  /// In en, this message translates to:
-  /// **'In Training'**
-  String get statusTraining;
-
-  /// No description provided for @statusTurnedOut.
-  ///
-  /// In en, this message translates to:
-  /// **'Turned Out'**
-  String get statusTurnedOut;
-
-  /// No description provided for @statusVeterinary.
-  ///
-  /// In en, this message translates to:
-  /// **'Veterinary'**
-  String get statusVeterinary;
-
   /// No description provided for @postureStanding.
   ///
   /// In en, this message translates to:
@@ -705,6 +861,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Lying down'**
   String get postureLyingDown;
+
+  /// No description provided for @timelineOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Out'**
+  String get timelineOut;
+
+  /// No description provided for @timelineIn.
+  ///
+  /// In en, this message translates to:
+  /// **'In'**
+  String get timelineIn;
+
+  /// No description provided for @timelineDrinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Drinking'**
+  String get timelineDrinking;
+
+  /// No description provided for @timelineEating.
+  ///
+  /// In en, this message translates to:
+  /// **'Eating'**
+  String get timelineEating;
 
   /// No description provided for @liveStanding.
   ///
@@ -754,41 +934,17 @@ abstract class AppLocalizations {
   /// **'{minutes}m {seconds}s'**
   String durationMinutesSeconds(int minutes, int seconds);
 
+  /// No description provided for @durationSeconds.
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds}s'**
+  String durationSeconds(int seconds);
+
   /// No description provided for @hoursValue.
   ///
   /// In en, this message translates to:
   /// **'{hours}h'**
   String hoursValue(String hours);
-
-  /// No description provided for @litresValue.
-  ///
-  /// In en, this message translates to:
-  /// **'{litres}L'**
-  String litresValue(String litres);
-
-  /// No description provided for @litresSpaced.
-  ///
-  /// In en, this message translates to:
-  /// **'{litres} L'**
-  String litresSpaced(String litres);
-
-  /// No description provided for @kilogramsValue.
-  ///
-  /// In en, this message translates to:
-  /// **'{kilograms} kg'**
-  String kilogramsValue(String kilograms);
-
-  /// No description provided for @unitLitres.
-  ///
-  /// In en, this message translates to:
-  /// **'L'**
-  String get unitLitres;
-
-  /// No description provided for @unitKilograms.
-  ///
-  /// In en, this message translates to:
-  /// **'kg'**
-  String get unitKilograms;
 
   /// No description provided for @unitHours.
   ///
@@ -859,7 +1015,7 @@ abstract class AppLocalizations {
   /// No description provided for @behaviourEmpty.
   ///
   /// In en, this message translates to:
-  /// **'The stall camera has not seen this horse settle yet today.'**
+  /// **'The stall camera has not seen this horse yet today.'**
   String get behaviourEmpty;
 
   /// No description provided for @behaviourNow.
@@ -925,26 +1081,26 @@ abstract class AppLocalizations {
   /// No description provided for @hydrationTitle.
   ///
   /// In en, this message translates to:
-  /// **'Hydration Telemetry'**
+  /// **'Hydration'**
   String get hydrationTitle;
 
-  /// No description provided for @hydrationSource.
+  /// No description provided for @hydrationDescription.
   ///
   /// In en, this message translates to:
-  /// **'{plate} • Automatic waterer sensor'**
-  String hydrationSource(String plate);
+  /// **'Daily drinking time and number of drinking events at the automatic waterer.'**
+  String get hydrationDescription;
 
-  /// No description provided for @totalIntake.
+  /// No description provided for @drinkingTime.
   ///
   /// In en, this message translates to:
-  /// **'Total intake'**
-  String get totalIntake;
+  /// **'Drinking time'**
+  String get drinkingTime;
 
-  /// No description provided for @litresTotal.
+  /// No description provided for @drinksNone.
   ///
   /// In en, this message translates to:
-  /// **'{litres} Litres'**
-  String litresTotal(int litres);
+  /// **'No drinking recorded yet today.'**
+  String get drinksNone;
 
   /// No description provided for @frequency.
   ///
@@ -958,71 +1114,191 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 Drinking Event} other{{count} Drinking Events}}'**
   String drinkingEvents(int count);
 
-  /// No description provided for @tagWaterer.
-  ///
-  /// In en, this message translates to:
-  /// **'WATERER'**
-  String get tagWaterer;
-
-  /// No description provided for @drinkNote.
-  ///
-  /// In en, this message translates to:
-  /// **'{seconds}s at the waterer · ~{rate} L/min'**
-  String drinkNote(int seconds, String rate);
-
   /// No description provided for @nutritionTitle.
   ///
   /// In en, this message translates to:
-  /// **'Nutrition Intake & Feeding'**
+  /// **'Nutrition Intake'**
   String get nutritionTitle;
 
-  /// No description provided for @nutritionSource.
+  /// No description provided for @nutritionDescription.
   ///
   /// In en, this message translates to:
-  /// **'{plate} • Feed manger & precision scale'**
-  String nutritionSource(String plate);
+  /// **'Daily eating time and number of eating events at the feeder.'**
+  String get nutritionDescription;
 
-  /// No description provided for @dailyIntake.
+  /// No description provided for @eatingTime.
   ///
   /// In en, this message translates to:
-  /// **'Daily intake'**
-  String get dailyIntake;
+  /// **'Eating time'**
+  String get eatingTime;
 
-  /// No description provided for @consumedPercent.
+  /// No description provided for @eatingEvents.
   ///
   /// In en, this message translates to:
-  /// **'{percent} Consumed'**
-  String consumedPercent(String percent);
+  /// **'{count, plural, =1{1 Eating Event} other{{count} Eating Events}}'**
+  String eatingEvents(int count);
 
-  /// No description provided for @rations.
+  /// No description provided for @feedsNone.
   ///
   /// In en, this message translates to:
-  /// **'Rations'**
-  String get rations;
-
-  /// No description provided for @feedsComplete.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 Feed Complete} other{{count} Feeds Complete}}'**
-  String feedsComplete(int count);
-
-  /// No description provided for @tagManger.
-  ///
-  /// In en, this message translates to:
-  /// **'MANGER'**
-  String get tagManger;
+  /// **'No eating recorded yet today.'**
+  String get feedsNone;
 
   /// No description provided for @activityTitle.
   ///
   /// In en, this message translates to:
-  /// **'Daily Movement & Activity'**
+  /// **'Activity & Movement'**
   String get activityTitle;
 
-  /// No description provided for @activitySource.
+  /// No description provided for @activityDescription.
   ///
   /// In en, this message translates to:
-  /// **'{plate} & paddock • Vision AI'**
-  String activitySource(String plate);
+  /// **'Any movement the horse makes outside its stall (box).'**
+  String get activityDescription;
+
+  /// No description provided for @goalWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'Why this goal?'**
+  String get goalWhy;
+
+  /// No description provided for @goalWhyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Why {hours} hours?'**
+  String goalWhyTitle(String hours);
+
+  /// No description provided for @goalWhyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The goal is to give horses daily freedom to move, graze and socialize, supporting their physical and mental well-being and reducing the risks of prolonged confinement. {hours} hours is a proposed stable-management target, not a scientifically established minimum.'**
+  String goalWhyBody(String hours);
+
+  /// No description provided for @goalSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Sources'**
+  String get goalSources;
+
+  /// No description provided for @sourceBhs.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily turnout and social contact.'**
+  String get sourceBhs;
+
+  /// No description provided for @sourceRspcaUk.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily exercise and access to a paddock.'**
+  String get sourceRspcaUk;
+
+  /// No description provided for @sourceRspcaAuExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Movement supports circulation and helps prevent fluid buildup in the legs.'**
+  String get sourceRspcaAuExercise;
+
+  /// No description provided for @sourceRspcaAuStabling.
+  ///
+  /// In en, this message translates to:
+  /// **'Prolonged confinement restricts movement, grazing and social interaction.'**
+  String get sourceRspcaAuStabling;
+
+  /// No description provided for @goalValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal {value}'**
+  String goalValue(String value);
+
+  /// No description provided for @goalWhyMinutesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Why {minutes} minutes?'**
+  String goalWhyMinutesTitle(String minutes);
+
+  /// No description provided for @drinkingGoalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Horses drink in short bouts of under a minute, several times a day: about {minutes} minutes in all. It is a stable-management target, not a scientifically established minimum, as the waterer also affects how long a horse drinks.'**
+  String drinkingGoalBody(String minutes);
+
+  /// No description provided for @eatingGoalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Stabled horses take 5 to 6 hours a day to eat their forage ration, so {hours} hours is the minimum. Horses with free access to hay eat for about 12 hours, so more is better.'**
+  String eatingGoalBody(String hours);
+
+  /// No description provided for @sourceGiannone.
+  ///
+  /// In en, this message translates to:
+  /// **'The latest study: an AI camera watched a stabled horse for 24 days. It drank in short bouts, mostly between 4 and 10 pm, and its drinking varied from day to day.'**
+  String get sourceGiannone;
+
+  /// No description provided for @sourceNymanDahlborn.
+  ///
+  /// In en, this message translates to:
+  /// **'Stabled horses drank 16 to 21 times a day, 10 to 52 seconds each.'**
+  String get sourceNymanDahlborn;
+
+  /// No description provided for @sourceIowaState.
+  ///
+  /// In en, this message translates to:
+  /// **'A horse spends 5 to 6 minutes a day drinking, over several visits to the water.'**
+  String get sourceIowaState;
+
+  /// No description provided for @sourceRagnarsson.
+  ///
+  /// In en, this message translates to:
+  /// **'Stabled horses took 5.1 to 6.1 hours a day to eat their forage ration (81 to 96 minutes per kg of dry matter).'**
+  String get sourceRagnarsson;
+
+  /// No description provided for @sourceAuer.
+  ///
+  /// In en, this message translates to:
+  /// **'Review of 24-hour time budgets: stabled horses on restricted rations ate for 10 to 16% of the day (2.4 to 3.8 hours); with free access to hay, up to 64%.'**
+  String get sourceAuer;
+
+  /// No description provided for @sourceFreeHay.
+  ///
+  /// In en, this message translates to:
+  /// **'Review of the research: stabled horses with free access to hay eat about 12 hours a day (Ralston 1986).'**
+  String get sourceFreeHay;
+
+  /// No description provided for @outingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of the stall'**
+  String get outingTitle;
+
+  /// No description provided for @outingLeaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaving'**
+  String get outingLeaving;
+
+  /// No description provided for @outingBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming back'**
+  String get outingBack;
+
+  /// No description provided for @outingNoVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'No video'**
+  String get outingNoVideo;
+
+  /// No description provided for @outingStillOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Still out'**
+  String get outingStillOut;
+
+  /// No description provided for @outingsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'The horse hasn\'t left its stall yet today.'**
+  String get outingsNone;
 
   /// No description provided for @activeTime.
   ///
@@ -1054,35 +1330,23 @@ abstract class AppLocalizations {
   /// **'Not yet'**
   String get goalNotYet;
 
-  /// No description provided for @paddock.
-  ///
-  /// In en, this message translates to:
-  /// **'Paddock'**
-  String get paddock;
-
-  /// No description provided for @stallMovement.
-  ///
-  /// In en, this message translates to:
-  /// **'Stall movement'**
-  String get stallMovement;
-
-  /// No description provided for @tagPaddock.
-  ///
-  /// In en, this message translates to:
-  /// **'PADDOCK'**
-  String get tagPaddock;
-
   /// No description provided for @careTitle.
   ///
   /// In en, this message translates to:
-  /// **'Daily Care & Groom Log'**
+  /// **'Daily Care'**
   String get careTitle;
 
-  /// No description provided for @careSource.
+  /// No description provided for @careDescription.
   ///
   /// In en, this message translates to:
-  /// **'{plate} • Groom {groom}'**
-  String careSource(String plate, String groom);
+  /// **'Each groom visit to the box, recorded from entry to exit.'**
+  String get careDescription;
+
+  /// No description provided for @careNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No groom visits recorded yet today.'**
+  String get careNone;
 
   /// No description provided for @boxEntries.
   ///
@@ -1101,12 +1365,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Time in box'**
   String get timeInBox;
-
-  /// No description provided for @tagEntry.
-  ///
-  /// In en, this message translates to:
-  /// **'ENTRY {number}'**
-  String tagEntry(String number);
 
   /// No description provided for @verified.
   ///
@@ -1240,23 +1498,77 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Visit} other{Visits}}'**
   String careVisits(int count);
 
-  /// No description provided for @dayHighlights.
+  /// No description provided for @drinksCount.
   ///
   /// In en, this message translates to:
-  /// **'DAY HIGHLIGHTS'**
-  String get dayHighlights;
+  /// **'{count, plural, =1{1 drink} other{{count} drinks}}'**
+  String drinksCount(int count);
 
-  /// No description provided for @momentsCount.
+  /// No description provided for @mealsCount.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 MOMENT} other{{count} MOMENTS}}'**
-  String momentsCount(int count);
+  /// **'{count, plural, =1{1 time} other{{count} times}}'**
+  String mealsCount(int count);
 
-  /// No description provided for @momentSemantics.
+  /// No description provided for @reportVideos.
   ///
   /// In en, this message translates to:
-  /// **'{title}, {time} at {place}. Sample image, not footage'**
-  String momentSemantics(String title, String time, String place);
+  /// **'VIDEOS'**
+  String get reportVideos;
+
+  /// No description provided for @videosCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 VIDEO} other{{count} VIDEOS}}'**
+  String videosCount(int count);
+
+  /// No description provided for @videosNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No videos kept for this day.'**
+  String get videosNone;
+
+  /// No description provided for @videoCare.
+  ///
+  /// In en, this message translates to:
+  /// **'Groom visit'**
+  String get videoCare;
+
+  /// No description provided for @videoGroupOutings.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of the stall'**
+  String get videoGroupOutings;
+
+  /// No description provided for @videoOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Left the stall'**
+  String get videoOut;
+
+  /// No description provided for @videoIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Back in the stall'**
+  String get videoIn;
+
+  /// No description provided for @copyLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy link'**
+  String get copyLink;
+
+  /// No description provided for @linkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied'**
+  String get linkCopied;
+
+  /// No description provided for @watchVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch video'**
+  String get watchVideo;
 
   /// No description provided for @narrativeRestlessTitle.
   ///
@@ -1294,16 +1606,40 @@ abstract class AppLocalizations {
   /// **'picky at the manger'**
   String get narrativeOffFeedMood;
 
+  /// No description provided for @narrativeNoCareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No Groom Visit'**
+  String get narrativeNoCareTitle;
+
+  /// No description provided for @narrativeNoCareMood.
+  ///
+  /// In en, this message translates to:
+  /// **'without a groom visit'**
+  String get narrativeNoCareMood;
+
+  /// No description provided for @narrativeLongOutingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Long Day Outside'**
+  String get narrativeLongOutingTitle;
+
+  /// No description provided for @narrativeLongOutingMood.
+  ///
+  /// In en, this message translates to:
+  /// **'out of the stall for much of the day'**
+  String get narrativeLongOutingMood;
+
   /// No description provided for @narrativeHighEnergyTitle.
   ///
   /// In en, this message translates to:
-  /// **'Canter & High Energy'**
+  /// **'Active Day'**
   String get narrativeHighEnergyTitle;
 
   /// No description provided for @narrativeHighEnergyMood.
   ///
   /// In en, this message translates to:
-  /// **'full of running and eager on the move'**
+  /// **'active and on the move'**
   String get narrativeHighEnergyMood;
 
   /// No description provided for @narrativeDeepRestTitle.
@@ -1353,6 +1689,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'quieter than usual'**
   String get narrativeQuietMood;
+
+  /// No description provided for @narrativeUnseenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of Sight'**
+  String get narrativeUnseenTitle;
+
+  /// No description provided for @narrativeUnseenMood.
+  ///
+  /// In en, this message translates to:
+  /// **'out of the stall camera\'s sight'**
+  String get narrativeUnseenMood;
 
   /// No description provided for @drawerAcademy.
   ///
@@ -1408,10 +1756,16 @@ abstract class AppLocalizations {
   /// **'End the tour'**
   String get tourEnd;
 
+  /// No description provided for @tourSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get tourSkip;
+
   /// No description provided for @tourDoIt.
   ///
   /// In en, this message translates to:
-  /// **'Tap the highlighted button to carry on'**
+  /// **'Tap the highlighted button'**
   String get tourDoIt;
 
   /// No description provided for @tourWelcomeTitle.
@@ -1423,7 +1777,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourWelcomeBody.
   ///
   /// In en, this message translates to:
-  /// **'Let\'s walk through your stable together, one part at a time. It takes about a minute, and you can end the tour whenever you like.'**
+  /// **'A one-minute walk through your stable. End it any time.'**
   String get tourWelcomeBody;
 
   /// No description provided for @tourStageTitle.
@@ -1435,31 +1789,67 @@ abstract class AppLocalizations {
   /// No description provided for @tourStageBody.
   ///
   /// In en, this message translates to:
-  /// **'Your horse, live in 3D in its own bay. Drag to look around, pinch to move closer, and tap your horse to say hello. Go on, try it now.'**
+  /// **'Your horse, live in 3D. Drag to look around, pinch to zoom. Try it:'**
   String get tourStageBody;
+
+  /// No description provided for @tourTapOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap once'**
+  String get tourTapOnce;
+
+  /// No description provided for @tourTapOnceResult.
+  ///
+  /// In en, this message translates to:
+  /// **'It tosses its head'**
+  String get tourTapOnceResult;
+
+  /// No description provided for @tourTapTwice.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap twice, quickly'**
+  String get tourTapTwice;
+
+  /// No description provided for @tourTapTwiceResult.
+  ///
+  /// In en, this message translates to:
+  /// **'It rears up'**
+  String get tourTapTwiceResult;
+
+  /// No description provided for @tourPracticeDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Well done! That\'s how it answers you.'**
+  String get tourPracticeDone;
+
+  /// No description provided for @tourPracticeLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Try both to carry on'**
+  String get tourPracticeLocked;
 
   /// No description provided for @tourCardTitle.
   ///
   /// In en, this message translates to:
-  /// **'Your horse\'s card'**
+  /// **'Horse card'**
   String get tourCardTitle;
 
   /// No description provided for @tourCardBody.
   ///
   /// In en, this message translates to:
-  /// **'Who is in front, and which bay they are in. With more than one horse, swipe the card or tap the dots to change horse.'**
+  /// **'Name and bay. Swipe to switch horses.'**
   String get tourCardBody;
 
   /// No description provided for @tourTranslatorTitle.
   ///
   /// In en, this message translates to:
-  /// **'The horse translator'**
+  /// **'Horse translator'**
   String get tourTranslatorTitle;
 
   /// No description provided for @tourTranslatorBody.
   ///
   /// In en, this message translates to:
-  /// **'When your horse neighs, this box guesses what it might be saying. It is just for fun, never health advice. Tap it to read everything it has said.'**
+  /// **'A playful guess at each neigh, not health advice. Tap to see them all.'**
   String get tourTranslatorBody;
 
   /// No description provided for @tourSoundTitle.
@@ -1471,43 +1861,43 @@ abstract class AppLocalizations {
   /// No description provided for @tourSoundBody.
   ///
   /// In en, this message translates to:
-  /// **'Turn the yard\'s sound on or off here. Your choice is remembered.'**
+  /// **'Sound on or off. Your choice is saved.'**
   String get tourSoundBody;
 
   /// No description provided for @tourEnterTitle.
   ///
   /// In en, this message translates to:
-  /// **'Step into the stall'**
+  /// **'Open the dashboard'**
   String get tourEnterTitle;
 
   /// No description provided for @tourEnterBody.
   ///
   /// In en, this message translates to:
-  /// **'Tap OPEN DASHBOARD to see how your horse is doing today.'**
+  /// **'Tap OPEN DASHBOARD to see your horse\'s day.'**
   String get tourEnterBody;
 
   /// No description provided for @tourCameraTitle.
   ///
   /// In en, this message translates to:
-  /// **'Live stall camera'**
+  /// **'Live camera'**
   String get tourCameraTitle;
 
   /// No description provided for @tourCameraBody.
   ///
   /// In en, this message translates to:
-  /// **'Watch your horse right now. Tap full screen for a closer look. The badge tells you whether the feed is live, connecting or offline.'**
+  /// **'Your horse, right now. Tap full screen to look closer.'**
   String get tourCameraBody;
 
   /// No description provided for @tourWellnessTitle.
   ///
   /// In en, this message translates to:
-  /// **'Today\'s vitality'**
+  /// **'Today\'s score'**
   String get tourWellnessTitle;
 
   /// No description provided for @tourWellnessBody.
   ///
   /// In en, this message translates to:
-  /// **'One score for the whole day, built from hydration, nutrition, activity and care. A glance here each day tells you how your horse is.'**
+  /// **'Water, feed, movement and care in one number.'**
   String get tourWellnessBody;
 
   /// No description provided for @tourVitalsTitle.
@@ -1519,7 +1909,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourVitalsBody.
   ///
   /// In en, this message translates to:
-  /// **'Each ring is one part of the day. Tap any of them for its full log: every drink, every feed and every visit, with the time it happened.'**
+  /// **'Tap one to see every event, its video and its goal.'**
   String get tourVitalsBody;
 
   /// No description provided for @tourBehaviourTitle.
@@ -1531,7 +1921,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourBehaviourBody.
   ///
   /// In en, this message translates to:
-  /// **'When your horse stood, rested or rolled today; the lit circle is what it is doing now. More rolling than usual is worth a word with the club.'**
+  /// **'The day since midnight; the lit circle is now. Rolling more than usual? Tell HCS.'**
   String get tourBehaviourBody;
 
   /// No description provided for @tourReportsTabTitle.
@@ -1543,31 +1933,31 @@ abstract class AppLocalizations {
   /// No description provided for @tourReportsTabBody.
   ///
   /// In en, this message translates to:
-  /// **'Tap the reports tab to look back over the past days.'**
+  /// **'Tap the reports icon to look back.'**
   String get tourReportsTabBody;
 
   /// No description provided for @tourMeanTitle.
   ///
   /// In en, this message translates to:
-  /// **'The days at a glance'**
+  /// **'7-day view'**
   String get tourMeanTitle;
 
   /// No description provided for @tourMeanBody.
   ///
   /// In en, this message translates to:
-  /// **'Vitality over the last few days, with their mean. A day well below the mean is the one to read in full.'**
+  /// **'The week\'s average. Read any day well below it.'**
   String get tourMeanBody;
 
   /// No description provided for @tourCalendarTitle.
   ///
   /// In en, this message translates to:
-  /// **'Any day you want'**
+  /// **'Any date'**
   String get tourCalendarTitle;
 
   /// No description provided for @tourCalendarBody.
   ///
   /// In en, this message translates to:
-  /// **'Open the report for any date from the calendar.'**
+  /// **'Pick a day to open its report.'**
   String get tourCalendarBody;
 
   /// No description provided for @tourFeedTitle.
@@ -1579,7 +1969,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourFeedBody.
   ///
   /// In en, this message translates to:
-  /// **'Every day is written up as a report. Tap the newest one to see how a report is laid out.'**
+  /// **'Tap the newest one.'**
   String get tourFeedBody;
 
   /// No description provided for @tourHomeTabTitle.
@@ -1591,19 +1981,19 @@ abstract class AppLocalizations {
   /// No description provided for @tourHomeTabBody.
   ///
   /// In en, this message translates to:
-  /// **'Tap home to return to your yard. This bar takes you between the reports, the stable and the dashboard from anywhere.'**
+  /// **'Tap the home icon. This bar gets you anywhere.'**
   String get tourHomeTabBody;
 
   /// No description provided for @tourMenuTitle.
   ///
   /// In en, this message translates to:
-  /// **'Open the menu'**
+  /// **'The menu'**
   String get tourMenuTitle;
 
   /// No description provided for @tourMenuBody.
   ///
   /// In en, this message translates to:
-  /// **'Everything about you and the app lives in the menu. Tap it to look inside.'**
+  /// **'Your account and settings. Tap to open.'**
   String get tourMenuBody;
 
   /// No description provided for @tourFinishTitle.
@@ -1615,7 +2005,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourFinishBody.
   ///
   /// In en, this message translates to:
-  /// **'That\'s everything. Close the menu whenever you\'re ready, and enjoy your time with your horses.'**
+  /// **'Close the menu and enjoy your horses.'**
   String get tourFinishBody;
 
   /// No description provided for @tourLanguageTitle.
@@ -1627,31 +2017,31 @@ abstract class AppLocalizations {
   /// No description provided for @tourLanguageBody.
   ///
   /// In en, this message translates to:
-  /// **'The tour, and the app after it, will be in the language you pick. You can change it at any time from the menu.'**
+  /// **'For the tour and the app. Change it any time in the menu.'**
   String get tourLanguageBody;
 
   /// No description provided for @tourReportDayTitle.
   ///
   /// In en, this message translates to:
-  /// **'A report for every day'**
+  /// **'A report a day'**
   String get tourReportDayTitle;
 
   /// No description provided for @tourReportDayBody.
   ///
   /// In en, this message translates to:
-  /// **'Each report covers one whole day, named here at the top. It is written up at the end of the day, at 12:00 midnight, and you get a notification as soon as it is ready.'**
+  /// **'Ready at midnight. You\'ll get a notification.'**
   String get tourReportDayBody;
 
   /// No description provided for @tourReportVitalityTitle.
   ///
   /// In en, this message translates to:
-  /// **'The day\'s vitality'**
+  /// **'The day\'s score'**
   String get tourReportVitalityTitle;
 
   /// No description provided for @tourReportVitalityBody.
   ///
   /// In en, this message translates to:
-  /// **'The day\'s score in one ring, with a sentence on how your horse was.'**
+  /// **'One ring and a line on how your horse was.'**
   String get tourReportVitalityBody;
 
   /// No description provided for @tourReportPillarsTitle.
@@ -1663,49 +2053,49 @@ abstract class AppLocalizations {
   /// No description provided for @tourReportPillarsBody.
   ///
   /// In en, this message translates to:
-  /// **'How much your horse drank and ate, how long it moved and how many care visits it had, each with how the day went against its goal.'**
+  /// **'Water, feed, movement and care, each against its goal.'**
   String get tourReportPillarsBody;
 
   /// No description provided for @tourReportMomentsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Day highlights'**
+  /// **'Videos'**
   String get tourReportMomentsTitle;
 
   /// No description provided for @tourReportMomentsBody.
   ///
   /// In en, this message translates to:
-  /// **'The moments the stall camera picked out from the day, each with the time and the place. Scroll down to see them all.'**
+  /// **'Every drink, meal, visit and outing. Tap to watch; each has a link to share.'**
   String get tourReportMomentsBody;
 
   /// No description provided for @tourReportBackTitle.
   ///
   /// In en, this message translates to:
-  /// **'Back to the reports'**
+  /// **'Back to reports'**
   String get tourReportBackTitle;
 
   /// No description provided for @tourReportBackBody.
   ///
   /// In en, this message translates to:
-  /// **'Tap back to return to the list of reports.'**
+  /// **'Tap back.'**
   String get tourReportBackBody;
 
   /// No description provided for @tourDrawerProfileBody.
   ///
   /// In en, this message translates to:
-  /// **'Your name, the email you sign in with, and your membership.'**
+  /// **'Your name, email and membership.'**
   String get tourDrawerProfileBody;
 
   /// No description provided for @tourDrawerAcademyBody.
   ///
   /// In en, this message translates to:
-  /// **'This tour. Open it again whenever you want a refresher.'**
+  /// **'Replay this tour any time.'**
   String get tourDrawerAcademyBody;
 
   /// No description provided for @tourDrawerLanguageBody.
   ///
   /// In en, this message translates to:
-  /// **'Switch the app between the languages your club offers you, at any time.'**
+  /// **'Change the app\'s language.'**
   String get tourDrawerLanguageBody;
 
   /// No description provided for @tourDrawerAppearanceBody.
@@ -1714,22 +2104,16 @@ abstract class AppLocalizations {
   /// **'Dark, light, or match your phone.'**
   String get tourDrawerAppearanceBody;
 
-  /// No description provided for @tourDrawerContactBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Call or email the club office in one tap, for anything about your horses, your membership or the app.'**
-  String get tourDrawerContactBody;
-
   /// No description provided for @tourDrawerPrivacyBody.
   ///
   /// In en, this message translates to:
-  /// **'How the club looks after your information.'**
+  /// **'How HCS protects your data.'**
   String get tourDrawerPrivacyBody;
 
   /// No description provided for @tourDrawerLogOutBody.
   ///
   /// In en, this message translates to:
-  /// **'Signs you out on this phone. You will need your email and password to come back in.'**
+  /// **'Sign out on this phone.'**
   String get tourDrawerLogOutBody;
 
   /// No description provided for @reportShare.
@@ -1789,7 +2173,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourReportShareBody.
   ///
   /// In en, this message translates to:
-  /// **'Send this report as a PDF to your vet or trainer, save it to your phone, or print it.'**
+  /// **'Send it as a PDF to your vet or trainer, or print it.'**
   String get tourReportShareBody;
 
   /// Stall camera recording of a visit.
@@ -1809,6 +2193,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pause'**
   String get pauseRecording;
+
+  /// No description provided for @drawerSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get drawerSupport;
+
+  /// No description provided for @tourDrawerSupportBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat with the HCS team, right here.'**
+  String get tourDrawerSupportBody;
+
+  /// No description provided for @supportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'HCS Support'**
+  String get supportTitle;
+
+  /// No description provided for @supportTyping.
+  ///
+  /// In en, this message translates to:
+  /// **'typing…'**
+  String get supportTyping;
+
+  /// No description provided for @supportTypingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'HCS Support is typing'**
+  String get supportTypingLabel;
+
+  /// No description provided for @supportEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'How can we help? Write to HCS support about your horses, your membership or the app, and the team will answer here.'**
+  String get supportEmpty;
+
+  /// No description provided for @supportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get supportHint;
+
+  /// No description provided for @supportSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get supportSend;
+
+  /// No description provided for @supportSendFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your message could not be sent. Try again.'**
+  String get supportSendFailed;
+
+  /// No description provided for @supportYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get supportYou;
+
+  /// No description provided for @supportYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get supportYesterday;
+
+  /// No description provided for @supportReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get supportReply;
+
+  /// No description provided for @supportCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get supportCopy;
+
+  /// No description provided for @supportCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Message copied'**
+  String get supportCopied;
+
+  /// No description provided for @supportCancelReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel reply'**
+  String get supportCancelReply;
+
+  /// No description provided for @supportRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get supportRetry;
+
+  /// No description provided for @supportDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get supportDelete;
+
+  /// No description provided for @supportReactFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reaction could not be saved. Try again.'**
+  String get supportReactFailed;
+
+  /// No description provided for @supportStatusSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending'**
+  String get supportStatusSending;
+
+  /// No description provided for @supportStatusSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get supportStatusSent;
+
+  /// No description provided for @supportStatusDelivered.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get supportStatusDelivered;
+
+  /// No description provided for @supportStatusSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Seen'**
+  String get supportStatusSeen;
+
+  /// No description provided for @supportStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent. Tap to try again.'**
+  String get supportStatusFailed;
+
+  /// No description provided for @supportReactWith.
+  ///
+  /// In en, this message translates to:
+  /// **'React with {emoji}'**
+  String supportReactWith(String emoji);
+
+  /// No description provided for @supportChannel.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages from HCS Support'**
+  String get supportChannel;
+
+  /// The name the phone's settings give HCS's notifications about the member's horse: a vital at 100%, the daily report ready.
+  ///
+  /// In en, this message translates to:
+  /// **'Your horse\'s day'**
+  String get horseAlertsChannel;
+
+  /// No description provided for @supportUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 unread message from HCS Support} other{{count} unread messages from HCS Support}}'**
+  String supportUnread(int count);
 }
 
 class _AppLocalizationsDelegate

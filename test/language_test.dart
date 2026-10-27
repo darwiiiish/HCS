@@ -62,7 +62,7 @@ void main() {
       expect(find.text('Language'), findsNothing);
     });
 
-    testWidgets('lists only the languages the club allows the member', (
+    testWidgets('lists only the languages HCS allows the member', (
       tester,
     ) async {
       await _pumpApp(
@@ -102,9 +102,7 @@ void main() {
       expect(_direction(tester), TextDirection.rtl);
     });
 
-    testWidgets('stays put, and says why, when the club refuses', (
-      tester,
-    ) async {
+    testWidgets('stays put, and says why, when HCS refuses', (tester) async {
       final auth = await _pumpApp(tester, _member());
       auth.refuseLanguage = true;
 
@@ -123,7 +121,7 @@ void main() {
     });
   });
 
-  group('the club decides', () {
+  group('HCS decides', () {
     testWidgets('the app opens in the language the member last picked', (
       tester,
     ) async {
@@ -142,7 +140,7 @@ void main() {
       );
       expect(_direction(tester), TextDirection.rtl);
 
-      auth.clubChanges(_member(languages: const [AppLanguage.english]));
+      auth.hcsChanges(_member(languages: const [AppLanguage.english]));
       await tester.pumpAndSettle();
 
       expect(_direction(tester), TextDirection.ltr);
@@ -159,7 +157,7 @@ void main() {
         _member(languages: const [AppLanguage.english]),
       );
 
-      auth.clubChanges(
+      auth.hcsChanges(
         _member(languages: const [AppLanguage.english, AppLanguage.arabic]),
       );
       await tester.pumpAndSettle();

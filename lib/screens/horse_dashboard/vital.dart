@@ -53,24 +53,35 @@ class VitalReading {
   final String tile;
 }
 
+/// Time out of the stall: under an hour in minutes, so a short outing never
+/// reads as 0.0; from an hour, in hours, as [inHours] words them.
+String activeLabel(
+  AppLocalizations l,
+  double hours,
+  String Function(String hours) inHours,
+) => hours < 1
+    ? minutesLabel(l, (hours * 60).round())
+    : inHours(hours.toStringAsFixed(1));
+
 /// What each vital shows on the dashboard for [day], in [l]'s words.
 Map<Vital, VitalReading> vitalReadings(HorseDay day, AppLocalizations l) {
-  final hours = day.activity.hours.toStringAsFixed(1);
+  final active = activeLabel(l, day.activity.hours, l.hoursValue);
   return {
+    // Water and feed as time spent, against a full day's standard.
     Vital.hydration: VitalReading(
       progress: day.hydration.progress,
       ring: percentLabel(day.hydration.progress),
-      value: l.litresValue('${day.hydration.litres.round()}'),
+      value: spanLabel(l, day.hydration.seconds),
     ),
     Vital.nutrition: VitalReading(
-      progress: day.nutrition.consumed,
-      ring: percentLabel(day.nutrition.consumed),
-      value: percentLabel(day.nutrition.consumed),
+      progress: day.nutrition.progress,
+      ring: percentLabel(day.nutrition.progress),
+      value: spanLabel(l, day.nutrition.seconds),
     ),
     Vital.activity: VitalReading(
       progress: day.activity.score,
-      ring: l.hoursValue(hours),
-      value: l.hoursValue(hours),
+      ring: active,
+      value: active,
       tile: percentLabel(day.activity.score),
     ),
     Vital.care: VitalReading(

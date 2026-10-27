@@ -46,6 +46,30 @@ export class RealtimeService {
     this.server?.in(userRoom(userId)).disconnectSockets(true);
   }
 
+  /**
+   * A conversation in the Inbox changed: every admin refetches it, and the
+   * member it belongs to (if any) refetches their messages.
+   */
+  conversationChanged(userId: string | null): void {
+    this.adminChanged('conversations');
+    if (userId) this.messagesChanged(userId);
+  }
+
+  /** Support answered in the member's chat: their app reads it again. */
+  messagesChanged(userId: string): void {
+    this.toUser(userId, RealtimeEvent.messagesChanged, {});
+  }
+
+  /** An admin is writing an answer in the member's support chat. */
+  supportTyping(userId: string): void {
+    this.toUser(userId, RealtimeEvent.supportTyping, {});
+  }
+
+  /** The member is writing in [conversationId], for every admin to see. */
+  conversationTyping(conversationId: string): void {
+    this.toAdmins(RealtimeEvent.conversationTyping, { conversationId });
+  }
+
   adminChanged(entity: AdminEntity): void {
     this.toAdmins(RealtimeEvent.adminChanged, { entity });
   }

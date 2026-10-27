@@ -1,6 +1,7 @@
 import '../../theme/app_fonts.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../theme/app_colors.dart';
 import '../../l10n/labels.dart';
@@ -55,6 +56,8 @@ class PortalField extends StatelessWidget {
     this.keyboardType,
     this.textInputAction,
     this.autofillHints,
+    this.maxLines = 1,
+    this.inputFormatters,
     this.errorText,
     this.onChanged,
     this.onSubmitted,
@@ -72,6 +75,12 @@ class PortalField extends StatelessWidget {
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
   final Iterable<String>? autofillHints;
+
+  /// More than one makes a taller field for a message, its icon at the top.
+  final int maxLines;
+
+  /// Limits what can be typed, such as to digits.
+  final List<TextInputFormatter>? inputFormatters;
   final String? errorText;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
@@ -103,6 +112,9 @@ class PortalField extends StatelessWidget {
             keyboardType: keyboardType,
             textInputAction: textInputAction,
             autofillHints: autofillHints,
+            inputFormatters: inputFormatters,
+            minLines: maxLines,
+            maxLines: maxLines,
             onChanged: onChanged,
             onSubmitted: onSubmitted,
             cursorColor: AppColors.primary,
@@ -126,6 +138,7 @@ class PortalField extends StatelessWidget {
                 bottom: 14,
               ),
               hintText: hint,
+              hintMaxLines: maxLines,
               // Set plainly: the hint takes the typed text's spacing
               // otherwise.
               hintStyle: TextStyle(
@@ -139,6 +152,7 @@ class PortalField extends StatelessWidget {
           ),
           PositionedDirectional(
             start: 14,
+            top: maxLines > 1 ? 16 : null,
             child: Icon(
               icon,
               size: 19,
@@ -321,10 +335,17 @@ class SignInButton extends StatelessWidget {
     required this.state,
     required this.onTap,
     this.compact = false,
+    this.label,
+    this.busyLabel,
   });
 
   final PortalState state;
   final VoidCallback onTap;
+
+  /// What it says in place of SIGN IN, and while [state] is busy in place
+  /// of SIGNING IN.
+  final String? label;
+  final String? busyLabel;
 
   /// The shorter landscape form.
   final bool compact;
@@ -386,14 +407,14 @@ class SignInButton extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 10),
-            Text(l.signingIn, style: labelStyle),
+            Text(busyLabel ?? l.signingIn, style: labelStyle),
           ],
         );
       case PortalState.idle:
         return Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(l.signIn, style: labelStyle),
+            Text(label ?? l.signIn, style: labelStyle),
             const SizedBox(width: 10),
             // Points the way the text reads: right in English, left in
             // Arabic and Hebrew.

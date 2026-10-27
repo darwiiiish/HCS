@@ -7,6 +7,7 @@ import '../screens/horse_reports_screen.dart';
 import '../screens/horse_selection_screen.dart';
 import '../screens/login_screen.dart';
 import '../screens/session_gate.dart';
+import '../screens/support_chat_screen.dart';
 import '../services/auth_service.dart';
 import 'app_routes.dart';
 
@@ -87,6 +88,7 @@ class AppRouter {
           clock: args.clock,
         );
       },
+      AppRoutes.support => (_) => SupportChatScreen(repository: repository),
       _ => null,
     };
     if (builder == null) return null;

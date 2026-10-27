@@ -1,4 +1,4 @@
-/// Something that changed at the club, pushed to the app as it happens. Each
+/// Something that changed at HCS, pushed to the app as it happens. Each
 /// says what to read again, not what the new data is.
 sealed class StableUpdate {
   const StableUpdate();
@@ -30,7 +30,20 @@ class ProfileChanged extends StableUpdate {
   const ProfileChanged();
 }
 
-/// The connection to the club came back after a gap in which updates may
+/// HCS support answered in the member's chat, or it changed. Read
+/// [StableRepository.supportChat] again.
+class MessagesChanged extends StableUpdate {
+  const MessagesChanged();
+}
+
+/// HCS support is writing an answer in the member's chat right now. Unlike
+/// the others, nothing is to be read again: it lasts a few seconds unless
+/// repeated, and ends when the answer arrives as [MessagesChanged].
+class SupportTyping extends StableUpdate {
+  const SupportTyping();
+}
+
+/// The connection to HCS came back after a gap in which updates may
 /// have been missed: read everything on screen again.
 class Resynced extends StableUpdate {
   const Resynced();
@@ -39,6 +52,9 @@ class Resynced extends StableUpdate {
 extension StableUpdateConcerns on StableUpdate {
   /// Whether this means the signed-in member should be read again.
   bool get touchesProfile => this is ProfileChanged || this is Resynced;
+
+  /// Whether this means the member's support chat should be read again.
+  bool get touchesMessages => this is MessagesChanged || this is Resynced;
 
   /// Whether this means the horse list should be read again.
   bool get touchesHorses => this is HorsesChanged || this is Resynced;

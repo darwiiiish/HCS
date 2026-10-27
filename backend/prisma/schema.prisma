@@ -35,13 +35,6 @@ enum CoatPreset {
   bay
 }
 
-enum HorseStatus {
-  stabled
-  training
-  turned_out
-  veterinary
-}
-
 enum EventKind {
   drink
   feed
@@ -73,8 +66,28 @@ model User {
 
   horses        Horse[]
   refreshTokens RefreshToken[]
+  conversations Conversation[] @relation("ConversationMember")
+  assigned      Conversation[] @relation("ConversationAssignee")
+  messages      Message[]
+  pushDevices   PushDevice[]
+  passwordReset PasswordReset?
 
   @@map("users")
+}
+
+/// The code emailed to a member who forgot their password, one at a time per
+/// member (asking again replaces it). Only its hash is kept; [attempts]
+/// counts the guesses made at it.
+model PasswordReset {
+  userId    String   @id @map("user_id") @db.Uuid
+  codeHash  String   @map("code_hash")
+  expiresAt DateTime @map("expires_at") @db.Timestamptz
+  attempts  Int      @default(0)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("password_resets")
 }
 
 model RefreshToken {
@@ -137,31 +150,31 @@ model Camera {
 /// A horse belongs to at most one member (ownerId) and stands in at most one
 /// stall (stallId is unique), so neither can ever be shared.
 model Horse {
-  id                 String      @id @default(uuid()) @db.Uuid
-  ownerId            String?     @map("owner_id") @db.Uuid
-  stallId            String?     @unique @map("stall_id") @db.Uuid
+  id                 String     @id @default(uuid()) @db.Uuid
+  ownerId            String?    @map("owner_id") @db.Uuid
+  stallId            String?    @unique @map("stall_id") @db.Uuid
   name               String
   breed              String
-  birthYear          Int         @map("birth_year")
-  heightHands        Decimal     @map("height_hands") @db.Decimal(4, 1)
+  birthYear          Int        @map("birth_year")
+  heightHands        Decimal    @map("height_hands") @db.Decimal(4, 1)
   discipline         String
-  coatLabel          String      @map("coat_label")
-  coatPreset         CoatPreset  @map("coat_preset")
-  lineage            String      @default("")
-  status             HorseStatus @default(stabled)
-  dailyWaterTargetL  Decimal     @default(38.5) @map("daily_water_target_l") @db.Decimal(5, 1)
-  dailyFeedKg        Decimal     @default(9.5) @map("daily_feed_kg") @db.Decimal(5, 1)
-  dailyActiveGoalH   Decimal     @default(4) @map("daily_active_goal_h") @db.Decimal(4, 1)
-  dailyCareScheduled Int         @default(5) @map("daily_care_scheduled")
-  groomName          String      @default("") @map("groom_name")
-  createdAt          DateTime    @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt          DateTime    @updatedAt @map("updated_at") @db.Timestamptz
+  coatLabel          String     @map("coat_label")
+  coatPreset         CoatPreset @map("coat_preset")
+  lineage            String     @default("")
+  dailyWaterTargetL  Decimal    @default(38.5) @map("daily_water_target_l") @db.Decimal(5, 1)
+  dailyFeedKg        Decimal    @default(9.5) @map("daily_feed_kg") @db.Decimal(5, 1)
+  dailyActiveGoalH   Decimal    @default(4) @map("daily_active_goal_h") @db.Decimal(4, 1)
+  dailyCareScheduled Int        @default(5) @map("daily_care_scheduled")
+  groomName          String     @default("") @map("groom_name")
+  createdAt          DateTime   @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime   @updatedAt @map("updated_at") @db.Timestamptz
 
   owner   User?            @relation(fields: [ownerId], references: [id], onDelete: SetNull)
   stall   Stall?           @relation(fields: [stallId], references: [id], onDelete: SetNull)
   stays   HorseStallStay[]
   events  HorseEvent[]
   reports DailyReport[]
+  vitalAlerts VitalAlert[]
 
   @@index([ownerId])
   @@map("horses")
@@ -229,6 +242,12 @@ model DailyReport {
   litres          Decimal  @db.Decimal(6, 2)
   litresTarget    Decimal  @map("litres_target") @db.Decimal(6, 2)
   kilograms       Decimal  @db.Decimal(6, 2)
+  /// Time at the waterer, and how many drinks: what the app shows of water.
+  drinkingSeconds Int      @default(0) @map("drinking_seconds")
+  drinks          Int      @default(0)
+  /// Time at the feeder, and how many meals: what the app shows of feed.
+  eatingSeconds   Int      @default(0) @map("eating_seconds")
+  meals           Int      @default(0)
   eaten           Decimal  @db.Decimal(4, 3)
   activeHours     Decimal  @map("active_hours") @db.Decimal(5, 2)
   activeGoalHours Decimal  @map("active_goal_hours") @db.Decimal(5, 2)
@@ -236,6 +255,9 @@ model DailyReport {
   careScheduled   Int      @map("care_scheduled")
   moments         Json     @default("[]")
   editedById      String?  @map("edited_by_id") @db.Uuid
+  /// When the horse's owner was told this report is ready; null until then,
+  /// so a report rebuilt later is not announced twice.
+  notifiedAt      DateTime? @map("notified_at") @db.Timestamptz
   createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz
   updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz
 
@@ -243,4 +265,196 @@ model DailyReport {
 
   @@unique([horseId, date])
   @@map("daily_reports")
+}
+
+enum DevicePlatform {
+  android
+  ios
+}
+
+/// A phone a member is signed in on, which HCS can send notifications to
+/// through Firebase Cloud Messaging even while the app is closed. A token
+/// belongs to one phone and so to whoever signed in on it last.
+model PushDevice {
+  id        String         @id @default(uuid()) @db.Uuid
+  userId    String         @map("user_id") @db.Uuid
+  token     String         @unique
+  platform  DevicePlatform
+  createdAt DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime       @updatedAt @map("updated_at") @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("push_devices")
+}
+
+/// The four vitals on the horse dashboard.
+enum Vital {
+  hydration
+  nutrition
+  activity
+  care
+}
+
+/// A vital the horse filled to 100% on a club day: its owner is told once,
+/// on the first time, however often it dips and fills again that day.
+model VitalAlert {
+  horseId   String   @map("horse_id") @db.Uuid
+  date      DateTime @db.Date
+  vital     Vital
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  horse Horse @relation(fields: [horseId], references: [id], onDelete: Cascade)
+
+  @@id([horseId, date, vital])
+  @@map("vital_alerts")
+}
+
+/// Where a conversation with the club began.
+enum ConversationSource {
+  form // the landing page's contact form
+  app // a member, from the mobile app
+  email // an email to the club's address
+}
+
+enum ConversationStatus {
+  open
+  closed
+}
+
+enum MessageDirection {
+  inbound // from the person to the club
+  outbound // from the club to the person
+}
+
+/// Where a message stands. Inbound ones are [received]; outbound ones go
+/// queued -> sent -> delivered, or end bounced, complained or failed.
+enum DeliveryStatus {
+  received
+  queued
+  sent
+  delivered
+  bounced
+  complained
+  failed
+}
+
+enum OutboxStatus {
+  pending
+  sent
+  failed
+}
+
+/// One thread with someone who contacted the club, however they did: the
+/// admin website's Inbox. [contactEmail] is stored normalised (lower case);
+/// [userId] is set when that person is a member.
+model Conversation {
+  id               String             @id @default(uuid()) @db.Uuid
+  contactEmail     String             @map("contact_email")
+  contactName      String             @default("") @map("contact_name")
+  subject          String
+  source           ConversationSource
+  status           ConversationStatus @default(open)
+  userId           String?            @map("user_id") @db.Uuid
+  /// The admin looking after it; not used by the admin website yet.
+  assigneeId       String?            @map("assignee_id") @db.Uuid
+  unreadByAdmin    Boolean            @default(true) @map("unread_by_admin")
+  /// The club has replied and the member has not opened it in the app yet.
+  unreadByMember   Boolean            @default(false) @map("unread_by_member")
+  /// Support chats: when an admin's Inbox last loaded it; the member's
+  /// messages from before then show as delivered.
+  adminDeliveredAt DateTime?          @map("admin_delivered_at") @db.Timestamptz
+  /// Support chats: when an admin last opened it; the member's messages
+  /// from before then show as seen.
+  adminReadAt      DateTime?          @map("admin_read_at") @db.Timestamptz
+  /// Support chats: when the member last opened the chat; support's
+  /// messages from before then show as seen in the Inbox.
+  memberReadAt     DateTime?          @map("member_read_at") @db.Timestamptz
+  lastMessageAt    DateTime           @default(now()) @map("last_message_at") @db.Timestamptz
+  createdAt        DateTime           @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime           @updatedAt @map("updated_at") @db.Timestamptz
+
+  user     User?     @relation("ConversationMember", fields: [userId], references: [id], onDelete: SetNull)
+  assignee User?     @relation("ConversationAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  messages Message[]
+
+  @@index([status, lastMessageAt])
+  @@index([contactEmail])
+  @@index([userId])
+  @@map("conversations")
+}
+
+/// One message in a conversation. [bodyText] is what the Inbox shows (an
+/// email reply without the quoted history below it); [fullText] keeps the
+/// whole thing. [smtpMessageId] is the email's Message-ID header, which
+/// replies point back at; [providerMessageId] is the mail service's id for it
+/// which its receipt and delivery notifications carry.
+model Message {
+  id                String           @id @default(uuid()) @db.Uuid
+  conversationId    String           @map("conversation_id") @db.Uuid
+  direction         MessageDirection
+  bodyText          String           @map("body_text")
+  fullText          String?          @map("full_text")
+  bodyHtml          String?          @map("body_html")
+  /// [{ filename, contentType, size }]: listed, not kept.
+  attachments       Json             @default("[]")
+  rawSize           Int?             @map("raw_size")
+  smtpMessageId     String?          @unique @map("smtp_message_id")
+  providerMessageId String?          @unique @map("ses_message_id")
+  inReplyTo         String?          @map("in_reply_to")
+  references        String?
+  authorAdminId     String?          @map("author_admin_id") @db.Uuid
+  /// Support chats: the earlier message this one answers.
+  replyToId         String?          @map("reply_to_id") @db.Uuid
+  /// Support chats: the member's emoji on it, and support's.
+  memberReaction    String?          @map("member_reaction")
+  supportReaction   String?          @map("support_reaction")
+  deliveryStatus    DeliveryStatus   @map("delivery_status")
+  spamVerdict       String?          @map("spam_verdict")
+  createdAt         DateTime         @default(now()) @map("created_at") @db.Timestamptz
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  author       User?        @relation(fields: [authorAdminId], references: [id], onDelete: SetNull)
+  replyTo      Message?     @relation("MessageReply", fields: [replyToId], references: [id], onDelete: SetNull)
+  replies      Message[]    @relation("MessageReply")
+  outbox       OutboxJob?
+
+  @@index([conversationId, createdAt])
+  @@map("messages")
+}
+
+/// An outbound message waiting to be emailed. Written in the same
+/// transaction as the message, then sent by the outbox timer, so nothing is
+/// lost if the mail relay is down or the API restarts mid-send.
+model OutboxJob {
+  id            String       @id @default(uuid()) @db.Uuid
+  messageId     String       @unique @map("message_id") @db.Uuid
+  /// Who it goes to: the person, or the member's account address.
+  toAddress     String       @map("to_address")
+  status        OutboxStatus @default(pending)
+  attempts      Int          @default(0)
+  nextAttemptAt DateTime     @default(now()) @map("next_attempt_at") @db.Timestamptz
+  lastError     String?      @map("last_error")
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@index([status, nextAttemptAt])
+  @@map("outbox_jobs")
+}
+
+/// What the mail service reported about an email it sent (delivery, bounce, complaint,
+/// reject). Notifications can arrive twice; the unique key drops repeats.
+model EmailEvent {
+  id                String   @id @default(uuid()) @db.Uuid
+  providerMessageId String   @map("ses_message_id")
+  type              String
+  occurredAt        DateTime @map("occurred_at") @db.Timestamptz
+  payload           Json
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@unique([providerMessageId, type, occurredAt])
+  @@map("email_events")
 }

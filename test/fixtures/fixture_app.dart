@@ -6,7 +6,7 @@ import 'fake_stable_viewer.dart';
 import 'fixture_auth_service.dart';
 import 'fixture_stable_repository.dart';
 
-/// The app's router on the fixtures rather than the club's API.
+/// The app's router on the fixtures rather than HCS's API.
 AppRouter fixtureRouter({
   StableRepository? repository,
   AuthService? authService,

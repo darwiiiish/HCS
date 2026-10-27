@@ -6,8 +6,8 @@ import '../navigation/app_routes.dart';
 import '../services/auth_service.dart';
 import '../theme/app_colors.dart';
 import '../l10n/labels.dart';
-import '../widgets/club_contact_sheet.dart';
 import '../widgets/motion.dart';
+import 'login/forgot_password_sheet.dart';
 import 'login/login_visuals.dart';
 import 'login/portal_form.dart';
 
@@ -95,7 +95,7 @@ class _LoginPageState extends State<LoginPage>
   PortalState _portalState = PortalState.idle;
 
   /// What is wrong with each field, and with the sign-in as a whole (the
-  /// club refused it, or could not be reached); null when nothing is.
+  /// HCS refused it, or could not be reached); null when nothing is.
   String? _emailError;
   String? _passwordError;
   String? _formError;
@@ -134,7 +134,7 @@ class _LoginPageState extends State<LoginPage>
     super.dispose();
   }
 
-  /// Checks what can be checked before asking the club, and says what is
+  /// Checks what can be checked before asking HCS, and says what is
   /// wrong under the field it is wrong in. True when both fields will do.
   bool _validate() {
     final l = context.l10n;
@@ -184,16 +184,21 @@ class _LoginPageState extends State<LoginPage>
     Navigator.of(context).enterStable(member);
   }
 
-  /// Members are given their passwords by the club, so a lost one is reset
-  /// there.
-  void _onForgotPassword() {
-    final l = context.l10n;
-    showClubContactSheet(
+  /// A lost password is replaced by proving the email is theirs, with a code
+  /// HCS sends to it. Afterwards the sign-in is ready for the new password.
+  Future<void> _onForgotPassword() async {
+    final changedFor = await showForgotPasswordSheet(
       context,
-      title: l.forgotTitle,
-      message: l.forgotMessage,
-      emailSubject: l.forgotEmailSubject,
+      auth: widget.authService,
+      initialEmail: _emailController.text,
     );
+    if (changedFor == null || !mounted) return;
+    setState(() {
+      _emailController.text = changedFor;
+      _passwordController.clear();
+      _emailError = _passwordError = _formError = null;
+    });
+    _passwordFocus.requestFocus();
   }
 
   @override
