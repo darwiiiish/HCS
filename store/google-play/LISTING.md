@@ -8,7 +8,7 @@ Limits are Play's: name 30, short description 80, full description 4000.
 
 | Field | Value |
 |---|---|
-| App name | HCS - Horse Care Solutions |
+| App name | HCS |
 | Default language | English (United Kingdom or United States) |
 | Add translations | Arabic (ar), Hebrew (iw) |
 | App or game | App |
@@ -59,7 +59,7 @@ Limits are Play's: name 30, short description 80, full description 4000.
 
 ### العربية (ar)
 
-**اسم التطبيق:** HCS - Horse Care Solutions
+**اسم التطبيق:** HCS
 
 **وصف قصير**
 
@@ -96,7 +96,7 @@ Limits are Play's: name 30, short description 80, full description 4000.
 
 ### עברית (iw)
 
-**שם האפליקציה:** HCS - Horse Care Solutions
+**שם האפליקציה:** HCS
 
 **תיאור קצר**
 
