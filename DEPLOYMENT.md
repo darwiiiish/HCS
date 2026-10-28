@@ -206,16 +206,16 @@ and https://live.horsecaresolutions.com, set in
 
 ```bash
 flutter build appbundle --release \
-  --dart-define=HCS_EMAIL=HCS@horsecaresolutions.com \
-  --dart-define=PRIVACY_POLICY_URL=https://horsecaresolutions.com/privacy
+  --dart-define=HCS_EMAIL=HCS@horsecaresolutions.com
 flutter build ipa --release \
-  --dart-define=HCS_EMAIL=HCS@horsecaresolutions.com \
-  --dart-define=PRIVACY_POLICY_URL=https://horsecaresolutions.com/privacy
+  --dart-define=HCS_EMAIL=HCS@horsecaresolutions.com
 ```
 
-`PRIVACY_POLICY_URL` adds the menu's Privacy row; both stores also ask for
-the same address in their listing. The page is the landing site's
-`/en/privacy` and `/ar/privacy` (`/privacy` picks the language).
+The menu's Privacy policy row is built into every build: it opens the landing
+site's `/en/privacy` (`/ar/privacy` when the app is in Arabic). Both stores also
+ask for the address in their listing: `https://horsecaresolutions.com/privacy`
+picks the language. `--dart-define=PRIVACY_POLICY_URL=<address>` points a build
+somewhere else.
 
 `HCS_EMAIL` is the address the sign-in page's "Email HCS"
 button opens. Signed-in members chat with HCS support in the app itself

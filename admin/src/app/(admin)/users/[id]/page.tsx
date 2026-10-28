@@ -17,7 +17,7 @@ import {
 } from '@/components/ui';
 import { ResetPasswordModal, UserFormModal } from '@/components/user-forms';
 import { useApiMutation, useHorses, useUser } from '@/lib/queries';
-import { languageLabel } from '@/lib/types';
+import { languageLabel, planLabel } from '@/lib/types';
 
 export default function UserPage() {
   const { id } = useParams<{ id: string }>();
@@ -78,6 +78,7 @@ export default function UserPage() {
       />
       <div className="mb-6 flex gap-2">
         <Badge tone={member.role === 'admin' ? 'gold' : 'neutral'}>{member.role}</Badge>
+        <Badge tone={member.plan === 'diagnosing' ? 'ok' : 'neutral'}>{planLabel(member.plan)}</Badge>
         <Badge tone={member.isActive ? 'ok' : 'danger'}>
           {member.isActive ? 'Active' : 'Deactivated — signed out of the app'}
         </Badge>

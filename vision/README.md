@@ -56,11 +56,14 @@ Each camera gets its own thread:
    minutes, but a groom's visit (`care`) is kept whole, entry to exit, up to
    `CARE_RECORD_MAX`, 45 minutes; an `away` keeps two clips instead of one: the `AWAY_CLIP`, 15 s,
    of the horse walking out, and as much of it walking back in), saved to
-   `RECORDINGS_DIR` (shared with the API) with its middle frame beside it as
+   `RECORDINGS_DIR` (shared with the API), re-encoded smaller (H.264, at most
+   `RECORD_HEIGHT` 480 pixels tall and `RECORD_FPS` 12 frames a second, about ten
+   times smaller than the camera's own stream; the rolling buffer itself is that
+   stream, copied untouched), with its middle frame beside it as
    a thumbnail (`<clip>.jpg`, which the app shows), and attached
    to the detection (`POST /ingest/clips`). A spell too short to count, or
    a detection the API turned down, has its clip deleted. Clips older than
-   `RECORDINGS_KEEP_DAYS` (14) are deleted.
+   `RECORDINGS_KEEP_DAYS` (30) are deleted.
 8. Post detections as soon as there are any, and retry the queue every
    `BATCH_SECONDS` (15). A failed post is kept and
    retried, and `externalId` makes repeats safe. Send a heartbeat every
@@ -122,6 +125,10 @@ cd vision && python -m unittest test_worker
 | `RECORD_MAX` | `600` | longest clip, seconds |
 | `CARE_RECORD_MAX` | `2700` | longest clip of a groom's visit, seconds (the buffer holds this much video) |
 | `SEGMENT_SECONDS` | `10` | length of the buffer's pieces |
-| `RECORDINGS_KEEP_DAYS` | `14` | |
+| `RECORDINGS_KEEP_DAYS` | `30` | |
+| `RECORD_HEIGHT` | `480` | tallest picture a clip keeps (never enlarged); `0` copies the camera's stream untouched |
+| `RECORD_FPS` | `12` | most frames a second a clip keeps (a slower camera is left as it is) |
+| `RECORD_CRF` | `30` | x264 quality: higher is smaller and softer (28 sharper, 33 smaller) |
+| `RECORD_PRESET` | `veryfast` | x264 speed: slower is smaller but takes more CPU |
 | `OV_THREADS` | `0` | CPU threads for OpenVINO (0 = it decides) |
-| `MODEL` | `models/posture4-person-edits/posture4.xml` | |
+| `MODEL` | `models/posture4-person-edits/posture4.xml` | The posture model; `models/posture4-overhead/` is the one it replaced |

@@ -20,12 +20,14 @@ and attached to it afterwards (POST /ingest/clips).
     python worker.py --test clip.mp4      # one video file, prints what it sees, posts nothing
 """
 import argparse
+import http.client
 import json
 import logging
 import math
 import os
 import re
 import subprocess
+import tempfile
 import threading
 import time
 import urllib.error
@@ -68,7 +70,15 @@ AWAY_CLIP = float(os.environ.get("AWAY_CLIP", "15"))     # seconds of the horse 
 CLIP_MAX = float(os.environ.get("RECORD_MAX", "600"))    # longest clip: a longer spell keeps its start
 CARE_CLIP_MAX = float(os.environ.get("CARE_RECORD_MAX", "2700"))  # a groom's visit: entry to exit, up to 45 min
 SEGMENT = int(os.environ.get("SEGMENT_SECONDS", "10"))   # length of the buffer's pieces
-KEEP_DAYS = float(os.environ.get("RECORDINGS_KEEP_DAYS", "14"))
+STALL = float(os.environ.get("BUFFER_STALL_SECONDS", str(max(60, 4 * SEGMENT))))  # no new piece for this long: the capture is restarted
+# How a finished clip is saved. The buffer copies the camera's stream as it is, but a clip is
+# written smaller: a 720p stream at 1.2 Mbps is ~9 MB a minute, which is far too much to keep
+# for hundreds of horses for weeks, and a horse is as easy to read at 480p and 12 frames a second.
+RECORD_HEIGHT = int(os.environ.get("RECORD_HEIGHT", "480"))  # tallest picture kept (never enlarged); 0 = copy the camera's stream untouched
+RECORD_FPS = float(os.environ.get("RECORD_FPS", "12"))       # most frames a second kept (a slower camera is left as it is)
+RECORD_CRF = int(os.environ.get("RECORD_CRF", "30"))         # x264 quality: higher is smaller and softer
+RECORD_PRESET = os.environ.get("RECORD_PRESET", "veryfast")  # x264 speed: slower is smaller but takes more CPU
+KEEP_DAYS = float(os.environ.get("RECORDINGS_KEEP_DAYS", "30"))
 # How far back the buffer reaches: the longest clip, with room to spare for
 # spells confirmed late (AWAY_AFTER) and pieces still being written.
 BUFFER_SECONDS = max(CLIP_MAX, CARE_CLIP_MAX) + CLIP_BEFORE + CLIP_AFTER + AWAY_AFTER + 4 * SEGMENT
@@ -337,17 +347,45 @@ class Buffer(threading.Thread):
         threading.Thread(target=self._prune, daemon=True, name=f"prune-{self.cam}").start()
         while True:
             try:
-                proc = subprocess.run(
-                    ["ffmpeg", "-hide_banner", "-loglevel", "error", "-rtsp_transport", "tcp", "-i", self.url,
-                     "-map", "0:v", "-c", "copy", "-f", "segment", "-segment_time", str(SEGMENT),
-                     "-segment_format", "mpegts", "-reset_timestamps", "1", "-strftime", "1",
-                     str(self.dir / "%s.ts")],
-                    stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
-                log.warning("%s: buffer stopped (%s), restarting", self.cam,
-                            proc.stderr.decode(errors="replace").strip()[-200:] or proc.returncode)
+                self._capture()
             except OSError as e:
                 log.warning("%s: cannot buffer: %s", self.cam, e)
             time.sleep(10)
+
+    def _command(self) -> list[str]:
+        return ["ffmpeg", "-hide_banner", "-loglevel", "error", "-rtsp_transport", "tcp", "-i", self.url,
+                "-map", "0:v", "-c", "copy", "-f", "segment", "-segment_time", str(SEGMENT),
+                "-segment_format", "mpegts", "-reset_timestamps", "1", "-strftime", "1",
+                str(self.dir / "%s.ts")]
+
+    def _capture(self):
+        """Runs the capture until it stops, or until it has written nothing for STALL seconds: a
+        camera or relay that goes quiet without closing the connection leaves ffmpeg waiting
+        for ever, and with it every clip, so it is killed and started again."""
+        with tempfile.TemporaryFile() as messages:
+            proc = subprocess.Popen(self._command(), stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                    stderr=messages)
+            started = time.time()
+            while proc.poll() is None:
+                time.sleep(min(2.0, STALL / 2))
+                quiet = time.time() - max(self._newest_piece(), started)
+                if quiet > STALL:
+                    log.warning("%s: nothing written for %.0f s, restarting the buffer", self.cam, quiet)
+                    proc.kill()
+                    break
+            proc.wait()
+            messages.seek(0)
+            said = messages.read().decode(errors="replace").strip()[-200:]
+        log.warning("%s: buffer stopped (%s), restarting", self.cam, said or proc.returncode)
+
+    def _newest_piece(self) -> float:
+        newest = 0.0
+        for piece in self.dir.glob("*.ts"):
+            try:
+                newest = max(newest, piece.stat().st_mtime)
+            except OSError:  # pruned just now
+                pass
+        return newest
 
     def _prune(self):
         while True:
@@ -369,7 +407,10 @@ class Buffer(threading.Thread):
         if not pieces or pieces[-1][0] <= end:
             return None
         first = max((i for i, (t, _) in enumerate(pieces) if t <= start), default=0)
-        last = max(i for i, (t, _) in enumerate(pieces) if t <= end)
+        covering = [i for i, (t, _) in enumerate(pieces) if t <= end]
+        if not covering:  # the video it needs is older than the buffer reaches: it is gone
+            return False
+        last = max(covering)
         chosen = pieces[first:last + 1]
         if not chosen:
             return False
@@ -377,12 +418,14 @@ class Buffer(threading.Thread):
         listing.write_text("".join(f"file '{p.as_posix()}'\n" for _, p in chosen))
         offset = max(0.0, start - chosen[0][0])
         try:
+            # Writing a clip smaller takes CPU, so at a lower priority than watching the camera,
+            # and a long clip (a groom's visit, up to 45 minutes) is given time to be written.
             subprocess.run(
-                ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "concat", "-safe", "0",
-                 "-ss", f"{offset:.2f}", "-i", str(listing), "-t", f"{end - start:.2f}",
-                 "-c", "copy", "-movflags", "+faststart", str(out)],
+                ["nice", "-n", "10", "ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "concat",
+                 "-safe", "0", "-ss", f"{offset:.2f}", "-i", str(listing), "-t", f"{end - start:.2f}",
+                 "-an", *clip_encoding(), "-movflags", "+faststart", str(out)],
                 check=True, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
-                timeout=120)
+                timeout=120 + (end - start))
         except (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError) as e:
             log.warning("%s: cannot cut %s: %s", self.cam, out.name,
                         getattr(e, "stderr", b"").decode(errors="replace").strip()[-200:] or e)
@@ -394,6 +437,16 @@ class Buffer(threading.Thread):
             return True
         out.unlink(missing_ok=True)
         return False
+
+
+def clip_encoding() -> list[str]:
+    """ffmpeg's options for how a clip is written: re-encoded smaller (H.264, which
+    every phone plays), or the camera's stream copied when RECORD_HEIGHT is 0."""
+    if RECORD_HEIGHT <= 0:
+        return ["-c", "copy"]
+    return ["-vf", f"scale=-2:min(ih\\,{RECORD_HEIGHT})", "-fpsmax", f"{RECORD_FPS:g}",
+            "-c:v", "libx264", "-preset", RECORD_PRESET, "-crf", str(RECORD_CRF),
+            "-profile:v", "main", "-pix_fmt", "yuv420p", "-g", "48"]
 
 
 def make_thumbnail(clip: Path, at: float) -> bool:
@@ -455,6 +508,7 @@ class Clip:
     closed: bool = False         # the detection is over (and posted)
     cut: bool = False
     attempts: int = 0
+    errors: int = 0              # rounds in which this clip itself raised
     opened: float = field(default_factory=time.time)
     fixed: bool = False          # [end] was set at the start, and the detection's own end does not move it
     most: float = CLIP_MAX       # the longest this clip runs: a longer spell keeps its start
@@ -474,6 +528,7 @@ class Clipper(threading.Thread):
     there, and attaches it to the detection through the API."""
 
     ATTACH_TRIES = 20           # every BATCH_SECONDS: covers a detection still waiting to be posted
+    MAX_ERRORS = 3              # rounds a clip may raise in before it is given up
     OPEN_FOR = 24 * 3600        # a spell never closed (its zone was redrawn) is given up after this
 
     def __init__(self, name: str, buffer: Buffer, api: "Api"):
@@ -526,7 +581,16 @@ class Clipper(threading.Thread):
     def run(self):
         while True:
             time.sleep(BATCH_SECONDS / 3)
-            self.step(time.time())
+            self.round(time.time())
+
+    def round(self, now: float):
+        """One round of [step], which never ends the thread: an error is logged and the next
+        round tries again. (Detections go on without clips, and nothing looks wrong, if this
+        thread dies, so it must not.)"""
+        try:
+            self.step(now)
+        except Exception:
+            log.exception("%s: a round of clips failed, going on", self.cam)
 
     def step(self, now: float):
         """Cuts every clip whose video is there, and attaches those whose detection is over."""
@@ -534,28 +598,37 @@ class Clipper(threading.Thread):
             clips = list(self.clips.values())
         ready = []
         for clip in clips:
-            if not clip.cut:
-                if clip.end is None:
-                    longest = clip.start + CLIP_BEFORE + clip.most + CLIP_AFTER
-                    if now < longest:
-                        continue
-                    clip.end = longest  # still going on: keep its start
-                done = self.buffer.cut(clip.start, clip.end, RECORDINGS / clip.file)
-                if done is None:
-                    continue
-                if not done:
+            try:
+                self._advance(clip, now, ready)
+            except Exception:  # one clip that cannot be made must not hold up the others
+                clip.errors += 1
+                log.exception("%s: clip %s failed (%d of %d)", self.cam, clip.file, clip.errors, self.MAX_ERRORS)
+                if clip.errors >= self.MAX_ERRORS:
                     self._drop(clip)
-                    continue
-                clip.cut = True
-                log.info("%s: clip %s, %.0f s", self.cam, clip.file, clip.end - clip.start)
-                # The middle of the clip: the horse at the waterer, walking out.
-                make_thumbnail(RECORDINGS / clip.file, (clip.end - clip.start) / 2)
-            if clip.closed:
-                ready.append(clip)
-            elif now - clip.opened > self.OPEN_FOR:
-                self._drop(clip)
         if ready:
             self._attach(ready)
+
+    def _advance(self, clip: Clip, now: float, ready: list[Clip]):
+        if not clip.cut:
+            if clip.end is None:
+                longest = clip.start + CLIP_BEFORE + clip.most + CLIP_AFTER
+                if now < longest:
+                    return
+                clip.end = longest  # still going on: keep its start
+            done = self.buffer.cut(clip.start, clip.end, RECORDINGS / clip.file)
+            if done is None:
+                return
+            if not done:
+                self._drop(clip)
+                return
+            clip.cut = True
+            log.info("%s: clip %s, %.0f s", self.cam, clip.file, clip.end - clip.start)
+            # The middle of the clip: the horse at the waterer, walking out.
+            make_thumbnail(RECORDINGS / clip.file, (clip.end - clip.start) / 2)
+        if clip.closed:
+            ready.append(clip)
+        elif now - clip.opened > self.OPEN_FOR:
+            self._drop(clip)
 
     def _attach(self, clips: list[Clip]):
         result = self.api.attach([{"externalId": c.external_id, "clip": c.file}
@@ -593,6 +666,11 @@ def prune_recordings():
         time.sleep(3600)
 
 
+# What a call to the API can fail with besides being refused: a connection cut mid-reply
+# (http.client's errors are not OSErrors) or a reply that is not JSON.
+API_ERRORS = (urllib.error.URLError, OSError, http.client.HTTPException, ValueError)
+
+
 class Api:
     """Posts one camera's detections and heartbeats, with that camera's key."""
 
@@ -621,7 +699,7 @@ class Api:
             return
         try:
             result = self._call("POST", "/ingest/events", {"events": events})
-        except (urllib.error.URLError, OSError) as e:  # kept for the next try; externalId makes repeats safe
+        except API_ERRORS as e:  # kept for the next try; externalId makes repeats safe
             log.warning("%s: post failed, %d kept: %s", self.name, len(events), e)
             return
         with self.lock:
@@ -637,21 +715,21 @@ class Api:
     def heartbeat(self, status: dict):
         try:
             self._call("POST", "/ingest/heartbeat", status)
-        except (urllib.error.URLError, OSError) as e:
+        except API_ERRORS as e:
             log.warning("%s: heartbeat failed: %s", self.name, e)
 
     def attach(self, clips: list[dict]) -> dict | None:
         """Hands the API each detection's clip; None when it cannot be reached."""
         try:
             return self._call("POST", "/ingest/clips", {"clips": clips})
-        except (urllib.error.URLError, OSError) as e:
+        except API_ERRORS as e:
             log.warning("%s: attaching %d clip(s) failed: %s", self.name, len(clips), e)
             return None
 
     def zones(self) -> list | None:
         try:
             return self._call("GET", "/ingest/config")["zones"]
-        except (urllib.error.URLError, OSError, KeyError, TypeError) as e:
+        except (*API_ERRORS, KeyError, TypeError) as e:
             log.warning("%s: cannot read zones: %s", self.name, e)
             return None
 

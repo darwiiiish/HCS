@@ -2,12 +2,15 @@
 
     cd vision && python -m unittest test_worker
 """
+import http.client
+import json
 import shutil
 import subprocess
 import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import numpy as np
 
@@ -442,6 +445,204 @@ class BufferTest(unittest.TestCase):
 
     def test_waits_until_the_end_is_written(self):
         self.assertIsNone(self.buffer.cut(1015, 1025, self.tmp / "clip.mp4"))
+
+
+def probe(clip: Path) -> dict:
+    """The first video stream's height and frame rate, and the clip's length."""
+    out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                          "stream=codec_name,height,r_frame_rate:format=duration", "-of", "json", str(clip)],
+                         capture_output=True, text=True).stdout
+    info = json.loads(out)
+    stream = info["streams"][0]
+    num, den = stream["r_frame_rate"].split("/")
+    return {"codec": stream["codec_name"], "height": stream["height"],
+            "fps": float(num) / float(den), "length": float(info["format"]["duration"])}
+
+
+@unittest.skipUnless(shutil.which("ffmpeg"), "needs ffmpeg")
+class SmallClipsTest(unittest.TestCase):
+    """A clip is written smaller than the camera's stream, so hundreds of horses fit."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.recordings, worker.RECORDINGS = worker.RECORDINGS, self.tmp
+        self.buffer = worker.Buffer("cam 1", "unused")
+        self.buffer.dir.mkdir(parents=True)
+        # A 720p, 20 frames a second camera, noisy as a real picture is: three 10 s pieces.
+        for start in (1000, 1010, 1020):
+            subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i",
+                            "testsrc2=size=1280x720:rate=20,noise=alls=20:allf=t", "-t", "10", "-c:v", "libx264",
+                            "-b:v", "1200k", "-g", "20", "-f", "mpegts", str(self.buffer.dir / f"{start}.ts")],
+                           check=True)
+
+    def tearDown(self):
+        worker.RECORDINGS = self.recordings
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_a_clip_is_480p_at_12_frames_a_second_and_smaller(self):
+        small, copied = self.tmp / "small.mp4", self.tmp / "copied.mp4"
+        self.assertTrue(self.buffer.cut(1005, 1015, small))
+        keep, worker.RECORD_HEIGHT = worker.RECORD_HEIGHT, 0
+        try:
+            self.assertTrue(self.buffer.cut(1005, 1015, copied))
+        finally:
+            worker.RECORD_HEIGHT = keep
+        info = probe(small)
+        self.assertEqual(info["codec"], "h264")
+        self.assertEqual(info["height"], 480)
+        self.assertLessEqual(info["fps"], 12)
+        self.assertAlmostEqual(info["length"], 10, delta=1.5)
+        # Pure noise, which compresses worst: real footage is ~13 times smaller.
+        self.assertLess(small.stat().st_size * 2, copied.stat().st_size)
+
+    def test_height_0_keeps_the_cameras_own_stream(self):
+        keep, worker.RECORD_HEIGHT = worker.RECORD_HEIGHT, 0
+        try:
+            out = self.tmp / "copied.mp4"
+            self.assertTrue(self.buffer.cut(1005, 1015, out))
+        finally:
+            worker.RECORD_HEIGHT = keep
+        info = probe(out)
+        self.assertEqual((info["height"], info["fps"]), (720, 20))
+
+    def test_a_smaller_picture_is_never_enlarged_nor_a_slower_camera_sped_up(self):
+        for start in (1000, 1010, 1020):  # replace the pieces with a 240p, 10 frames a second camera
+            subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i",
+                            "testsrc=size=320x240:rate=10", "-t", "10", "-c:v", "libx264", "-g", "10",
+                            "-f", "mpegts", str(self.buffer.dir / f"{start}.ts")], check=True)
+        out = self.tmp / "clip.mp4"
+        self.assertTrue(self.buffer.cut(1005, 1015, out))
+        info = probe(out)
+        self.assertEqual((info["height"], info["fps"]), (240, 10))
+
+    def test_the_encoding_options(self):
+        keep, worker.RECORD_HEIGHT = worker.RECORD_HEIGHT, 0
+        try:
+            self.assertEqual(worker.clip_encoding(), ["-c", "copy"])
+        finally:
+            worker.RECORD_HEIGHT = keep
+        self.assertIn("libx264", worker.clip_encoding())
+
+
+class ClipsKeepGoingTest(unittest.TestCase):
+    """The clip thread must outlive anything that goes wrong: with it dead, detections go on
+    without any clip and nothing looks wrong (4 days of drinks and feeds went without clips)."""
+
+    def test_a_round_that_raises_is_logged_and_the_next_one_still_runs(self):
+        class Breaks(FakeBuffer):
+            def cut(self, start, end, out):
+                raise ValueError("max() arg is an empty sequence")
+
+        c = worker.Clipper("cam", Breaks(), FakeApi())
+        c.begin("cam-0-drink", 0)
+        c.finish("cam-0-drink", 40)
+        with self.assertLogs(worker.log, level="ERROR"):
+            c.round(1000)  # does not raise
+        with self.assertLogs(worker.log, level="ERROR"):
+            c.round(1015)
+
+    def test_a_clip_that_cannot_be_made_is_given_up_without_holding_up_the_others(self):
+        class BreaksFirst(FakeBuffer):
+            def cut(self, start, end, out):
+                if out.name == "cam-0-drink.mp4":
+                    raise ValueError("bad clip")
+                return super().cut(start, end, out)
+
+        buffer, api = BreaksFirst(), FakeApi()
+        c = worker.Clipper("cam", buffer, api)
+        for name in ("cam-0-drink", "cam-1-feed"):
+            c.begin(name, 0)
+            c.finish(name, 40)
+        with self.assertLogs(worker.log, level="ERROR"):
+            for _ in range(worker.Clipper.MAX_ERRORS):
+                c.step(1000)
+        self.assertEqual([a["externalId"] for a in api.attached], ["cam-1-feed"])  # the good one went through
+        self.assertNotIn("cam-0-drink", c.clips)  # and the bad one is dropped, not retried for ever
+
+    def test_a_clip_whose_video_is_older_than_the_buffer_is_given_up_not_raised(self):
+        class Gone(FakeBuffer):
+            def cut(self, start, end, out):
+                return False  # what Buffer.cut says when no piece covers it any more
+
+        c = worker.Clipper("cam", Gone(), FakeApi())
+        c.begin("cam-0-drink", 0)
+        c.finish("cam-0-drink", 40)
+        c.step(1000)
+        self.assertNotIn("cam-0-drink", c.clips)
+
+
+@unittest.skipUnless(shutil.which("ffmpeg"), "needs ffmpeg")
+class BufferGapTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.recordings, worker.RECORDINGS = worker.RECORDINGS, self.tmp
+        self.buffer = worker.Buffer("cam 1", "unused")
+        self.buffer.dir.mkdir(parents=True)
+        for start in (1000, 1010, 1020):
+            subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-f", "lavfi", "-i",
+                            "testsrc=size=320x240:rate=10", "-t", "10", "-c:v", "libx264", "-g", "10",
+                            "-f", "mpegts", str(self.buffer.dir / f"{start}.ts")], check=True)
+
+    def tearDown(self):
+        worker.RECORDINGS = self.recordings
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_a_clip_ending_before_the_oldest_piece_cannot_be_cut_and_does_not_raise(self):
+        self.assertFalse(self.buffer.cut(500, 510, self.tmp / "old.mp4"))
+        self.assertFalse((self.tmp / "old.mp4").exists())
+
+
+class ApiFailuresTest(unittest.TestCase):
+    """Every way a call can fail ends in 'try again later', never in an exception."""
+
+    def api(self):
+        a = worker.Api("cam", "key")
+        a.add({"kind": "drink", "externalId": "x"})
+        return a
+
+    def failing(self, error):
+        def urlopen(req, timeout=None):
+            raise error
+        return mock.patch.object(worker.urllib.request, "urlopen", urlopen)
+
+    def test_a_reply_cut_short_by_an_api_restart(self):
+        for error in (http.client.IncompleteRead(b"{"), http.client.BadStatusLine(""),
+                      ConnectionResetError(), TimeoutError(), ValueError("not json")):
+            with self.failing(error), self.assertLogs(worker.log, level="WARNING"):
+                a = self.api()
+                self.assertIsNone(a.attach([{"externalId": "x", "clip": "x.mp4"}]))
+                a.flush()
+                self.assertEqual(len(a.queue), 1)  # kept for the next try
+                a.heartbeat({})
+
+    def test_a_reply_that_is_not_json(self):
+        class Html:
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def read(self): return b"<html>Bad gateway</html>"
+
+        with mock.patch.object(worker.urllib.request, "urlopen", lambda req, timeout=None: Html()),                 self.assertLogs(worker.log, level="WARNING"):
+            self.assertIsNone(self.api().attach([]))
+
+
+class BufferWatchdogTest(unittest.TestCase):
+    @unittest.skipUnless(shutil.which("sleep"), "needs sleep")
+    def test_a_capture_that_goes_quiet_is_killed_so_it_can_start_again(self):
+        tmp = Path(tempfile.mkdtemp())
+        recordings, worker.RECORDINGS = worker.RECORDINGS, tmp
+        stall, worker.STALL = worker.STALL, 1.0
+        try:
+            buffer = worker.Buffer("cam", "unused")
+            buffer.dir.mkdir(parents=True)
+            buffer._command = lambda: ["sleep", "60"]  # alive, but writing nothing
+            started = time.time()
+            with self.assertLogs(worker.log, level="WARNING") as logs:
+                buffer._capture()
+            self.assertLess(time.time() - started, 15)
+            self.assertTrue(any("nothing written" in line for line in logs.output))
+        finally:
+            worker.STALL, worker.RECORDINGS = stall, recordings
+            shutil.rmtree(tmp, ignore_errors=True)
 
 
 if __name__ == "__main__":

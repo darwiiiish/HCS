@@ -2,7 +2,14 @@
 
 import { FormEvent, useState } from 'react';
 import { useApiMutation } from '@/lib/queries';
-import { LANGUAGES, type Language, type Role, type User } from '@/lib/types';
+import {
+  LANGUAGES,
+  PLANS,
+  type Language,
+  type MembershipPlan,
+  type Role,
+  type User,
+} from '@/lib/types';
 import { Button, ErrorText, Field, Input, Modal, Select } from './ui';
 
 /** Creates a member (or admin) with a first password, or edits one. */
@@ -10,6 +17,7 @@ export function UserFormModal({ user, onClose }: { user?: User; onClose: () => v
   const [email, setEmail] = useState(user?.email ?? '');
   const [fullName, setFullName] = useState(user?.fullName ?? '');
   const [role, setRole] = useState<Role>(user?.role ?? 'member');
+  const [plan, setPlan] = useState<MembershipPlan>(user?.plan ?? 'caring');
   const [languages, setLanguages] = useState<Language[]>(user?.languages ?? ['en']);
   const [password, setPassword] = useState('');
   const save = useApiMutation<void>(
@@ -18,12 +26,12 @@ export function UserFormModal({ user, onClose }: { user?: User; onClose: () => v
         ? {
             path: `/admin/users/${user.id}`,
             method: 'PATCH',
-            body: { email, fullName, role, languages },
+            body: { email, fullName, role, plan, languages },
           }
         : {
             path: '/admin/users',
             method: 'POST',
-            body: { email, fullName, role, languages, password },
+            body: { email, fullName, role, plan, languages, password },
           },
     [['users']],
   );
@@ -42,12 +50,23 @@ export function UserFormModal({ user, onClose }: { user?: User; onClose: () => v
         <Field label="Email" hint="What they sign in to the app with.">
           <Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         </Field>
-        <Field label="Role" hint="Admins sign in here; members use the mobile app.">
-          <Select value={role} onChange={(e) => setRole(e.target.value as Role)}>
-            <option value="member">Member</option>
-            <option value="admin">Admin</option>
-          </Select>
-        </Field>
+        <div className="grid grid-cols-2 gap-4">
+          <Field label="Role" hint="Admins sign in here; members use the mobile app.">
+            <Select value={role} onChange={(e) => setRole(e.target.value as Role)}>
+              <option value="member">Member</option>
+              <option value="admin">Admin</option>
+            </Select>
+          </Field>
+          <Field label="Plan" hint="What the member has signed up for.">
+            <Select value={plan} onChange={(e) => setPlan(e.target.value as MembershipPlan)}>
+              {PLANS.map((p) => (
+                <option key={p.value} value={p.value}>
+                  {p.label}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        </div>
         <LanguageChoice value={languages} onChange={setLanguages} />
         {!user && (
           <Field label="First password" hint="At least 8 characters. Give it to the member.">
