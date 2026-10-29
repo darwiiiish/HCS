@@ -386,5 +386,14 @@
   "supportReactWith": "תגובה עם {emoji}",
   "supportChannel": "הודעות מתמיכת HCS",
   "horseAlertsChannel": "היום של הסוס שלך",
-  "supportUnread": "{count, plural, =1{הודעה אחת שלא נקראה מתמיכת HCS} other{{count} הודעות שלא נקראו מתמיכת HCS}}"
+  "supportUnread": "{count, plural, =1{הודעה אחת שלא נקראה מתמיכת HCS} other{{count} הודעות שלא נקראו מתמיכת HCS}}",
+  "profileDeleteAccount": "מחיקת החשבון",
+  "deleteAccountTitle": "למחוק את החשבון שלך?",
+  "deleteAccountMessage": "חשבון ה-HCS שלך והשיחה שלך עם התמיכה של HCS יימחקו לצמיתות, והטלפון הזה יפסיק לקבל התראות. הסוסים שלך נשארים בטיפול HCS. הזן את הסיסמה שלך לאישור.",
+  "deleteAccountPassword": "סיסמה",
+  "deleteAccountConfirm": "מחק",
+  "deleteAccountKeep": "השאר את החשבון",
+  "deleteAccountWrongPassword": "זו לא הסיסמה שלך.",
+  "deleteAccountFailed": "לא ניתן היה למחוק את החשבון שלך. בדוק את החיבור ונסה שוב.",
+  "accountDeleted": "החשבון שלך נמחק."
 }

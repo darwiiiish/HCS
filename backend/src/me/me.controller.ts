@@ -1,7 +1,10 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
+  HttpCode,
+  HttpStatus,
   NotFoundException,
   Param,
   ParseUUIDPipe,
@@ -20,7 +23,7 @@ import { DaysService } from '../days/days.service';
 import { HorsesService } from '../horses/horses.service';
 import { MediaService } from '../media/media.service';
 import { ReportsService } from '../reports/reports.service';
-import { SetLanguageDto } from '../users/user.dto';
+import { DeleteAccountDto, SetLanguageDto } from '../users/user.dto';
 import { UsersService } from '../users/users.service';
 
 /**
@@ -42,6 +45,16 @@ export class MeController {
   @Get()
   me(@CurrentUser() user: AuthUser) {
     return this.users.get(user.id);
+  }
+
+  /**
+   * The member deletes their own account, as the stores require an app
+   * with accounts to offer.
+   */
+  @Delete()
+  @HttpCode(HttpStatus.NO_CONTENT)
+  deleteAccount(@CurrentUser() user: AuthUser, @Body() body: DeleteAccountDto) {
+    return this.users.removeOwnAccount(user.id, body.password);
   }
 
   /** Switches the app to one of the languages an admin allows the member. */

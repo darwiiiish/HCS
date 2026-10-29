@@ -73,6 +73,20 @@ class FixtureAuthService implements AuthService {
   @override
   Future<void> signOut() async => signedOut = true;
 
+  /// Whether [deleteAccount] deleted the account, and the failure it is to
+  /// raise instead while [refuseDelete] is set.
+  bool accountDeleted = false;
+  AuthFailure? refuseDelete;
+
+  @override
+  Future<void> deleteAccount({required String password}) async {
+    final failure =
+        refuseDelete ??
+        (password == rejectPassword ? AuthFailure.wrongCredentials : null);
+    if (failure != null) throw AuthException(failure);
+    accountDeleted = true;
+  }
+
   @override
   Stream<void> get sessionEnded => _ended.stream;
 

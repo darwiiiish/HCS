@@ -1270,4 +1270,33 @@ class AppLocalizationsHe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get profileDeleteAccount => 'מחיקת החשבון';
+
+  @override
+  String get deleteAccountTitle => 'למחוק את החשבון שלך?';
+
+  @override
+  String get deleteAccountMessage =>
+      'חשבון ה-HCS שלך והשיחה שלך עם התמיכה של HCS יימחקו לצמיתות, והטלפון הזה יפסיק לקבל התראות. הסוסים שלך נשארים בטיפול HCS. הזן את הסיסמה שלך לאישור.';
+
+  @override
+  String get deleteAccountPassword => 'סיסמה';
+
+  @override
+  String get deleteAccountConfirm => 'מחק';
+
+  @override
+  String get deleteAccountKeep => 'השאר את החשבון';
+
+  @override
+  String get deleteAccountWrongPassword => 'זו לא הסיסמה שלך.';
+
+  @override
+  String get deleteAccountFailed =>
+      'לא ניתן היה למחוק את החשבון שלך. בדוק את החיבור ונסה שוב.';
+
+  @override
+  String get accountDeleted => 'החשבון שלך נמחק.';
 }

@@ -1299,4 +1299,33 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get profileDeleteAccount => 'حذف الحساب';
+
+  @override
+  String get deleteAccountTitle => 'حذف حسابك؟';
+
+  @override
+  String get deleteAccountMessage =>
+      'سيُحذف حسابك في HCS ومحادثتك مع دعم HCS نهائيًا، ولن يتلقى هذا الهاتف إشعارات بعد الآن. تبقى خيولك في رعاية HCS. أدخل كلمة المرور للتأكيد.';
+
+  @override
+  String get deleteAccountPassword => 'كلمة المرور';
+
+  @override
+  String get deleteAccountConfirm => 'حذف';
+
+  @override
+  String get deleteAccountKeep => 'الإبقاء على الحساب';
+
+  @override
+  String get deleteAccountWrongPassword => 'كلمة المرور غير صحيحة.';
+
+  @override
+  String get deleteAccountFailed =>
+      'تعذّر حذف حسابك. تحقق من اتصالك وحاول مرة أخرى.';
+
+  @override
+  String get accountDeleted => 'تم حذف حسابك.';
 }

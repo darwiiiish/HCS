@@ -7,6 +7,7 @@ import { AppConfig } from './core/app-config';
 import { CoreModule } from './core/core.module';
 import { DaysModule } from './days/days.module';
 import { EventsModule } from './events/events.module';
+import { AppVersionController } from './app-version.controller';
 import { HealthController } from './health.controller';
 import { HorsesModule } from './horses/horses.module';
 import { MediaModule } from './media/media.module';
@@ -59,6 +60,6 @@ import { UsersModule } from './users/users.module';
     // Whoever contacts the club, and the club's replies: the admin Inbox.
     MessagesModule,
   ],
-  controllers: [HealthController],
+  controllers: [HealthController, AppVersionController],
 })
 export class AppModule {}

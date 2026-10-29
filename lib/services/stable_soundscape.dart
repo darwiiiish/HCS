@@ -80,10 +80,12 @@ enum HorseSound { greeting, nudge, rearUp }
 /// the horse's own sounds over it.
 ///
 /// The ambience mixes with whatever else the phone is playing rather than
-/// taking audio focus from it, and respects the iPhone's silent switch. When
-/// the horse says something the ambience ducks under it and comes back up when
-/// it ends, so the horse is always the sound in front and the yard the one
-/// behind. Only one horse sound is ever heard at once.
+/// taking audio focus from it. It plays with the iPhone's silent switch on:
+/// the yard has its own speaker button to turn it off, and an iPhone on
+/// silent otherwise left it mute with the volume up. When the horse says
+/// something the ambience ducks under it and comes back up when it ends, so
+/// the horse is always the sound in front and the yard the one behind. Only
+/// one horse sound is ever heard at once.
 ///
 /// The idle's hoof steps are the exception: they do not duck the yard, because
 /// they are part of the yard's life rather than something the horse is saying.
@@ -322,7 +324,7 @@ class StableSoundscape {
 
   static AudioContext _mixingContext() => AudioContextConfig(
     focus: AudioContextConfigFocus.mixWithOthers,
-    respectSilence: true,
+    respectSilence: false,
   ).build();
 
   void dispose() {

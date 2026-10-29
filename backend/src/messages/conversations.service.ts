@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import {
   ConversationSource,
   ConversationStatus,
@@ -11,6 +11,9 @@ import { AppConfig } from '../core/app-config';
 import { AuthUser } from '../core/auth-user';
 import { normaliseEmail } from '../core/email';
 import { PrismaService } from '../core/prisma.service';
+import { supportAnswerText } from '../push/push-text';
+import { SUPPORT_CHANNEL, SUPPORT_TAG } from '../push/push-transport';
+import { PushService } from '../push/push.service';
 import { RealtimeService } from '../realtime/realtime.service';
 import {
   AttachmentInfo,
@@ -72,11 +75,14 @@ type ConversationWithThread = Prisma.ConversationGetPayload<{ include: typeof wi
  */
 @Injectable()
 export class ConversationsService {
+  private readonly logger = new Logger(ConversationsService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly config: AppConfig,
     private readonly realtime: RealtimeService,
     private readonly outbox: OutboxService,
+    private readonly push: PushService,
   ) {}
 
   // ── The landing page ──────────────────────────────────────────────────
@@ -230,7 +236,7 @@ export class ConversationsService {
    * Support's answers the member has not read: written by an admin after
    * the member last opened the chat.
    */
-  async supportUnread(user: AuthUser): Promise<SupportUnreadDto> {
+  async supportUnread(user: Pick<AuthUser, 'id'>): Promise<SupportUnreadDto> {
     const unread = await this.prisma.$queryRaw<{ id: string; bodyText: string; createdAt: Date }[]>`
       SELECT m.id, m.body_text AS "bodyText", m.created_at AS "createdAt"
       FROM messages m
@@ -246,6 +252,27 @@ export class ConversationsService {
       count: unread.length,
       latest: latest ? { id: latest.id, text: preview(latest.bodyText), createdAt: latest.createdAt } : null,
     };
+  }
+
+  /**
+   * Support's answer [text] on the member's phones, even with the app
+   * closed, in place of support's notification before it, with how many
+   * answers are unread on the app's icon.
+   */
+  private async notifyAnswer(userId: string, text: string): Promise<void> {
+    try {
+      const { count } = await this.supportUnread({ id: userId });
+      await this.push.toUser(
+        userId,
+        (language) => supportAnswerText(language, preview(text)),
+        { type: 'support' },
+        undefined,
+        { channel: SUPPORT_CHANNEL, tag: SUPPORT_TAG, badge: count },
+      );
+    } catch (error) {
+      // The member still finds the answer in the app.
+      this.logger.error(`Support's answer not notified to ${userId}`, error as Error);
+    }
   }
 
   /** The member's emoji on a message in their chat, or none. */
@@ -423,6 +450,7 @@ export class ConversationsService {
         }),
       ]);
       this.realtime.conversationChanged(conversation.userId);
+      void this.notifyAnswer(conversation.userId, text);
       return this.get(id);
     }
 

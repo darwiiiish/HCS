@@ -109,3 +109,10 @@ export class ResetPasswordDto {
   @MinLength(MIN_PASSWORD_LENGTH)
   password: string;
 }
+
+/** The member confirms deleting their own account with their password. */
+export class DeleteAccountDto {
+  @IsString()
+  @MinLength(1)
+  password: string;
+}

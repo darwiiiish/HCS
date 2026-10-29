@@ -1285,4 +1285,33 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get profileDeleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccountTitle => 'Delete your account?';
+
+  @override
+  String get deleteAccountMessage =>
+      'Your HCS account and your chat with HCS Support are deleted for good, and this phone stops getting notifications. Your horses stay in HCS\'s care. Enter your password to confirm.';
+
+  @override
+  String get deleteAccountPassword => 'Password';
+
+  @override
+  String get deleteAccountConfirm => 'Delete';
+
+  @override
+  String get deleteAccountKeep => 'Keep account';
+
+  @override
+  String get deleteAccountWrongPassword => 'That is not your password.';
+
+  @override
+  String get deleteAccountFailed =>
+      'Your account could not be deleted. Check your connection and try again.';
+
+  @override
+  String get accountDeleted => 'Your account has been deleted.';
 }

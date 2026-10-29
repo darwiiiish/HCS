@@ -13,6 +13,7 @@ import '../navigation/app_routes.dart';
 import '../services/app_tour.dart';
 import 'tour_target.dart';
 import '../services/auth_scope.dart';
+import '../services/auth_service.dart';
 import '../services/language_controller.dart';
 import '../services/theme_controller.dart';
 import '../theme/app_colors.dart';
@@ -465,15 +466,45 @@ class _DrawerItem extends StatelessWidget {
   }
 }
 
-/// The signed-in member's details, slid up from the bottom.
+/// The signed-in member's details, slid up from the bottom, and the way to
+/// delete their account, which the stores require an app with accounts to
+/// offer.
 class _MemberProfileSheet extends StatelessWidget {
   const _MemberProfileSheet({required this.member});
 
   final Member member;
 
+  Future<void> _deleteAccount(BuildContext context, AuthService auth) async {
+    HapticFeedback.selectionClick();
+    final navigator = Navigator.of(context);
+    navigator.pop();
+    final deleted = await showDialog<bool>(
+      context: navigator.context,
+      barrierColor: AppColors.scrim,
+      builder: (_) => _DeleteAccountDialog(auth: auth),
+    );
+    if (deleted != true) return;
+    navigator.returnToLogin();
+    final root = navigator.context;
+    if (!root.mounted) return;
+    // In place of HCS's "signed out" note, should it have come first.
+    ScaffoldMessenger.maybeOf(root)
+      ?..removeCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          backgroundColor: AppColors.surfaceContainerHigh,
+          content: Text(
+            root.l10n.accountDeleted,
+            style: TextStyle(color: AppColors.onSurfaceVariant),
+          ),
+        ),
+      );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final auth = AuthScope.maybeOf(context);
     // Follows the member while the sheet is open.
     final member = MemberScope.latest(context, this.member);
     final rows = <(String, String)>[
@@ -545,10 +576,153 @@ class _MemberProfileSheet extends StatelessWidget {
                   ),
                 ),
               ],
+              if (auth != null) ...[
+                const SizedBox(height: 8),
+                TextButton.icon(
+                  onPressed: () => _deleteAccount(context, auth),
+                  icon: Icon(
+                    Icons.delete_outline,
+                    size: 20,
+                    color: AppColors.error,
+                  ),
+                  label: Text(
+                    l.profileDeleteAccount,
+                    style: TextStyle(
+                      fontFamily: AppFonts.sans,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.error,
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Asks the member for their password before their account is deleted for
+/// good, and deletes it. Pops true once it is gone.
+class _DeleteAccountDialog extends StatefulWidget {
+  const _DeleteAccountDialog({required this.auth});
+
+  final AuthService auth;
+
+  @override
+  State<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
+}
+
+class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
+  final _password = TextEditingController();
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _password.dispose();
+    super.dispose();
+  }
+
+  Future<void> _delete() async {
+    if (_busy || _password.text.isEmpty) return;
+    HapticFeedback.mediumImpact();
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await widget.auth.deleteAccount(password: _password.text);
+      if (mounted) Navigator.of(context).pop(true);
+    } on AuthException catch (error) {
+      if (!mounted) return;
+      final l = context.l10n;
+      setState(() {
+        _busy = false;
+        _error = error.reason == AuthFailure.wrongCredentials
+            ? l.deleteAccountWrongPassword
+            : l.deleteAccountFailed;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return AlertDialog(
+      backgroundColor: AppColors.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(22),
+        side: BorderSide(
+          color: AppColors.surfaceContainerHigh.withValues(alpha: 0.9),
+        ),
+      ),
+      title: Text(l.deleteAccountTitle, style: _dialogTitle),
+      // Scrolls at large text sizes rather than overflow.
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l.deleteAccountMessage, style: _body),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _password,
+              enabled: !_busy,
+              obscureText: true,
+              obscuringCharacter: '•',
+              autofocus: true,
+              autofillHints: const [AutofillHints.password],
+              textInputAction: TextInputAction.done,
+              onChanged: (_) => setState(() => _error = null),
+              onSubmitted: (_) => _delete(),
+              cursorColor: AppColors.primary,
+              style: TextStyle(
+                fontFamily: AppFonts.sans,
+                fontSize: 14,
+                color: AppColors.onSurface,
+              ),
+              decoration: InputDecoration(
+                labelText: l.deleteAccountPassword,
+                labelStyle: TextStyle(color: AppColors.onSurfaceVariant),
+                errorText: _error,
+                errorMaxLines: 3,
+              ),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _busy ? null : () => Navigator.of(context).pop(false),
+          child: Text(
+            l.deleteAccountKeep,
+            style: TextStyle(color: AppColors.onSurfaceVariant),
+          ),
+        ),
+        TextButton(
+          onPressed: _busy || _password.text.isEmpty ? null : _delete,
+          child: _busy
+              ? SizedBox.square(
+                  dimension: 18,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: AppColors.error,
+                  ),
+                )
+              : Text(
+                  l.deleteAccountConfirm,
+                  style: TextStyle(
+                    color: _password.text.isEmpty
+                        ? AppColors.outline
+                        : AppColors.error,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+        ),
+      ],
     );
   }
 }
