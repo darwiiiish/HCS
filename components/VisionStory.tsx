@@ -4,8 +4,9 @@ import type { copy, Lang } from "@/content/copy";
 type Vision = (typeof copy)[Lang]["vision"];
 
 /* Charcoal studies share the capability gallery's ivory and sepia palette. */
-const Scene = ({ name }: { name: "out" | "cast" | "intake" | "colic" }) => (
-  <Image className="vision__scene" src={`/assets/vision-${name}-charcoal-v3.webp`} alt="" width={1200} height={900} sizes="(max-width: 600px) 92vw, (max-width: 1100px) 45vw, 23vw" />
+// The frame is aria-hidden (the heading names the case), so alt only describes it to image search.
+const Scene = ({ name, alt }: { name: "out" | "cast" | "intake" | "colic"; alt: string }) => (
+  <Image className="vision__scene" src={`/assets/vision-${name}-charcoal-v3.webp`} alt={alt} width={1200} height={900} sizes="(max-width: 600px) 92vw, (max-width: 1100px) 45vw, 23vw" />
 );
 
 const STEP_ART = ["see", "understand", "alert"] as const;
@@ -38,18 +39,18 @@ export default function VisionStory({ vision }: { vision: Vision }) {
 
       <div className="vision__cases">
         <Case title={cases.out.title}>
-          <Scene name="out" />
+          <Scene name="out" alt={cases.out.alt} />
         </Case>
         <Case title={cases.cast.title}>
-          <Scene name="cast" />
+          <Scene name="cast" alt={cases.cast.alt} />
 
         </Case>
         <Case title={cases.intake.title}>
-          <Scene name="intake" />
+          <Scene name="intake" alt={cases.intake.alt} />
 
         </Case>
         <Case title={cases.colic.title}>
-          <Scene name="colic" />
+          <Scene name="colic" alt={cases.colic.alt} />
 
         </Case>
       </div>

@@ -15,7 +15,7 @@ import ShowcaseStage from "@/components/ShowcaseStage";
 import VisionStory from "@/components/VisionStory";
 import { copy, LANGS, type Lang } from "@/content/copy";
 import { companyReview } from "@/content/company-review";
-import { SITE_URL } from "@/content/site";
+import { BRAND_FULL, SITE_URL } from "@/content/site";
 
 export default async function Page({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
@@ -42,7 +42,7 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
                 <Image
                   className="site-nav__mark"
                   src="/assets/hcs-capital-horse-logo-v5.webp"
-                  alt=""
+                  alt={BRAND_FULL}
                   aria-hidden="true"
                   width={160}
                   height={86}

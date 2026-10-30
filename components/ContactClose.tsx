@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { BRAND_FULL } from "@/content/site";
 import type { copy, Lang } from "@/content/copy";
 import { postsFor } from "@/lib/blog";
 import ContactDialog from "./ContactDialog";
@@ -55,7 +56,7 @@ export default function ContactClose({ contact, footer, navLabel, sections, lang
         <div className="contact__footer-main">
           <div className="contact__footer-brand">
             <a href={`/${lang}`} aria-label="HCS">
-              <Image className="contact__logo" src="/assets/hcs-capital-horse-logo-v5.webp" alt="HCS" width={160} height={86} unoptimized />
+              <Image className="contact__logo" src="/assets/hcs-capital-horse-logo-v5.webp" alt={BRAND_FULL} width={160} height={86} unoptimized />
             </a>
             <p>{footer.about}</p>
           </div>

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { BRAND_FULL } from "@/content/site";
 import type { Lang } from "@/content/copy";
 import { BLOG_UI } from "@/content/blog/ui";
 import { businessEmail } from "@/content/company-review";
@@ -18,8 +19,8 @@ export default function BlogChrome({ lang, otherHref, children }: BlogChromeProp
     <div className="blog-page">
       <a className="skip-link" href="#main">{lang === "en" ? "Skip to the main content" : "تخطَّ إلى المحتوى الرئيسي"}</a>
       <header className="blog-nav">
-        <a className="blog-nav__brand" href={`/${lang}`} aria-label="HCS">
-          <Image src="/assets/hcs-capital-horse-logo-v5.webp" alt="" width={160} height={86} unoptimized priority />
+        <a className="blog-nav__brand" href={`/${lang}`} >
+          <Image src="/assets/hcs-capital-horse-logo-v5.webp" alt={BRAND_FULL} width={160} height={86} unoptimized priority />
         </a>
         <nav className="blog-nav__links" aria-label={t.nav.label}>
           <a href={`/${lang}/blog`}>{t.nav.blog}</a>
@@ -33,8 +34,8 @@ export default function BlogChrome({ lang, otherHref, children }: BlogChromeProp
       <footer className="blog-footer">
         <Image className="blog-footer__backdrop" src="/assets/watch-night-courtyard-bg-v1.webp" alt="" fill sizes="100vw" unoptimized />
         <div className="blog-footer__inner">
-          <a className="blog-footer__brand" href={`/${lang}`} aria-label="HCS">
-            <Image src="/assets/hcs-capital-horse-logo-v5.webp" alt="" width={160} height={86} unoptimized />
+          <a className="blog-footer__brand" href={`/${lang}`} >
+            <Image src="/assets/hcs-capital-horse-logo-v5.webp" alt={BRAND_FULL} width={160} height={86} unoptimized />
           </a>
           <p>{t.footer.about}</p>
           <ul>

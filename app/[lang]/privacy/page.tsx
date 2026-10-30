@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { BRAND_FULL } from "@/content/site";
 import { notFound } from "next/navigation";
 import { LANGS, type Lang } from "@/content/copy";
 import { privacy } from "@/content/privacy";
@@ -39,7 +40,7 @@ export default async function PrivacyPage({
         <a className="privacy__brand" href={`/${active}`} aria-label={t.back}>
           <Image
             src="/assets/hcs-capital-horse-logo-v5.webp"
-            alt="HCS"
+            alt={BRAND_FULL}
             width={120}
             height={64}
             unoptimized

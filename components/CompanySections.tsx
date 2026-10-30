@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { BRAND_FULL } from "@/content/site";
 import { businessEmail, enquiryHref, type CompanyReview } from "@/content/company-review";
 import type { Lang } from "@/content/copy";
 
@@ -96,7 +97,7 @@ export function CompanyContact({ content: { contact: t } }: Props) {
           <Image src="/assets/capability-location-charcoal-v4.webp" alt="" width={960} height={720} sizes="(max-width: 700px) 85vw, 40vw" />
         </div>
         <footer className="company-contact__footer">
-          <div><Image src="/assets/hcs-capital-horse-logo-v5.webp" alt="HCS" width={120} height={64} /><p>{t.footer}</p></div>
+          <div><Image src="/assets/hcs-capital-horse-logo-v5.webp" alt={BRAND_FULL} width={120} height={64} /><p>{t.footer}</p></div>
           <p>{t.disclosure}</p><a href="#main">{t.back}</a>
         </footer>
       </div>

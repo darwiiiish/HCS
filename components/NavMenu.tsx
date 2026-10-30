@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { BRAND_FULL } from "@/content/site";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
@@ -65,7 +66,7 @@ export default function NavMenu({ openLabel, closeLabel, navLabel, homeLabel, ho
           <Image className="nav-overlay__image" src="/assets/navigation-horse-cutout-v1.webp" alt="" fill sizes="100vw" unoptimized />
           <div className="nav-overlay__top">
             <a href={homeHref} aria-label={homeLabel} onClick={() => setOpen(false)}>
-              <Image className="nav-overlay__logo" src="/assets/hcs-capital-horse-logo-v5.webp" alt="HCS" width={160} height={86} unoptimized />
+              <Image className="nav-overlay__logo" src="/assets/hcs-capital-horse-logo-v5.webp" alt={BRAND_FULL} width={160} height={86} unoptimized />
             </a>
             <button className="nav-overlay__close" type="button" aria-label={closeLabel} onClick={() => setOpen(false)}><i aria-hidden="true" /><i aria-hidden="true" /></button>
           </div>

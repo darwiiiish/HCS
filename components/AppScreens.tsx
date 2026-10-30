@@ -119,7 +119,7 @@ export default function AppScreens({ dir }: { dir: "ltr" | "rtl" }) {
                 <span className="app-screens__screen">
                   <Image
                     src={`/assets/app-screens/${screen.file}`}
-                    alt=""
+                    alt={label}
                     fill
                     sizes="(max-width: 450px) 54vw, (max-width: 600px) 240px, (max-width: 800px) 176px, (max-width: 980px) 22vw, (max-width: 1200px) 192px, (max-width: 1600px) 16vw, 256px"
                     className="app-screens__image"
