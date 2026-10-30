@@ -14,7 +14,7 @@ export async function generateMetadata({
   if (!(LANGS as string[]).includes(lang)) return {};
   const t = privacy[lang as Lang];
   return {
-    title: `${t.title} · HCS`,
+    title: `${t.title} · Horse Care Solutions (HCS)`,
     alternates: {
       canonical: `/${lang}/privacy`,
       languages: { en: "/en/privacy", ar: "/ar/privacy" },

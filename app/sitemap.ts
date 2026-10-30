@@ -44,5 +44,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
   );
 
-  return [...home, ...blog, ...posts, ...authors];
+  const privacy = LANGS.map((lang) => ({
+    url: `${SITE_URL}/${lang}/privacy`,
+    changeFrequency: "yearly" as const,
+    priority: 0.3,
+    alternates: { languages: both("/privacy") },
+  }));
+
+  return [...home, ...blog, ...posts, ...authors, ...privacy];
 }

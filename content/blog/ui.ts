@@ -3,7 +3,7 @@ import type { Lang } from "@/content/copy";
 const en = {
   nav: { home: "HCS", blog: "Blog", contact: "Contact", language: "العربية", label: "Blog navigation" },
   index: {
-    metaTitle: "Blog: Horse Health, Behaviour and Stable Cameras | HCS",
+    metaTitle: "Blog: Horse Health, Behaviour and Stable Cameras | Horse Care Solutions",
     metaDescription: "Practical guides for horse owners and stable managers on colic signs, normal and worrying behaviour, and choosing and using stable cameras, from the team behind HCS.",
     eyebrow: "The HCS blog",
     title: "Horse health, behaviour and stable cameras",
@@ -43,7 +43,7 @@ const en = {
 const ar: typeof en = {
   nav: { home: "HCS", blog: "المدونة", contact: "تواصل معنا", language: "English", label: "تصفح المدونة" },
   index: {
-    metaTitle: "مدونة HCS: صحة الخيل وسلوكها وكاميرات الإسطبل",
+    metaTitle: "مدونة HCS: صحة الخيل وسلوكها وكاميرات الإسطبل | Horse Care Solutions",
     metaDescription: "أدلة عملية لملاك الخيل ومديري الإسطبلات عن علامات المغص، والسلوك الطبيعي والمقلق، واختيار كاميرات الإسطبل واستخدامها، من فريق HCS.",
     eyebrow: "مدونة HCS",
     title: "صحة الخيل وسلوكها وكاميرات الإسطبل",

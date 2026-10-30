@@ -7,7 +7,7 @@ import PostCard from "@/components/blog/PostCard";
 import { LANGS, type Lang } from "@/content/copy";
 import { AUTHORS } from "@/content/blog/authors";
 import { BLOG_UI } from "@/content/blog/ui";
-import { SITE_URL } from "@/content/site";
+import { BRAND_FULL, SITE_URL } from "@/content/site";
 import { breadcrumbs, postsFor } from "@/lib/blog";
 import "../../../../blog.css";
 
@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/blog/autho
     },
     openGraph: {
       type: "profile",
-      siteName: "HCS",
+      siteName: BRAND_FULL,
       url: `/${lang}/blog/authors/${author.id}`,
       title: author.name[lang],
       description: author.bio[lang],

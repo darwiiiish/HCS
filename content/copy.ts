@@ -8,9 +8,9 @@ export const copy = {
     dir: "ltr" as const,
     meta: {
       // The search-result title: carries the words owners search for.
-      searchTitle: "HCS – AI Horse Monitoring & Stable Camera | Colic and Security Alerts",
+      searchTitle: "Horse Care Solutions (HCS) – AI Horse Monitoring & Colic Alerts",
       title: "HCS — be there, even when you can’t",
-      description: "Everything that happens to your horse, even when you’re not there. HCS watches your stable camera day and night: who came in, how your horse ate and rested, and the first sign that something is wrong.",
+      description: "Horse Care Solutions (HCS) is AI horse monitoring for your stable camera. It watches the stall day and night: who came in, how your horse ate and rested, and the first sign that something is wrong.",
     },
     accessibility: { skip: "Skip to the main content", loading: "Loading HCS" },
     nav: { features: "Features", about: "About", contact: "Contact", language: "العربية", home: "HCS home", primaryLabel: "Primary navigation", menuOpen: "Open menu", menuClose: "Close menu", footerLabel: "Footer navigation" },
@@ -366,7 +366,7 @@ export const copy = {
       items: [
         {
           q: "What is HCS?",
-          a: "HCS is an AI horse monitoring system. It watches your stable camera day and night, reads your horse’s posture and movement, and alerts you on your phone when something needs a look, with the clip that shows why.",
+          a: "HCS (Horse Care Solutions) is an AI horse monitoring system. It watches your stable camera day and night, reads your horse’s posture and movement, and alerts you on your phone when something needs a look, with the clip that shows why.",
         },
         {
           q: "How does HCS spot the signs of colic?",
@@ -438,9 +438,9 @@ export const copy = {
   ar: {
     dir: "rtl" as const,
     meta: {
-      searchTitle: "HCS – مراقبة الخيول بالذكاء الاصطناعي وكاميرا الإسطبل | تنبيهات المغص والأمان",
+      searchTitle: "Horse Care Solutions (HCS) – مراقبة الخيول بالذكاء الاصطناعي وتنبيهات المغص",
       title: "HCS — كن حاضرًا حتى حين لا تستطيع",
-      description: "كل ما يحدث لحصانك، حتى حين لا تكون هناك. يراقب HCS كاميرا الإسطبل ليلًا ونهارًا: من دخل، وكيف أكل حصانك وارتاح، وأول علامة على أن شيئًا ليس على ما يرام.",
+      description: "Horse Care Solutions (HCS) نظام لمراقبة الخيول بالذكاء الاصطناعي عبر كاميرا الإسطبل. يراقب الإسطبل ليلًا ونهارًا: من دخل، وكيف أكل حصانك وارتاح، وأول علامة على أن شيئًا ليس على ما يرام.",
     },
     accessibility: { skip: "تخطَّ إلى المحتوى الرئيسي", loading: "جارٍ تحميل HCS" },
     nav: { features: "المزايا", about: "من نحن", contact: "تواصل معنا", language: "English", home: "الصفحة الرئيسية لـ HCS", primaryLabel: "التنقل الرئيسي", menuOpen: "فتح القائمة", menuClose: "إغلاق القائمة", footerLabel: "تنقل التذييل" },
@@ -795,7 +795,7 @@ export const copy = {
       items: [
         {
           q: "ما هو HCS؟",
-          a: "HCS نظام لمراقبة الخيول بالذكاء الاصطناعي. يراقب كاميرا الإسطبل ليلًا ونهارًا، ويقرأ وضعية جسم حصانك وحركته، وينبّهك على هاتفك حين يستدعي أمرٌ ما أن تتفقّده، ومعه المقطع الذي يُظهر السبب.",
+          a: "HCS (Horse Care Solutions) نظام لمراقبة الخيول بالذكاء الاصطناعي. يراقب كاميرا الإسطبل ليلًا ونهارًا، ويقرأ وضعية جسم حصانك وحركته، وينبّهك على هاتفك حين يستدعي أمرٌ ما أن تتفقّده، ومعه المقطع الذي يُظهر السبب.",
         },
         {
           q: "كيف يكتشف HCS علامات المغص؟",

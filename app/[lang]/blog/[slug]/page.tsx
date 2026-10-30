@@ -10,7 +10,7 @@ import { LANGS, type Lang } from "@/content/copy";
 import { AUTHORS } from "@/content/blog/authors";
 import { CLUSTERS } from "@/content/blog/posts";
 import { BLOG_UI } from "@/content/blog/ui";
-import { SITE_URL } from "@/content/site";
+import { BRAND_FULL, SITE_URL } from "@/content/site";
 import { breadcrumbs, findPost, formatDate, languagesOf, postsFor, renderPost } from "@/lib/blog";
 import "../../../blog.css";
 
@@ -56,7 +56,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/blog/[slug
     authors: [{ name: author.name[lang], url: `/${lang}/blog/authors/${author.id}` }],
     openGraph: {
       type: "article",
-      siteName: "HCS",
+      siteName: BRAND_FULL,
       url: `/${lang}/blog/${post.slug}`,
       title: post.title[lang],
       description: post.description[lang],

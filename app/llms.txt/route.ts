@@ -1,0 +1,49 @@
+import { copy } from "@/content/copy";
+import { businessEmail } from "@/content/company-review";
+import { BRAND_FULL, SITE_URL } from "@/content/site";
+import { postsFor } from "@/lib/blog";
+
+export const dynamic = "force-static";
+
+/**
+ * /llms.txt (llmstxt.org): a plain summary of the site for AI assistants, built from the same
+ * copy and article list as the pages so it never says something the site doesn't.
+ */
+export function GET() {
+  const t = copy.en;
+  const ar = copy.ar;
+  const posts = (lang: "en" | "ar") =>
+    postsFor(lang).map((p) => `- [${p.title[lang]}](${SITE_URL}/${lang}/blog/${p.slug}): ${p.description[lang]}`);
+
+  const body = [
+    `# ${BRAND_FULL}`,
+    "",
+    `> ${t.meta.description}`,
+    "",
+    `${BRAND_FULL} is an AI horse monitoring system. It reads a stable (stall) camera feed, recognises the horse's posture and behaviour, and sends the owner a phone alert with the clip that shows why, for example repeated rolling and other colic-related behaviour. It supports monitoring; it is not a veterinary diagnosis. The website and app are in English and Arabic.`,
+    "",
+    `- Website: ${SITE_URL}/en (Arabic: ${SITE_URL}/ar)`,
+    `- Contact: ${businessEmail}`,
+    "",
+    "## Questions owners ask",
+    "",
+    ...t.faq.items.flatMap((item) => [`### ${item.q}`, "", item.a, ""]),
+    "## Articles",
+    "",
+    ...posts("en"),
+    "",
+    "## Arabic",
+    "",
+    `- [${ar.meta.searchTitle}](${SITE_URL}/ar)`,
+    ...posts("ar"),
+    "",
+    "## Optional",
+    "",
+    `- [Blog](${SITE_URL}/en/blog)`,
+    `- [Privacy policy](${SITE_URL}/en/privacy)`,
+    `- [Sitemap](${SITE_URL}/sitemap.xml)`,
+    "",
+  ].join("\n");
+
+  return new Response(body, { headers: { "Content-Type": "text/plain; charset=utf-8" } });
+}

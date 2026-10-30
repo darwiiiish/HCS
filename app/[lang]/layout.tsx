@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Archivo, Aref_Ruqaa, Almarai, Bodoni_Moda } from "next/font/google";
 import { copy, LANGS, type Lang } from "@/content/copy";
 import { businessEmail } from "@/content/company-review";
-import { SITE_URL } from "@/content/site";
+import { BRAND, BRAND_FULL, SITE_URL } from "@/content/site";
 import "../globals.css";
 import "../navigation.css";
 import "../contact-form.css";
@@ -62,7 +62,7 @@ export async function generateMetadata({
     },
     openGraph: {
       type: "website",
-      siteName: "HCS",
+      siteName: BRAND_FULL,
       // Plain Arabic, not one country's: the page is for Egypt and the Gulf alike.
       locale: active === "ar" ? "ar_AR" : "en_US",
       alternateLocale: active === "ar" ? "en_US" : "ar_AR",
@@ -108,9 +108,9 @@ export default async function RootLayout({
         style={fontVars as React.CSSProperties}
       >
         {children}
-        {/* Only what is settled: the name, the two languages, the description and the
-            email. No address, rating, founding date or price, because none of those are
-            decided. Search engines need absolute URLs here. */}
+        {/* Only what is settled: the name, the two languages, the description, the email
+            and what the product does. No address, rating, founding date or price, because
+            none of those are decided. Search engines need absolute URLs here. */}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -120,8 +120,8 @@ export default async function RootLayout({
                 {
                   "@type": "Organization",
                   "@id": `${SITE_URL}/#organization`,
-                  name: "HCS",
-                  alternateName: "Horse Care Solutions",
+                  name: BRAND,
+                  alternateName: ["HCS", BRAND_FULL],
                   description: t.meta.description,
                   url: SITE_URL,
                   logo: `${SITE_URL}/assets/hcs-capital-horse-logo-v5.png`,
@@ -133,11 +133,15 @@ export default async function RootLayout({
                     email: businessEmail,
                     availableLanguage: ["English", "Arabic"],
                   },
+                  // Lets assistants file the brand under the right subject, not the other "HCS"s.
+                  knowsAbout: ["AI horse monitoring", "Stable cameras", "Equine colic", "Horse behaviour", "Stable security"],
                 },
                 {
                   "@type": "WebSite",
                   "@id": `${SITE_URL}/#website`,
-                  name: "HCS",
+                  // Google shows this as the site name above results.
+                  name: BRAND,
+                  alternateName: ["HCS", BRAND_FULL],
                   url: SITE_URL,
                   inLanguage: ["en", "ar"],
                   publisher: { "@id": `${SITE_URL}/#organization` },

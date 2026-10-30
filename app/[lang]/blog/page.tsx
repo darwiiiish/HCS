@@ -7,7 +7,7 @@ import PostCard from "@/components/blog/PostCard";
 import { LANGS, type Lang } from "@/content/copy";
 import { CLUSTERS, type ClusterKey } from "@/content/blog/posts";
 import { BLOG_UI } from "@/content/blog/ui";
-import { SITE_URL } from "@/content/site";
+import { BRAND_FULL, SITE_URL } from "@/content/site";
 import { breadcrumbs, postsFor } from "@/lib/blog";
 import "../../blog.css";
 
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/blog">): P
     },
     openGraph: {
       type: "website",
-      siteName: "HCS",
+      siteName: BRAND_FULL,
       url: `/${lang}/blog`,
       title: t.metaTitle,
       description: t.metaDescription,
