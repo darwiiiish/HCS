@@ -193,7 +193,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(auth.accountDeleted, isTrue);
       expect(find.text('Sign in'), findsOneWidget);
-      expect(find.text('Your account has been deleted.'), findsOneWidget);
+      expect(
+        find.textContaining('Contact HCS within 10 days to get it back'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('tells an admin to use the admin website', (tester) async {

@@ -1352,7 +1352,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountMessage =>
-      'Your account is deleted and you can no longer sign in, and this phone stops getting notifications. Your horses stay in HCS\'s care. If you change your mind, contact HCS to get your account back. Enter your password to confirm.';
+      'Your account is deleted and you can no longer sign in, and this phone stops getting notifications. Your horses stay in HCS\'s care. HCS keeps your account for 10 days in case you ask to get it back; after that it is deleted permanently. Enter your password to confirm.';
 
   @override
   String get deleteAccountPassword => 'Password';
@@ -1391,5 +1391,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your account could not be deleted. Check your connection and try again.';
 
   @override
-  String get accountDeleted => 'Your account has been deleted.';
+  String get accountDeleted =>
+      'Your account has been deleted. Contact HCS within 10 days to get it back; after that it is deleted permanently.';
 }
