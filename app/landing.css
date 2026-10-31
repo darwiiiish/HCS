@@ -14,6 +14,8 @@
   border-radius: 999px;
 }
 .landing__action:hover, .landing__action:focus-visible { background: var(--parchment); }
+/* Beats the reading page's gold link colour, which would paint the label the colour of the button. */
+.privacy__body .landing__action { color: var(--night); }
 .landing__action:focus-visible, .landing a:focus-visible { outline: 2px solid var(--parchment); outline-offset: 3px; }
 
 .landing__body a, .privacy__body p a, .privacy__body li a, .landing td a { color: var(--sand); }

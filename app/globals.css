@@ -354,7 +354,7 @@ html[data-intro="loading"] .hero-cue { visibility: hidden; }
 .contact__footer-column a { color: color-mix(in srgb, var(--parchment) 78%, transparent); font-size: 0.9rem; line-height: 1.4; text-decoration: none; text-underline-offset: 0.25em; transition: color 200ms ease-out; }
 .contact__footer-column a:hover, .contact__footer-column a:focus-visible { color: var(--sand); text-decoration: underline; }
 .contact__footer-email { direction: ltr; unicode-bidi: isolate; }
-.contact__footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; padding-block-start: 1.5rem; border-block-start: 1px solid color-mix(in srgb, var(--parchment) 9%, transparent); color: color-mix(in srgb, var(--parchment) 48%, transparent); font-size: 0.8rem; line-height: 1.6; }
+.contact__footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; padding-block-start: 1.5rem; border-block-start: 1px solid color-mix(in srgb, var(--parchment) 9%, transparent); color: color-mix(in srgb, var(--parchment) 56%, transparent); font-size: 0.8rem; line-height: 1.6; }
 .contact__footer-bottom p { margin: 0; }
 [dir="rtl"] .contact__footer-heading { font-size: 0.82rem; letter-spacing: normal; }
 @media (max-width: 980px) {

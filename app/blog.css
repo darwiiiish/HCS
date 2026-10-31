@@ -79,7 +79,7 @@ html[data-intro]:has(.blog-page) { overflow: auto; }
 [dir="rtl"] .post-card__title { font-family: var(--font-body), sans-serif; font-weight: 700; font-size: clamp(1.15rem, 1.5vw, 1.35rem); line-height: 1.6; }
 .post-card__link:hover .post-card__title { color: var(--sand); }
 .post-card__description { color: color-mix(in srgb, var(--parchment) 68%, transparent); font-size: 0.98rem; line-height: 1.6; }
-.post-card__foot { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; justify-content: space-between; margin-top: 0.4rem; padding-top: 0.9rem; border-top: 1px solid color-mix(in srgb, var(--parchment) 10%, transparent); color: color-mix(in srgb, var(--parchment) 48%, transparent); font-size: 0.85rem; }
+.post-card__foot { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; justify-content: space-between; margin-top: 0.4rem; padding-top: 0.9rem; border-top: 1px solid color-mix(in srgb, var(--parchment) 10%, transparent); color: color-mix(in srgb, var(--parchment) 56%, transparent); font-size: 0.85rem; }
 .post-card__more { color: var(--sand); font-weight: 600; }
 .post-card__more::after { content: " →"; }
 [dir="rtl"] .post-card__more::after { content: " ←"; }

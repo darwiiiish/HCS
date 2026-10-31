@@ -4,7 +4,7 @@ export const businessEmail = "HCS@horsecaresolutions.com";
 
 export const companyReview = {
   en: {
-    navigation: [{ label: "What HCS sees", href: "#dual-view" }, { label: "Product", href: "#features" }, { label: "AI horse monitoring", href: "/en/ai-horse-monitoring" }, { label: "Systems compared", href: "/en/ai-horse-monitoring-comparison" }, { label: "See it work", href: "#demo" }, { label: "Capabilities", href: "#activity" }, { label: "App", href: "#app" }, { label: "Hardware", href: "#hardware" }, { label: "Plans", href: "#plans" }, { label: "FAQ", href: "#faq" }, { label: "Blog", href: "/en/blog" }, { label: "Contact", href: "#contact" }],
+    navigation: [{ label: "What HCS sees", href: "#dual-view" }, { label: "Product", href: "#features" }, { label: "AI monitoring", href: "/en/ai-horse-monitoring" }, { label: "See it work", href: "#demo" }, { label: "Capabilities", href: "#activity" }, { label: "App", href: "#app" }, { label: "Hardware", href: "#hardware" }, { label: "Plans", href: "#plans" }, { label: "FAQ", href: "#faq" }, { label: "Blog", href: "/en/blog" }, { label: "Contact", href: "#contact" }],
     heroAction: "Request a demo",
     readiness: {
       title: "A clear view of where we are.",
@@ -72,7 +72,7 @@ export const companyReview = {
     demo: { recorded: "Recorded model output", timeline: "Inspect the recorded sequence", jump: "Jump to", note: "Labels follow recorded model results as you play or seek. This is not live inference or a delivered alert.", source: "Model output is not a diagnosis or a vet-reviewed assessment." },
   },
   ar: {
-    navigation: [{ label: "ما يراه HCS", href: "#dual-view" }, { label: "المنتج", href: "#features" }, { label: "مراقبة الخيول بالذكاء الاصطناعي", href: "/ar/ai-horse-monitoring" }, { label: "مقارنة الأنظمة", href: "/ar/ai-horse-monitoring-comparison" }, { label: "شاهد التجربة", href: "#demo" }, { label: "القدرات", href: "#activity" }, { label: "التطبيق", href: "#app" }, { label: "الأجهزة", href: "#hardware" }, { label: "الخطط", href: "#plans" }, { label: "الأسئلة الشائعة", href: "#faq" }, { label: "المدونة", href: "/ar/blog" }, { label: "تواصل معنا", href: "#contact" }],
+    navigation: [{ label: "ما يراه HCS", href: "#dual-view" }, { label: "المنتج", href: "#features" }, { label: "المراقبة بالذكاء الاصطناعي", href: "/ar/ai-horse-monitoring" }, { label: "شاهد التجربة", href: "#demo" }, { label: "القدرات", href: "#activity" }, { label: "التطبيق", href: "#app" }, { label: "الأجهزة", href: "#hardware" }, { label: "الخطط", href: "#plans" }, { label: "الأسئلة الشائعة", href: "#faq" }, { label: "المدونة", href: "/ar/blog" }, { label: "تواصل معنا", href: "#contact" }],
     heroAction: "اطلب عرضًا توضيحيًا",
     readiness: {
       title: "صورة واضحة لما وصلنا إليه.",
