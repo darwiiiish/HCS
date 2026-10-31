@@ -13,7 +13,18 @@ class SecureTokenStore implements TokenStore {
   const SecureTokenStore();
 
   static const _key = 'hcs.refreshToken';
-  static const _storage = FlutterSecureStorage();
+
+  // A push can wake the app on a locked iPhone and the session refresh
+  // there. The Keychain's default only opens while unlocked, so the new
+  // token was never saved and the next launch sent the old, spent one,
+  // which HCS ends every session for. After the first unlock since a
+  // restart it stays open; this device only, as a backup must not carry
+  // the session to another phone.
+  static const _storage = FlutterSecureStorage(
+    iOptions: IOSOptions(
+      accessibility: KeychainAccessibility.first_unlock_this_device,
+    ),
+  );
 
   @override
   Future<String?> read() async {
