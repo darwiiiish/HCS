@@ -17,6 +17,10 @@ import 'fixtures/fixture_stable_repository.dart';
 /// A screen with the menu button and the menu, as the stable has them,
 /// with the inbox the app puts over everything.
 class _Harness {
+  _Harness({this.phoneNotified = false});
+
+  /// Whether HCS notifies this phone itself, through Firebase.
+  bool phoneNotified;
   final repository = FixtureStableRepository();
   final auth = FixtureAuthService();
   final alerts = FakeSupportAlerts();
@@ -28,6 +32,7 @@ class _Harness {
     alerts: alerts,
     strings: () => lookupAppLocalizations(const Locale('en')),
     openChat: () => navigator.currentState?.openSupport(),
+    phoneNotified: () => phoneNotified,
   );
 
   Future<void> pump(WidgetTester tester) async {
@@ -189,5 +194,34 @@ void main() {
     h.auth.endSession();
     await tester.pumpAndSettle();
     expect(_menuCount(tester), isNull);
+  });
+
+  testWidgets(
+    'with HCS notifying the phone itself, notifies only while the app is in '
+    'front, so the phone does not show an answer twice',
+    (tester) async {
+      final h = _Harness(phoneNotified: true);
+      await h.pump(tester);
+      await h.wroteToSupport(tester);
+
+      h.repository.answer('Thursday morning.');
+      await tester.pumpAndSettle();
+      expect(h.alerts.shown, ['HCS Support: Thursday morning. (1)']);
+
+      h.inbox.didChangeAppLifecycleState(AppLifecycleState.paused);
+      h.repository.answer('At 9.');
+      await tester.pumpAndSettle();
+      // The phone shows HCS's own notification of it.
+      expect(h.alerts.shown, hasLength(1));
+      expect(_menuCount(tester), '2');
+    },
+  );
+
+  testWidgets("tapping HCS's own notification opens the chat", (tester) async {
+    final h = _Harness(phoneNotified: true);
+    await h.pump(tester);
+    h.inbox.notificationTapped();
+    await tester.pumpAndSettle();
+    expect(find.byType(SupportChatScreen), findsOneWidget);
   });
 }

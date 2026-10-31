@@ -20,9 +20,10 @@ import 'fixtures/fixture_horses.dart';
 
 /// Firebase on a phone, with notifications tapped by the test.
 class _FakePush implements PhonePush {
-  _FakePush({this.launchedBy});
+  _FakePush({this.launchedBy, this.supportAtLaunch = false});
 
   final HorseAlert? launchedBy;
+  final bool supportAtLaunch;
   final taps = StreamController<HorseAlert>.broadcast();
 
   @override
@@ -42,6 +43,14 @@ class _FakePush implements PhonePush {
 
   @override
   Future<HorseAlert?> tappedAtLaunch() async => launchedBy;
+
+  final supportTaps = StreamController<void>.broadcast();
+
+  @override
+  Stream<void> get supportTapped => supportTaps.stream;
+
+  @override
+  Future<bool> supportTappedAtLaunch() async => supportAtLaunch;
 }
 
 const _member = Member(
@@ -238,6 +247,23 @@ void main() {
       push: _FakePush(),
       support: FakeSupportAlerts(launchedBy: true),
     );
+    expect(find.byType(SupportChatScreen), findsOneWidget);
+    await _back(tester);
+    expect(find.byType(HorseSelectionScreen), findsOneWidget);
+  });
+
+  testWidgets("support's answer HCS sent while the app was away opens the "
+      'chat when tapped', (tester) async {
+    final push = _FakePush();
+    await _pumpApp(tester, push: push);
+    push.supportTaps.add(null);
+    await _wait(tester);
+    expect(find.byType(SupportChatScreen), findsOneWidget);
+  });
+
+  testWidgets("support's answer HCS sent that opened the closed app opens "
+      'the chat', (tester) async {
+    await _pumpApp(tester, push: _FakePush(supportAtLaunch: true));
     expect(find.byType(SupportChatScreen), findsOneWidget);
     await _back(tester);
     expect(find.byType(HorseSelectionScreen), findsOneWidget);
