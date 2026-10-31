@@ -14,7 +14,7 @@ import {
   PageHeader,
   Textarea,
 } from '@/components/ui';
-import { api } from '@/lib/api';
+import { api, API_URL } from '@/lib/api';
 import { useApiMutation, useConversation } from '@/lib/queries';
 import { useMemberTyping } from '@/lib/realtime';
 import { DeliveryStatus, InboxMessage, REACTIONS, SOURCE_LABELS } from '@/lib/types';
@@ -244,6 +244,8 @@ function MessageBubble({
   const [picking, setPicking] = useState(false);
   const outbound = message.direction === 'outbound';
   const { reactions, replyTo } = message;
+  const kept = message.attachments.filter((a) => a.url);
+  const listed = message.attachments.filter((a) => !a.url);
 
   return (
     <li className={cx('group flex flex-col gap-1', outbound ? 'items-end' : 'items-start')}>
@@ -273,7 +275,16 @@ function MessageBubble({
           {replyTo && (
             <div className="mb-2 rounded-lg border-l-4 border-gold bg-surface/70 px-3 py-1.5">
               <p className="text-xs font-semibold text-gold">{replyTo.fromSupport ? 'HCS Support' : member}</p>
-              <p className="line-clamp-2 text-xs text-muted">{replyTo.text}</p>
+              <p className="line-clamp-2 text-xs text-muted">
+                {replyTo.text || (replyTo.attachment === 'video' ? '🎥 Video' : replyTo.attachment ? '📷 Photo' : '')}
+              </p>
+            </div>
+          )}
+          {kept.length > 0 && (
+            <div className={cx('flex flex-col gap-2', message.bodyText && 'mb-2')}>
+              {kept.map((a) => (
+                <KeptAttachment key={a.url} url={a.url!} contentType={a.contentType} filename={a.filename} />
+              ))}
             </div>
           )}
           {full && message.fullText ? message.fullText : message.bodyText}
@@ -337,10 +348,10 @@ function MessageBubble({
         </div>
       )}
       {message.error && <p className="max-w-[42rem] text-xs text-danger">{message.error}</p>}
-      {message.attachments.length > 0 && (
+      {listed.length > 0 && (
         <p className="text-xs text-muted">
           Attachments (not kept; ask for them to be sent another way if needed):{' '}
-          {message.attachments.map((a) => `${a.filename} (${Math.ceil(a.size / 1024)} KB)`).join(', ')}
+          {listed.map((a) => `${a.filename} (${Math.ceil(a.size / 1024)} KB)`).join(', ')}
         </p>
       )}
       {message.fullText && message.direction === 'inbound' && (
@@ -349,5 +360,45 @@ function MessageBubble({
         </button>
       )}
     </li>
+  );
+}
+
+/**
+ * A photo or a video a member sent from the app's chat, shown in the
+ * bubble; opened full size in a new tab. A photo the browser cannot show
+ * (an iPhone's HEIC, outside Safari) is a link to download instead.
+ */
+function KeptAttachment({ url, contentType, filename }: { url: string; contentType: string; filename: string }) {
+  const [broken, setBroken] = useState(false);
+  const href = `${API_URL}${url}`;
+  if (contentType.startsWith('video/')) {
+    return (
+      <video
+        src={href}
+        controls
+        preload="metadata"
+        playsInline
+        className="max-h-80 w-full max-w-sm rounded-xl bg-black"
+      />
+    );
+  }
+  if (broken) {
+    return (
+      <a href={href} download={filename} className="text-xs text-gold underline">
+        Download {filename}
+      </a>
+    );
+  }
+  return (
+    <a href={href} target="_blank" rel="noreferrer" title="Open full size">
+      {/* eslint-disable-next-line @next/next/no-img-element -- a signed link Next cannot optimise */}
+      <img
+        src={href}
+        alt={filename}
+        loading="lazy"
+        onError={() => setBroken(true)}
+        className="max-h-80 w-auto max-w-full rounded-xl object-contain"
+      />
+    </a>
   );
 }

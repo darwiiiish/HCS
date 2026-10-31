@@ -173,6 +173,11 @@ export class AppConfig implements OnModuleInit {
     return this.config.get<string>('RECORDINGS_DIR') || '/recordings';
   }
 
+  /** Where the photos and videos members send support are kept. */
+  get supportFilesDir(): string {
+    return this.config.get<string>('SUPPORT_FILES_DIR') || '/support-files';
+  }
+
   /**
    * How long a horse may lie down before its owner's dashboard and the
    * admin website raise an alert, in minutes.

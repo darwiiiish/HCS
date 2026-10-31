@@ -84,6 +84,8 @@ services:
       TRUST_PROXY: "1"
       # The YOLO pipeline's recordings of visits, played to admins.
       RECORDINGS_DIR: /recordings
+      # The photos and videos members send support from the app's chat.
+      SUPPORT_FILES_DIR: /support-files
       # Email through Brevo (EMAIL_SETUP.md). Without MAIL_FROM nothing
       # is emailed; the Inbox still works.
       MAIL_FROM: ${MAIL_FROM:-}
@@ -110,6 +112,7 @@ services:
       PLAY_STORE_URL: ${PLAY_STORE_URL:-}
     volumes:
       - recordings:/recordings:ro
+      - support-files:/support-files
     networks: [edge, data]
     healthcheck:
       # Up and able to reach the database.
@@ -298,5 +301,7 @@ volumes:
   hcs-db:
   # Recordings of people's visits to the stalls (vision writes, api reads).
   recordings:
+  # The photos and videos members send support (api writes and reads).
+  support-files:
   caddy-data:
   caddy-config:

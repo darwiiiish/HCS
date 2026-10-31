@@ -515,6 +515,81 @@ describe('the Inbox', () => {
       await h.http().get('/me/support').expect(401);
       await write(alice.token, '   ').expect(400);
     });
+
+    describe('photos and videos', () => {
+      /** The first bytes of a JPEG photo and of an MP4 video, as a phone writes them. */
+      const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(2000, 7)]);
+      const mp4 = Buffer.concat([Buffer.from('\x00\x00\x00\x18ftypmp42', 'latin1'), Buffer.alloc(4000, 1)]);
+      const send = (token: string, file: Buffer, name: string, fields: Record<string, string> = {}) => {
+        const req = h.http().post('/me/support/files').set(bearer(token));
+        for (const [key, value] of Object.entries(fields)) req.field(key, value);
+        return req.attach('file', file, name);
+      };
+      const bytes = (res: { body: unknown }) => res.body as Buffer;
+      /** Alice's conversation now: an earlier one was closed. */
+      const latest = async () =>
+        (await asAdmin.get('/admin/conversations?source=app').expect(200)).body.find(
+          (c: { member: { id: string } | null }) => c.member?.id === alice.id,
+        );
+
+      it('sends a photo with words under it, which both sides can open', async () => {
+        const res = await send(alice.token, jpeg, 'IMG_0042.jpg', { message: 'His hoof this morning' }).expect(201);
+        const sent = res.body.messages.at(-1);
+        expect(sent).toMatchObject({
+          fromSupport: false,
+          text: 'His hoof this morning',
+          attachments: [{ kind: 'image', contentType: 'image/jpeg', size: jpeg.length, url: expect.any(String) }],
+        });
+        const opened = await h.http().get(sent.attachments[0].url).buffer(true).expect(200);
+        expect(opened.headers['content-type']).toBe('image/jpeg');
+        expect(opened.headers['x-content-type-options']).toBe('nosniff');
+        expect(opened.headers['cross-origin-resource-policy']).toBe('cross-origin');
+        expect(bytes(opened).equals(jpeg)).toBe(true);
+
+        const thread = await asAdmin.get(`/admin/conversations/${(await latest()).id}`).expect(200);
+        expect(thread.body.messages.at(-1).attachments).toEqual([
+          expect.objectContaining({ filename: 'IMG_0042.jpg', contentType: 'image/jpeg', url: sent.attachments[0].url }),
+        ]);
+      });
+
+      it('sends a video alone, named in the Inbox and in a quote of it', async () => {
+        const res = await send(alice.token, mp4, 'clip.mp4').expect(201);
+        const sent = res.body.messages.at(-1);
+        expect(sent).toMatchObject({ text: '', attachments: [{ kind: 'video', contentType: 'video/mp4' }] });
+        const played = await h.http().get(sent.attachments[0].url).set('Range', 'bytes=0-99').expect(206);
+        expect(played.headers['content-range']).toBe(`bytes 0-99/${mp4.length}`);
+
+        expect((await latest()).preview).toBe('\u{1F3A5} Video');
+        const quoting = await h
+          .http()
+          .post('/me/support')
+          .set(bearer(alice.token))
+          .send({ message: 'This one', replyToId: sent.id })
+          .expect(201);
+        expect(quoting.body.messages.at(-1).replyTo).toEqual({
+          id: sent.id,
+          fromSupport: false,
+          text: '',
+          attachment: 'video',
+        });
+      });
+
+      it('refuses what is not a photo or a video, or is over 5 MB', async () => {
+        await send(alice.token, Buffer.from('<html><script>alert(1)</script></html>'), 'photo.jpg').expect(400);
+        const big = Buffer.concat([jpeg, Buffer.alloc(5 * 1024 * 1024)]);
+        await send(alice.token, big, 'big.jpg').expect(413);
+        await h.http().post('/me/support/files').set(bearer(alice.token)).field('message', 'no file').expect(400);
+        await h.http().post('/me/support/files').attach('file', jpeg, 'a.jpg').expect(401);
+      });
+
+      it('opens a file only from a link the API signed, until it runs out', async () => {
+        const res = await send(alice.token, jpeg, 'a.jpg').expect(201);
+        const url: string = res.body.messages.at(-1).attachments[0].url;
+        await h.http().get(url.replace(/sig=[^&]+/, 'sig=forged')).expect(401);
+        const [, file] = url.match(/\/support-files\/([^?]+)/)!;
+        await h.http().get(`/support-files/${file}?exp=1&sig=x`).expect(401);
+      });
+    });
   });
 
   describe('sending', () => {

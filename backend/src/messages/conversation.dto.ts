@@ -81,6 +81,23 @@ export class MemberMessageDto {
   replyToId?: string;
 }
 
+/**
+ * A photo or a video the member sends support (the multipart's `file`),
+ * perhaps with a few words under it.
+ */
+export class MemberFileDto {
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @MaxLength(MAX_MESSAGE_LENGTH)
+  message?: string;
+
+  /** The earlier message in the chat this one answers. */
+  @IsOptional()
+  @IsUUID()
+  replyToId?: string;
+}
+
 /** An admin's reply: in the app for a support chat, emailed otherwise. */
 export class ReplyDto {
   @Transform(trim)
@@ -133,6 +150,33 @@ export interface AttachmentInfo {
   filename: string;
   contentType: string;
   size: number;
+  /**
+   * Where it is kept (SupportFilesService), for a photo or a video sent
+   * from the app's chat; an email's attachments are only listed.
+   */
+  file?: string;
+}
+
+/** A kept attachment, with a signed link to it. */
+export interface LinkedAttachment extends AttachmentInfo {
+  /** Null for an email's, which are not kept. */
+  url: string | null;
+}
+
+export type AttachmentKind = 'image' | 'video';
+
+/** Whether a message's kept attachment is a photo or a video; null without one. */
+export function attachmentKind(attachments: unknown): AttachmentKind | null {
+  const kept = (attachments as AttachmentInfo[] | null)?.find((a) => a.file);
+  if (!kept) return null;
+  return kept.contentType.startsWith('video/') ? 'video' : 'image';
+}
+
+/** A message's words, or for a photo or video sent alone, what it is. */
+export function shownText(bodyText: string, attachments: unknown): string {
+  if (bodyText.trim()) return bodyText;
+  const kind = attachmentKind(attachments);
+  return kind === 'video' ? '🎥 Video' : kind === 'image' ? '📷 Photo' : bodyText;
 }
 
 /** A conversation in the Inbox list. */
@@ -167,7 +211,7 @@ export interface MessageDto {
   /** The whole email, quoted history included, when it differs. */
   fullText: string | null;
   bodyHtml: string | null;
-  attachments: AttachmentInfo[];
+  attachments: LinkedAttachment[];
   deliveryStatus: DeliveryStatus;
   /** Why sending failed, when it did. */
   error: string | null;
@@ -186,6 +230,8 @@ export interface QuotedMessage {
   id: string;
   fromSupport: boolean;
   text: string;
+  /** What it carries, for a quote of a photo or video with no words. */
+  attachment: AttachmentKind | null;
 }
 
 export interface Reactions {
@@ -218,6 +264,8 @@ export interface SupportChatDto {
     status: ReceiptStatus | null;
     replyTo: QuotedMessage | null;
     reactions: Reactions;
+    /** The photos and videos sent with it. */
+    attachments: { kind: AttachmentKind; contentType: string; size: number; url: string }[];
   }[];
 }
 

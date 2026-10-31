@@ -17,6 +17,7 @@ import { PushService } from '../push/push.service';
 import { RealtimeService } from '../realtime/realtime.service';
 import {
   AttachmentInfo,
+  attachmentKind,
   ContactDto,
   ConversationDto,
   ConversationQueryDto,
@@ -26,9 +27,11 @@ import {
   QuotedMessage,
   ReceiptStatus,
   SupportChatDto,
+  shownText,
   SupportUnreadDto,
   UpdateConversationDto,
 } from './conversation.dto';
+import { SupportFilesService, withLinks } from './support-files.service';
 import { acknowledgement, replyEmail, supportReceived } from './mail-templates';
 import { referencesHeader } from './mail-text';
 import { OutboxService } from './outbox.service';
@@ -43,14 +46,14 @@ const withLatest = {
     where: { OR: [{ direction: MessageDirection.inbound }, { authorAdminId: { not: null } }] },
     orderBy: { createdAt: 'desc' },
     take: 1,
-    select: { bodyText: true },
+    select: { bodyText: true, attachments: true },
   },
 } satisfies Prisma.ConversationInclude;
 
 type ConversationWithLatest = Prisma.ConversationGetPayload<{ include: typeof withLatest }>;
 
 /** What a quoted message shows of the one it answers. */
-const quoted = { id: true, direction: true, bodyText: true } satisfies Prisma.MessageSelect;
+const quoted = { id: true, direction: true, bodyText: true, attachments: true } satisfies Prisma.MessageSelect;
 
 const withThread = {
   user: { select: { id: true, fullName: true } },
@@ -83,6 +86,7 @@ export class ConversationsService {
     private readonly realtime: RealtimeService,
     private readonly outbox: OutboxService,
     private readonly push: PushService,
+    private readonly files: SupportFilesService,
   ) {}
 
   // ── The landing page ──────────────────────────────────────────────────
@@ -144,6 +148,7 @@ export class ConversationsService {
           id: true,
           direction: true,
           bodyText: true,
+          attachments: true,
           createdAt: true,
           memberReaction: true,
           supportReaction: true,
@@ -162,6 +167,11 @@ export class ConversationsService {
         status: m.direction === MessageDirection.inbound ? receipt(m.createdAt, m.conversation) : null,
         replyTo: toQuote(m.replyTo),
         reactions: { member: m.memberReaction, support: m.supportReaction },
+        attachments: withLinks(m.attachments, this.files).flatMap((a) =>
+          a.url
+            ? [{ kind: attachmentKind([a])!, contentType: a.contentType, size: a.size, url: a.url }]
+            : [],
+        ),
       })),
     };
   }
@@ -170,9 +180,16 @@ export class ConversationsService {
    * The member writes to HCS support, perhaps answering [replyToId]. Their
    * open conversation takes it; with none open, a new one starts in the
    * Inbox and is answered at once, in the member's language, to say the
-   * message arrived.
+   * message arrived. [attachments] are the photo or video sent with it
+   * (SupportFilesService), already kept.
    */
-  async writeToSupport(user: AuthUser, text: string, replyToId?: string): Promise<SupportChatDto> {
+  async writeToSupport(
+    user: AuthUser,
+    text: string,
+    replyToId?: string,
+    attachments: AttachmentInfo[] = [],
+  ): Promise<SupportChatDto> {
+    const kept = attachments as unknown as Prisma.InputJsonValue;
     if (replyToId) await this.chatMessage(user.id, replyToId);
     const open = await this.openSupportConversation(user);
     // By this clock, the one receipts are stamped with.
@@ -184,6 +201,7 @@ export class ConversationsService {
             conversationId: open,
             direction: MessageDirection.inbound,
             bodyText: text,
+            attachments: kept,
             replyToId,
             deliveryStatus: DeliveryStatus.received,
             createdAt: sentAt,
@@ -212,6 +230,7 @@ export class ConversationsService {
               {
                 direction: MessageDirection.inbound,
                 bodyText: text,
+                attachments: kept,
                 replyToId,
                 deliveryStatus: DeliveryStatus.received,
                 createdAt: sentAt,
@@ -392,7 +411,7 @@ export class ConversationsService {
       this.realtime.adminChanged('conversations');
       if (isSupportChat(found)) this.realtime.messagesChanged(found.userId);
     }
-    return toThread(conversation);
+    return toThread(conversation, this.files);
   }
 
   async update(id: string, body: UpdateConversationDto): Promise<ConversationDto> {
@@ -406,7 +425,7 @@ export class ConversationsService {
       include: withThread,
     });
     this.realtime.conversationChanged(null);
-    return toThread(conversation);
+    return toThread(conversation, this.files);
   }
 
   /**
@@ -570,11 +589,11 @@ function toSummary(c: ConversationWithLatest | ConversationWithThread): Conversa
     memberReadAt: isSupportChat(c) ? c.memberReadAt : null,
     chat: isSupportChat(c),
     // The latest message, for a list (toThread replaces it).
-    preview: preview(c.messages[0]?.bodyText),
+    preview: previewOf(c.messages[0]),
   };
 }
 
-function toThread(c: ConversationWithThread): ConversationDto {
+function toThread(c: ConversationWithThread, files: SupportFilesService): ConversationDto {
   const messages = c.messages.map(
     (m): MessageDto => ({
       id: m.id,
@@ -582,7 +601,7 @@ function toThread(c: ConversationWithThread): ConversationDto {
       bodyText: m.bodyText,
       fullText: m.fullText,
       bodyHtml: m.bodyHtml,
-      attachments: m.attachments as unknown as AttachmentInfo[],
+      attachments: withLinks(m.attachments, files),
       deliveryStatus: m.deliveryStatus,
       error: m.deliveryStatus === DeliveryStatus.failed ? m.outbox?.lastError ?? null : null,
       spam: m.spamVerdict === 'FAIL',
@@ -594,13 +613,27 @@ function toThread(c: ConversationWithThread): ConversationDto {
   );
   return {
     ...toSummary(c),
-    preview: preview(messages.at(-1)?.bodyText),
+    preview: previewOf(c.messages.at(-1)),
     messages,
   };
 }
 
-function toQuote(m: { id: string; direction: MessageDirection; bodyText: string } | null): QuotedMessage | null {
-  return m && { id: m.id, fromSupport: m.direction === MessageDirection.outbound, text: preview(m.bodyText) };
+/** The start of [m], or what it carries when it has no words. */
+function previewOf(m: { bodyText: string; attachments: Prisma.JsonValue } | undefined): string {
+  return preview(m && shownText(m.bodyText, m.attachments));
+}
+
+function toQuote(
+  m: { id: string; direction: MessageDirection; bodyText: string; attachments: Prisma.JsonValue } | null,
+): QuotedMessage | null {
+  return (
+    m && {
+      id: m.id,
+      fromSupport: m.direction === MessageDirection.outbound,
+      text: preview(m.bodyText),
+      attachment: attachmentKind(m.attachments),
+    }
+  );
 }
 
 /** How far a member's message sent at [at] has got with support. */
