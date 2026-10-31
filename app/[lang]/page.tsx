@@ -64,6 +64,7 @@ export default async function Page({ params }: PageProps<"/[lang]">) {
               />
             </header>
             <h1 className="hero-story__lines" id="hero-title">
+              <span className="hero-story__kicker" style={{ "--at": 0.12 } as React.CSSProperties}>{t.hero.story.kicker}</span>
               {t.hero.story.lines.map((line, i) => (
                 <span className="hero-story__line" key={line} style={{ "--at": 0.2 + i * 0.17 } as React.CSSProperties}>
                   {line.split(/\{(.+?)\}/).map((part, j) => (j % 2 ? <em className="hero-story__danger" key={j}>{part}</em> : part))}

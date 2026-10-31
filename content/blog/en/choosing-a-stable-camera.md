@@ -76,7 +76,7 @@ A good camera solves half the problem. The other half is that nobody can watch e
 
 {{clip:stall-raw}}
 
-This is what [HCS](/en) is for. Connect your camera's RTSP link and HCS watches it for you: it finds the horse, tracks its posture and movement, and alerts you, with the clip, when something looks wrong, such as [repeated rolling or going down and getting up again](/en/blog/colic-signs-in-horses).
+This is what [HCS](/en/horse-stable-camera-monitoring) is for. Connect your camera's RTSP link and HCS watches it for you: it finds the horse, tracks its posture and movement, and alerts you, with the clip, when something looks wrong, such as [repeated rolling or going down and getting up again](/en/blog/colic-signs-in-horses).
 
 {{clip:stall-hcs}}
 

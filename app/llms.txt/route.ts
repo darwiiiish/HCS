@@ -2,6 +2,7 @@ import { FOUNDERS } from "@/content/about";
 import { copy } from "@/content/copy";
 import { businessEmail } from "@/content/company-review";
 import { BRAND_FULL, SITE_URL } from "@/content/site";
+import { pagesFor } from "@/content/pages";
 import { postsFor } from "@/lib/blog";
 
 export const dynamic = "force-static";
@@ -24,9 +25,18 @@ export function GET() {
     `${BRAND_FULL} is an AI horse monitoring system. It reads a stable (stall) camera feed, recognises the horse's posture and behaviour, and sends the owner a phone alert with the clip that shows why, for example repeated rolling and other colic-related behaviour. It supports monitoring; it is not a veterinary diagnosis. The company is based in Egypt and builds HCS for stables across Egypt and the Middle East, the Gulf included. The website and app are in English and Arabic.`,
     "",
     `- Website: ${SITE_URL}/en (Arabic: ${SITE_URL}/ar)`,
+    "- Product: HCS Watch, an AI horse monitoring system and mobile app (Android, iPhone)",
+    "- Category: AI horse monitoring software; computer vision on stable camera video",
+    "- Availability: available now; price by offer, based on the number of stalls and cameras",
     `- Based in: Egypt; serves stables across the Middle East`,
     `- Founders: ${FOUNDERS.map((f) => f.en).join(" and ")}`,
     `- Contact: ${businessEmail}`,
+    "",
+    "## Product and topics",
+    "",
+    ...pagesFor()
+      .filter((p) => p.status === "published")
+      .map((p) => `- [${p.text.en.h1}](${SITE_URL}/en/${p.slug}): ${p.text.en.description}`),
     "",
     "## Questions owners ask",
     "",

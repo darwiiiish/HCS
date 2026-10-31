@@ -4,6 +4,7 @@ import type { MetadataRoute } from "next";
 import { LANGS } from "@/content/copy";
 import { AUTHORS } from "@/content/blog/authors";
 import { SITE_URL } from "@/content/site";
+import { pagesFor } from "@/content/pages";
 import { languagesOf, postsFor } from "@/lib/blog";
 
 export const dynamic = "force-static";
@@ -76,6 +77,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
     alternates: { languages: both("/about") },
   }));
 
+  const productPages = LANGS.flatMap((lang) =>
+    pagesFor()
+      .filter((page) => page.status === "published")
+      .map((page) => ({
+        url: `${SITE_URL}/${lang}/${page.slug}`,
+        lastModified: page.updated,
+        changeFrequency: "monthly" as const,
+        priority: 0.9,
+        alternates: { languages: both(`/${page.slug}`) },
+      })),
+  );
+
   const privacy = LANGS.map((lang) => ({
     url: `${SITE_URL}/${lang}/privacy`,
     changeFrequency: "yearly" as const,
@@ -83,5 +96,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     alternates: { languages: both("/privacy") },
   }));
 
-  return [...home, ...aboutPages, ...blog, ...posts, ...authors, ...privacy];
+  return [...home, ...productPages, ...aboutPages, ...blog, ...posts, ...authors, ...privacy];
 }

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { BRAND_FULL } from "@/content/site";
 import type { copy, Lang } from "@/content/copy";
+import { pagesFor } from "@/content/pages";
 import { postsFor } from "@/lib/blog";
 import ContactDialog from "./ContactDialog";
 
@@ -71,6 +72,16 @@ export default function ContactClose({ contact, footer, navLabel, sections, lang
                 </ul>
               </div>
             ))}
+            {/* The product and topic pages, so every page of the site is one link from the home page. */}
+            <div className="contact__footer-column">
+              <p className="contact__footer-heading">{footer.product}</p>
+              <ul>
+                {pagesFor().filter((page) => page.status === "published").map((page) => (
+                  <li key={page.slug}><a href={`/${lang}/${page.slug}`}>{page.text[lang].short}</a></li>
+                ))}
+                <li><a href={`/${lang}/about`}>{footer.aboutPage}</a></li>
+              </ul>
+            </div>
             {/* Links straight to each article, so the home page passes search engines on to them. */}
             <div className="contact__footer-column contact__footer-column--guides">
               <p className="contact__footer-heading">{footer.guides}</p>

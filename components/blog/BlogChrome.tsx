@@ -41,6 +41,8 @@ export default function BlogChrome({ lang, otherHref, children }: BlogChromeProp
           <ul>
             <li><a href={`/${lang}`}>HCS</a></li>
             <li><a href={`/${lang}/blog`}>{t.nav.blog}</a></li>
+            <li><a href={`/${lang}/ai-horse-monitoring`}>{lang === "ar" ? "مراقبة الخيول بالذكاء الاصطناعي" : "AI horse monitoring"}</a></li>
+            <li><a href={`/${lang}/ai-horse-monitoring-comparison`}>{lang === "ar" ? "مقارنة الأنظمة" : "Systems compared"}</a></li>
             <li><a href={`/${lang}/about`}>{lang === "ar" ? "عن HCS" : "About HCS"}</a></li>
             <li><a href={`/${lang}#contact`}>{t.nav.contact}</a></li>
             <li><a href={`mailto:${businessEmail}`}>{businessEmail}</a></li>

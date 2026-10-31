@@ -1,0 +1,52 @@
+/* Product and topic pages: the privacy page's reading layout, plus tables, notes and calls to action. */
+
+.landing__crumbs { margin-block-end: 1.2rem; color: color-mix(in srgb, var(--parchment) 55%, transparent); font-size: 0.85rem; }
+.landing__crumbs a { color: var(--sand); }
+.landing__lede { color: var(--parchment) !important; font-size: 1.12rem; }
+
+.landing__action {
+  display: inline-block;
+  padding: 0.8rem 1.4rem;
+  color: var(--night);
+  font-weight: 600;
+  text-decoration: none;
+  background: var(--sand);
+  border-radius: 999px;
+}
+.landing__action:hover, .landing__action:focus-visible { background: var(--parchment); }
+.landing__action:focus-visible, .landing a:focus-visible { outline: 2px solid var(--parchment); outline-offset: 3px; }
+
+.landing__body a, .privacy__body p a, .privacy__body li a, .landing td a { color: var(--sand); }
+
+.landing__table { margin-block: 0 1.4rem; overflow-x: auto; border: 1px solid color-mix(in srgb, var(--parchment) 14%, transparent); }
+.landing__table:focus-visible { outline: 2px solid var(--sand); }
+.landing__table table { width: 100%; min-width: 34rem; border-collapse: collapse; font-size: 0.93rem; line-height: 1.5; }
+.landing__table caption { padding: 0.7rem 0.9rem; color: color-mix(in srgb, var(--parchment) 60%, transparent); font-size: 0.85rem; text-align: start; }
+.landing__table th, .landing__table td { padding: 0.7rem 0.9rem; text-align: start; vertical-align: top; border-block-start: 1px solid color-mix(in srgb, var(--parchment) 10%, transparent); }
+.landing__table thead th { color: var(--sand); font-weight: 600; background: color-mix(in srgb, var(--parchment) 5%, transparent); }
+.landing__table tbody th { color: var(--parchment); font-weight: 600; }
+.landing__table td { color: color-mix(in srgb, var(--parchment) 86%, transparent); }
+
+.landing__note {
+  padding: 0.9rem 1.1rem;
+  color: var(--parchment) !important;
+  background: color-mix(in srgb, var(--honey) 12%, transparent);
+  border-inline-start: 3px solid var(--honey);
+}
+
+.landing__figure { margin: 0 0 1.4rem; }
+.landing__figure img { width: 100%; height: auto; }
+
+.landing__qa h3 { margin: 1.6rem 0 0.4rem; color: var(--parchment); font-size: 1.05rem; font-weight: 600; line-height: 1.4; }
+
+.landing__cta {
+  margin-block: 3rem 0;
+  padding: clamp(1.4rem, 4vw, 2.2rem);
+  border: 1px solid color-mix(in srgb, var(--sand) 35%, transparent);
+  background: color-mix(in srgb, var(--parchment) 4%, transparent);
+}
+.landing__cta h2 { margin-block-start: 0 !important; }
+
+.landing__related ul, .landing__sources ol { padding-inline-start: 1.3rem; }
+.landing__sources { font-size: 0.9rem; }
+.landing__sources a { overflow-wrap: anywhere; }

@@ -70,7 +70,7 @@ A standard Wi-Fi camera with "motion detection" is the cheapest way to look into
 
 No monitor replaces a good routine, regular checks and your vet. What a monitor changes is *when* you find out. A horse that starts rolling at 1 a.m. and is found at 1:10 is in a very different situation from one found at 7.
 
-If you'd like to see what an AI camera notices in your own stable, [tell us about your setup](/en#contact).
+For named products side by side, see [AI horse monitoring systems compared](/en/ai-horse-monitoring-comparison). If you'd like to see what an AI camera notices in your own stable, [tell us about your setup](/en#contact).
 
 ## Sources
 

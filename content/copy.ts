@@ -23,10 +23,12 @@ export const copy = {
       ],
       mark: ["H", "C", "S"],
       story: {
+        // Small line above the headline: says what HCS is, for people and search engines.
+        kicker: "AI horse monitoring for your stable camera",
         // {Braces} mark the danger word, set large and in red.
         lines: ["{Colic} strikes in the dark.", "So does every danger you never see coming."],
         answer: "You’re not there.\nHCS is.",
-        lede: "HCS watches your horse through the night for colic and the other quiet warning signs, and alerts you the moment it matters, with the clip that shows why.",
+        lede: "Horse Care Solutions (HCS) watches your stable camera through the night for signs of colic and other quiet warnings, and alerts your phone the moment it matters, with the clip that shows why.",
         cue: "Scroll",
       },
       primary: "Call us",
@@ -433,7 +435,7 @@ export const copy = {
       },
       closing: "HCS is a monitoring aid. It does not replace a veterinarian, and it does not diagnose.",
     },
-    footer: { status: "AI horse monitoring · Egypt and the Middle East", disclosure: "HCS is a monitoring aid, not a veterinary diagnostic service.", about: "Camera-based monitoring that watches your horse through the night and alerts you when it matters.", groups: ["Discover", "Platform"], guides: "Guides", contact: "Contact", message: "Send a message", privacy: "Privacy policy", aboutPage: "About HCS", rights: "All rights reserved." },
+    footer: { status: "AI horse monitoring · Egypt and the Middle East", disclosure: "HCS is a monitoring aid, not a veterinary diagnostic service.", about: "Camera-based monitoring that watches your horse through the night and alerts you when it matters.", groups: ["Discover", "Platform"], product: "HCS Watch", guides: "Guides", contact: "Contact", message: "Send a message", privacy: "Privacy policy", aboutPage: "About HCS", rights: "All rights reserved." },
   },
   ar: {
     dir: "rtl" as const,
@@ -453,9 +455,10 @@ export const copy = {
       ],
       mark: ["H", "C", "S"],
       story: {
+        kicker: "مراقبة الخيول بالذكاء الاصطناعي عبر كاميرا الإسطبل",
         lines: ["{المغص} يضرب في الظلام.", "وكذلك كل خطر لا تراه قادمًا."],
         answer: "أنت لست هناك.\nHCS هناك.",
-        lede: "يراقب HCS حصانك طوال الليل بحثًا عن المغص وغيره من العلامات الصامتة، وينبّهك في اللحظة التي تهمّ، ومعه المقطع الذي يُظهر السبب.",
+        lede: "تراقب Horse Care Solutions (HCS) كاميرا إسطبلك طوال الليل بحثًا عن علامات المغص وغيرها من الإنذارات الصامتة، وتنبّه هاتفك في اللحظة التي تهمّ، ومعه المقطع الذي يُظهر السبب.",
         cue: "مرّر للأسفل",
       },
       primary: "اتصل بنا",
@@ -862,7 +865,7 @@ export const copy = {
       },
       closing: "HCS أداة مساعدة للمراقبة. لا تغني عن الطبيب البيطري ولا تشخّص.",
     },
-    footer: { status: "مراقبة الخيول بالذكاء الاصطناعي · مصر والشرق الأوسط", disclosure: "HCS أداة مساعدة للمراقبة وليس خدمة تشخيص بيطري.", about: "مراقبة بالكاميرا تسهر على حصانك طوال الليل، وتنبّهك حين يهمّ الأمر.", groups: ["اكتشف", "المنصة"], guides: "أدلة", contact: "تواصل", message: "أرسل رسالة", privacy: "سياسة الخصوصية", aboutPage: "عن HCS", rights: "جميع الحقوق محفوظة." },
+    footer: { status: "مراقبة الخيول بالذكاء الاصطناعي · مصر والشرق الأوسط", disclosure: "HCS أداة مساعدة للمراقبة وليس خدمة تشخيص بيطري.", about: "مراقبة بالكاميرا تسهر على حصانك طوال الليل، وتنبّهك حين يهمّ الأمر.", groups: ["اكتشف", "المنصة"], product: "HCS Watch", guides: "أدلة", contact: "تواصل", message: "أرسل رسالة", privacy: "سياسة الخصوصية", aboutPage: "عن HCS", rights: "جميع الحقوق محفوظة." },
   },
 } as const;
 
