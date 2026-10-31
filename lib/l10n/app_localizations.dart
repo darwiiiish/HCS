@@ -2278,6 +2278,72 @@ abstract class AppLocalizations {
   /// **'Not sent. Tap to try again.'**
   String get supportStatusFailed;
 
+  /// No description provided for @supportAttach.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a photo or video'**
+  String get supportAttach;
+
+  /// No description provided for @supportFromLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo or video from your library'**
+  String get supportFromLibrary;
+
+  /// No description provided for @supportTakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get supportTakePhoto;
+
+  /// No description provided for @supportPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get supportPhoto;
+
+  /// No description provided for @supportVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get supportVideo;
+
+  /// No description provided for @supportCaptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a message (optional)'**
+  String get supportCaptionHint;
+
+  /// No description provided for @supportFileTooBig.
+  ///
+  /// In en, this message translates to:
+  /// **'This is {size}. Photos and videos can be up to 5 MB.'**
+  String supportFileTooBig(String size);
+
+  /// No description provided for @supportFileNotMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Only photos and videos can be sent.'**
+  String get supportFileNotMedia;
+
+  /// No description provided for @supportFileUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'That file could not be opened. Try another.'**
+  String get supportFileUnreadable;
+
+  /// No description provided for @supportPhotoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This photo could not be loaded.'**
+  String get supportPhotoFailed;
+
+  /// No description provided for @supportPlayVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Play the video'**
+  String get supportPlayVideo;
+
   /// No description provided for @supportReactWith.
   ///
   /// In en, this message translates to:

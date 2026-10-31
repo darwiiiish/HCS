@@ -38,10 +38,13 @@ enum BubbleTick {
 
 /// The message a bubble answers, shown at the top of it.
 class ChatQuote {
-  const ChatQuote({required this.name, required this.text});
+  const ChatQuote({required this.name, required this.text, this.icon});
 
   final String name;
   final String text;
+
+  /// Before [text], for a quote of a photo or a video.
+  final IconData? icon;
 }
 
 /// One message in the support chat, laid out like WhatsApp: the member's on
@@ -61,6 +64,7 @@ class ChatBubble extends StatelessWidget {
     this.name,
     this.firstOfRun = true,
     this.quote,
+    this.media,
     this.reactions = const [],
     this.highlighted = false,
     this.onTap,
@@ -90,6 +94,9 @@ class ChatBubble extends StatelessWidget {
 
   final ChatQuote? quote;
 
+  /// A photo or video sent with it, above [text] (`ChatMedia`).
+  final Widget? media;
+
   /// The emoji on it: the member's and support's.
   final List<String> reactions;
 
@@ -118,6 +125,8 @@ class ChatBubble extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 5),
                 child: QuoteCard(quote: quote, onTap: onQuoteTap),
               ),
+            if (media case final media?)
+              Padding(padding: const EdgeInsets.only(bottom: 4), child: media),
             _TextWithMeta(
               text: text,
               meta: meta,
@@ -421,17 +430,35 @@ class QuoteCard extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 1),
-                        Text(
-                          quote.text,
-                          textDirection: directionOf(quote.text),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontFamily: AppFonts.sans,
-                            fontSize: 13,
-                            height: 17 / 13,
-                            color: AppColors.onSurfaceVariant,
-                          ),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (quote.icon case final icon?)
+                              Padding(
+                                padding: const EdgeInsetsDirectional.only(
+                                  end: 4,
+                                ),
+                                child: Icon(
+                                  icon,
+                                  size: 15,
+                                  color: AppColors.onSurfaceVariant,
+                                ),
+                              ),
+                            Flexible(
+                              child: Text(
+                                quote.text,
+                                textDirection: directionOf(quote.text),
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontFamily: AppFonts.sans,
+                                  fontSize: 13,
+                                  height: 17 / 13,
+                                  color: AppColors.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),

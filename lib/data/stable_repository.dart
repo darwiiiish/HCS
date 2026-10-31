@@ -39,6 +39,15 @@ abstract interface class StableRepository {
   /// new conversation is answered at once, automatically, to say it arrived.
   Future<SupportChat> writeToSupport(String message, {String? replyToId});
 
+  /// Sends HCS support the photo or video [file] (up to
+  /// [maxSupportFileBytes]), with [message] under it, perhaps none, and
+  /// gives back the chat with it.
+  Future<SupportChat> sendFileToSupport(
+    SupportFile file, {
+    String message = '',
+    String? replyToId,
+  });
+
   /// Puts the member's [emoji] (one of [supportReactions]) on [messageId],
   /// in place of any they put before; null takes it off.
   Future<SupportChat> reactInSupport(String messageId, String? emoji);

@@ -128,6 +128,42 @@ class FixtureStableRepository implements StableRepository {
     return supportChat();
   }
 
+  /// The photos and videos sent to support, in order.
+  final sentFiles = <SupportFile>[];
+
+  @override
+  Future<SupportChat> sendFileToSupport(
+    SupportFile file, {
+    String message = '',
+    String? replyToId,
+  }) async {
+    if (failNextWrite) {
+      failNextWrite = false;
+      throw Exception('offline');
+    }
+    sentFiles.add(file);
+    _addSupport(
+      fromSupport: false,
+      text: message,
+      replyToId: replyToId,
+      attachments: [
+        SupportAttachment(
+          kind: file.kind,
+          contentType: file.kind == AttachmentKind.video
+              ? 'video/mp4'
+              : 'image/jpeg',
+          size: file.size,
+          url: '/support-files/fixture-${sentFiles.length}?exp=0&sig=x',
+        ),
+      ],
+    );
+    if (!_supportOpen) {
+      _supportOpen = true;
+      _addSupport(fromSupport: true, text: supportReceivedText);
+    }
+    return supportChat();
+  }
+
   @override
   Future<SupportChat> reactInSupport(String messageId, String? emoji) async {
     _updateSupport(messageId, (m) => m.copyWith(memberReaction: () => emoji));
@@ -184,6 +220,7 @@ class FixtureStableRepository implements StableRepository {
     required bool fromSupport,
     required String text,
     String? replyToId,
+    List<SupportAttachment> attachments = const [],
   }) {
     final quoted = replyToId == null
         ? null
@@ -196,6 +233,7 @@ class FixtureStableRepository implements StableRepository {
         createdAt: _today(),
         status: fromSupport ? null : ReceiptStatus.sent,
         replyTo: quoted == null ? null : SupportQuote.of(quoted),
+        attachments: attachments,
       ),
     );
   }

@@ -1265,6 +1265,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get supportStatusFailed => 'Not sent. Tap to try again.';
 
   @override
+  String get supportAttach => 'Send a photo or video';
+
+  @override
+  String get supportFromLibrary => 'Photo or video from your library';
+
+  @override
+  String get supportTakePhoto => 'Take a photo';
+
+  @override
+  String get supportPhoto => 'Photo';
+
+  @override
+  String get supportVideo => 'Video';
+
+  @override
+  String get supportCaptionHint => 'Add a message (optional)';
+
+  @override
+  String supportFileTooBig(String size) {
+    return 'This is $size. Photos and videos can be up to 5 MB.';
+  }
+
+  @override
+  String get supportFileNotMedia => 'Only photos and videos can be sent.';
+
+  @override
+  String get supportFileUnreadable =>
+      'That file could not be opened. Try another.';
+
+  @override
+  String get supportPhotoFailed => 'This photo could not be loaded.';
+
+  @override
+  String get supportPlayVideo => 'Play the video';
+
+  @override
   String supportReactWith(String emoji) {
     return 'React with $emoji';
   }

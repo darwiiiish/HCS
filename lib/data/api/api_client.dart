@@ -34,6 +34,21 @@ class ApiClient {
     return response.data;
   }
 
+  /// Sends [form] as a multipart upload, given as long as a photo or a
+  /// video takes to go up on a slow connection.
+  Future<T?> upload<T>(String path, FormData form) async {
+    final response = await dio.post<T>(
+      path,
+      data: form,
+      options: Options(
+        contentType: Headers.multipartFormDataContentType,
+        sendTimeout: const Duration(minutes: 2),
+        receiveTimeout: const Duration(minutes: 2),
+      ),
+    );
+    return response.data;
+  }
+
   Future<T?> put<T>(String path, {Object? data}) async {
     final response = await dio.put<T>(path, data: data);
     return response.data;
@@ -69,6 +84,8 @@ class ApiClient {
     try {
       if (!await session.refresh()) return handler.next(error);
       options.extra[_retried] = true;
+      // A multipart form is read as it is sent, so it goes again afresh.
+      if (options.data case final FormData form) options.data = form.clone();
       options.headers['Authorization'] = 'Bearer ${session.accessToken}';
       handler.resolve(await dio.fetch<dynamic>(options));
     } on DioException catch (retryError) {
