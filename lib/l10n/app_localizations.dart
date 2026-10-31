@@ -1186,6 +1186,18 @@ abstract class AppLocalizations {
   /// **'Stabled horses take 5 to 6 hours a day to eat their forage ration, so {hours} hours is the minimum. Horses with free access to hay eat for about 12 hours, so more is better.'**
   String eatingGoalBody(String hours);
 
+  /// No description provided for @careGoalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Why 1 visit?} other{Why {count} visits?}}'**
+  String careGoalTitle(int count);
+
+  /// No description provided for @careGoalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 care visit a day} other{{count} care visits a day}}: grooming, feeding rounds and checks by the stable team. It is the plan your stable sets for your horse, and every visit the cameras see counts towards it.'**
+  String careGoalBody(int count);
+
   /// No description provided for @sourceGiannone.
   ///
   /// In en, this message translates to:

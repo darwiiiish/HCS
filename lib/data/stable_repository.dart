@@ -3,6 +3,7 @@ import '../models/horse.dart';
 import '../models/horse_day.dart';
 import '../models/horse_report.dart';
 import '../models/support_chat.dart';
+import '../models/vital_guide.dart';
 import 'stable_update.dart';
 
 /// Where the screens get the member's stable from: their horses, what each
@@ -59,6 +60,9 @@ abstract interface class StableRepository {
   /// Tells HCS support the member is writing; sent every few seconds while
   /// they type. Best effort: a failure is not worth telling them about.
   Future<void> typingToSupport();
+
+  /// The four vitals as HCS sets them for the stable: goals and sources.
+  Future<List<VitalGuide>> vitalGuides();
 
   /// Tells HCS to send its notifications about the member's horses to the
   /// phone with Firebase [token], on [platform] (`android` or `ios`), until

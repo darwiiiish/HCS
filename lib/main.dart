@@ -26,6 +26,7 @@ import 'services/stall_requests.dart';
 import 'services/support_alerts.dart';
 import 'services/support_inbox.dart';
 import 'services/theme_controller.dart';
+import 'services/vital_guides.dart';
 import 'theme/app_colors.dart';
 import 'theme/app_theme.dart';
 import 'widgets/tour_overlay.dart';
@@ -132,6 +133,12 @@ class _MyAppState extends State<MyApp> {
   /// The Academy's guided tour, which carries on from page to page.
   final _tour = AppTour();
 
+  /// The four vitals' goals and sources, as HCS sets them, live.
+  late final VitalGuides _vitalGuides = VitalGuides(
+    repository: widget.router.repository,
+    auth: widget.router.authService,
+  );
+
   /// The horse a tapped notification asks for, for the stable to open.
   final _stallRequests = StallRequests();
 
@@ -171,6 +178,7 @@ class _MyAppState extends State<MyApp> {
   void initState() {
     super.initState();
     _support.start();
+    _vitalGuides.start();
     unawaited(_horseAlerts.start());
     // Support's answers HCS sent while the app was away open the chat when
     // tapped, as the app's own notification of one does.
@@ -204,6 +212,7 @@ class _MyAppState extends State<MyApp> {
     _tour.dispose();
     _stallRequests.dispose();
     _support.dispose();
+    _vitalGuides.dispose();
     _horseAlerts.dispose();
     super.dispose();
   }
@@ -307,24 +316,27 @@ class _MyAppState extends State<MyApp> {
                 requests: _stallRequests,
                 child: SupportInboxScope(
                   inbox: _support,
-                  child: MaterialApp(
-                    onGenerateTitle: (context) =>
-                        AppLocalizations.of(context).appTitle,
-                    navigatorKey: _navigator,
-                    scaffoldMessengerKey: _messenger,
-                    debugShowCheckedModeBanner: false,
-                    theme: appTheme(_themes.palette),
-                    // The app's own widgets change palette at once, so Material's
-                    // follow them rather than fading across.
-                    themeAnimationStyle: AnimationStyle.noAnimation,
-                    locale: _languages.locale,
-                    supportedLocales: AppLocalizations.supportedLocales,
-                    localizationsDelegates:
-                        AppLocalizations.localizationsDelegates,
-                    builder: _appBuilder,
-                    navigatorObservers: [routeVisibility],
-                    home: widget.router.home(),
-                    onGenerateRoute: widget.router.onGenerateRoute,
+                  child: VitalGuidesScope(
+                    guides: _vitalGuides,
+                    child: MaterialApp(
+                      onGenerateTitle: (context) =>
+                          AppLocalizations.of(context).appTitle,
+                      navigatorKey: _navigator,
+                      scaffoldMessengerKey: _messenger,
+                      debugShowCheckedModeBanner: false,
+                      theme: appTheme(_themes.palette),
+                      // The app's own widgets change palette at once, so Material's
+                      // follow them rather than fading across.
+                      themeAnimationStyle: AnimationStyle.noAnimation,
+                      locale: _languages.locale,
+                      supportedLocales: AppLocalizations.supportedLocales,
+                      localizationsDelegates:
+                          AppLocalizations.localizationsDelegates,
+                      builder: _appBuilder,
+                      navigatorObservers: [routeVisibility],
+                      home: widget.router.home(),
+                      onGenerateRoute: widget.router.onGenerateRoute,
+                    ),
                   ),
                 ),
               ),

@@ -646,6 +646,32 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String careGoalTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'لماذا $count زيارة؟',
+      few: 'لماذا $count زيارات؟',
+      two: 'لماذا زيارتان؟',
+      one: 'لماذا زيارة واحدة؟',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String careGoalBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count زيارة رعاية يوميًا',
+      few: '$count زيارات رعاية يوميًا',
+      two: 'زيارتا رعاية يوميًا',
+      one: 'زيارة رعاية واحدة يوميًا',
+    );
+    return '$_temp0: تنظيف الخيل وجولات التغذية والفحوصات من فريق الإسطبل. هذه هي الخطة التي يضعها الإسطبل لخيلك، وكل زيارة تراها الكاميرات تُحتسب منها.';
+  }
+
+  @override
   String get sourceGiannone =>
       'أحدث دراسة: راقبت كاميرا بالذكاء الاصطناعي حصانًا في الإسطبل 24 يومًا. شرب على دفعات قصيرة، أغلبها بين 4 و10 مساءً، وتفاوت شربه من يوم لآخر.';
 

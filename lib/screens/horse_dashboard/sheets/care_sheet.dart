@@ -5,6 +5,7 @@ import '../../../models/horse_day.dart';
 import '../sheet_parts.dart';
 import '../vital.dart';
 import 'clip_parts.dart';
+import 'goal_sheets.dart';
 
 class CareSheet extends StatelessWidget {
   const CareSheet({super.key, required this.day, this.onPlay});
@@ -30,6 +31,15 @@ class CareSheet extends StatelessWidget {
           sideLabel: l.timeInBox,
           sideValue: minutesLabel(l, care.minutes),
           tint: tint,
+          // With no visits planned there is no goal to explain.
+          tapLabel: care.scheduled > 0 ? l.goalWhy : null,
+          onTap: care.scheduled > 0
+              ? () => showDashboardSheet(
+                  context,
+                  CareGoalSheet(visits: care.scheduled),
+                  height: 0.6,
+                )
+              : null,
         ),
         if (care.entries.isEmpty)
           QuietLine(text: l.careNone)
