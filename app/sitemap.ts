@@ -69,6 +69,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
   );
 
+  const aboutPages = LANGS.map((lang) => ({
+    url: `${SITE_URL}/${lang}/about`,
+    changeFrequency: "monthly" as const,
+    priority: 0.6,
+    alternates: { languages: both("/about") },
+  }));
+
   const privacy = LANGS.map((lang) => ({
     url: `${SITE_URL}/${lang}/privacy`,
     changeFrequency: "yearly" as const,
@@ -76,5 +83,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     alternates: { languages: both("/privacy") },
   }));
 
-  return [...home, ...blog, ...posts, ...authors, ...privacy];
+  return [...home, ...aboutPages, ...blog, ...posts, ...authors, ...privacy];
 }

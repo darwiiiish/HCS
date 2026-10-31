@@ -1,3 +1,4 @@
+import { FOUNDERS } from "@/content/about";
 import { copy } from "@/content/copy";
 import { businessEmail } from "@/content/company-review";
 import { BRAND_FULL, SITE_URL } from "@/content/site";
@@ -23,6 +24,8 @@ export function GET() {
     `${BRAND_FULL} is an AI horse monitoring system. It reads a stable (stall) camera feed, recognises the horse's posture and behaviour, and sends the owner a phone alert with the clip that shows why, for example repeated rolling and other colic-related behaviour. It supports monitoring; it is not a veterinary diagnosis. The company is based in Egypt and builds HCS for stables across Egypt and the Middle East, the Gulf included. The website and app are in English and Arabic.`,
     "",
     `- Website: ${SITE_URL}/en (Arabic: ${SITE_URL}/ar)`,
+    `- Based in: Egypt; serves stables across the Middle East`,
+    `- Founders: ${FOUNDERS.map((f) => f.en).join(" and ")}`,
     `- Contact: ${businessEmail}`,
     "",
     "## Questions owners ask",
@@ -39,6 +42,7 @@ export function GET() {
     "",
     "## Optional",
     "",
+    `- [About Horse Care Solutions](${SITE_URL}/en/about): who is behind HCS, where it is, what it does and doesn't do`,
     `- [Blog](${SITE_URL}/en/blog)`,
     `- [Privacy policy](${SITE_URL}/en/privacy)`,
     `- [Sitemap](${SITE_URL}/sitemap.xml)`,

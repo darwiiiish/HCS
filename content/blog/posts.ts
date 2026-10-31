@@ -105,6 +105,27 @@ export const POSTS: Post[] = [
     },
   },
   {
+    slug: "horse-monitoring-egypt-middle-east",
+    cluster: "ai",
+    status: "published",
+    published: "2026-10-31",
+    author: "ahmed-el-agamy",
+    health: false,
+    image: { src: "/assets/navigation-stable-night-v1.webp", width: 1672, height: 941, focus: "75% 50%" },
+    title: {
+      en: "Horse Monitoring Systems in Egypt and the Middle East: What Works in Local Stables",
+      ar: "أنظمة مراقبة الخيول في مصر والشرق الأوسط: ما الذي يناسب إسطبلاتنا",
+    },
+    description: {
+      en: "Horse monitoring options compared for stables in Egypt, Saudi Arabia, the UAE and the Gulf: heat, dust, power cuts, 4G, local cameras, large studs and Arabic alerts.",
+      ar: "مقارنة خيارات مراقبة الخيول لإسطبلات مصر والسعودية والإمارات والخليج: الحرارة والغبار وانقطاع الكهرباء وشبكة 4G والكاميرات المتوفرة محليًا والمزارع الكبيرة والتنبيهات بالعربية.",
+    },
+    imageAlt: {
+      en: "A dark bay Arabian horse in a limestone stable courtyard at night, lit by amber lanterns.",
+      ar: "حصان عربي بني داكن في فناء إسطبل من الحجر الجيري ليلًا، تضيئه فوانيس كهرمانية.",
+    },
+  },
+  {
     slug: "can-ai-detect-pain-in-horses",
     cluster: "ai",
     status: "review",
@@ -175,12 +196,13 @@ export const POSTS: Post[] = [
     pillar: true,
     status: "published",
     published: "2026-10-21",
+    updated: "2026-10-31",
     author: "ahmed-el-agamy",
     health: false,
     image: { src: "/assets/stall-night.webp", width: 1672, height: 941, focus: "45% 90%", zoom: 1.35 },
     title: {
-      en: "How to Choose a Stable Camera for Your Horse: Night Vision, Placement and Connection",
-      ar: "كيف تختار كاميرا الإسطبل لحصانك: الرؤية الليلية والتركيب وطريقة الاتصال",
+      en: "Best Stable Camera for Horses: How to Choose One (Night Vision, Placement, Connection)",
+      ar: "أفضل كاميرا لمراقبة الخيل في الإسطبل: كيف تختارها (الرؤية الليلية والتركيب والاتصال)",
     },
     description: {
       en: "What makes a good horse stall camera: infrared night vision, the right angle, a wired or 4G connection, and an RTSP stream so software can watch it for you.",

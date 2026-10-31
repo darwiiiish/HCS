@@ -81,7 +81,7 @@ The other main approach is a sensor worn by the horse: a smart halter, a surcing
 
 [HCS](/en) is an AI monitoring system built this way. It connects to your stable cameras, follows each horse's posture and movement day and night, and alerts you on your phone, with the clip, when a pattern such as repeated rolling or going down and getting up again keeps going. During the day it keeps a record of rest, drinking, feeding and who visited the stall, so you know your horse's normal before anything goes wrong.
 
-HCS is a monitoring aid, not a diagnosis. It gives you an earlier reason to go and look, and to call your vet sooner. If you'd like to see it on your own cameras, [get in touch](/en#contact).
+HCS is a monitoring aid, not a diagnosis. It gives you an earlier reason to go and look, and to call your vet sooner. If you'd like to see it on your own cameras, [get in touch](/en#contact). Choosing for a stable in Egypt or the Gulf? Read our guide to [horse monitoring systems in Egypt and the Middle East](/en/blog/horse-monitoring-egypt-middle-east).
 
 ## Sources
 

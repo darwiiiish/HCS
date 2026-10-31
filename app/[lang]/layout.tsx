@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Archivo, Aref_Ruqaa, Almarai, Bodoni_Moda } from "next/font/google";
 import { copy, LANGS, type Lang } from "@/content/copy";
+import { FOUNDERS } from "@/content/about";
 import { businessEmail } from "@/content/company-review";
 import { BRAND, BRAND_FULL, SITE_URL } from "@/content/site";
 import "../globals.css";
@@ -154,6 +155,7 @@ export default async function RootLayout({
                     email: businessEmail,
                     availableLanguage: ["English", "Arabic"],
                   },
+                  founder: FOUNDERS.map((f) => ({ "@type": "Person", name: f[active] })),
                   // Lets assistants file the brand under the right subject, not the other "HCS"s.
                   knowsAbout: ["AI horse monitoring", "Stable cameras", "Equine colic", "Horse behaviour", "Stable security"],
                 },
