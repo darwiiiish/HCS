@@ -21,6 +21,11 @@ export interface UserDto {
   /** The plan an admin has put the member on. */
   plan: MembershipPlan;
   isActive: boolean;
+  /**
+   * When the member deleted their own account from the app; null if they
+   * have not. Such an account is deactivated until an admin restores it.
+   */
+  deletedAt: Date | null;
   /** The languages an admin lets the member use the app in; never empty. */
   languages: Language[];
   /** The one of [languages] the member picked in the app. */
@@ -39,6 +44,7 @@ export function toUserDto(
     role: user.role,
     plan: user.plan,
     isActive: user.isActive,
+    deletedAt: user.deletedAt,
     languages: user.languages,
     language: user.language,
     createdAt: user.createdAt,

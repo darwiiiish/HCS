@@ -66,7 +66,7 @@ export default function UsersPage() {
               </td>
               <td className="px-4 py-3">
                 <Badge tone={user.isActive ? 'ok' : 'danger'}>
-                  {user.isActive ? 'Active' : 'Deactivated'}
+                  {user.deletedAt ? 'Deleted by member' : user.isActive ? 'Active' : 'Deactivated'}
                 </Badge>
               </td>
             </tr>

@@ -1,4 +1,11 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ForbiddenException,
+  HttpException,
+  HttpStatus,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { ConversationSource, Language, Prisma, Role } from '@prisma/client';
 import { hashPassword, verifyPassword } from '../auth/passwords';
 import { TokenService } from '../auth/token.service';
@@ -11,6 +18,11 @@ import { CreateUserDto, toUserDto, UpdateUserDto, UserDto } from './user.dto';
 
 const withHorseCount = { _count: { select: { horses: true } } } as const;
 const EMAIL_TAKEN = 'A user with that email already exists';
+
+/** Wrong passwords in a row before deleting the account is held back. */
+export const DELETE_ATTEMPTS = 3;
+/** How long deleting the account is held back after that. */
+export const DELETE_LOCK_MS = 60 * 60 * 1000;
 
 @Injectable()
 export class UsersService {
@@ -93,6 +105,10 @@ export class UsersService {
           role: body.role,
           plan: body.plan,
           isActive: body.isActive,
+          // Reactivating an account the member deleted restores it.
+          ...(body.isActive === true
+            ? { deletedAt: null, deleteAttempts: 0, deleteLockedUntil: null }
+            : {}),
           languages,
           language,
         },
@@ -142,23 +158,42 @@ export class UsersService {
     await this.endSessions(id);
   }
 
-  /** Deletes the user; their horses stay, unassigned. */
+  /**
+   * Deletes the user for good; their horses stay, unassigned. A member who
+   * had deleted their own account also loses their support chat, as the
+   * app told them.
+   */
   async remove(id: string, actingAdminId: string): Promise<void> {
     if (id === actingAdminId) {
       throw new BadRequestException('You cannot delete yourself');
     }
-    await this.get(id);
-    await this.prisma.user.delete({ where: { id } });
+    const user = await this.get(id);
+    await this.prisma.$transaction([
+      ...(user.deletedAt
+        ? [
+            this.prisma.conversation.deleteMany({
+              where: { userId: id, source: ConversationSource.app },
+            }),
+          ]
+        : []),
+      this.prisma.user.delete({ where: { id } }),
+    ]);
     this.realtime.sessionRevoked(id);
     this.realtime.adminChanged('users');
     this.realtime.adminChanged('horses');
+    if (user.deletedAt) this.realtime.adminChanged('conversations');
   }
 
   /**
    * The member deletes their own account from the app, confirming with
-   * their password: the account, its sessions and phones, and their support
-   * chat go; their horses stay, unassigned, as when an admin deletes them.
-   * Admins are deleted from the admin website instead.
+   * their password. The account is kept, deactivated and marked deleted,
+   * with its horses and support chat, so an admin can restore it if the
+   * member asks, or delete it for good; until then they cannot sign in, and
+   * every session and phone of theirs is signed out. Admins are deleted
+   * from the admin website instead.
+   *
+   * Every [DELETE_ATTEMPTS]th wrong password in a row holds deleting back
+   * for [DELETE_LOCK_MS], and the count starts again after.
    */
   async removeOwnAccount(id: string, password: string): Promise<void> {
     const user = await this.prisma.user.findUnique({ where: { id } });
@@ -166,20 +201,41 @@ export class UsersService {
     if (user.role !== Role.member) {
       throw new BadRequestException('Admins are deleted from the admin website');
     }
-    // 403, not 401: a wrong password must not read as a lost session.
-    if (!(await verifyPassword(user.passwordHash, password))) {
-      throw new ForbiddenException('Wrong password');
+    if (user.deleteLockedUntil && user.deleteLockedUntil > new Date()) {
+      throw deleteLocked(user.deleteLockedUntil);
     }
-    await this.prisma.$transaction([
-      this.prisma.conversation.deleteMany({
-        where: { userId: id, source: ConversationSource.app },
-      }),
-      this.prisma.user.delete({ where: { id } }),
-    ]);
-    this.realtime.sessionRevoked(id);
+    if (!(await verifyPassword(user.passwordHash, password))) {
+      // Counted in the database, so guesses sent at once all count.
+      const { deleteAttempts } = await this.prisma.user.update({
+        where: { id },
+        data: { deleteAttempts: { increment: 1 } },
+      });
+      if (deleteAttempts >= DELETE_ATTEMPTS) {
+        const lockedUntil = new Date(Date.now() + DELETE_LOCK_MS);
+        await this.prisma.user.update({
+          where: { id },
+          data: { deleteAttempts: 0, deleteLockedUntil: lockedUntil },
+        });
+        throw deleteLocked(lockedUntil);
+      }
+      // 403, not 401: a wrong password must not read as a lost session.
+      throw new ForbiddenException({
+        statusCode: HttpStatus.FORBIDDEN,
+        message: 'Wrong password',
+        attemptsLeft: DELETE_ATTEMPTS - deleteAttempts,
+      });
+    }
+    await this.prisma.user.update({
+      where: { id },
+      data: {
+        isActive: false,
+        deletedAt: new Date(),
+        deleteAttempts: 0,
+        deleteLockedUntil: null,
+      },
+    });
+    await this.endSessions(id);
     this.realtime.adminChanged('users');
-    this.realtime.adminChanged('horses');
-    this.realtime.adminChanged('conversations');
   }
 
   private async endSessions(userId: string): Promise<void> {
@@ -188,4 +244,17 @@ export class UsersService {
     await this.prisma.pushDevice.deleteMany({ where: { userId } });
     this.realtime.sessionRevoked(userId);
   }
+}
+
+/** 429 while deleting the account is held back, saying until when. */
+function deleteLocked(lockedUntil: Date): HttpException {
+  return new HttpException(
+    {
+      statusCode: HttpStatus.TOO_MANY_REQUESTS,
+      message: 'Too many wrong passwords; try again later',
+      lockedUntil: lockedUntil.toISOString(),
+      retryAfterSeconds: Math.max(1, Math.ceil((lockedUntil.getTime() - Date.now()) / 1000)),
+    },
+    HttpStatus.TOO_MANY_REQUESTS,
+  );
 }
