@@ -9,6 +9,8 @@ import { MailEventsService } from './mail-events.service';
 import { LogMailTransport, MailTransport, SmtpMailTransport } from './mail-transport';
 import { MeMessagesController } from './me-messages.controller';
 import { OutboxService } from './outbox.service';
+import { SupportFilesController } from './support-files.controller';
+import { SupportFilesService } from './support-files.service';
 
 /**
  * The Inbox: whoever contacts the club, from the landing page, the app or
@@ -21,12 +23,14 @@ import { OutboxService } from './outbox.service';
     MeMessagesController,
     AdminConversationsController,
     MailController,
+    SupportFilesController,
   ],
   providers: [
     ConversationsService,
     InboundMailService,
     MailEventsService,
     OutboxService,
+    SupportFilesService,
     {
       provide: MailTransport,
       inject: [AppConfig],

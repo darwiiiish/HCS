@@ -18,7 +18,11 @@ COPY --from=build /app/prisma ./prisma
 # The horses' faces beside their notifications (src/push/horse-faces.controller.ts).
 COPY --from=build /app/assets ./assets
 COPY package.json ./
-# Not root: the image only reads its files.
+# The photos and videos members send support: a volume is mounted here,
+# which takes this folder's owner when it is first created, so the API can
+# write to it.
+RUN mkdir /support-files && chown node:node /support-files
+# Not root: the image only reads its files, but for those.
 USER node
 EXPOSE 3000
 # Serves the API. Migrations are a separate step that runs first: the

@@ -227,14 +227,24 @@ export interface InboxMessage {
   /** The whole email, quoted history included, when it differs. */
   fullText: string | null;
   bodyHtml: string | null;
-  attachments: { filename: string; contentType: string; size: number }[];
+  /**
+   * An email's attachments are only listed (url null); a photo or video a
+   * member sends from the app's chat is kept, with a signed link to it.
+   */
+  attachments: { filename: string; contentType: string; size: number; url: string | null }[];
   deliveryStatus: DeliveryStatus;
   error: string | null;
   spam: boolean;
   /** The admin who wrote it; null for the club's automatic emails. */
   author: { id: string; fullName: string } | null;
   /** Support chats: the earlier message this one answers. */
-  replyTo: { id: string; fromSupport: boolean; text: string } | null;
+  replyTo: {
+    id: string;
+    fromSupport: boolean;
+    text: string;
+    /** What it carries, for a quote of a photo or video with no words. */
+    attachment: 'image' | 'video' | null;
+  } | null;
   /** Support chats: the member's emoji on it, and support's. */
   reactions: { member: string | null; support: string | null };
   createdAt: string;
