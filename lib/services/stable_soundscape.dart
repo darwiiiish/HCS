@@ -190,12 +190,17 @@ class StableSoundscape {
       debugPrint('Stable ambience could not be loaded: $e');
       return;
     }
-    if (!_disposed && _enabled) playAmbience();
+    if (!_disposed && _enabled && !_ambienceHeld) playAmbience();
   }
+
+  /// Paused before the loop had loaded (the member went straight into a
+  /// stall, from a notification): it waits to be played.
+  bool _ambienceHeld = false;
 
   /// Resumes the loop, swallowing the refusal a browser gives to audio that
   /// starts before the page has had a tap; the speaker button is that tap.
   Future<void> playAmbience() async {
+    _ambienceHeld = false;
     try {
       await _ambience.resume();
     } catch (e) {
@@ -204,6 +209,7 @@ class StableSoundscape {
   }
 
   void pauseAmbience() {
+    _ambienceHeld = true;
     _ambience.pause().catchError((Object e) {
       debugPrint('Stable ambience could not pause: $e');
     });

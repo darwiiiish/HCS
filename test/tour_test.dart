@@ -150,6 +150,9 @@ Future<void> _walkTour(WidgetTester tester, AppTour tour) async {
   await tester.tap(_next);
   await _wait(tester);
   expect(tour.running, isFalse);
+  // Back on the stable, with the menu it ended on closed.
+  expect(find.byType(Drawer), findsNothing);
+  expect(find.byType(HorseSelectionScreen), findsOneWidget);
 }
 
 void main() {
@@ -315,10 +318,7 @@ void main() {
         find.descendant(of: twice, matching: find.byIcon(Icons.check_circle)),
         findsNothing,
       );
-      expect(
-        find.text("Well done! That's how it answers you."),
-        findsNothing,
-      );
+      expect(find.text("Well done! That's how it answers you."), findsNothing);
 
       tour.horseAnswered(HorseTapReaction.rearUp);
       await _wait(tester, const Duration(milliseconds: 300));
@@ -404,6 +404,20 @@ void main() {
 
     expect(tour.running, isFalse);
     expect(await AppPreferences.academySeen('member-1'), isTrue);
+  });
+
+  testWidgets('SKIP on the menu closes it too', (tester) async {
+    final tour = await _pumpApp(tester, seen: true);
+    tour.start(memberId: 'member-1', name: 'Sara');
+    tour.jumpTo(TourStop.menu);
+    await _wait(tester);
+    await _tapLit(tester, TourStop.menu);
+    expect(find.byType(Drawer), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('tour-end')));
+    await _wait(tester);
+    expect(tour.running, isFalse);
+    expect(find.byType(Drawer), findsNothing);
   });
 
   testWidgets('does not start for a member who has had it', (tester) async {

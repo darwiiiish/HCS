@@ -1108,7 +1108,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tourFinishTitle => 'أنت جاهز';
 
   @override
-  String get tourFinishBody => 'أغلق القائمة واستمتع بخيولك.';
+  String get tourFinishBody => 'استمتع بخيولك.';
 
   @override
   String get tourLanguageTitle => 'اختر لغتك';

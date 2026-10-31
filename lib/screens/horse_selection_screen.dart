@@ -22,6 +22,7 @@ import '../services/app_tour.dart';
 import '../widgets/tour_target.dart';
 import '../services/language_controller.dart';
 import '../services/stable_soundscape.dart';
+import '../services/stall_requests.dart';
 import '../services/volume_key_watcher.dart';
 import '../theme/app_colors.dart';
 import '../theme/stable_look.dart';
@@ -226,6 +227,20 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
   /// The horse whose stall the member is in, while they are.
   String? _inStallHorseId;
 
+  /// Counts the visits to a stall, so coming out of one the member has
+  /// already left for another (a notification about a different horse) is
+  /// not taken for coming back out to the yard.
+  int _stallVisit = 0;
+
+  /// The horses notifications ask for; see [_takeStallRequest].
+  StallRequests? _stallRequests;
+
+  /// The Academy was due when the member went into a stall from a
+  /// notification, before the yard was up: it starts when they come out.
+  bool _guidanceWaiting = false;
+
+  final _scaffold = GlobalKey<ScaffoldState>();
+
   late final AnimationController _entranceController;
   late final Animation<double> _entrance = CurvedAnimation(
     parent: _entranceController,
@@ -268,7 +283,17 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final requests = StallRequestsScope.find(context);
+    if (requests == _stallRequests) return;
+    _stallRequests?.removeListener(_takeStallRequest);
+    _stallRequests = requests?..addListener(_takeStallRequest);
+  }
+
+  @override
   void dispose() {
+    _stallRequests?.removeListener(_takeStallRequest);
     WidgetsBinding.instance.removeObserver(this);
     _volumeKeys.dispose();
     _updates?.cancel();
@@ -322,6 +347,7 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
     if (_inStall && !horses.any((horse) => horse.id == _inStallHorseId)) {
       _leaveStall();
     }
+    _takeStallRequest();
     if (!_yard.ready) return;
     switch (change) {
       case RosterChange.frontHorse:
@@ -408,8 +434,10 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
     _offerGuidance();
 
     // The viewer is built with `autoPlay: false` so the yard is not already
-    // moving underneath the loading overlay.
-    _syncHorseAnimation();
+    // moving underneath the loading overlay. A member already in a stall
+    // (opened from a notification while the yard loaded) is greeted on
+    // coming out.
+    if (!_inStall) _syncHorseAnimation();
 
     // Hang the key light over the mark, and put the ring where the selection
     // says it should be, its horse in its own coat. On a fresh open that turn
@@ -434,6 +462,10 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
   /// Academy's tour, which walks them through it and on through the rest of
   /// the app. After that, the tips on the stage's gestures, until dismissed.
   Future<void> _offerGuidance() async {
+    if (_inStall) {
+      _guidanceWaiting = true;
+      return;
+    }
     final tour = TourScope.find(context);
     final id = widget.member.id;
     if (tour != null &&
@@ -590,6 +622,7 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
       return;
     }
     HapticFeedback.selectionClick();
+    final visit = ++_stallVisit;
     setState(() {
       _inStall = true;
       _inStallHorseId = horse.id;
@@ -599,13 +632,40 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
     final leftStall = navigator.openDashboard(horse, member: widget.member);
     if (toReports) navigator.openReports(horse, member: widget.member);
     await leftStall;
-    if (!mounted) return;
+    if (!mounted || visit != _stallVisit) return;
     setState(() {
       _inStall = false;
       _inStallHorseId = null;
     });
     if (_sounds.enabled) _sounds.playAmbience();
     if (_yard.ready) _syncHorseAnimation();
+    if (_guidanceWaiting) {
+      _guidanceWaiting = false;
+      _offerGuidance();
+    }
+  }
+
+  /// A notification asked for one of the member's horses (see
+  /// [StallRequests]): with the menu closed, it is brought to the front
+  /// and the member taken into its stall, onto its dashboard or its
+  /// reports. Waits for the horses to have been read; a horse that is not
+  /// the member's is not opened.
+  void _takeStallRequest() {
+    final horses = _roster.horses;
+    if (!mounted || horses == null) return;
+    final request = _stallRequests?.take();
+    if (request == null) return;
+    final index = horses.indexWhere((horse) => horse.id == request.horseId);
+    if (index < 0) return;
+    _scaffold.currentState?.closeDrawer();
+    if (index != _roster.horseIndex) {
+      _roster.step(index - _roster.horseIndex);
+      if (_yard.ready) {
+        _dressFront();
+        _stage.settle(_roster.ringTurn, _roster.shownBay);
+      }
+    }
+    _onEnterStall(toReports: request.toReports);
   }
 
   /// The bar's dashboard and reports tabs belong to the horse in front; with
@@ -641,6 +701,7 @@ class _HorseSelectionScreenState extends State<HorseSelectionScreen>
     final isLandscape = mediaQuery.size.width > mediaQuery.size.height;
 
     return Scaffold(
+      key: _scaffold,
       backgroundColor: AppColors.surface,
       drawer: MemberDrawer(member: widget.member),
       // Only the hamburger opens the menu: an edge swipe would fight the

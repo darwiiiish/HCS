@@ -1081,7 +1081,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get tourFinishTitle => 'הכול מוכן';
 
   @override
-  String get tourFinishBody => 'סגור את התפריט ותהנה מהסוסים.';
+  String get tourFinishBody => 'תהנה מהסוסים.';
 
   @override
   String get tourLanguageTitle => 'בחר שפה';

@@ -57,11 +57,16 @@ class SupportInbox extends ChangeNotifier with WidgetsBindingObserver {
   /// open.
   int get unread => _chatOpen ? 0 : _unread;
 
+  /// The notification was tapped before anyone was signed in (it opened
+  /// the app): the chat opens once the member is.
+  bool _openOnSignIn = false;
+
   void start() {
     WidgetsBinding.instance.addObserver(this);
-    alerts.onTap = () {
-      if (!_chatOpen) openChat();
-    };
+    alerts.onTap = _tapped;
+    alerts.tappedAtLaunch().then((tapped) {
+      if (tapped && !_disposed) _tapped();
+    });
     _subscriptions
       ..add(
         auth.member.listen((member) {
@@ -97,7 +102,25 @@ class SupportInbox extends ChangeNotifier with WidgetsBindingObserver {
     if (_inFront) refresh();
   }
 
+  /// The chat is for whoever is signed in: with no one yet, it waits for
+  /// them.
+  void _tapped() {
+    if (_memberId == null) {
+      _openOnSignIn = true;
+    } else if (!_chatOpen) {
+      openChat();
+    }
+  }
+
   void _signedIn() {
+    if (_openOnSignIn) {
+      _openOnSignIn = false;
+      // After the frame, so it opens over the stable the sign-in leads to
+      // rather than under it.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!_disposed && _memberId != null && !_chatOpen) openChat();
+      });
+    }
     _primed = false;
     _notified = null;
     _set(0);
