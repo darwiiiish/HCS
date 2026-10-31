@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../theme/app_fonts.dart';
 
 import 'package:flutter/material.dart';
@@ -653,8 +655,14 @@ class _MemberProfileSheet extends StatelessWidget {
   }
 }
 
-/// Asks the member for their password before their account is deleted for
-/// good, and deletes it. Pops true once it is gone.
+/// Until when HCS holds deleting the account back after too many wrong
+/// passwords, for each sign-in service, so the dialog opened again still
+/// counts down. HCS keeps the real hold and says so again after a restart.
+final _deleteHeldUntil = Expando<DateTime>();
+
+/// Asks the member for their password before their account is deleted, and
+/// deletes it. Pops true once it is gone. After three wrong passwords HCS
+/// holds deleting back for an hour, counted down here.
 class _DeleteAccountDialog extends StatefulWidget {
   const _DeleteAccountDialog({required this.auth});
 
@@ -668,15 +676,45 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
   final _password = TextEditingController();
   bool _busy = false;
   String? _error;
+  Timer? _tick;
+
+  @override
+  void initState() {
+    super.initState();
+    _countDown();
+  }
 
   @override
   void dispose() {
+    _tick?.cancel();
     _password.dispose();
     super.dispose();
   }
 
+  /// What is left of HCS's hold, or null when there is none.
+  Duration? get _held {
+    final until = _deleteHeldUntil[widget.auth];
+    if (until == null) return null;
+    final left = until.difference(DateTime.now());
+    return left > Duration.zero ? left : null;
+  }
+
+  /// Redraws the hold each second until it is over.
+  void _countDown() {
+    _tick?.cancel();
+    if (_held == null) return;
+    _tick = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) return timer.cancel();
+      setState(() {});
+      if (_held == null) {
+        timer.cancel();
+        _deleteHeldUntil[widget.auth] = null;
+      }
+    });
+  }
+
   Future<void> _delete() async {
-    if (_busy || _password.text.isEmpty) return;
+    if (_busy || _password.text.isEmpty || _held != null) return;
     HapticFeedback.mediumImpact();
     setState(() {
       _busy = true;
@@ -690,16 +728,30 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
       final l = context.l10n;
       setState(() {
         _busy = false;
-        _error = error.reason == AuthFailure.wrongCredentials
-            ? l.deleteAccountWrongPassword
-            : l.deleteAccountFailed;
+        _password.clear();
+        final left = error.attemptsLeft;
+        _error = switch (error.reason) {
+          AuthFailure.wrongCredentials when left != null =>
+            l.deleteAccountTriesLeft(left),
+          AuthFailure.wrongCredentials => l.deleteAccountWrongPassword,
+          AuthFailure.tooManyAttempts => null,
+          _ => l.deleteAccountFailed,
+        };
+        if (error.reason == AuthFailure.tooManyAttempts) {
+          // HCS should say for how long; an hour if it did not.
+          _deleteHeldUntil[widget.auth] =
+              error.retryAt ?? DateTime.now().add(const Duration(hours: 1));
+        }
       });
+      _countDown();
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final held = _held;
+    final canDelete = !_busy && held == null && _password.text.isNotEmpty;
     return AlertDialog(
       backgroundColor: AppColors.surfaceContainerLow,
       shape: RoundedRectangleBorder(
@@ -719,7 +771,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
             const SizedBox(height: 16),
             TextField(
               controller: _password,
-              enabled: !_busy,
+              enabled: !_busy && held == null,
               obscureText: true,
               obscuringCharacter: '•',
               autofocus: true,
@@ -736,7 +788,9 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
               decoration: InputDecoration(
                 labelText: l.deleteAccountPassword,
                 labelStyle: TextStyle(color: AppColors.onSurfaceVariant),
-                errorText: _error,
+                errorText: held != null
+                    ? l.deleteAccountLocked(_clock(held))
+                    : _error,
                 errorMaxLines: 3,
               ),
             ),
@@ -752,7 +806,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
           ),
         ),
         TextButton(
-          onPressed: _busy || _password.text.isEmpty ? null : _delete,
+          onPressed: canDelete ? _delete : null,
           child: _busy
               ? SizedBox.square(
                   dimension: 18,
@@ -764,9 +818,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
               : Text(
                   l.deleteAccountConfirm,
                   style: TextStyle(
-                    color: _password.text.isEmpty
-                        ? AppColors.outline
-                        : AppColors.error,
+                    color: canDelete ? AppColors.error : AppColors.outline,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -774,4 +826,10 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
       ],
     );
   }
+}
+
+/// [left] as minutes and seconds, 59:05; the hold is never over an hour.
+String _clock(Duration left) {
+  final seconds = (left.inMilliseconds / 1000).ceil();
+  return '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
 }

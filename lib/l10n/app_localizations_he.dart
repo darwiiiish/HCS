@@ -1336,7 +1336,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get deleteAccountMessage =>
-      'חשבון ה-HCS שלך והשיחה שלך עם התמיכה של HCS יימחקו לצמיתות, והטלפון הזה יפסיק לקבל התראות. הסוסים שלך נשארים בטיפול HCS. הזן את הסיסמה שלך לאישור.';
+      'החשבון שלך יימחק ולא תוכל להתחבר אליו יותר, והטלפון הזה יפסיק לקבל התראות. הסוסים שלך נשארים בטיפול HCS. אם תתחרט, פנה ל-HCS כדי לשחזר את החשבון. הזן את הסיסמה שלך לאישור.';
 
   @override
   String get deleteAccountPassword => 'סיסמה';
@@ -1349,6 +1349,23 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get deleteAccountWrongPassword => 'זו לא הסיסמה שלך.';
+
+  @override
+  String deleteAccountTriesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'נותרו $count ניסיונות',
+      two: 'נותרו שני ניסיונות',
+      one: 'נותר ניסיון אחד',
+    );
+    return 'זו לא הסיסמה שלך. $_temp0, ואז המחיקה תיחסם לשעה.';
+  }
+
+  @override
+  String deleteAccountLocked(String time) {
+    return 'יותר מדי סיסמאות שגויות. אפשר לנסות שוב בעוד $time.';
+  }
 
   @override
   String get deleteAccountFailed =>

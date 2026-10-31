@@ -78,12 +78,30 @@ class FixtureAuthService implements AuthService {
   bool accountDeleted = false;
   AuthFailure? refuseDelete;
 
+  /// As HCS: every third wrong password in a row holds deleting back for
+  /// [deleteHold].
+  Duration deleteHold = const Duration(hours: 1);
+  int _wrongDeletes = 0;
+  DateTime? _deleteHeldUntil;
+
   @override
   Future<void> deleteAccount({required String password}) async {
-    final failure =
-        refuseDelete ??
-        (password == rejectPassword ? AuthFailure.wrongCredentials : null);
-    if (failure != null) throw AuthException(failure);
+    if (refuseDelete != null) throw AuthException(refuseDelete!);
+    final held = _deleteHeldUntil;
+    if (held != null && held.isAfter(DateTime.now())) {
+      throw AuthException(AuthFailure.tooManyAttempts, retryAt: held);
+    }
+    if (password == rejectPassword) {
+      if (++_wrongDeletes < 3) {
+        throw AuthException(
+          AuthFailure.wrongCredentials,
+          attemptsLeft: 3 - _wrongDeletes,
+        );
+      }
+      _wrongDeletes = 0;
+      final until = _deleteHeldUntil = DateTime.now().add(deleteHold);
+      throw AuthException(AuthFailure.tooManyAttempts, retryAt: until);
+    }
     accountDeleted = true;
   }
 

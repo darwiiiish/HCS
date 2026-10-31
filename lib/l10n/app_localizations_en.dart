@@ -1352,7 +1352,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountMessage =>
-      'Your HCS account and your chat with HCS Support are deleted for good, and this phone stops getting notifications. Your horses stay in HCS\'s care. Enter your password to confirm.';
+      'Your account is deleted and you can no longer sign in, and this phone stops getting notifications. Your horses stay in HCS\'s care. If you change your mind, contact HCS to get your account back. Enter your password to confirm.';
 
   @override
   String get deleteAccountPassword => 'Password';
@@ -1365,6 +1365,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteAccountWrongPassword => 'That is not your password.';
+
+  @override
+  String deleteAccountTriesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tries left',
+      one: '1 try left',
+    );
+    return 'That is not your password. $_temp0, then deleting waits an hour.';
+  }
+
+  @override
+  String deleteAccountLocked(String time) {
+    return 'Too many wrong passwords. You can try again in $time.';
+  }
 
   @override
   String get deleteAccountFailed =>

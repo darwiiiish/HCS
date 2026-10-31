@@ -449,12 +449,16 @@
   "@supportUnread": {"placeholders": {"count": {"type": "int"}}},
   "profileDeleteAccount": "Delete account",
   "deleteAccountTitle": "Delete your account?",
-  "deleteAccountMessage": "Your HCS account and your chat with HCS Support are deleted for good, and this phone stops getting notifications. Your horses stay in HCS's care. Enter your password to confirm.",
+  "deleteAccountMessage": "Your account is deleted and you can no longer sign in, and this phone stops getting notifications. Your horses stay in HCS's care. If you change your mind, contact HCS to get your account back. Enter your password to confirm.",
   "@deleteAccountMessage": {"description": "Asked before a member deletes their own account from the profile, which the stores require the app to offer."},
   "deleteAccountPassword": "Password",
   "deleteAccountConfirm": "Delete",
   "deleteAccountKeep": "Keep account",
   "deleteAccountWrongPassword": "That is not your password.",
+  "deleteAccountTriesLeft": "That is not your password. {count, plural, =1{1 try left} other{{count} tries left}}, then deleting waits an hour.",
+  "@deleteAccountTriesLeft": {"description": "A wrong password when deleting the account: how many more tries before deleting is held back for an hour.", "placeholders": {"count": {"type": "int"}}},
+  "deleteAccountLocked": "Too many wrong passwords. You can try again in {time}.",
+  "@deleteAccountLocked": {"description": "After three wrong passwords, deleting the account waits an hour; time counts down as minutes:seconds.", "placeholders": {"time": {"type": "String", "example": "59:30"}}},
   "deleteAccountFailed": "Your account could not be deleted. Check your connection and try again.",
   "accountDeleted": "Your account has been deleted."
 }

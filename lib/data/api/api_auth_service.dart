@@ -166,12 +166,24 @@ class ApiAuthService implements AuthService {
     try {
       await _api.delete<void>('/me', data: {'password': password});
     } on DioException catch (error) {
+      final body = error.response?.data;
+      final details = body is Map ? body : const {};
       // HCS answers a wrong password with 403, so it never reads as the
       // session running out.
+      if (error.response?.statusCode == 403) {
+        throw AuthException(
+          AuthFailure.wrongCredentials,
+          attemptsLeft: (details['attemptsLeft'] as num?)?.toInt(),
+        );
+      }
+      final failure = signInFailure(error);
+      // Counted from the phone's own clock, which may not agree with HCS's.
+      final wait = (details['retryAfterSeconds'] as num?)?.toInt();
       throw AuthException(
-        error.response?.statusCode == 403
-            ? AuthFailure.wrongCredentials
-            : signInFailure(error),
+        failure,
+        retryAt: failure == AuthFailure.tooManyAttempts && wait != null
+            ? DateTime.now().add(Duration(seconds: wait))
+            : null,
       );
     }
     // HCS has forgotten the phone and the session with the account.
