@@ -13,6 +13,7 @@ import type {
   HorseEvent,
   Stall,
   User,
+  VitalSetting,
 } from './types';
 
 // Reads. Keys start with the entity the API names in `admin.changed`, so
@@ -85,6 +86,10 @@ export const useUnreadCount = () =>
     queryKey: ['conversations', 'unread-count'],
     queryFn: () => api<{ count: number }>('/admin/conversations/unread-count'),
   });
+
+/** The four vitals' goals for the stable, and their sources. */
+export const useVitals = () =>
+  useQuery({ queryKey: ['vitals'], queryFn: () => api<VitalSetting[]>('/admin/vitals') });
 
 export const useStalls = () =>
   useQuery({ queryKey: ['stalls'], queryFn: () => api<Stall[]>('/admin/stalls') });

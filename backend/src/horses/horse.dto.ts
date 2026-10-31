@@ -45,8 +45,16 @@ export interface HorseDto {
   targets: {
     waterLitres: number;
     feedKg: number;
-    activeHours: number;
-    careVisits: number;
+  };
+  /**
+   * The horse's own goal for each vital; null follows the stable's
+   * (/admin/vitals).
+   */
+  goals: {
+    drinkingMinutes: number | null;
+    eatingHours: number | null;
+    activeHours: number | null;
+    careVisits: number | null;
   };
   stall: {
     id: string;
@@ -74,7 +82,11 @@ export function toHorseDto(horse: HorseWithView, today = new Date()): HorseDto {
     targets: {
       waterLitres: num(horse.dailyWaterTargetL),
       feedKg: num(horse.dailyFeedKg),
-      activeHours: num(horse.dailyActiveGoalH),
+    },
+    goals: {
+      drinkingMinutes: orNull(horse.drinkingGoalMin),
+      eatingHours: orNull(horse.eatingGoalH),
+      activeHours: orNull(horse.dailyActiveGoalH),
       careVisits: horse.dailyCareScheduled,
     },
     stall: horse.stall
@@ -88,6 +100,8 @@ export function toHorseDto(horse: HorseWithView, today = new Date()): HorseDto {
     owner: horse.owner,
   };
 }
+
+const orNull = (value: Prisma.Decimal | null) => (value === null ? null : num(value));
 
 const THIS_YEAR = new Date().getFullYear();
 
@@ -148,17 +162,34 @@ export class CreateHorseDto {
   @Max(100)
   dailyFeedKg?: number;
 
+  /**
+   * The horse's own goal for each vital, in place of the stable's
+   * (/admin/vitals): minutes of drinking, hours of eating, hours out of the
+   * stall, care visits. Absent or null follows the stable's.
+   */
   @IsOptional()
-  @IsNumber()
+  @IsNumber({ maxDecimalPlaces: 1 })
+  @Min(1)
+  @Max(120)
+  drinkingGoalMinutes?: number | null;
+
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 1 })
+  @Min(0.5)
+  @Max(24)
+  eatingGoalHours?: number | null;
+
+  @IsOptional()
+  @IsNumber({ maxDecimalPlaces: 1 })
   @Min(0)
   @Max(24)
-  dailyActiveGoalH?: number;
+  dailyActiveGoalH?: number | null;
 
   @IsOptional()
   @IsInt()
   @Min(0)
   @Max(50)
-  dailyCareScheduled?: number;
+  dailyCareScheduled?: number | null;
 
   /** The member who owns the horse; null or absent leaves it unassigned. */
   @IsOptional()
@@ -208,11 +239,18 @@ export class UpdateHorseDto {
   @IsOptional() @IsNumber() @Min(0) @Max(100)
   dailyFeedKg?: number;
 
-  @IsOptional() @IsNumber() @Min(0) @Max(24)
-  dailyActiveGoalH?: number;
+  /** As on CreateHorseDto; null goes back to the stable's goal. */
+  @IsOptional() @IsNumber({ maxDecimalPlaces: 1 }) @Min(1) @Max(120)
+  drinkingGoalMinutes?: number | null;
+
+  @IsOptional() @IsNumber({ maxDecimalPlaces: 1 }) @Min(0.5) @Max(24)
+  eatingGoalHours?: number | null;
+
+  @IsOptional() @IsNumber({ maxDecimalPlaces: 1 }) @Min(0) @Max(24)
+  dailyActiveGoalH?: number | null;
 
   @IsOptional() @IsInt() @Min(0) @Max(50)
-  dailyCareScheduled?: number;
+  dailyCareScheduled?: number | null;
 
   @IsOptional()
   @ValidateIf((_, value) => value !== null)

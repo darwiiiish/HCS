@@ -20,6 +20,7 @@ import { RecordingsModule } from './recordings/recordings.module';
 import { ReportsModule } from './reports/reports.module';
 import { StallsModule } from './stalls/stalls.module';
 import { UsersModule } from './users/users.module';
+import { VitalsModule } from './vitals/vitals.module';
 import { VlmModule } from './vlm/vlm.module';
 
 /**
@@ -53,6 +54,7 @@ import { VlmModule } from './vlm/vlm.module';
     EventsModule, // YOLO ingest + admin corrections
     RecordingsModule, // recordings of visits
     VlmModule, // admins test a VLM on a camera's frame
+    VitalsModule, // the four vitals' goals and sources, as the stable sets them
     DaysModule, // a day, live
     ReportsModule, // finished days, filed
 

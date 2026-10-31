@@ -62,6 +62,8 @@ export function RealtimeSync() {
         refresh('users');
         refresh('stalls');
       }
+      // Every horse's day is measured against the stable's goals.
+      if (entity === 'vitals') refresh('horse');
     });
     socket.on('horse.day.updated', ({ horseId }: { horseId: string }) => {
       refresh('horse', horseId, 'day');

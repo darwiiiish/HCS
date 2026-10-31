@@ -1,10 +1,12 @@
 import { EventKind, EventSource, HorseEvent, Prisma } from '@prisma/client';
 import { narrate, normalOf, pickMoments } from '../reports/narrative';
-import { DayTargets, summariseDay, VITAL_FULL, vitalsOf, wellnessScore } from './day-summary';
+import { DayTargets, summariseDay, targetsOf, VITAL_FULL, vitalsOf, wellnessScore } from './day-summary';
 
 const targets: DayTargets = {
   waterLitres: 40,
   feedKg: 10,
+  drinkingSeconds: 6 * 60,
+  eatingSeconds: 5 * 3600,
   activeHours: 4,
   careVisits: 4,
   groomName: 'Antoine L.',
@@ -498,5 +500,50 @@ describe('narrative', () => {
     ]);
     expect(moments.map((m) => m.title)).toEqual(['Free Roam', 'Roll in the Straw', 'Long Lie-Down']);
     expect(moments[0].place).toBe('Meadow Paddock');
+  });
+});
+
+describe('targetsOf', () => {
+  const horse = {
+    dailyWaterTargetL: new Prisma.Decimal(38.5),
+    dailyFeedKg: new Prisma.Decimal(9.5),
+    drinkingGoalMin: null,
+    eatingGoalH: null,
+    dailyActiveGoalH: null,
+    dailyCareScheduled: null,
+    groomName: 'Antoine L.',
+  };
+  const stable = { drinkingMinutes: 8, eatingHours: 6, activeHours: 3, careVisits: 4 };
+
+  it("follows the stable's goals where the horse has none of its own", () => {
+    expect(targetsOf(horse, stable)).toMatchObject({
+      drinkingSeconds: 480,
+      eatingSeconds: 6 * 3600,
+      activeHours: 3,
+      careVisits: 4,
+    });
+  });
+
+  it("keeps the horse's own goal for each vital it overrides, zero included", () => {
+    expect(
+      targetsOf(
+        {
+          ...horse,
+          drinkingGoalMin: new Prisma.Decimal(5.5),
+          dailyActiveGoalH: new Prisma.Decimal(0),
+          dailyCareScheduled: 2,
+        },
+        stable,
+      ),
+    ).toMatchObject({ drinkingSeconds: 330, eatingSeconds: 6 * 3600, activeHours: 0, careVisits: 2 });
+  });
+
+  it('starts from the standards before an admin sets any', () => {
+    expect(targetsOf(horse)).toMatchObject({
+      drinkingSeconds: 360,
+      eatingSeconds: 5 * 3600,
+      activeHours: 4,
+      careVisits: 5,
+    });
   });
 });

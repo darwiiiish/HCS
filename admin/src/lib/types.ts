@@ -35,7 +35,14 @@ export interface Horse {
   coatPreset: CoatPreset;
   lineage: string;
   groomName: string;
-  targets: { waterLitres: number; feedKg: number; activeHours: number; careVisits: number };
+  targets: { waterLitres: number; feedKg: number };
+  /** The horse's own goal for each vital; null follows the stable's (VitalSetting). */
+  goals: {
+    drinkingMinutes: number | null;
+    eatingHours: number | null;
+    activeHours: number | null;
+    careVisits: number | null;
+  };
   stall: { id: string; code: string; label: string | null; cameras: number } | null;
   owner: { id: string; fullName: string; email: string } | null;
 }
@@ -297,4 +304,31 @@ export const SOURCE_LABELS: Record<ConversationSource, string> = {
   form: 'Form',
   app: 'App chat',
   email: 'Email',
+};
+
+export type VitalName = 'hydration' | 'nutrition' | 'activity' | 'care';
+
+/** Research or guidance a vital's goal rests on, as the app lists it. */
+export interface VitalSource {
+  name: string;
+  url: string;
+  summary: { en: string; ar: string; he: string };
+}
+
+/** One of the four vitals as the stable sets it (/admin/vitals). */
+export interface VitalSetting {
+  vital: VitalName;
+  target: number;
+  unit: 'minutes' | 'hours' | 'visits';
+  min: number;
+  max: number;
+  sources: VitalSource[];
+  updatedAt: string;
+}
+
+export const VITAL_LABELS: Record<VitalName, { title: string; goal: string }> = {
+  hydration: { title: 'Hydration', goal: 'Drinking a day' },
+  nutrition: { title: 'Nutrition', goal: 'Eating a day' },
+  activity: { title: 'Activity', goal: 'Out of the stall a day' },
+  care: { title: 'Care', goal: 'Care visits a day' },
 };

@@ -1,8 +1,8 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
-import { useApiMutation, useStalls, useUsers } from '@/lib/queries';
-import { COAT_PRESETS, type CoatPreset, type Horse } from '@/lib/types';
+import { useApiMutation, useStalls, useUsers, useVitals } from '@/lib/queries';
+import { COAT_PRESETS, type CoatPreset, type Horse, type VitalName } from '@/lib/types';
 import { Button, cx, ErrorText, Field, Input, Modal, Select } from './ui';
 
 /** The 3D model's coats, as the stall camera shows each. */
@@ -41,6 +41,49 @@ export function CoatPicker({
 
 const THIS_YEAR = new Date().getFullYear();
 
+/** A horse's own goal as the form holds it: empty for none. */
+const goal = (value: number | null | undefined) => (value === null || value === undefined ? '' : String(value));
+
+/** One vital's goal for this horse; empty, it shows the stable's and follows it. */
+function GoalField({
+  label,
+  stable,
+  value,
+  onChange,
+  min,
+  max,
+  step,
+}: {
+  label: string;
+  stable: number | undefined;
+  value: string;
+  onChange: (value: string) => void;
+  min: number;
+  max: number;
+  step: number;
+}) {
+  return (
+    <Field label={label} hint={value === '' ? 'The stable\'s goal' : 'This horse\'s own goal'}>
+      <div className="flex gap-2">
+        <Input
+          type="number"
+          min={min}
+          max={max}
+          step={step}
+          placeholder={stable === undefined ? 'Stable goal' : `Stable: ${stable}`}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+        />
+        {value !== '' && (
+          <Button type="button" variant="ghost" onClick={() => onChange('')}>
+            Use stable
+          </Button>
+        )}
+      </div>
+    </Field>
+  );
+}
+
 /** Adds a horse, or edits one: details, coat, owner, stall and targets. */
 export function HorseFormModal({
   horse,
@@ -53,6 +96,9 @@ export function HorseFormModal({
 }) {
   const users = useUsers();
   const stalls = useStalls();
+  const vitals = useVitals();
+  /** The stable's goal for [vital], shown in an empty override box. */
+  const stableGoal = (vital: VitalName) => vitals.data?.find((v) => v.vital === vital)?.target;
   const [form, setForm] = useState({
     name: horse?.name ?? '',
     breed: horse?.breed ?? '',
@@ -65,8 +111,11 @@ export function HorseFormModal({
     groomName: horse?.groomName ?? '',
     dailyWaterTargetL: horse?.targets.waterLitres ?? 38.5,
     dailyFeedKg: horse?.targets.feedKg ?? 9.5,
-    dailyActiveGoalH: horse?.targets.activeHours ?? 4,
-    dailyCareScheduled: horse?.targets.careVisits ?? 5,
+    // Each vital's own goal; empty follows the stable's (the Vitals page).
+    drinkingGoalMinutes: goal(horse?.goals.drinkingMinutes),
+    eatingGoalHours: goal(horse?.goals.eatingHours),
+    dailyActiveGoalH: goal(horse?.goals.activeHours),
+    dailyCareScheduled: goal(horse?.goals.careVisits),
     ownerId: horse?.owner?.id ?? defaultOwnerId ?? '',
     stallId: horse?.stall?.id ?? '',
   });
@@ -75,12 +124,21 @@ export function HorseFormModal({
 
   const save = useApiMutation<void>(
     () => {
-      const body = { ...form, ownerId: form.ownerId || null, stallId: form.stallId || null };
+      const own = (value: string) => (value.trim() === '' ? null : Number(value));
+      const body = {
+        ...form,
+        drinkingGoalMinutes: own(form.drinkingGoalMinutes),
+        eatingGoalHours: own(form.eatingGoalHours),
+        dailyActiveGoalH: own(form.dailyActiveGoalH),
+        dailyCareScheduled: own(form.dailyCareScheduled),
+        ownerId: form.ownerId || null,
+        stallId: form.stallId || null,
+      };
       return horse
         ? { path: `/admin/horses/${horse.id}`, method: 'PATCH', body }
         : { path: '/admin/horses', method: 'POST', body };
     },
-    [['horses'], ['users'], ['stalls']],
+    [['horses'], ['users'], ['stalls'], ['horse']],
   );
 
   // A stall is offered if it is empty, or this horse's own.
@@ -164,31 +222,51 @@ export function HorseFormModal({
           </Field>
         </div>
 
-        {/* Water and feed are measured by time against a standard day, so
-            the old litre and kilogram targets are no longer asked for. */}
-        <fieldset className="grid gap-4 rounded-xl border border-surface-high p-4 sm:grid-cols-3">
+        {/* Water and feed are measured by time, so the old litre and
+            kilogram targets are no longer asked for. */}
+        <fieldset className="grid gap-4 rounded-xl border border-surface-high p-4 sm:grid-cols-2">
           <legend className="px-1 text-xs font-semibold uppercase tracking-wider text-muted">
-            Daily targets
+            Daily goals
           </legend>
-          <Field label="Active (h)">
-            <Input
-              type="number"
-              step={0.5}
-              min={0}
-              max={24}
-              value={form.dailyActiveGoalH}
-              onChange={(e) => set('dailyActiveGoalH', number(e.target.value))}
-            />
-          </Field>
-          <Field label="Care visits">
-            <Input
-              type="number"
-              min={0}
-              max={50}
-              value={form.dailyCareScheduled}
-              onChange={(e) => set('dailyCareScheduled', number(e.target.value))}
-            />
-          </Field>
+          <p className="text-xs text-outline sm:col-span-2">
+            Leave a goal empty to follow the stable&apos;s, set on the Vitals page.
+          </p>
+          <GoalField
+            label="Drinking (min)"
+            stable={stableGoal('hydration')}
+            min={1}
+            max={120}
+            step={0.5}
+            value={form.drinkingGoalMinutes}
+            onChange={(value) => set('drinkingGoalMinutes', value)}
+          />
+          <GoalField
+            label="Eating (h)"
+            stable={stableGoal('nutrition')}
+            min={0.5}
+            max={24}
+            step={0.5}
+            value={form.eatingGoalHours}
+            onChange={(value) => set('eatingGoalHours', value)}
+          />
+          <GoalField
+            label="Out of the stall (h)"
+            stable={stableGoal('activity')}
+            min={0}
+            max={24}
+            step={0.5}
+            value={form.dailyActiveGoalH}
+            onChange={(value) => set('dailyActiveGoalH', value)}
+          />
+          <GoalField
+            label="Care visits"
+            stable={stableGoal('care')}
+            min={0}
+            max={50}
+            step={1}
+            value={form.dailyCareScheduled}
+            onChange={(value) => set('dailyCareScheduled', value)}
+          />
           <Field label="Groom">
             <Input value={form.groomName} onChange={(e) => set('groomName', e.target.value)} />
           </Field>

@@ -80,8 +80,10 @@ export class HorsesService {
           groomName: body.groomName?.trim() ?? '',
           dailyWaterTargetL: body.dailyWaterTargetL,
           dailyFeedKg: body.dailyFeedKg,
-          dailyActiveGoalH: body.dailyActiveGoalH,
-          dailyCareScheduled: body.dailyCareScheduled,
+          drinkingGoalMin: body.drinkingGoalMinutes ?? null,
+          eatingGoalH: body.eatingGoalHours ?? null,
+          dailyActiveGoalH: body.dailyActiveGoalH ?? null,
+          dailyCareScheduled: body.dailyCareScheduled ?? null,
           ownerId: body.ownerId ?? null,
         },
       });
@@ -119,6 +121,9 @@ export class HorsesService {
           groomName: body.groomName?.trim(),
           dailyWaterTargetL: body.dailyWaterTargetL,
           dailyFeedKg: body.dailyFeedKg,
+          // Null goes back to the stable's goal; absent leaves it as it is.
+          drinkingGoalMin: body.drinkingGoalMinutes,
+          eatingGoalH: body.eatingGoalHours,
           dailyActiveGoalH: body.dailyActiveGoalH,
           dailyCareScheduled: body.dailyCareScheduled,
           ownerId: body.ownerId,
@@ -131,6 +136,8 @@ export class HorsesService {
     }).catch(stallTaken);
 
     this.announce([before.ownerId, horse.ownerId], before.stallId !== horse.stallId);
+    // Its goals may have changed: its day is measured against them.
+    this.realtime.horseDayUpdated(horse.id, horse.ownerId);
     return toHorseDto(horse);
   }
 

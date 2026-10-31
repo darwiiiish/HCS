@@ -14,24 +14,50 @@ import {
 export interface DayTargets {
   waterLitres: number;
   feedKg: number;
+  /** A full day's drinking, and eating, time. */
+  drinkingSeconds: number;
+  eatingSeconds: number;
   activeHours: number;
   careVisits: number;
   groomName: string;
 }
 
-/** The targets a horse's day and reports are measured against. */
-export function targetsOf(horse: {
-  dailyWaterTargetL: Prisma.Decimal;
-  dailyFeedKg: Prisma.Decimal;
-  dailyActiveGoalH: Prisma.Decimal;
-  dailyCareScheduled: number;
-  groomName: string;
-}): DayTargets {
+/**
+ * The stable-wide goals of the four vitals, as admins set them
+ * (VitalsService), which any horse may override.
+ */
+export interface StableGoals {
+  drinkingMinutes: number;
+  eatingHours: number;
+  activeHours: number;
+  careVisits: number;
+}
+
+/**
+ * The targets a horse's day and reports are measured against: the horse's
+ * own goal for each vital where it has one, the stable's otherwise.
+ */
+export function targetsOf(
+  horse: {
+    dailyWaterTargetL: Prisma.Decimal;
+    dailyFeedKg: Prisma.Decimal;
+    drinkingGoalMin: Prisma.Decimal | null;
+    eatingGoalH: Prisma.Decimal | null;
+    dailyActiveGoalH: Prisma.Decimal | null;
+    dailyCareScheduled: number | null;
+    groomName: string;
+  },
+  stable: StableGoals = DEFAULT_GOALS,
+): DayTargets {
+  const own = (value: Prisma.Decimal | number | null, otherwise: number) =>
+    value === null ? otherwise : num(value);
   return {
     waterLitres: num(horse.dailyWaterTargetL),
     feedKg: num(horse.dailyFeedKg),
-    activeHours: num(horse.dailyActiveGoalH),
-    careVisits: horse.dailyCareScheduled,
+    drinkingSeconds: Math.round(own(horse.drinkingGoalMin, stable.drinkingMinutes) * 60),
+    eatingSeconds: Math.round(own(horse.eatingGoalH, stable.eatingHours) * 3600),
+    activeHours: own(horse.dailyActiveGoalH, stable.activeHours),
+    careVisits: own(horse.dailyCareScheduled, stable.careVisits),
     groomName: horse.groomName,
   };
 }
@@ -187,6 +213,17 @@ export const STANDARD_DRINKING_SECONDS = 6 * 60;
  */
 export const STANDARD_EATING_SECONDS = 5 * 3600;
 
+/**
+ * The four goals before an admin sets any: the standards above, 4 hours
+ * out of the stall and 5 care visits a day.
+ */
+export const DEFAULT_GOALS: StableGoals = {
+  drinkingMinutes: STANDARD_DRINKING_SECONDS / 60,
+  eatingHours: STANDARD_EATING_SECONDS / 3600,
+  activeHours: 4,
+  careVisits: 5,
+};
+
 /** The day's figures, before they are laid out for the app. */
 export interface DayTotals {
   litres: number;
@@ -292,13 +329,13 @@ export function summariseDay(
 
   const eaten = targets.feedKg > 0 ? clamp01(kilograms / targets.feedKg) : 0;
   const activityScore = share(activeHours, targets.activeHours);
-  // Water and feed by the time spent, against a full day's standard.
+  // Water and feed by the time spent, against a full day's goal.
   const drinkingSeconds = sum(drinks, (e) => secondsOf(e, now));
   const eatingSeconds = sum(feeds, (e) => secondsOf(e, now));
-  const eatingShare = share(eatingSeconds, STANDARD_EATING_SECONDS);
+  const eatingShare = share(eatingSeconds, targets.eatingSeconds);
 
   const wellness = wellnessScore({
-    hydration: share(drinkingSeconds, STANDARD_DRINKING_SECONDS),
+    hydration: share(drinkingSeconds, targets.drinkingSeconds),
     nutrition: eatingShare,
     activity: activityScore,
     care: share(careVisits, targets.careVisits),
@@ -309,7 +346,7 @@ export function summariseDay(
     wellness: round(wellness, 3),
     hydration: {
       target: targets.waterLitres,
-      targetSeconds: STANDARD_DRINKING_SECONDS,
+      targetSeconds: targets.drinkingSeconds,
       events: drinks.map((e) => ({
         at: e.startedAt.toISOString(),
         seconds: Math.round(secondsOf(e, now)),
@@ -320,7 +357,7 @@ export function summariseDay(
     nutrition: {
       consumed: round(eatingShare, 3),
       ration: targets.feedKg,
-      targetSeconds: STANDARD_EATING_SECONDS,
+      targetSeconds: targets.eatingSeconds,
       feeds: feeds.map((e) => {
         const d = e.data as unknown as FeedData;
         return {
