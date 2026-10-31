@@ -2395,7 +2395,7 @@ abstract class AppLocalizations {
   /// Asked before a member deletes their own account from the profile, which the stores require the app to offer.
   ///
   /// In en, this message translates to:
-  /// **'Your account is deleted and you can no longer sign in, and this phone stops getting notifications. Your horses stay in HCS\'s care. If you change your mind, contact HCS to get your account back. Enter your password to confirm.'**
+  /// **'Your account is deleted and you can no longer sign in, and this phone stops getting notifications. Your horses stay in HCS\'s care. HCS keeps your account for 10 days in case you ask to get it back; after that it is deleted permanently. Enter your password to confirm.'**
   String get deleteAccountMessage;
 
   /// No description provided for @deleteAccountPassword.
@@ -2449,7 +2449,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountDeleted.
   ///
   /// In en, this message translates to:
-  /// **'Your account has been deleted.'**
+  /// **'Your account has been deleted. Contact HCS within 10 days to get it back; after that it is deleted permanently.'**
   String get accountDeleted;
 }
 

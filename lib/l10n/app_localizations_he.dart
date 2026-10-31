@@ -1336,7 +1336,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get deleteAccountMessage =>
-      'החשבון שלך יימחק ולא תוכל להתחבר אליו יותר, והטלפון הזה יפסיק לקבל התראות. הסוסים שלך נשארים בטיפול HCS. אם תתחרט, פנה ל-HCS כדי לשחזר את החשבון. הזן את הסיסמה שלך לאישור.';
+      'החשבון שלך יימחק ולא תוכל להתחבר אליו יותר, והטלפון הזה יפסיק לקבל התראות. הסוסים שלך נשארים בטיפול HCS. HCS שומר את החשבון שלך 10 ימים למקרה שתבקש לשחזר אותו, ולאחר מכן הוא נמחק לצמיתות. הזן את הסיסמה שלך לאישור.';
 
   @override
   String get deleteAccountPassword => 'סיסמה';
@@ -1376,5 +1376,6 @@ class AppLocalizationsHe extends AppLocalizations {
       'לא ניתן היה למחוק את החשבון שלך. בדוק את החיבור ונסה שוב.';
 
   @override
-  String get accountDeleted => 'החשבון שלך נמחק.';
+  String get accountDeleted =>
+      'החשבון שלך נמחק. פנה ל-HCS תוך 10 ימים כדי לשחזר אותו; לאחר מכן הוא נמחק לצמיתות.';
 }

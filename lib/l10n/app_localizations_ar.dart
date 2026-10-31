@@ -1369,7 +1369,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get deleteAccountMessage =>
-      'سيُحذف حسابك ولن تتمكن من تسجيل الدخول بعد الآن، ولن يتلقى هذا الهاتف إشعارات. تبقى خيولك في رعاية HCS. إذا غيّرت رأيك، تواصل مع HCS لاستعادة حسابك. أدخل كلمة المرور للتأكيد.';
+      'سيُحذف حسابك ولن تتمكن من تسجيل الدخول بعد الآن، ولن يتلقى هذا الهاتف إشعارات. تبقى خيولك في رعاية HCS. يحتفظ HCS بحسابك لمدة 10 أيام في حال طلبت استعادته، وبعدها يُحذف نهائيًا. أدخل كلمة المرور للتأكيد.';
 
   @override
   String get deleteAccountPassword => 'كلمة المرور';
@@ -1409,5 +1409,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر حذف حسابك. تحقق من اتصالك وحاول مرة أخرى.';
 
   @override
-  String get accountDeleted => 'تم حذف حسابك.';
+  String get accountDeleted =>
+      'تم حذف حسابك. تواصل مع HCS خلال 10 أيام لاستعادته، وبعدها يُحذف نهائيًا.';
 }
