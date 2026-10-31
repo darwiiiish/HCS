@@ -1,3 +1,5 @@
+import 'package:dio/dio.dart' show FormData, MultipartFile;
+
 import '../../models/camera_stream.dart';
 import '../../models/horse.dart';
 import '../../models/horse_day.dart';
@@ -82,6 +84,22 @@ class ApiStableRepository implements StableRepository {
     (await _api.post<Map<String, dynamic>>(
       '/me/support',
       data: {'message': message, 'replyToId': ?replyToId},
+    ))!,
+  );
+
+  @override
+  Future<SupportChat> sendFileToSupport(
+    SupportFile file, {
+    String message = '',
+    String? replyToId,
+  }) async => SupportChat.fromJson(
+    (await _api.upload<Map<String, dynamic>>(
+      '/me/support/files',
+      FormData.fromMap({
+        'file': MultipartFile.fromBytes(file.bytes, filename: file.name),
+        if (message.isNotEmpty) 'message': message,
+        'replyToId': ?replyToId,
+      }),
     ))!,
   );
 

@@ -10,9 +10,14 @@ class OutgoingMessage {
     required this.replyTo,
     required this.queuedAt,
     required this.known,
+    this.file,
   });
 
+  /// What was written; under [file], when there is one, perhaps nothing.
   final String text;
+
+  /// The photo or video sent with it.
+  final SupportFile? file;
   final SupportQuote? replyTo;
   final DateTime queuedAt;
 
@@ -69,10 +74,17 @@ class SupportOutbox extends ChangeNotifier {
 
   Future<void> _deliver(OutgoingMessage message) async {
     try {
-      final chat = await repository.writeToSupport(
-        message.text,
-        replyToId: message.replyTo?.id,
-      );
+      final file = message.file;
+      final chat = file == null
+          ? await repository.writeToSupport(
+              message.text,
+              replyToId: message.replyTo?.id,
+            )
+          : await repository.sendFileToSupport(
+              file,
+              message: message.text,
+              replyToId: message.replyTo?.id,
+            );
       if (_disposed) return;
       onDelivered(chat);
       _messages.remove(message);

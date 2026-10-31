@@ -15,6 +15,7 @@ class ChatComposer extends StatelessWidget {
     required this.onCancelReply,
     required this.onChanged,
     required this.onSend,
+    this.onAttach,
   });
 
   final TextEditingController controller;
@@ -24,6 +25,9 @@ class ChatComposer extends StatelessWidget {
   final ValueChanged<String> onChanged;
   final VoidCallback onSend;
 
+  /// Sends a photo or a video; no button without it.
+  final VoidCallback? onAttach;
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -32,6 +36,17 @@ class ChatComposer extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
+          if (onAttach case final onAttach?)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 4),
+              child: IconButton(
+                tooltip: l.supportAttach,
+                onPressed: onAttach,
+                color: AppColors.onSurfaceVariant,
+                constraints: const BoxConstraints(minWidth: 44, minHeight: 48),
+                icon: const Icon(Icons.add_photo_alternate_outlined),
+              ),
+            ),
           Expanded(
             child: DecoratedBox(
               decoration: BoxDecoration(

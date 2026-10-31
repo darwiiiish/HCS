@@ -13,6 +13,7 @@ import '../theme/app_colors.dart';
 import '../utils/formatters.dart';
 import '../widgets/live_read.dart';
 import '../widgets/load_states.dart';
+import 'support_chat/chat_attachments.dart';
 import 'support_chat/chat_bubble.dart';
 import 'support_chat/chat_composer.dart';
 import 'support_chat/chat_frame.dart';
@@ -27,11 +28,19 @@ import 'support_chat/typing_bubble.dart';
 /// support); any message can be answered, by swiping it or from a long
 /// press, and reacted to with an emoji. Support's answers arrive as they are
 /// sent, and while someone there is writing, the header and a bubble of dots
-/// say so.
+/// say so. A photo or a video of up to 5 MB can be sent too, from the
+/// phone's library or a photo from its camera, with a few words under it.
 class SupportChatScreen extends StatefulWidget {
-  const SupportChatScreen({super.key, required this.repository});
+  const SupportChatScreen({
+    super.key,
+    required this.repository,
+    this.picker = pickFromPhone,
+  });
 
   final StableRepository repository;
+
+  /// Asks the phone for a photo or video; tests give their own.
+  final MediaPicker picker;
 
   @override
   State<SupportChatScreen> createState() => _SupportChatScreenState();
@@ -160,6 +169,61 @@ class _SupportChatScreenState extends State<SupportChatScreen>
     _outbox.send(message);
   }
 
+  /// Picks a photo or video, checks the API will take it, and with a few
+  /// words under it (what was in the box, to begin with) sends it.
+  Future<void> _attach() async {
+    final l = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final source = await showAttachmentSources(context);
+    if (source == null || !mounted) return;
+    final SupportFile file;
+    try {
+      final picked = await widget.picker(source);
+      if (picked == null || !mounted) return;
+      final kind = kindOfPicked(picked);
+      if (kind == null) {
+        messenger.showSnackBar(chatSnack(l.supportFileNotMedia));
+        return;
+      }
+      final size = await picked.length();
+      if (size > maxSupportFileBytes) {
+        messenger.showSnackBar(chatSnack(l.supportFileTooBig(megabytes(size))));
+        return;
+      }
+      file = SupportFile(
+        bytes: await picked.readAsBytes(),
+        name: pickedName(picked, kind),
+        kind: kind,
+      );
+    } catch (_) {
+      // The picker refused (no permission), or the file would not read.
+      messenger.showSnackBar(chatSnack(l.supportFileUnreadable));
+      return;
+    }
+    if (!mounted) return;
+    final caption = await showAttachmentPreview(
+      context,
+      file,
+      caption: _draft.text.trim(),
+    );
+    if (caption == null || !mounted) return;
+    HapticFeedback.selectionClick();
+    final message = OutgoingMessage(
+      text: caption,
+      file: file,
+      replyTo: switch (_replyTo) {
+        final replyTo? => SupportQuote.of(replyTo),
+        null => null,
+      },
+      queuedAt: DateTime.now(),
+      known: liveValue?.messages.length ?? 0,
+    );
+    _draft.clear();
+    _lastPing = null;
+    setState(() => _replyTo = null);
+    _outbox.send(message);
+  }
+
   /// A message that could not be sent: send it again, or drop it.
   Future<void> _resolveFailed(OutgoingMessage message) async {
     final l = context.l10n;
@@ -273,7 +337,19 @@ class _SupportChatScreenState extends State<SupportChatScreen>
     name: quote.fromSupport
         ? context.l10n.supportTitle
         : context.l10n.supportYou,
-    text: quote.text,
+    // A photo or video sent alone is named for what it is.
+    text: quote.text.isNotEmpty
+        ? quote.text
+        : switch (quote.attachment) {
+            AttachmentKind.image => context.l10n.supportPhoto,
+            AttachmentKind.video => context.l10n.supportVideo,
+            null => quote.text,
+          },
+    icon: switch (quote.attachment) {
+      AttachmentKind.image => Icons.photo_outlined,
+      AttachmentKind.video => Icons.videocam_outlined,
+      null => null,
+    },
   );
 
   /// The thread, oldest first: a chip for each day, the messages, what is
@@ -310,6 +386,10 @@ class _SupportChatScreenState extends State<SupportChatScreen>
             final quote? => _quote(quote),
             null => null,
           },
+          media: switch (message.attachments.firstOrNull) {
+            final attachment? => ChatMedia(attachment: attachment),
+            null => null,
+          },
           reactions: [?reaction, ?message.supportReaction],
           highlighted: _lit == message.id,
           onLongPress: (bubble) => _openActions(message, bubble),
@@ -330,7 +410,12 @@ class _SupportChatScreenState extends State<SupportChatScreen>
       // request.
       final arrived = chat.messages
           .skip(message.known)
-          .any((m) => !m.fromSupport && m.text == message.text);
+          .any(
+            (m) =>
+                !m.fromSupport &&
+                m.text == message.text &&
+                m.attachments.isNotEmpty == (message.file != null),
+          );
       if (arrived) continue;
       dayOf(message.queuedAt);
       final first = lastFromSupport != false;
@@ -344,6 +429,10 @@ class _SupportChatScreenState extends State<SupportChatScreen>
           firstOfRun: first,
           quote: switch (message.replyTo) {
             final quote? => _quote(quote),
+            null => null,
+          },
+          media: switch (message.file) {
+            final file? => ChatMedia(pending: file),
             null => null,
           },
           onTap: message.failed ? () => _resolveFailed(message) : null,
@@ -412,6 +501,7 @@ class _SupportChatScreenState extends State<SupportChatScreen>
                 onCancelReply: () => setState(() => _replyTo = null),
                 onChanged: _onDraftChanged,
                 onSend: _send,
+                onAttach: _attach,
               ),
             ],
           ),

@@ -1250,6 +1250,41 @@ class AppLocalizationsHe extends AppLocalizations {
   String get supportStatusFailed => 'לא נשלחה. הקישו לניסיון חוזר.';
 
   @override
+  String get supportAttach => 'שליחת תמונה או סרטון';
+
+  @override
+  String get supportFromLibrary => 'תמונה או סרטון מהספרייה';
+
+  @override
+  String get supportTakePhoto => 'צילום תמונה';
+
+  @override
+  String get supportPhoto => 'תמונה';
+
+  @override
+  String get supportVideo => 'סרטון';
+
+  @override
+  String get supportCaptionHint => 'הוספת הודעה (לא חובה)';
+
+  @override
+  String supportFileTooBig(String size) {
+    return 'הקובץ הזה בגודל $size. תמונות וסרטונים יכולים להיות עד 5MB.';
+  }
+
+  @override
+  String get supportFileNotMedia => 'אפשר לשלוח רק תמונות וסרטונים.';
+
+  @override
+  String get supportFileUnreadable => 'לא ניתן לפתוח את הקובץ. נסו קובץ אחר.';
+
+  @override
+  String get supportPhotoFailed => 'לא ניתן לטעון את התמונה.';
+
+  @override
+  String get supportPlayVideo => 'הפעלת הסרטון';
+
+  @override
   String supportReactWith(String emoji) {
     return 'תגובה עם $emoji';
   }

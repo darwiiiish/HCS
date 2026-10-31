@@ -73,6 +73,9 @@ dependencies:
   # (firebase.json keeps its choices for running it again).
   firebase_core: ^5.0.0
   firebase_messaging: ^17.0.0
+  # A photo or video from the phone's library, or a photo from its camera,
+  # sent to HCS support in the chat.
+  image_picker: ^1.2.4
 
 # flutter_3d_controller renders the stable model through flutter_inappwebview,
 # and the current stable of that plugin (6.1.5) fails to build here: its

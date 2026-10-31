@@ -1277,6 +1277,41 @@ class AppLocalizationsAr extends AppLocalizations {
   String get supportStatusFailed => 'لم تُرسل. انقر للمحاولة مرة أخرى.';
 
   @override
+  String get supportAttach => 'إرسال صورة أو فيديو';
+
+  @override
+  String get supportFromLibrary => 'صورة أو فيديو من مكتبتك';
+
+  @override
+  String get supportTakePhoto => 'التقاط صورة';
+
+  @override
+  String get supportPhoto => 'صورة';
+
+  @override
+  String get supportVideo => 'فيديو';
+
+  @override
+  String get supportCaptionHint => 'أضف رسالة (اختياري)';
+
+  @override
+  String supportFileTooBig(String size) {
+    return 'حجم هذا الملف $size. يمكن أن يصل حجم الصور والفيديوهات إلى 5 ميغابايت.';
+  }
+
+  @override
+  String get supportFileNotMedia => 'يمكن إرسال الصور والفيديوهات فقط.';
+
+  @override
+  String get supportFileUnreadable => 'تعذّر فتح هذا الملف. جرّب ملفًا آخر.';
+
+  @override
+  String get supportPhotoFailed => 'تعذّر تحميل هذه الصورة.';
+
+  @override
+  String get supportPlayVideo => 'تشغيل الفيديو';
+
+  @override
   String supportReactWith(String emoji) {
     return 'تفاعل بـ $emoji';
   }

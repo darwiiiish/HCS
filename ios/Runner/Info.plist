@@ -16,6 +16,10 @@
 			<string>ar</string>
 			<string>he</string>
 		</array>
+		<key>NSPhotoLibraryUsageDescription</key>
+		<string>To send HCS Support a photo or video from your library.</string>
+		<key>NSCameraUsageDescription</key>
+		<string>To take a photo to send HCS Support.</string>
 		<key>CFBundleDisplayName</key>
 		<string>HCS</string>
 		<key>CFBundleExecutable</key>

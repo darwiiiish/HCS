@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 /// The member's chat with HCS support: what they wrote from the app and the
 /// team's answers, oldest first. Support answers from the admin website, and
 /// everything stays in the app; nothing is emailed.
@@ -33,6 +35,69 @@ enum ReceiptStatus {
   };
 }
 
+/// Whether an attachment is a photo or a video.
+enum AttachmentKind {
+  image,
+  video;
+
+  static AttachmentKind? parse(Object? value) => switch (value) {
+    'image' => image,
+    'video' => video,
+    _ => null,
+  };
+}
+
+/// A photo or a video the member sent with a message.
+class SupportAttachment {
+  const SupportAttachment({
+    required this.kind,
+    required this.contentType,
+    required this.size,
+    required this.url,
+  });
+
+  /// Null for a kind this app does not know.
+  static SupportAttachment? fromJson(Map<String, dynamic> json) {
+    final kind = AttachmentKind.parse(json['kind']);
+    if (kind == null) return null;
+    return SupportAttachment(
+      kind: kind,
+      contentType: json['contentType'] as String,
+      size: json['size'] as int,
+      url: json['url'] as String,
+    );
+  }
+
+  final AttachmentKind kind;
+  final String contentType;
+
+  /// In bytes.
+  final int size;
+
+  /// Where it is, relative to the API: a signed link that needs no sign-in.
+  final String url;
+}
+
+/// The most a photo or video sent to support may weigh: 5 MB, as the API
+/// takes.
+const maxSupportFileBytes = 5 * 1024 * 1024;
+
+/// A photo or video the member picked to send support, as it is on the
+/// phone.
+class SupportFile {
+  const SupportFile({
+    required this.bytes,
+    required this.name,
+    required this.kind,
+  });
+
+  final Uint8List bytes;
+  final String name;
+  final AttachmentKind kind;
+
+  int get size => bytes.length;
+}
+
 class SupportMessage {
   const SupportMessage({
     required this.id,
@@ -43,6 +108,7 @@ class SupportMessage {
     this.replyTo,
     this.memberReaction,
     this.supportReaction,
+    this.attachments = const [],
   });
 
   factory SupportMessage.fromJson(Map<String, dynamic> json) {
@@ -64,6 +130,11 @@ class SupportMessage {
       },
       memberReaction: reactions?['member'] as String?,
       supportReaction: reactions?['support'] as String?,
+      // An API from before photos and videos says nothing.
+      attachments: [
+        for (final a in json['attachments'] as List<dynamic>? ?? const [])
+          ?SupportAttachment.fromJson(a as Map<String, dynamic>),
+      ],
     );
   }
 
@@ -87,6 +158,10 @@ class SupportMessage {
   final String? memberReaction;
   final String? supportReaction;
 
+  /// The photos and videos sent with it; [text] is then what was written
+  /// under them, perhaps nothing.
+  final List<SupportAttachment> attachments;
+
   SupportMessage copyWith({
     ReceiptStatus? status,
     String? Function()? memberReaction,
@@ -104,6 +179,7 @@ class SupportMessage {
     supportReaction: supportReaction != null
         ? supportReaction()
         : this.supportReaction,
+    attachments: attachments,
   );
 }
 
@@ -113,12 +189,14 @@ class SupportQuote {
     required this.id,
     required this.fromSupport,
     required this.text,
+    this.attachment,
   });
 
   factory SupportQuote.fromJson(Map<String, dynamic> json) => SupportQuote(
     id: json['id'] as String,
     fromSupport: json['fromSupport'] as bool,
     text: json['text'] as String,
+    attachment: AttachmentKind.parse(json['attachment']),
   );
 
   /// What the member is answering, from one of the chat's messages.
@@ -126,11 +204,16 @@ class SupportQuote {
     id: message.id,
     fromSupport: message.fromSupport,
     text: message.text,
+    attachment: message.attachments.firstOrNull?.kind,
   );
 
   final String id;
   final bool fromSupport;
   final String text;
+
+  /// What the message carries: a photo or a video, named in the quote when
+  /// it has no words.
+  final AttachmentKind? attachment;
 }
 
 /// Support's answers the member has not read: how many, for the red

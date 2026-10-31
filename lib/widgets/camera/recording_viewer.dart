@@ -7,17 +7,28 @@ import '../load_states.dart';
 
 /// A recording the stall camera made, full screen: the visit of a person to
 /// the horse's stall. Plays from the start, with play/pause and a scrubber.
+/// Also a video the member sent support, played with its sound ([muted]
+/// false); the stall camera's have none worth hearing.
 class RecordingViewer extends StatefulWidget {
-  const RecordingViewer({super.key, required this.url, required this.title});
+  const RecordingViewer({
+    super.key,
+    required this.url,
+    required this.title,
+    this.muted = true,
+  });
 
   final Uri url;
   final String title;
+  final bool muted;
 
-  static Route<void> route({required Uri url, required String title}) =>
-      MaterialPageRoute(
-        fullscreenDialog: true,
-        builder: (_) => RecordingViewer(url: url, title: title),
-      );
+  static Route<void> route({
+    required Uri url,
+    required String title,
+    bool muted = true,
+  }) => MaterialPageRoute(
+    fullscreenDialog: true,
+    builder: (_) => RecordingViewer(url: url, title: title, muted: muted),
+  );
 
   @override
   State<RecordingViewer> createState() => _RecordingViewerState();
@@ -37,7 +48,7 @@ class _RecordingViewerState extends State<RecordingViewer> {
           if (!mounted) return;
           setState(() {});
           _controller
-            ..setVolume(0)
+            ..setVolume(widget.muted ? 0 : 1)
             ..play();
         })
         .catchError((Object error) {
@@ -66,7 +77,10 @@ class _RecordingViewerState extends State<RecordingViewer> {
       ),
       body: SafeArea(
         child: _error != null
-            ? LoadFailureView(error: _error!, onRetry: () => Navigator.pop(context))
+            ? LoadFailureView(
+                error: _error!,
+                onRetry: () => Navigator.pop(context),
+              )
             : !ready
             ? const LoadingView()
             : Column(
@@ -89,7 +103,9 @@ class _RecordingViewerState extends State<RecordingViewer> {
                           ? context.l10n.pauseRecording
                           : context.l10n.playRecording,
                       icon: Icon(
-                        value.isPlaying ? Icons.pause_circle : Icons.play_circle,
+                        value.isPlaying
+                            ? Icons.pause_circle
+                            : Icons.play_circle,
                       ),
                       onPressed: () => value.isPlaying
                           ? _controller.pause()
