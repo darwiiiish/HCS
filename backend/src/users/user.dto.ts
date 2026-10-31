@@ -26,6 +26,8 @@ export interface UserDto {
    * have not. Such an account is deactivated until an admin restores it.
    */
   deletedAt: Date | null;
+  /** When an account the member deleted is deleted for good, unless restored. */
+  purgeAt: Date | null;
   /** The languages an admin lets the member use the app in; never empty. */
   languages: Language[];
   /** The one of [languages] the member picked in the app. */
@@ -45,6 +47,7 @@ export function toUserDto(
     plan: user.plan,
     isActive: user.isActive,
     deletedAt: user.deletedAt,
+    purgeAt: user.deletedAt && new Date(user.deletedAt.getTime() + DELETED_KEPT_MS),
     languages: user.languages,
     language: user.language,
     createdAt: user.createdAt,
@@ -53,6 +56,13 @@ export function toUserDto(
 }
 
 export const MIN_PASSWORD_LENGTH = 8;
+
+/**
+ * How long an account the member deleted is kept for them to ask for it
+ * back, before it is deleted for good. The app tells members 10 days.
+ */
+export const DELETED_KEPT_DAYS = 10;
+export const DELETED_KEPT_MS = DELETED_KEPT_DAYS * 24 * 60 * 60 * 1000;
 
 export class CreateUserDto {
   @IsEmail()

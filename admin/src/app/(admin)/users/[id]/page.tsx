@@ -103,9 +103,10 @@ export default function UserPage() {
           <h2 className="mb-2 font-serif text-xl text-danger">Deleted by the member</h2>
           <p className="mb-4 text-sm text-muted">
             {member.fullName} deleted their account from the app on {dateTime(member.deletedAt)}.
-            It is disabled: they cannot sign in, and their horses and support chat are kept. Leave
-            it like this, restore it if they ask for it back (they sign in again with the same
-            email and password), or delete it for good.
+            It is disabled: they cannot sign in, and their horses and support chat are kept until{' '}
+            <strong>{dateTime(member.purgeAt)}</strong>, when it is deleted for good on its own.
+            Before then, restore it if they ask for it back (they sign in again with the same
+            email and password), or delete it for good now.
           </p>
           <div className="flex flex-wrap gap-2">
             <Button

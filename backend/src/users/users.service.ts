@@ -14,7 +14,13 @@ import { conflictOnUnique } from '../core/prisma-errors';
 import { PrismaService } from '../core/prisma.service';
 import { RealtimeService } from '../realtime/realtime.service';
 import { defaultLanguage, normaliseLanguages, sameLanguages } from './languages';
-import { CreateUserDto, toUserDto, UpdateUserDto, UserDto } from './user.dto';
+import {
+  CreateUserDto,
+  DELETED_KEPT_MS,
+  toUserDto,
+  UpdateUserDto,
+  UserDto,
+} from './user.dto';
 
 const withHorseCount = { _count: { select: { horses: true } } } as const;
 const EMAIL_TAKEN = 'A user with that email already exists';
@@ -185,10 +191,37 @@ export class UsersService {
   }
 
   /**
+   * Deletes for good, with their support chat, the accounts members deleted
+   * from the app more than [DELETED_KEPT_MS] ago and no admin restored;
+   * their horses stay, unassigned. How many.
+   */
+  async purgeDeleted(now = new Date()): Promise<number> {
+    const due = await this.prisma.user.findMany({
+      where: { deletedAt: { lte: new Date(now.getTime() - DELETED_KEPT_MS) } },
+      select: { id: true },
+    });
+    for (const { id } of due) {
+      await this.prisma.$transaction([
+        this.prisma.conversation.deleteMany({
+          where: { userId: id, source: ConversationSource.app },
+        }),
+        this.prisma.user.delete({ where: { id } }),
+      ]);
+    }
+    if (due.length) {
+      this.realtime.adminChanged('users');
+      this.realtime.adminChanged('horses');
+      this.realtime.adminChanged('conversations');
+    }
+    return due.length;
+  }
+
+  /**
    * The member deletes their own account from the app, confirming with
    * their password. The account is kept, deactivated and marked deleted,
-   * with its horses and support chat, so an admin can restore it if the
-   * member asks, or delete it for good; until then they cannot sign in, and
+   * with its horses and support chat, for [DELETED_KEPT_MS], so an admin
+   * can restore it if the member asks, or delete it for good sooner; then
+   * [purgeDeleted] deletes it. Until then they cannot sign in, and
    * every session and phone of theirs is signed out. Admins are deleted
    * from the admin website instead.
    *
