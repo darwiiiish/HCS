@@ -29,6 +29,7 @@ import 'services/theme_controller.dart';
 import 'services/vital_guides.dart';
 import 'theme/app_colors.dart';
 import 'theme/app_theme.dart';
+import 'widgets/screen_scale.dart';
 import 'widgets/tour_overlay.dart';
 import 'widgets/tour_target.dart';
 
@@ -276,8 +277,9 @@ class _MyAppState extends State<MyApp> {
     );
   }
 
-  /// Builds the app with [DevicePreview], the phone's bars in the theme's
-  /// colours and, while the app is in Arabic, slightly larger text: Arabic
+  /// Builds the app with [DevicePreview], drawn to the size of the screen
+  /// (see [ScreenScale]), the phone's bars in the theme's colours and, while
+  /// the app is in Arabic, slightly larger text: Arabic
   /// reads smaller than Latin at the same point size, so every size is
   /// scaled up a little. The member's own text-size setting is kept and
   /// multiplied, not replaced.
@@ -286,8 +288,14 @@ class _MyAppState extends State<MyApp> {
       value: systemBarsFor(_themes.palette),
       child: DevicePreview.appBuilder(
         context,
-        // Over the navigator, so the tour stays put as the pages change.
-        TourOverlay(tour: _tour, child: child ?? const SizedBox.shrink()),
+        // Inside the preview, so it scales for the device being previewed.
+        ScreenScale(
+          // Over the navigator, so the tour stays put as the pages change.
+          child: TourOverlay(
+            tour: _tour,
+            child: child ?? const SizedBox.shrink(),
+          ),
+        ),
       ),
     );
     if (_languages.current != AppLanguage.arabic) return app;
