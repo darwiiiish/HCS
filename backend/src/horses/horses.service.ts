@@ -17,6 +17,7 @@ import {
   toHorseDto,
   UpdateHorseDto,
 } from './horse.dto';
+import { notesToKeep } from '../vitals/goal-notes';
 
 type Tx = Prisma.TransactionClient;
 
@@ -84,6 +85,7 @@ export class HorsesService {
           eatingGoalH: body.eatingGoalHours ?? null,
           dailyActiveGoalH: body.dailyActiveGoalH ?? null,
           dailyCareScheduled: body.dailyCareScheduled ?? null,
+          goalNotes: body.goalNotes ? notesToKeep(body.goalNotes) : {},
           ownerId: body.ownerId ?? null,
         },
       });
@@ -126,6 +128,7 @@ export class HorsesService {
           eatingGoalH: body.eatingGoalHours,
           dailyActiveGoalH: body.dailyActiveGoalH,
           dailyCareScheduled: body.dailyCareScheduled,
+          goalNotes: body.goalNotes ? notesToKeep(body.goalNotes) : undefined,
           ownerId: body.ownerId,
         },
       });

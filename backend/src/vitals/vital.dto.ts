@@ -11,6 +11,7 @@ import {
   MinLength,
   ValidateNested,
 } from 'class-validator';
+import { GoalNote, MAX_NOTE } from './goal-notes';
 
 const trim = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? value.trim() : value;
@@ -60,11 +61,33 @@ export class VitalSourceDto {
   summaryHe?: string;
 }
 
-/** A vital's goal for the whole stable, and its sources in the order shown. */
+/**
+ * A vital's goal for the whole stable, what its "why" sheet says above the
+ * sources ({goal} standing for the number; English empty for the app's own
+ * words), and its sources in the order shown.
+ */
 export class UpdateVitalDto {
   /** Minutes (hydration), hours (nutrition, activity) or visits (care); see GOAL_UNITS. */
   @IsNumber({ maxDecimalPlaces: 2 })
   target: number;
+
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @MaxLength(MAX_NOTE)
+  whyEn?: string;
+
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @MaxLength(MAX_NOTE)
+  whyAr?: string;
+
+  @IsOptional()
+  @Transform(trim)
+  @IsString()
+  @MaxLength(MAX_NOTE)
+  whyHe?: string;
 
   @IsArray()
   @ArrayMaxSize(MAX_SOURCES)
@@ -86,6 +109,8 @@ export interface VitalView {
   unit: 'minutes' | 'hours' | 'visits';
   min: number;
   max: number;
+  /** What the "why" sheet says above the sources; English empty: the app's own. */
+  why: GoalNote;
   sources: VitalSourceView[];
   updatedAt: Date;
 }
