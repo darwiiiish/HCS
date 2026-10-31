@@ -13,6 +13,7 @@ const NAV = [
   { href: '/inbox', label: 'Inbox' },
   { href: '/users', label: 'Members' },
   { href: '/horses', label: 'Horses' },
+  { href: '/vitals', label: 'Vitals' },
   { href: '/monitor', label: 'Live monitor' },
   { href: '/stalls', label: 'Stalls & cameras' },
 ];

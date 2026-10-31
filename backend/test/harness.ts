@@ -47,7 +47,8 @@ export async function wipe(prisma: PrismaService): Promise<void> {
   await prisma.$executeRawUnsafe(
     `TRUNCATE horse_events, daily_reports, horse_stall_stays,
        cameras, horses, stalls, refresh_tokens, users,
-       conversations, messages, outbox_jobs, email_events, job_leases CASCADE`,
+       conversations, messages, outbox_jobs, email_events, job_leases,
+       vital_settings, vital_sources CASCADE`,
   );
 }
 

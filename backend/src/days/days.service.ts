@@ -4,7 +4,8 @@ import { PIPELINE_QUIET_MS, VisionStatus } from '../cameras/camera.dto';
 import { AppConfig } from '../core/app-config';
 import { ClubClock, ClubDay } from '../core/club-clock';
 import { PrismaService } from '../core/prisma.service';
-import { DaySummary, DayVision, summariseDay, targetsOf } from './day-summary';
+import { VitalsService } from '../vitals/vitals.service';
+import { DaySummary, DayTargets, DayVision, summariseDay, targetsOf } from './day-summary';
 
 @Injectable()
 export class DaysService {
@@ -12,7 +13,13 @@ export class DaysService {
     private readonly prisma: PrismaService,
     private readonly clock: ClubClock,
     private readonly config: AppConfig,
+    private readonly vitals: VitalsService,
   ) {}
+
+  /** What [horse]'s day is measured against: its own goals, or the stable's. */
+  async targetsFor(horse: Horse): Promise<DayTargets> {
+    return targetsOf(horse, await this.vitals.goals());
+  }
 
   /**
    * The horse's day [date] (club calendar), or today. Today, a spell out of
@@ -23,9 +30,10 @@ export class DaysService {
     const day = this.clock.day(date);
     const now = new Date();
     const running = now >= day.start && now < day.end;
-    const [events, vision] = await Promise.all([
+    const [events, vision, targets] = await Promise.all([
       this.eventsOn(horse.id, day),
       running ? this.visionOf(horse, now) : null,
+      this.targetsFor(horse),
     ]);
     if (vision?.outSince) {
       events.push({
@@ -42,7 +50,7 @@ export class DaysService {
         createdAt: now,
       });
     }
-    const summary = summariseDay(events, targetsOf(horse), day, now, this.config.longLieMinutes);
+    const summary = summariseDay(events, targets, day, now, this.config.longLieMinutes);
     summary.day.vision = vision;
     return summary;
   }

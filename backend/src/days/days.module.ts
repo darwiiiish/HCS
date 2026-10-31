@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { HorsesModule } from '../horses/horses.module';
+import { VitalsModule } from '../vitals/vitals.module';
 import { AdminDaysController } from './admin-days.controller';
 import { DaysService } from './days.service';
 import { VisionWatch } from './vision-watch';
@@ -9,7 +10,7 @@ import { VisionWatch } from './vision-watch';
  * live as it changes by itself (VisionWatch).
  */
 @Module({
-  imports: [HorsesModule],
+  imports: [HorsesModule, VitalsModule],
   controllers: [AdminDaysController],
   providers: [DaysService, VisionWatch],
   exports: [DaysService],

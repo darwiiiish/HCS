@@ -16,6 +16,11 @@ export const RealtimeEvent = {
   sessionRevoked: 'session.revoked',
   /** The club replied to one of the member's messages: refetch them. */
   messagesChanged: 'messages.changed',
+  /**
+   * Everyone: an admin changed the stable's goals for the four vitals or
+   * their sources: refetch the vitals, and any day measured against them.
+   */
+  vitalsChanged: 'vitals.changed',
   /** HCS support is writing an answer in the member's chat, right now. */
   supportTyping: 'support.typing',
   /** Admins only: the member is writing in conversation `conversationId`. */
@@ -33,7 +38,8 @@ export type AdminEntity =
   | 'cameras'
   | 'events'
   | 'reports'
-  | 'conversations';
+  | 'conversations'
+  | 'vitals';
 
 export const userRoom = (userId: string) => `user:${userId}`;
 export const ADMINS_ROOM = 'admins';

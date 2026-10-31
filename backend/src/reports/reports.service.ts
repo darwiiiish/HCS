@@ -3,7 +3,7 @@ import { EventKind, Horse, HorseEvent } from '@prisma/client';
 import { DateTime } from 'luxon';
 import { ClubClock } from '../core/club-clock';
 import { PrismaService } from '../core/prisma.service';
-import { MIN_SPELL_SECONDS, targetsOf } from '../days/day-summary';
+import { MIN_SPELL_SECONDS } from '../days/day-summary';
 import { Clipped } from '../days/event-data';
 import { RecordingsService } from '../recordings/recordings.service';
 import { DaysService } from '../days/days.service';
@@ -213,7 +213,7 @@ export class ReportsService {
 
   private async draft(horse: Horse, date: string): Promise<DailyReportDto> {
     const day = this.clock.day(date);
-    const [events, before, cameras] = await Promise.all([
+    const [events, before, cameras, targets] = await Promise.all([
       this.days.eventsOn(horse.id, day),
       // The horse's normal, from the days filed before this one.
       this.prisma.dailyReport.findMany({
@@ -226,11 +226,12 @@ export class ReportsService {
       horse.stallId
         ? this.prisma.camera.findMany({ where: { stallId: horse.stallId }, select: { zones: true } })
         : Promise.resolve([]),
+      this.days.targetsFor(horse),
     ]);
     const kinds = new Set(
       cameras.flatMap((c) => (c.zones as unknown as { kind: string }[] | null) ?? []).map((z) => z.kind),
     );
-    return draftReport(day, events, targetsOf(horse), normalOf(before), {
+    return draftReport(day, events, targets, normalOf(before), {
       water: kinds.has('water'),
       feed: kinds.has('feed'),
     });

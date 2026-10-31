@@ -70,6 +70,12 @@ export class RealtimeService {
     this.toAdmins(RealtimeEvent.conversationTyping, { conversationId });
   }
 
+  /** The stable's vital goals or sources changed: every app and admin reads them anew. */
+  vitalsChanged(): void {
+    this.server?.emit(RealtimeEvent.vitalsChanged, {});
+    this.adminChanged('vitals');
+  }
+
   adminChanged(entity: AdminEntity): void {
     this.toAdmins(RealtimeEvent.adminChanged, { entity });
   }

@@ -171,8 +171,13 @@ model Horse {
   lineage            String     @default("")
   dailyWaterTargetL  Decimal    @default(38.5) @map("daily_water_target_l") @db.Decimal(5, 1)
   dailyFeedKg        Decimal    @default(9.5) @map("daily_feed_kg") @db.Decimal(5, 1)
-  dailyActiveGoalH   Decimal    @default(4) @map("daily_active_goal_h") @db.Decimal(4, 1)
-  dailyCareScheduled Int        @default(5) @map("daily_care_scheduled")
+  /// The horse's own goal for each vital; null follows the stable's
+  /// (VitalSetting). Minutes of drinking, hours of eating, hours out of the
+  /// stall, care visits.
+  drinkingGoalMin    Decimal?   @map("drinking_goal_min") @db.Decimal(5, 1)
+  eatingGoalH        Decimal?   @map("eating_goal_h") @db.Decimal(4, 1)
+  dailyActiveGoalH   Decimal?   @map("daily_active_goal_h") @db.Decimal(4, 1)
+  dailyCareScheduled Int?       @map("daily_care_scheduled")
   groomName          String     @default("") @map("groom_name")
   createdAt          DateTime   @default(now()) @map("created_at") @db.Timestamptz
   updatedAt          DateTime   @updatedAt @map("updated_at") @db.Timestamptz
@@ -475,4 +480,33 @@ model JobLease {
   heldUntil DateTime @map("held_until") @db.Timestamptz
 
   @@map("job_leases")
+}
+
+/// The stable's goal for one of the four vitals, which a horse may
+/// override: minutes of drinking (hydration), hours of eating (nutrition),
+/// hours out of the stall (activity), care visits (care).
+model VitalSetting {
+  vital     Vital    @id
+  target    Decimal  @db.Decimal(6, 2)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("vital_settings")
+}
+
+/// Research or guidance a vital's goal rests on, which the app lists under
+/// it: who published it, where to read it, and what it says, in each of the
+/// app's languages.
+model VitalSource {
+  id        String   @id @default(uuid()) @db.Uuid
+  vital     Vital
+  position  Int
+  name      String
+  url       String
+  summaryEn String   @map("summary_en")
+  summaryAr String   @default("") @map("summary_ar")
+  summaryHe String   @default("") @map("summary_he")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([vital, position])
+  @@map("vital_sources")
 }
