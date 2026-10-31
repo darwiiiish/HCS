@@ -52,6 +52,22 @@ class PhoneNotifications {
     }
   }();
 
+  /// The notification the app was opened with, if it was closed and the
+  /// member opened it by tapping one of these: its payload, null for
+  /// support's. Null altogether when it was opened some other way.
+  Future<({String? payload})?> tappedAtLaunch() async {
+    if (!await ready()) return null;
+    try {
+      final launch = await plugin.getNotificationAppLaunchDetails();
+      final response = launch?.notificationResponse;
+      if (launch == null || !launch.didNotificationLaunchApp) return null;
+      return (payload: response?.payload);
+    } catch (error) {
+      debugPrint('Notification the app opened with not read: $error');
+      return null;
+    }
+  }
+
   /// Asks the phone, once, whether the app may show notifications.
   Future<void> askPermission() async {
     if (!await ready()) return;

@@ -1091,7 +1091,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tourFinishTitle => 'You\'re all set';
 
   @override
-  String get tourFinishBody => 'Close the menu and enjoy your horses.';
+  String get tourFinishBody => 'Enjoy your horses.';
 
   @override
   String get tourLanguageTitle => 'Choose your language';

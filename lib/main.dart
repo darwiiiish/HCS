@@ -22,6 +22,7 @@ import 'services/firebase_phone_push.dart';
 import 'services/horse_alerts.dart';
 import 'services/language_controller.dart';
 import 'services/member_scope.dart';
+import 'services/stall_requests.dart';
 import 'services/support_alerts.dart';
 import 'services/support_inbox.dart';
 import 'services/theme_controller.dart';
@@ -130,6 +131,9 @@ class _MyAppState extends State<MyApp> {
   /// The Academy's guided tour, which carries on from page to page.
   final _tour = AppTour();
 
+  /// The horse a tapped notification asks for, for the stable to open.
+  final _stallRequests = StallRequests();
+
   /// Support's unread answers: the red counters, and a notification when a
   /// new one arrives. Tapping the notification opens the chat.
   late final SupportInbox _support = SupportInbox(
@@ -137,7 +141,7 @@ class _MyAppState extends State<MyApp> {
     auth: widget.router.authService,
     alerts: widget.supportAlerts ?? PhoneSupportAlerts(),
     strings: () => lookupAppLocalizations(_languages.locale),
-    openChat: () => _navigator.currentState?.openSupport(),
+    openChat: _openSupportAlert,
   );
 
   /// HCS's notifications about the member's horses (a vital at 100%, the
@@ -179,21 +183,34 @@ class _MyAppState extends State<MyApp> {
       ..removeListener(_rebuildAll)
       ..dispose();
     _tour.dispose();
+    _stallRequests.dispose();
     _support.dispose();
     _horseAlerts.dispose();
     super.dispose();
   }
 
   /// A vital at 100% opens the horse's dashboard; a report, its reports.
+  ///
+  /// Wherever the member was, they are taken back out to the stable first
+  /// (any menu, sheet or other horse's pages closed), and the stable goes
+  /// into the horse's stall, so back from it is the stable, as always. A
+  /// tour under way is called off: the member has gone elsewhere.
   void _openHorseAlert(HorseAlert alert, Horse horse, Member member) {
-    final navigator = _navigator.currentState;
-    if (navigator == null) return;
-    switch (alert.kind) {
-      case HorseAlertKind.vital:
-        navigator.openDashboard(horse, member: member);
-      case HorseAlertKind.report:
-        navigator.openReports(horse, member: member);
-    }
+    _tour.cancel();
+    _navigator.currentState?.popUntil((route) => route.isFirst);
+    _stallRequests.open(
+      StallRequest(
+        horseId: horse.id,
+        toReports: alert.kind == HorseAlertKind.report,
+      ),
+    );
+  }
+
+  /// Support's answer opens the chat over whatever the member was on, to
+  /// come back to; a tour under way is called off.
+  void _openSupportAlert() {
+    _tour.cancel();
+    _navigator.currentState?.openSupport();
   }
 
   /// A new language is a new locale for the app, and also a change in how
@@ -216,6 +233,7 @@ class _MyAppState extends State<MyApp> {
   /// session ran out): back to the portal, wherever they were.
   void _onSessionEnded() {
     _tour.cancel();
+    _stallRequests.clear();
     _navigator.currentState?.returnToLogin();
     final context = _navigator.currentContext;
     if (context == null) return;
@@ -266,26 +284,29 @@ class _MyAppState extends State<MyApp> {
             controller: _themes,
             child: TourScope(
               tour: _tour,
-              child: SupportInboxScope(
-                inbox: _support,
-                child: MaterialApp(
-                  onGenerateTitle: (context) =>
-                      AppLocalizations.of(context).appTitle,
-                  navigatorKey: _navigator,
-                  scaffoldMessengerKey: _messenger,
-                  debugShowCheckedModeBanner: false,
-                  theme: appTheme(_themes.palette),
-                  // The app's own widgets change palette at once, so Material's
-                  // follow them rather than fading across.
-                  themeAnimationStyle: AnimationStyle.noAnimation,
-                  locale: _languages.locale,
-                  supportedLocales: AppLocalizations.supportedLocales,
-                  localizationsDelegates:
-                      AppLocalizations.localizationsDelegates,
-                  builder: _appBuilder,
-                  navigatorObservers: [routeVisibility],
-                  home: widget.router.home(),
-                  onGenerateRoute: widget.router.onGenerateRoute,
+              child: StallRequestsScope(
+                requests: _stallRequests,
+                child: SupportInboxScope(
+                  inbox: _support,
+                  child: MaterialApp(
+                    onGenerateTitle: (context) =>
+                        AppLocalizations.of(context).appTitle,
+                    navigatorKey: _navigator,
+                    scaffoldMessengerKey: _messenger,
+                    debugShowCheckedModeBanner: false,
+                    theme: appTheme(_themes.palette),
+                    // The app's own widgets change palette at once, so Material's
+                    // follow them rather than fading across.
+                    themeAnimationStyle: AnimationStyle.noAnimation,
+                    locale: _languages.locale,
+                    supportedLocales: AppLocalizations.supportedLocales,
+                    localizationsDelegates:
+                        AppLocalizations.localizationsDelegates,
+                    builder: _appBuilder,
+                    navigatorObservers: [routeVisibility],
+                    home: widget.router.home(),
+                    onGenerateRoute: widget.router.onGenerateRoute,
+                  ),
                 ),
               ),
             ),

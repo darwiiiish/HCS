@@ -147,7 +147,7 @@ class MemberDrawer extends StatelessWidget {
     final l = context.l10n;
     final languages = LanguageScope.maybeOf(context);
     final themes = ThemeScope.maybeOf(context);
-    return Drawer(
+    final drawer = Drawer(
       backgroundColor: AppColors.surfaceContainerLowest,
       width: 292,
       // Rounded on the side away from the edge it slides in from, which in
@@ -279,6 +279,9 @@ class MemberDrawer extends StatelessWidget {
         ),
       ),
     );
+    // Open for the tour's stops on the menu, it closes as the tour ends,
+    // leaving the member on the page under it.
+    return _ClosedAtTourEnd(child: drawer);
   }
 }
 
@@ -309,6 +312,52 @@ TextStyle _label() => TextStyle(
 
 /// The HCS logo and which version of the app this is, at the foot of the menu, for telling
 /// HCS when something is wrong.
+/// Closes the menu around [child] when the Academy's tour ends while it is
+/// open: the tour's last stops are on the menu, and the member is left on
+/// the page, not on the menu still standing over it.
+class _ClosedAtTourEnd extends StatefulWidget {
+  const _ClosedAtTourEnd({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_ClosedAtTourEnd> createState() => _ClosedAtTourEndState();
+}
+
+class _ClosedAtTourEndState extends State<_ClosedAtTourEnd> {
+  AppTour? _tour;
+  bool _wasRunning = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final tour = TourScope.find(context);
+    if (tour == _tour) return;
+    _tour?.removeListener(_onTour);
+    _tour = tour?..addListener(_onTour);
+    _wasRunning = tour?.running ?? false;
+  }
+
+  @override
+  void dispose() {
+    _tour?.removeListener(_onTour);
+    super.dispose();
+  }
+
+  void _onTour() {
+    final running = _tour?.running ?? false;
+    final ended = _wasRunning && !running;
+    _wasRunning = running;
+    if (!ended || !mounted) return;
+    Scaffold.maybeOf(context)
+      ?..closeDrawer()
+      ..closeEndDrawer();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
 class _AppVersion extends StatelessWidget {
   const _AppVersion();
 

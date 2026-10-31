@@ -89,11 +89,15 @@ class FirebasePhonePush implements PhonePush {
     }
   }
 
+  /// One the phone showed while the app was closed, or one the app showed
+  /// itself while in front ([_inFront]) and tapped after the app was closed.
   @override
   Future<HorseAlert?> tappedAtLaunch() async {
     if (!await start()) return null;
     final message = await FirebaseMessaging.instance.getInitialMessage();
-    return message == null ? null : HorseAlert.fromData(message.data);
+    if (message != null) return HorseAlert.fromData(message.data);
+    final shown = await _phone.tappedAtLaunch();
+    return HorseAlert.fromPayload(shown?.payload);
   }
 
   void _tap(Map<String, dynamic> data) {

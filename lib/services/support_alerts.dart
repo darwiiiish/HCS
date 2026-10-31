@@ -11,6 +11,9 @@ abstract interface class SupportAlerts {
   /// Called when the member taps the notification.
   set onTap(VoidCallback? callback);
 
+  /// Whether the app, closed, was opened by tapping the notification.
+  Future<bool> tappedAtLaunch();
+
   /// Asks the phone, once, whether the app may show notifications.
   Future<void> askPermission();
 
@@ -32,7 +35,9 @@ abstract interface class SupportAlerts {
 class PhoneSupportAlerts implements SupportAlerts {
   PhoneSupportAlerts() {
     // Support's notifications are the ones without a payload.
-    _phone.taps.where((payload) => payload == null).listen((_) => _onTap?.call());
+    _phone.taps
+        .where((payload) => payload == null)
+        .listen((_) => _onTap?.call());
   }
 
   final _phone = PhoneNotifications.instance;
@@ -46,6 +51,12 @@ class PhoneSupportAlerts implements SupportAlerts {
 
   @override
   set onTap(VoidCallback? callback) => _onTap = callback;
+
+  @override
+  Future<bool> tappedAtLaunch() async {
+    final launch = await _phone.tappedAtLaunch();
+    return launch != null && launch.payload == null;
+  }
 
   @override
   Future<void> askPermission() => _phone.askPermission();

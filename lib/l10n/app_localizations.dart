@@ -1957,7 +1957,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourFinishBody.
   ///
   /// In en, this message translates to:
-  /// **'Close the menu and enjoy your horses.'**
+  /// **'Enjoy your horses.'**
   String get tourFinishBody;
 
   /// No description provided for @tourLanguageTitle.
