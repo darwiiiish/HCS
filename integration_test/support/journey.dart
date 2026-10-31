@@ -46,6 +46,12 @@ class JourneyPush implements PhonePush {
 
   @override
   Future<HorseAlert?> tappedAtLaunch() async => null;
+
+  @override
+  Stream<void> get supportTapped => const Stream.empty();
+
+  @override
+  Future<bool> supportTappedAtLaunch() async => false;
 }
 
 /// Everything a journey runs against: HCS's side (the fixture API and

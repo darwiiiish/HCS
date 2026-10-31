@@ -79,6 +79,13 @@ abstract interface class PhonePush {
 
   /// The notification the member opened the app with, if any.
   Future<HorseAlert?> tappedAtLaunch();
+
+  /// Each of support's answers the member taps, sent by HCS while the app
+  /// was in the background or closed: the chat is to open.
+  Stream<void> get supportTapped;
+
+  /// Whether the member opened the app by tapping one of support's answers.
+  Future<bool> supportTappedAtLaunch();
 }
 
 /// HCS's notifications about the member's horses: a vital at 100%, the
@@ -107,6 +114,11 @@ class HorseAlerts {
   /// which is not a new sign-in, does not register it again.
   String? _registeredFor;
 
+  /// Whether HCS has this phone for the member signed in now, and so
+  /// notifies it itself, even while the app is closed.
+  bool get reachesPhone => _reachesPhone;
+  bool _reachesPhone = false;
+
   /// A tap waiting for someone to be signed in, to open it for them.
   HorseAlert? _pending;
   bool _disposed = false;
@@ -124,6 +136,7 @@ class HorseAlerts {
         auth.sessionEnded.listen((_) {
           _member = null;
           _registeredFor = null;
+          _reachesPhone = false;
         }),
       )
       ..add(push.tapped.listen(_tapped));
@@ -155,6 +168,7 @@ class HorseAlerts {
   Future<void> _send(String token) async {
     try {
       await repository.registerPhone(token, push.platform);
+      _reachesPhone = true;
     } catch (error) {
       // Tried again on the next sign-in, or when the token is renewed.
       debugPrint('Phone not registered for notifications: $error');

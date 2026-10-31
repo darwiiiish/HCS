@@ -45,6 +45,11 @@ class PhoneSupportAlerts implements SupportAlerts {
 
   /// The one notification support's answers share, replaced each time.
   static const _id = 1;
+
+  /// The one HCS sends itself (the API's SUPPORT_TAG): Android files it as
+  /// number 0 under that tag, an iPhone under that collapse id.
+  static const _sentId = 0;
+  static const _sentTag = '0';
   static const _channel = 'support';
 
   FlutterLocalNotificationsPlugin get _plugin => _phone.plugin;
@@ -96,6 +101,7 @@ class PhoneSupportAlerts implements SupportAlerts {
     if (!await _phone.ready()) return;
     try {
       await _plugin.cancel(id: _id);
+      await _plugin.cancel(id: _sentId, tag: _sentTag);
     } catch (_) {
       // Nothing to take away.
     }

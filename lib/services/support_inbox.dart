@@ -23,7 +23,10 @@ class SupportInbox extends ChangeNotifier with WidgetsBindingObserver {
     required this.alerts,
     required this.strings,
     required this.openChat,
+    this.phoneNotified = _never,
   });
+
+  static bool _never() => false;
 
   final StableRepository repository;
   final AuthService auth;
@@ -34,6 +37,11 @@ class SupportInbox extends ChangeNotifier with WidgetsBindingObserver {
 
   /// Opens the support chat, for a tapped notification.
   final VoidCallback openChat;
+
+  /// Whether HCS notifies this phone of support's answers itself, through
+  /// Firebase: the phone then shows them while the app is in the
+  /// background or closed, and this shows them only while it is in front.
+  final bool Function() phoneNotified;
 
   final _subscriptions = <StreamSubscription<Object?>>[];
   int _unread = 0;
@@ -102,6 +110,9 @@ class SupportInbox extends ChangeNotifier with WidgetsBindingObserver {
     if (_inFront) refresh();
   }
 
+  /// One of support's answers that HCS sent the phone was tapped.
+  void notificationTapped() => _tapped();
+
   /// The chat is for whoever is signed in: with no one yet, it waits for
   /// them.
   void _tapped() {
@@ -167,7 +178,8 @@ class SupportInbox extends ChangeNotifier with WidgetsBindingObserver {
       if (_disposed || generation != _generation) return;
       final latest = unread.latestId;
       final fresh = latest != null && latest != _notified;
-      if (fresh && _primed && !(_chatOpen && _inFront)) {
+      final shownByPhone = !_inFront && phoneNotified();
+      if (fresh && _primed && !(_chatOpen && _inFront) && !shownByPhone) {
         final l = strings();
         unawaited(
           alerts.show(

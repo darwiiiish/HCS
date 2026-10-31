@@ -117,6 +117,7 @@ class _MyAppState extends State<MyApp> {
   final _messenger = GlobalKey<ScaffoldMessengerState>();
   StreamSubscription<void>? _sessionEnded;
   StreamSubscription<Member>? _members;
+  StreamSubscription<void>? _supportPushes;
 
   /// The signed-in member as HCS last told the app; see [MemberScope].
   Member? _member;
@@ -142,7 +143,19 @@ class _MyAppState extends State<MyApp> {
     alerts: widget.supportAlerts ?? PhoneSupportAlerts(),
     strings: () => lookupAppLocalizations(_languages.locale),
     openChat: _openSupportAlert,
+    phoneNotified: () => _horseAlerts.reachesPhone,
   );
+
+  /// HCS's notifications to the phone through Firebase, about the member's
+  /// horses and support's answers; a test's own, if it gives one.
+  late final PhonePush _push =
+      widget.phonePush ??
+      FirebasePhonePush(
+        channelName: () =>
+            lookupAppLocalizations(_languages.locale).horseAlertsChannel,
+        supportChannelName: () =>
+            lookupAppLocalizations(_languages.locale).supportChannel,
+      );
 
   /// HCS's notifications about the member's horses (a vital at 100%, the
   /// daily report ready), which the phone shows even while the app is
@@ -150,12 +163,7 @@ class _MyAppState extends State<MyApp> {
   late final HorseAlerts _horseAlerts = HorseAlerts(
     repository: widget.router.repository,
     auth: widget.router.authService,
-    push:
-        widget.phonePush ??
-        FirebasePhonePush(
-          channelName: () =>
-              lookupAppLocalizations(_languages.locale).horseAlertsChannel,
-        ),
+    push: _push,
     open: _openHorseAlert,
   );
 
@@ -164,6 +172,16 @@ class _MyAppState extends State<MyApp> {
     super.initState();
     _support.start();
     unawaited(_horseAlerts.start());
+    // Support's answers HCS sent while the app was away open the chat when
+    // tapped, as the app's own notification of one does.
+    _supportPushes = _push.supportTapped.listen(
+      (_) => _support.notificationTapped(),
+    );
+    unawaited(
+      _push.supportTappedAtLaunch().then((tapped) {
+        if (tapped && mounted) _support.notificationTapped();
+      }),
+    );
     _members = widget.router.authService.member.listen(
       (member) => setState(() => _member = member),
     );
@@ -176,6 +194,7 @@ class _MyAppState extends State<MyApp> {
   void dispose() {
     _sessionEnded?.cancel();
     _members?.cancel();
+    _supportPushes?.cancel();
     _languages
       ..removeListener(_rebuildAll)
       ..dispose();

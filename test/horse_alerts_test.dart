@@ -40,6 +40,16 @@ class _FakePush implements PhonePush {
 
   @override
   Future<HorseAlert?> tappedAtLaunch() async => launchedBy;
+
+  final bool supportAtLaunch = false;
+
+  final supportTaps = StreamController<void>.broadcast();
+
+  @override
+  Stream<void> get supportTapped => supportTaps.stream;
+
+  @override
+  Future<bool> supportTappedAtLaunch() async => supportAtLaunch;
 }
 
 void main() {
@@ -59,8 +69,7 @@ void main() {
     return alerts;
   }
 
-  Future<void> signIn() =>
-      auth.signIn(login: 'alice@hcs.test', password: 'pw');
+  Future<void> signIn() => auth.signIn(login: 'alice@hcs.test', password: 'pw');
 
   setUp(() {
     repository = FixtureStableRepository();
@@ -139,19 +148,39 @@ void main() {
     expect(opened, hasLength(2));
   });
 
-  test('opens the notification the app was launched with once signed in', () async {
-    final push = _FakePush(
-      launchedBy: HorseAlert(kind: HorseAlertKind.report, horseId: horse.id),
-    );
-    await alertsWith(push).start();
-    await pumpEventQueue();
-    // The remembered session is still being picked back up.
-    expect(opened, isEmpty);
+  test(
+    'opens the notification the app was launched with once signed in',
+    () async {
+      final push = _FakePush(
+        launchedBy: HorseAlert(kind: HorseAlertKind.report, horseId: horse.id),
+      );
+      await alertsWith(push).start();
+      await pumpEventQueue();
+      // The remembered session is still being picked back up.
+      expect(opened, isEmpty);
 
-    await signIn();
-    await pumpEventQueue();
-    expect(opened, ['report ${horse.name} for member-1']);
-  });
+      await signIn();
+      await pumpEventQueue();
+      expect(opened, ['report ${horse.name} for member-1']);
+    },
+  );
+
+  test(
+    'reaches the phone once HCS has its token, until the session ends',
+    () async {
+      final push = _FakePush();
+      final alerts = alertsWith(push);
+      await alerts.start();
+      expect(alerts.reachesPhone, isFalse);
+      await signIn();
+      await pumpEventQueue();
+      expect(alerts.reachesPhone, isTrue);
+
+      auth.endSession();
+      await pumpEventQueue();
+      expect(alerts.reachesPhone, isFalse);
+    },
+  );
 
   test('waits for the next sign-in after HCS ends the session', () async {
     final push = _FakePush();
