@@ -48,6 +48,13 @@ export const SUPPORT_TAG = '0';
 /** Sends notifications to phones. The e2e tests swap in a fake. */
 export abstract class PushTransport {
   abstract send(push: OutgoingPush): Promise<PushResult>;
+
+  /**
+   * Sets the number on the app's icon on the iPhones with [tokens], showing
+   * nothing: support's answers were read. (Android's goes with the
+   * notifications themselves.)
+   */
+  abstract setBadge(tokens: string[], badge: number): Promise<PushResult>;
 }
 
 /** A Firebase service account's key (Project settings → Service accounts). */
@@ -104,12 +111,20 @@ export class FcmPushTransport extends PushTransport {
         fcmOptions: image ? { imageUrl: image } : undefined,
       },
     });
-    const gone: string[] = [];
-    response.responses.forEach((r, i) => {
-      const code = r.error?.code ?? '';
-      if (!r.success && GONE.some((g) => code.endsWith(g))) gone.push(tokens[i]);
+    return resultOf(tokens, response);
+  }
+
+  async setBadge(tokens: string[], badge: number): Promise<PushResult> {
+    if (!tokens.length) return { sent: 0, gone: [] };
+    const response = await this.messaging.sendEachForMulticast({
+      tokens,
+      // Apple files a badge-only notification as an alert one, shown at once.
+      apns: {
+        headers: { 'apns-push-type': 'alert', 'apns-priority': '10' },
+        payload: { aps: { badge } },
+      },
     });
-    return { sent: response.successCount, gone };
+    return resultOf(tokens, response);
   }
 
   close(): Promise<void> {
@@ -121,8 +136,26 @@ export class FcmPushTransport extends PushTransport {
  * Without a Firebase key (development): sends nothing, and logs what would
  * have been sent.
  */
+/** How many of [tokens] Firebase reached, and which it no longer does. */
+function resultOf(
+  tokens: string[],
+  response: { successCount: number; responses: { success: boolean; error?: { code: string } }[] },
+): PushResult {
+  const gone: string[] = [];
+  response.responses.forEach((r, i) => {
+    const code = r.error?.code ?? '';
+    if (!r.success && GONE.some((g) => code.endsWith(g))) gone.push(tokens[i]);
+  });
+  return { sent: response.successCount, gone };
+}
+
 export class LogPushTransport extends PushTransport {
   private readonly logger = new Logger('Push');
+
+  async setBadge(tokens: string[], badge: number): Promise<PushResult> {
+    this.logger.log(`Not sent (FIREBASE_* unset): badge ${badge} to ${tokens.length} phone(s)`);
+    return { sent: 0, gone: [] };
+  }
 
   async send(push: OutgoingPush): Promise<PushResult> {
     this.logger.log(

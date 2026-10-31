@@ -52,7 +52,7 @@ services:
   # ── Application ───────────────────────────────────────────────────────────
   # The API: every read and write. Stateless, so it can run as several
   # copies (`--scale api=3`): Redis shares their Socket.IO events, and a
-  # Postgres lock keeps scheduled jobs to one copy.
+  # lease in Postgres (job_leases) keeps scheduled jobs to one copy.
   api:
     build: ./backend
     image: hcs-api

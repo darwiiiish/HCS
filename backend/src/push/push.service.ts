@@ -44,6 +44,29 @@ export class PushService {
     await this.prisma.pushDevice.deleteMany({ where: { userId } });
   }
 
+  /**
+   * Takes the number off the app's icon on [userId]'s iPhones: they have
+   * read support's answers. Never throws.
+   */
+  async clearBadge(userId: string): Promise<void> {
+    try {
+      const phones = await this.prisma.pushDevice.findMany({
+        where: { userId, platform: DevicePlatform.ios },
+        select: { token: true },
+      });
+      if (!phones.length) return;
+      const { gone } = await this.transport.setBadge(
+        phones.map((p) => p.token),
+        0,
+      );
+      if (gone.length) {
+        await this.prisma.pushDevice.deleteMany({ where: { token: { in: gone } } });
+      }
+    } catch (error) {
+      this.logger.error(`Clearing ${userId}'s badge failed`, error as Error);
+    }
+  }
+
   /** Whether [userId] is an active member with a phone to tell. */
   async reachable(userId: string): Promise<boolean> {
     const phones = await this.prisma.pushDevice.count({

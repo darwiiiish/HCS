@@ -157,7 +157,11 @@ export class ConversationsService {
         },
       }),
     ]);
-    if (read.count > 0) this.realtime.adminChanged('conversations');
+    if (read.count > 0) {
+      this.realtime.adminChanged('conversations');
+      // Not waited for: the chat is read whatever Firebase says.
+      void this.push.clearBadge(user.id);
+    }
     return {
       messages: messages.map((m) => ({
         id: m.id,

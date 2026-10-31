@@ -466,3 +466,13 @@ model EmailEvent {
   @@unique([providerMessageId, type, occurredAt])
   @@map("email_events")
 }
+
+/// Which copy of the API is running a scheduled job, and until when
+/// (JobLock). Taken and given back by raw SQL, against the database's clock.
+model JobLease {
+  name      String   @id
+  holder    String   @db.Uuid
+  heldUntil DateTime @map("held_until") @db.Timestamptz
+
+  @@map("job_leases")
+}
