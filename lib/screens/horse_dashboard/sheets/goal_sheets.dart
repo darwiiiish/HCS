@@ -21,15 +21,20 @@ String _goalNumber(double n) =>
 /// Where the daily movement goal comes from, with the welfare guidance it
 /// rests on.
 class MovementGoalSheet extends StatelessWidget {
-  const MovementGoalSheet({super.key, required this.goalHours});
+  const MovementGoalSheet({super.key, required this.goalHours, this.note});
 
   final double goalHours;
+
+  /// The horse's own words for it, by language; the stable's otherwise.
+  final Map<String, String>? note;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final hours = _goalNumber(goalHours);
     return _SourcesSheet(
+      goal: hours,
+      note: note,
       vital: Vital.activity,
       title: l.goalWhyTitle(hours),
       body: l.goalWhyBody(hours),
@@ -62,15 +67,20 @@ class MovementGoalSheet extends StatelessWidget {
 /// Where the day's drinking time goal comes from, with the studies it rests
 /// on.
 class DrinkingGoalSheet extends StatelessWidget {
-  const DrinkingGoalSheet({super.key, required this.goalSeconds});
+  const DrinkingGoalSheet({super.key, required this.goalSeconds, this.note});
 
   final int goalSeconds;
+
+  /// The horse's own words for it, by language; the stable's otherwise.
+  final Map<String, String>? note;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final minutes = _goalNumber(goalSeconds / 60);
     return _SourcesSheet(
+      goal: minutes,
+      note: note,
       vital: Vital.hydration,
       title: l.goalWhyMinutesTitle(minutes),
       body: l.drinkingGoalBody(minutes),
@@ -99,14 +109,19 @@ class DrinkingGoalSheet extends StatelessWidget {
 /// Why the horse has the care visits it has a day, with the guidance it
 /// rests on, as HCS lists it.
 class CareGoalSheet extends StatelessWidget {
-  const CareGoalSheet({super.key, required this.visits});
+  const CareGoalSheet({super.key, required this.visits, this.note});
 
   final int visits;
+
+  /// The horse's own words for it, by language; the stable's otherwise.
+  final Map<String, String>? note;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     return _SourcesSheet(
+      goal: '$visits',
+      note: note,
       vital: Vital.care,
       title: l.careGoalTitle(visits),
       body: l.careGoalBody(visits),
@@ -118,15 +133,20 @@ class CareGoalSheet extends StatelessWidget {
 /// Where the day's eating time goal comes from, with the studies it rests
 /// on.
 class EatingGoalSheet extends StatelessWidget {
-  const EatingGoalSheet({super.key, required this.goalSeconds});
+  const EatingGoalSheet({super.key, required this.goalSeconds, this.note});
 
   final int goalSeconds;
+
+  /// The horse's own words for it, by language; the stable's otherwise.
+  final Map<String, String>? note;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final hours = _goalNumber(goalSeconds / 3600);
     return _SourcesSheet(
+      goal: hours,
+      note: note,
       vital: Vital.nutrition,
       title: l.goalWhyTitle(hours),
       body: l.eatingGoalBody(hours),
@@ -154,19 +174,31 @@ class EatingGoalSheet extends StatelessWidget {
 /// Why a goal is what it is: a word on it, then the research or guidance
 /// it rests on, each opening where it was published. The sources are HCS's
 /// for the vital as an admin last set them ([VitalGuides]), in the app's
-/// language; until they have been read, the ones the app was built with.
+/// language; until they have been read, the ones the app was built with. Its
+/// words above them are the horse's own where an admin set them, else the
+/// stable's, else the app's.
 class _SourcesSheet extends StatelessWidget {
   const _SourcesSheet({
     required this.vital,
     required this.title,
     required this.body,
     required this.sources,
+    required this.goal,
+    this.note,
   });
 
   final Vital vital;
   final String title;
+
+  /// The app's own words, for when HCS has set none.
   final String body;
   final List<_Source> sources;
+
+  /// The goal's number as the title shows it, for `{goal}` in HCS's words.
+  final String goal;
+
+  /// The horse's own words, by language.
+  final Map<String, String>? note;
 
   @override
   Widget build(BuildContext context) {
@@ -180,12 +212,23 @@ class _SourcesSheet extends StatelessWidget {
             for (final s in guide.sources)
               (s.name, s.summaryIn(language), s.url),
           ];
+    // The horse's own words, the stable's, or the app's own.
+    String? wordsOf(Map<String, String>? texts) {
+      final own = texts?[language]?.trim() ?? '';
+      if (own.isNotEmpty) return own;
+      final english = texts?['en']?.trim() ?? '';
+      return english.isNotEmpty ? english : null;
+    }
+
+    final said =
+        (wordsOf(note) ?? wordsOf(guide?.why))?.replaceAll('{goal}', goal) ??
+        body;
     return SheetFrame(
       title: title,
       tint: tint,
       children: [
         Text(
-          body,
+          said,
           style: TextStyle(
             fontFamily: AppFonts.sans,
             fontSize: 14,

@@ -15,6 +15,7 @@ class HorseDay {
     this.outings = const [],
     this.thumbnails = const {},
     this.presentation = Presentation.none,
+    this.goalNotes = const {},
   });
 
   factory HorseDay.fromJson(Map<String, dynamic> json) => HorseDay(
@@ -53,6 +54,14 @@ class HorseDay {
       final Map<String, dynamic> p => Presentation.fromJson(p),
       _ => Presentation.none,
     },
+    goalNotes: {
+      for (final MapEntry(:key, :value)
+          in (json['goalNotes'] as Map<String, dynamic>? ?? const {}).entries)
+        key: {
+          for (final text in (value as Map<String, dynamic>).entries)
+            text.key: text.value as String,
+        },
+    },
   );
 
   /// The overall score, 0–1, so far today.
@@ -81,6 +90,11 @@ class HorseDay {
 
   /// How the server words the horse's state right now.
   final Presentation presentation;
+
+  /// The horse's own words for its vitals' "why this goal?" sheets, by vital
+  /// (`hydration`…) and then language (`en`, `ar`, `he`), where an admin set
+  /// them; the stable's come with [VitalGuide.why].
+  final Map<String, Map<String, String>> goalNotes;
 }
 
 /// What the server says to show about the horse right now, already in the

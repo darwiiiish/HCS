@@ -36,7 +36,10 @@ class NutritionSheet extends StatelessWidget {
           tapLabel: l.goalWhy,
           onTap: () => showDashboardSheet(
             context,
-            EatingGoalSheet(goalSeconds: food.targetSeconds),
+            EatingGoalSheet(
+              goalSeconds: food.targetSeconds,
+              note: day.goalNotes['nutrition'],
+            ),
             height: 0.7,
           ),
         ),

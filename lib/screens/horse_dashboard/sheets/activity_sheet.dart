@@ -39,7 +39,10 @@ class ActivitySheet extends StatelessWidget {
           tapLabel: l.goalWhy,
           onTap: () => showDashboardSheet(
             context,
-            MovementGoalSheet(goalHours: move.goalHours),
+            MovementGoalSheet(
+              goalHours: move.goalHours,
+              note: day.goalNotes['activity'],
+            ),
             height: 0.7,
           ),
         ),
