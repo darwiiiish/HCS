@@ -5,6 +5,7 @@ import '../../models/horse.dart';
 import '../../models/horse_day.dart';
 import '../../models/horse_report.dart';
 import '../../models/support_chat.dart';
+import '../../models/vital_guide.dart';
 import '../stable_repository.dart';
 import '../stable_update.dart';
 import 'api_client.dart';
@@ -125,6 +126,12 @@ class ApiStableRepository implements StableRepository {
       // Only a hint for support; the message itself is what matters.
     }
   }
+
+  @override
+  Future<List<VitalGuide>> vitalGuides() async => [
+    for (final v in await _api.get<List<dynamic>>('/me/vitals'))
+      VitalGuide.fromJson(v as Map<String, dynamic>),
+  ];
 
   @override
   Future<void> registerPhone(String token, String platform) =>

@@ -642,6 +642,28 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String careGoalTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Why $count visits?',
+      one: 'Why 1 visit?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String careGoalBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count care visits a day',
+      one: '1 care visit a day',
+    );
+    return '$_temp0: grooming, feeding rounds and checks by the stable team. It is the plan your stable sets for your horse, and every visit the cameras see counts towards it.';
+  }
+
+  @override
   String get sourceGiannone =>
       'The latest study: an AI camera watched a stabled horse for 24 days. It drank in short bouts, mostly between 4 and 10 pm, and its drinking varied from day to day.';
 

@@ -634,6 +634,28 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String careGoalTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'למה $count ביקורים?',
+      one: 'למה ביקור אחד?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String careGoalBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ביקורי טיפול ביום',
+      one: 'ביקור טיפול אחד ביום',
+    );
+    return '$_temp0: טיפוח, סבבי האכלה ובדיקות של צוות האורווה. זו התוכנית שהאורווה קובעת לסוס שלכם, וכל ביקור שהמצלמות רואות נספר בה.';
+  }
+
+  @override
   String get sourceGiannone =>
       'המחקר העדכני ביותר: מצלמה עם בינה מלאכותית צפתה בסוס אורווה 24 ימים. הוא שתה בפרקים קצרים, בעיקר בין 16:00 ל-22:00, והשתייה השתנתה מיום ליום.';
 

@@ -59,6 +59,7 @@ class RealtimeClient {
       })
       ..on('profile.changed', (_) => _updates.add(const ProfileChanged()))
       ..on('messages.changed', (_) => _updates.add(const MessagesChanged()))
+      ..on('vitals.changed', (_) => _updates.add(const VitalsChanged()))
       ..on('support.typing', (_) => _updates.add(const SupportTyping()))
       ..on('session.revoked', (_) => session.end())
       ..onConnect((_) {

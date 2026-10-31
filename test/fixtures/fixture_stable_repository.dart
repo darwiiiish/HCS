@@ -7,6 +7,7 @@ import 'package:hcs_app/models/horse.dart';
 import 'package:hcs_app/models/horse_day.dart';
 import 'package:hcs_app/models/horse_report.dart';
 import 'package:hcs_app/models/support_chat.dart';
+import 'package:hcs_app/models/vital_guide.dart';
 
 import 'fixture_folio.dart';
 import 'fixture_horse_day.dart';
@@ -172,6 +173,19 @@ class FixtureStableRepository implements StableRepository {
 
   @override
   Future<void> typingToSupport() async => typingPings++;
+
+  /// The four vitals as HCS has them; tests change them with
+  /// [changeVitals].
+  List<VitalGuide> guides = const [];
+
+  @override
+  Future<List<VitalGuide>> vitalGuides() async => guides;
+
+  /// Acts as an admin saving the vitals' goals or sources.
+  void changeVitals(List<VitalGuide> next) {
+    guides = next;
+    push(const VitalsChanged());
+  }
 
   /// The phones registered for notifications, token → platform.
   final phones = <String, String>{};

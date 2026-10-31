@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../l10n/labels.dart';
+import '../../../services/vital_guides.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_fonts.dart';
 import '../../../theme/telemetry_text.dart';
@@ -95,6 +96,25 @@ class DrinkingGoalSheet extends StatelessWidget {
   }
 }
 
+/// Why the horse has the care visits it has a day, with the guidance it
+/// rests on, as HCS lists it.
+class CareGoalSheet extends StatelessWidget {
+  const CareGoalSheet({super.key, required this.visits});
+
+  final int visits;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return _SourcesSheet(
+      vital: Vital.care,
+      title: l.careGoalTitle(visits),
+      body: l.careGoalBody(visits),
+      sources: const [],
+    );
+  }
+}
+
 /// Where the day's eating time goal comes from, with the studies it rests
 /// on.
 class EatingGoalSheet extends StatelessWidget {
@@ -132,7 +152,9 @@ class EatingGoalSheet extends StatelessWidget {
 }
 
 /// Why a goal is what it is: a word on it, then the research or guidance
-/// it rests on, each opening where it was published.
+/// it rests on, each opening where it was published. The sources are HCS's
+/// for the vital as an admin last set them ([VitalGuides]), in the app's
+/// language; until they have been read, the ones the app was built with.
 class _SourcesSheet extends StatelessWidget {
   const _SourcesSheet({
     required this.vital,
@@ -150,6 +172,14 @@ class _SourcesSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final tint = vital.tint;
+    final language = Localizations.localeOf(context).languageCode;
+    final guide = VitalGuidesScope.maybeOf(context)?.of(vital.name);
+    final shown = guide == null
+        ? sources
+        : [
+            for (final s in guide.sources)
+              (s.name, s.summaryIn(language), s.url),
+          ];
     return SheetFrame(
       title: title,
       tint: tint,
@@ -163,14 +193,15 @@ class _SourcesSheet extends StatelessWidget {
             color: AppColors.onSurface,
           ),
         ),
-        Padding(
-          padding: const EdgeInsetsDirectional.only(start: 4, top: 6),
-          child: Text(
-            l.goalSources.toUpperCase(),
-            style: TelemetryText.mono(9.5, color: tint, spacing: 1.4),
+        if (shown.isNotEmpty)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 4, top: 6),
+            child: Text(
+              l.goalSources.toUpperCase(),
+              style: TelemetryText.mono(9.5, color: tint, spacing: 1.4),
+            ),
           ),
-        ),
-        for (final (name, says, url) in sources)
+        for (final (name, says, url) in shown)
           _SourceRow(
             name: name,
             says: says,
