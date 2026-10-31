@@ -4,7 +4,7 @@ import type { Lang } from "./copy";
  * /about: the plain facts about Horse Care Solutions, written as the questions people (and AI
  * assistants) ask about a company: what it is, who is behind it, where it is, what it does and
  * doesn't do, and how to reach it. Only what is settled and already said elsewhere on the site;
- * no founding date, address, customers or prices until those are real.
+ * no founding date, address, named customers or price figures until those are real.
  */
 export interface AboutSection {
   /** A question, so each section answers one thing on its own. */
@@ -55,12 +55,12 @@ export const about: Record<Lang, AboutPage> = {
       {
         heading: "Which cameras does HCS work with?",
         body: [
-          "Most IP cameras with an RTSP stream, such as Hikvision, Dahua and Reolink, including the cameras many stables already have. A camera with infrared night vision lets HCS keep watching after the lights go off. Consumer cloud cameras such as Ring, Arlo and Nest usually can’t share their stream. HCS is also designing its own stable camera that streams over 4G.",
+          "Most IP cameras with an RTSP stream, such as Hikvision, Dahua and Reolink, including the cameras many stables already have. A camera with infrared night vision lets HCS keep watching after the lights go off. Consumer cloud cameras such as Ring, Arlo and Nest usually can’t share their stream. An HCS stable camera that streams over 4G is on the way.",
         ],
       },
       {
-        heading: "What is planned next?",
-        body: ["These are in development and not available yet:"],
+        heading: "What is coming next?",
+        body: ["Coming next to HCS:"],
         list: [
           "Alerts for unexpected visitors at night, and a private record of care visits, with staff notice and consent.",
           "A girth band that adds heart rate, breathing and location to what the camera sees.",
@@ -73,9 +73,9 @@ export const about: Record<Lang, AboutPage> = {
         ],
       },
       {
-        heading: "Where is HCS, and is it available?",
+        heading: "Where is HCS, and can I get it?",
         body: [
-          "HCS is based in Egypt. It is in development and being built with a first group of stables; prices aren’t set yet. Stables anywhere in Egypt and the Middle East can get in touch to join.",
+          "HCS is based in Egypt and works with stables across Egypt and the Middle East. The price depends on the number of stalls and cameras; get in touch for an offer for your stable.",
         ],
       },
       {
@@ -114,12 +114,12 @@ export const about: Record<Lang, AboutPage> = {
       {
         heading: "مع أي كاميرات يعمل HCS؟",
         body: [
-          "مع معظم كاميرات IP التي تبثّ عبر RTSP، مثل Hikvision وDahua وReolink، ومنها كاميرات كثيرة موجودة بالفعل في الإسطبلات. والكاميرا المزوّدة برؤية ليلية بالأشعة تحت الحمراء تتيح لـ HCS مواصلة المراقبة بعد إطفاء الأنوار. أما الكاميرات السحابية المنزلية مثل Ring وArlo وNest فلا تتيح بثّها عادةً. ويصمّم HCS كذلك كاميرا إسطبل خاصة به تبثّ عبر شبكة 4G.",
+          "مع معظم كاميرات IP التي تبثّ عبر RTSP، مثل Hikvision وDahua وReolink، ومنها كاميرات كثيرة موجودة بالفعل في الإسطبلات. والكاميرا المزوّدة برؤية ليلية بالأشعة تحت الحمراء تتيح لـ HCS مواصلة المراقبة بعد إطفاء الأنوار. أما الكاميرات السحابية المنزلية مثل Ring وArlo وNest فلا تتيح بثّها عادةً. وكاميرا إسطبل خاصة بـ HCS تبثّ عبر شبكة 4G في الطريق.",
         ],
       },
       {
-        heading: "ما المخطط له بعد ذلك؟",
-        body: ["هذه قيد التطوير وغير متاحة بعد:"],
+        heading: "ما القادم بعد ذلك؟",
+        body: ["القادم في HCS:"],
         list: [
           "تنبيهات للزوّار غير المتوقعين ليلًا، وسجل خاص لزيارات الرعاية، مع إعلام العاملين وموافقتهم.",
           "حزام صدر يضيف نبض القلب والتنفس والموقع إلى ما تراه الكاميرا.",
@@ -132,9 +132,9 @@ export const about: Record<Lang, AboutPage> = {
         ],
       },
       {
-        heading: "أين مقر HCS، وهل هو متاح؟",
+        heading: "أين مقر HCS، وكيف أحصل عليه؟",
         body: [
-          "مقر HCS في مصر. وهو قيد التطوير ونبنيه مع مجموعة أولى من الإسطبلات، ولم تُحدَّد الأسعار بعد. يمكن لأي إسطبل في مصر والشرق الأوسط التواصل معنا للانضمام.",
+          "مقر HCS في مصر، ويعمل مع إسطبلات في مصر والشرق الأوسط. يعتمد السعر على عدد البوكسات والكاميرات؛ تواصل معنا لنرسل لك عرضًا لإسطبلك.",
         ],
       },
       {

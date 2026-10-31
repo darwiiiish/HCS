@@ -76,4 +76,4 @@ An alert only helps if the person who gets it understands it and knows what to d
 
 We built [HCS (Horse Care Solutions)](/en/about) in Egypt for exactly these stables. HCS connects to the IP cameras you already have through their RTSP link, watches every stall at once, and alerts you in the HCS Watch app, in Arabic or English, with the clip that shows why. It focuses on behaviour linked to colic and distress, such as repeated rolling, pawing and going down again and again, and gives you a daily report of how each horse ate, drank, rested and moved. HCS is a monitoring aid, not a diagnosis: when it alerts, you or your vet decide what to do.
 
-HCS is in development and we are building it with a first group of stables in Egypt and the Middle East. If you run a yard, stud or club and want to take part, [tell us about your stable](/en#contact).
+HCS works with stables across Egypt and the Middle East. If you run a yard, stud or club, [tell us about your stable](/en#contact) and we'll help you get set up.

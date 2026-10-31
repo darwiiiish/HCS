@@ -8,7 +8,7 @@ export const companyReview = {
     heroAction: "Contact us",
     readiness: {
       title: "A clear view of where we are.",
-      intro: "HCS is in development. The recordings demonstrate our camera-based approach; the app and hardware show the experience we are working toward.",
+      intro: "The recordings demonstrate our camera-based approach; the app and hardware show the HCS experience.",
       rows: [
         { title: "Recorded behaviour recognition", status: "Demonstrated here", body: "Review horse detection, pose tracking and posture labels on selected recordings. These are recorded results, rather than a live connection to your stable." },
         { title: "Monitoring and alert experience", status: "Product preview", body: "The app screens illustrate how a warning, its supporting clip and a horse’s activity history come together. Live alert delivery is not demonstrated on this page." },
@@ -38,7 +38,7 @@ export const companyReview = {
     },
     team: {
       title: "The people behind the night watch.",
-      intro: "We are building Horse Care Solutions around one question: how can an owner know when their horse needs attention, even when they cannot be there?",
+      intro: "We built Horse Care Solutions around one question: how can an owner know when their horse needs attention, even when they cannot be there?",
       people: [{ name: "Abdelrahman Mamdouh", role: "Co-founder" }, { name: "Ahmed El-Agamy", role: "Co-founder" }],
       body: "We welcome conversations with horse owners, stable operators, investors and teams who can help develop and evaluate HCS in practice.",
       action: "Meet the team",
@@ -58,7 +58,7 @@ export const companyReview = {
     faq: {
       title: "Before you put it in your stable.",
       items: [
-        { question: "Can we buy and deploy HCS today?", answer: "HCS is in development. Contact the team to discuss your needs and whether a scoped evaluation is appropriate. Deployment availability, pricing and support terms need to be agreed directly." },
+        { question: "Can we buy and deploy HCS today?", answer: "Yes. Contact the team to discuss your stable and get an offer. Deployment availability, pricing and support terms need to be agreed directly." },
         { question: "Does HCS diagnose colic?", answer: "HCS is intended to help people notice behaviour that warrants checking a horse. The demonstration does not establish a diagnosis. Veterinary decisions remain with the responsible people and their veterinarian." },
         { question: "Will it work with our cameras?", answer: "Compatibility has to be assessed against your feed access, view of the horse, night image quality and site connectivity. The camera concept on this page is not a published compatibility specification." },
         { question: "How are false alerts and missed events assessed?", answer: "They should be measured against independently reviewed footage, including ordinary rest and movement as well as concerning behaviour. The selected demonstration clips do not establish a whole-night false-alert or missed-event rate." },
@@ -68,7 +68,7 @@ export const companyReview = {
         { question: "Do we need the wearable?", answer: "The demonstrations shown use camera footage. Heart rate, breathing and location from a wearable are planned capabilities, with specifications and availability still to be established." },
       ],
     },
-    contact: { title: "Let’s talk about what comes next.", body: "Tell us about your stable, your investment interest or the expertise you would bring to a collaboration. We’ll start with the right conversation.", action: "Write to the HCS team", subject: "HCS — let’s talk", footer: "Horse Care Solutions · In development", disclosure: "Monitoring support. Not veterinary diagnosis.", back: "Back to top" },
+    contact: { title: "Let’s talk about what comes next.", body: "Tell us about your stable, your investment interest or the expertise you would bring to a collaboration. We’ll start with the right conversation.", action: "Write to the HCS team", subject: "HCS — let’s talk", footer: "Horse Care Solutions · Egypt", disclosure: "Monitoring support. Not veterinary diagnosis.", back: "Back to top" },
     demo: { recorded: "Recorded model output", timeline: "Inspect the recorded sequence", jump: "Jump to", note: "Labels follow recorded model results as you play or seek. This is not live inference or a delivered alert.", source: "Model output is not a diagnosis or a vet-reviewed assessment." },
   },
   ar: {
@@ -76,7 +76,7 @@ export const companyReview = {
     heroAction: "تواصل معنا",
     readiness: {
       title: "صورة واضحة لما وصلنا إليه.",
-      intro: "HCS قيد التطوير. توضح التسجيلات نهجنا في المراقبة بالكاميرا، ويعرض التطبيق والأجهزة التجربة التي نعمل على بنائها.",
+      intro: "توضح التسجيلات نهجنا في المراقبة بالكاميرا، ويعرض التطبيق والأجهزة التجربة التي نعمل على بنائها.",
       rows: [
         { title: "التعرّف على السلوك في التسجيلات", status: "معروض هنا", body: "راجع اكتشاف الحصان وتتبع وضعيته وتسميات سلوكه في تسجيلات مختارة. هذه نتائج مسجلة، وليست اتصالًا مباشرًا بإسطبلك." },
         { title: "تجربة المراقبة والتنبيه", status: "تصوّر للمنتج", body: "توضح شاشات التطبيق كيف يجتمع التنبيه والمقطع المرتبط به وسجل نشاط الحصان. لا تعرض هذه الصفحة اختبارًا لوصول تنبيه فعلي." },
@@ -106,7 +106,7 @@ export const companyReview = {
     },
     team: {
       title: "الفريق وراء مراقبة الليل.",
-      intro: "نبني Horse Care Solutions حول سؤال واحد: كيف يعرف المالك أن حصانه يحتاج إلى انتباهه، حتى حين لا يستطيع الحضور؟",
+      intro: "بنينا Horse Care Solutions حول سؤال واحد: كيف يعرف المالك أن حصانه يحتاج إلى انتباهه، حتى حين لا يستطيع الحضور؟",
       people: [{ name: "Abdelrahman Mamdouh", role: "شريك مؤسس" }, { name: "Ahmed El-Agamy", role: "شريك مؤسس" }],
       body: "نرحب بالحوار مع مُلّاك الخيول ومديري الإسطبلات والمستثمرين والفرق القادرة على تطوير HCS وتقييمه عمليًا.",
       action: "تواصل مع الفريق",
@@ -126,7 +126,7 @@ export const companyReview = {
     faq: {
       title: "قبل أن يبدأ العمل في إسطبلك.",
       items: [
-        { question: "هل يمكن شراء HCS وتشغيله اليوم؟", answer: "HCS قيد التطوير. تواصل مع الفريق لمناقشة احتياجاتك ومدى ملاءمة تقييم محدد النطاق. يجب الاتفاق مباشرة على التوفر والأسعار وشروط الدعم." },
+        { question: "هل يمكن شراء HCS وتشغيله اليوم؟", answer: "نعم. تواصل مع الفريق لمناقشة احتياجات إسطبلك والحصول على عرض. يجب الاتفاق مباشرة على التوفر والأسعار وشروط الدعم." },
         { question: "هل يشخّص HCS المغص؟", answer: "الهدف هو مساعدة الناس على ملاحظة سلوك يستدعي تفقد الحصان. لا تثبت التجربة تشخيصًا طبيًا. تبقى القرارات البيطرية مع المسؤولين عن الحصان والطبيب البيطري." },
         { question: "هل يعمل مع كاميراتنا؟", answer: "يُقيّم التوافق حسب الوصول إلى البث وزاوية رؤية الحصان وجودة الصورة الليلية واتصال الموقع. تصميم الكاميرا المعروض ليس مواصفة توافق منشورة." },
         { question: "كيف تُقيّم التنبيهات الخاطئة والأحداث الفائتة؟", answer: "ينبغي قياسها مقابل لقطات يراجعها طرف مستقل، تشمل الراحة والحركة العادية والسلوك المقلق. لا تحدد مقاطع العرض المختارة معدلًا لليلة كاملة." },
@@ -136,7 +136,7 @@ export const companyReview = {
         { question: "هل نحتاج إلى الجهاز القابل للارتداء؟", answer: "تعتمد التجارب المعروضة على لقطات الكاميرا. قياس النبض والتنفس والموقع بالجهاز القابل للارتداء قدرات مخطط لها، ولم تُحسم مواصفاتها أو مواعيد توفرها." },
       ],
     },
-    contact: { title: "لنتحدث عن الخطوة التالية.", body: "حدّثنا عن إسطبلك أو اهتمامك بالاستثمار أو الخبرة التي تضيفها إلى التعاون. نبدأ بالحوار المناسب.", action: "راسل فريق HCS", subject: "HCS — let’s talk", footer: "Horse Care Solutions · قيد التطوير", disclosure: "دعم للمراقبة، وليس تشخيصًا بيطريًا.", back: "العودة إلى البداية" },
+    contact: { title: "لنتحدث عن الخطوة التالية.", body: "حدّثنا عن إسطبلك أو اهتمامك بالاستثمار أو الخبرة التي تضيفها إلى التعاون. نبدأ بالحوار المناسب.", action: "راسل فريق HCS", subject: "HCS — let’s talk", footer: "Horse Care Solutions · مصر", disclosure: "دعم للمراقبة، وليس تشخيصًا بيطريًا.", back: "العودة إلى البداية" },
     demo: { recorded: "نتائج مسجلة للنموذج", timeline: "افحص تسلسل التسجيل", jump: "انتقل إلى", note: "تتبع التسميات نتائج مسجلة عند التشغيل أو الانتقال داخل الفيديو. ليس هذا تحليلًا مباشرًا أو تنبيهًا وصل فعليًا.", source: "مخرجات النموذج ليست تشخيصًا أو تقييمًا راجعه طبيب بيطري." },
   },
 } as const satisfies Record<Lang, unknown>;

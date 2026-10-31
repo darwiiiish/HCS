@@ -89,7 +89,7 @@ export const copy = {
     },
     capabilities: {
       "title": "What the system can do",
-      "intro": "From the quiet hours to the moments that need you. Explore HCS monitoring and the capabilities we are building next.",
+      "intro": "From the quiet hours to the moments that need you. Explore HCS monitoring and what is coming next.",
       "pause": "Pause",
       "resume": "Resume",
       "galleryLabel": "Explore HCS capabilities",
@@ -159,7 +159,7 @@ export const copy = {
           "alt": "Charcoal-and-gold drawing of a horse on a path beside a location pin."
         }
       ],
-      "note": "Current focus and planned features are shown separately. Visit recording requires staff notice and consent, restricted access and configurable retention. Wearable capabilities are in development."
+      "note": "Current focus and planned features are shown separately. Visit recording requires staff notice and consent, restricted access and configurable retention. The wearable band is coming next."
     },
     about: {
       eyebrow: "Company",
@@ -378,7 +378,7 @@ export const copy = {
         },
         {
           q: "Can I use the cameras my stable already has?",
-          a: "Usually, yes. IP cameras such as Hikvision, Dahua and Reolink connect with their RTSP link. If some cameras aren’t up to it, such as Ring, Arlo, Nest or old DVRs, we keep the good ones and replace the rest. No cameras yet? We are building an HCS camera that streams over 4G.",
+          a: "Usually, yes. IP cameras such as Hikvision, Dahua and Reolink connect with their RTSP link. If some cameras aren’t up to it, such as Ring, Arlo, Nest or old DVRs, we keep the good ones and replace the rest. No cameras yet? An HCS camera that streams over 4G is on the way.",
         },
         {
           q: "Does it work at night, in the dark?",
@@ -390,7 +390,7 @@ export const copy = {
         },
         {
           q: "What else does HCS keep track of?",
-          a: "Alongside behaviour alerts, HCS Watch gives you a daily report for every horse: when it drank and ate, how it rested and moved, and who visited. Planned next are alerts for unexpected visitors at night, and a girth band that adds heart rate, breathing and location.",
+          a: "Alongside behaviour alerts, HCS Watch gives you a daily report for every horse: when it drank and ate, how it rested and moved, and who visited. Coming next are alerts for unexpected visitors at night, and a girth band that adds heart rate, breathing and location.",
         },
         {
           q: "Is HCS for one horse or a whole stable?",
@@ -402,17 +402,17 @@ export const copy = {
         },
         {
           q: "Where is HCS based, and do you work with stables in Egypt and the Middle East?",
-          a: "HCS is based in Egypt. We are building it for stables across Egypt and the Middle East, the Gulf included, and we work in Arabic and English. Wherever your stable is, get in touch.",
+          a: "HCS is based in Egypt and serves stables across Egypt and the Middle East, the Gulf included, and we work in Arabic and English. Wherever your stable is, get in touch.",
         },
         {
           q: "Can I get HCS now, and what does it cost?",
-          a: "HCS is in development, and we are building it with a first group of stables. Prices aren’t set yet. Tell us about your yard and we’ll tell you how and when HCS can work for you.",
+          a: "Yes. HCS is working in stables now. The price depends on how many stalls and cameras you have, so tell us about your yard and we’ll send you an offer and get you set up.",
         },
       ],
     },
     contact: {
       title: "Call us before your horse does.",
-      lede: "Our suited support horses are all ears. We're looking for stables to build HCS with. Tell us about your yard and what happens overnight.",
+      lede: "Our suited support horses are all ears. Tell us about your yard and what happens overnight.",
       alt: "Three horses in business suits and headsets answer customer calls at a support desk.",
       action: "Contact us",
       channels: [
@@ -433,7 +433,7 @@ export const copy = {
       },
       closing: "HCS is a monitoring aid. It does not replace a veterinarian, and it does not diagnose.",
     },
-    footer: { status: "Horse behaviour monitoring · in development", disclosure: "HCS is a monitoring aid, not a veterinary diagnostic service.", about: "Camera-based monitoring that watches your horse through the night and alerts you when it matters.", groups: ["Discover", "Platform"], guides: "Guides", contact: "Contact", message: "Send a message", privacy: "Privacy policy", aboutPage: "About HCS", rights: "All rights reserved." },
+    footer: { status: "AI horse monitoring · Egypt and the Middle East", disclosure: "HCS is a monitoring aid, not a veterinary diagnostic service.", about: "Camera-based monitoring that watches your horse through the night and alerts you when it matters.", groups: ["Discover", "Platform"], guides: "Guides", contact: "Contact", message: "Send a message", privacy: "Privacy policy", aboutPage: "About HCS", rights: "All rights reserved." },
   },
   ar: {
     dir: "rtl" as const,
@@ -588,7 +588,7 @@ export const copy = {
           "alt": "رسم بالفحم ولمسات ذهبية لحصان على مسار بجوار علامة موقع."
         }
       ],
-      "note": "نوضّح ما نركّز عليه حاليًا وما هو مخطط له. يتطلب تسجيل الزيارات إخطار العاملين وموافقتهم، وتقييد الوصول وإمكانية ضبط مدة الحفظ. قدرات الحزام قيد التطوير."
+      "note": "نوضّح ما نركّز عليه حاليًا وما هو مخطط له. يتطلب تسجيل الزيارات إخطار العاملين وموافقتهم، وتقييد الوصول وإمكانية ضبط مدة الحفظ. والحزام هو الخطوة التالية."
     },
     about: {
       eyebrow: "الشركة",
@@ -807,7 +807,7 @@ export const copy = {
         },
         {
           q: "هل يمكنني استخدام كاميرات الإسطبل الموجودة لديّ؟",
-          a: "غالبًا نعم. كاميرات IP مثل Hikvision و Dahua و Reolink تُربط عبر رابط RTSP. وإن كانت بعض كاميراتك لا تكفي، مثل Ring و Arlo و Nest وأجهزة DVR القديمة، نُبقي الصالح منها ونستبدل الباقي. وإن لم تكن لديك كاميرات بعد، فنحن نطوّر كاميرا HCS تبث عبر شريحة 4G.",
+          a: "غالبًا نعم. كاميرات IP مثل Hikvision و Dahua و Reolink تُربط عبر رابط RTSP. وإن كانت بعض كاميراتك لا تكفي، مثل Ring و Arlo و Nest وأجهزة DVR القديمة، نُبقي الصالح منها ونستبدل الباقي. وإن لم تكن لديك كاميرات بعد، فكاميرا HCS التي تبث عبر شريحة 4G في الطريق.",
         },
         {
           q: "هل يعمل ليلًا وفي الظلام؟",
@@ -819,7 +819,7 @@ export const copy = {
         },
         {
           q: "ماذا يتابع HCS أيضًا؟",
-          a: "إلى جانب تنبيهات السلوك، يقدّم HCS Watch تقريرًا يوميًا لكل حصان: متى شرب وأكل، وكيف ارتاح وتحرّك، ومن زاره. والمخطط له بعد ذلك تنبيهات بالزيارات غير المتوقعة ليلًا، وحزام حول صدر الحصان يضيف نبض القلب والتنفس والموقع.",
+          a: "إلى جانب تنبيهات السلوك، يقدّم HCS Watch تقريرًا يوميًا لكل حصان: متى شرب وأكل، وكيف ارتاح وتحرّك، ومن زاره. والقادم بعد ذلك تنبيهات بالزيارات غير المتوقعة ليلًا، وحزام حول صدر الحصان يضيف نبض القلب والتنفس والموقع.",
         },
         {
           q: "هل HCS لحصان واحد أم لإسطبل كامل؟",
@@ -831,17 +831,17 @@ export const copy = {
         },
         {
           q: "أين مقر HCS، وهل تعملون مع إسطبلات في مصر والشرق الأوسط؟",
-          a: "مقر HCS في مصر. نبنيه لإسطبلات مصر والشرق الأوسط، ومنها الخليج، ونعمل بالعربية والإنجليزية. وأينما كان إسطبلك، تواصل معنا.",
+          a: "مقر HCS في مصر، ويخدم إسطبلات مصر والشرق الأوسط، ومنها الخليج، ونعمل بالعربية والإنجليزية. وأينما كان إسطبلك، تواصل معنا.",
         },
         {
           q: "هل يمكنني الحصول على HCS الآن، وكم يكلّف؟",
-          a: "HCS قيد التطوير، ونبنيه مع مجموعة أولى من الإسطبلات. لم تُحدَّد الأسعار بعد. حدّثنا عن إسطبلك، وسنخبرك كيف ومتى يمكن أن يناسبك HCS.",
+          a: "نعم. يعمل HCS في الإسطبلات الآن. يعتمد السعر على عدد البوكسات والكاميرات، فحدّثنا عن إسطبلك وسنرسل لك عرضًا ونجهّزه لك.",
         },
       ],
     },
     contact: {
       title: "اتصل بنا قبل أن يتصل حصانك.",
-      lede: "خيول خدمة العملاء بكامل أناقتها، وكلها آذان صاغية. نبحث عن إسطبلات نبني معها HCS. حدّثنا عن إسطبلك وما يحدث فيه ليلًا.",
+      lede: "خيول خدمة العملاء بكامل أناقتها، وكلها آذان صاغية. حدّثنا عن إسطبلك وما يحدث فيه ليلًا.",
       alt: "ثلاثة خيول ترتدي بدلات وسماعات رأس وترد على مكالمات العملاء في مكتب خدمة.",
       action: "تواصل معنا",
       channels: [
@@ -862,7 +862,7 @@ export const copy = {
       },
       closing: "HCS أداة مساعدة للمراقبة. لا تغني عن الطبيب البيطري ولا تشخّص.",
     },
-    footer: { status: "مراقبة سلوك الخيل · قيد التطوير", disclosure: "HCS أداة مساعدة للمراقبة وليس خدمة تشخيص بيطري.", about: "مراقبة بالكاميرا تسهر على حصانك طوال الليل، وتنبّهك حين يهمّ الأمر.", groups: ["اكتشف", "المنصة"], guides: "أدلة", contact: "تواصل", message: "أرسل رسالة", privacy: "سياسة الخصوصية", aboutPage: "عن HCS", rights: "جميع الحقوق محفوظة." },
+    footer: { status: "مراقبة الخيول بالذكاء الاصطناعي · مصر والشرق الأوسط", disclosure: "HCS أداة مساعدة للمراقبة وليس خدمة تشخيص بيطري.", about: "مراقبة بالكاميرا تسهر على حصانك طوال الليل، وتنبّهك حين يهمّ الأمر.", groups: ["اكتشف", "المنصة"], guides: "أدلة", contact: "تواصل", message: "أرسل رسالة", privacy: "سياسة الخصوصية", aboutPage: "عن HCS", rights: "جميع الحقوق محفوظة." },
   },
 } as const;
 

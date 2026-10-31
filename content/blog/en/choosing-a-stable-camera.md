@@ -80,4 +80,4 @@ This is what [HCS](/en) is for. Connect your camera's RTSP link and HCS watches 
 
 {{clip:stall-hcs}}
 
-If you already have IP cameras, you can usually just add their RTSP link. If some of your cameras aren't up to it, we keep the good ones and replace the rest. And if your yard has no cameras or internet yet, we are building an HCS camera that streams over 4G. [Tell us about your stable](/en#contact) and we'll help you work out what you need.
+If you already have IP cameras, you can usually just add their RTSP link. If some of your cameras aren't up to it, we keep the good ones and replace the rest. And if your yard has no cameras or internet yet, an HCS camera that streams over 4G is on the way. [Tell us about your stable](/en#contact) and we'll help you work out what you need.
