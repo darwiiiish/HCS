@@ -373,7 +373,7 @@ app and the admin website listen for these exact strings.
 | File yesterday's reports | 00:00:30 in `CLUB_TIMEZONE` | `reports/reports.scheduler.ts` |
 | Email queued answers through Brevo's SMTP relay, retrying failures | right after each answer, and every 15 s | `messages/outbox.service.ts` |
 
-All three run through `JobLock` (a Postgres advisory lock), so with several
+All three run through `JobLock` (a lease row in `job_leases`, so no connection is held while a job runs), so with several
 copies of the API each job runs on one copy only.
 
 ## 6. Scaling
@@ -381,7 +381,7 @@ copies of the API each job runs on one copy only.
 | Part | How it grows | What makes that safe |
 |---|---|---|
 | API | More copies: `docker compose up -d --scale api=3` | It keeps no state of its own. The gateway finds every copy by DNS and takes turns. Redis delivers each Socket.IO event to whichever copy holds the socket. `JobLock` keeps timers to one copy. `migrate` runs once, before any copy starts. Both clients use WebSocket only, so no sticky sessions are needed. |
-| Database | A bigger machine, or a managed Postgres later | Only `DATABASE_URL` changes. Each API copy opens a pool of connections (by default 2 × CPUs + 1); with many copies, add `&connection_limit=5` to the URL so the total stays under Postgres's 100. |
+| Database | A bigger machine, or a managed Postgres later | Only `DATABASE_URL` changes. Each API copy opens a pool of 10 connections (`DATABASE_POOL_SIZE`, or `connection_limit` in the URL); with many copies, lower it so the total stays under Postgres's 100. |
 | Live video | One relay per site | The relay opens each camera once, however many people watch, and the API's tickets decide who may watch. Upload bandwidth is roughly viewers × camera bitrate. For many remote viewers, a CDN can be put in front of `LIVE_SITE`. |
 | Gateway | One per server | Caddy handles many thousands of connections. A load balancer or a second server comes before it ever limits. |
 

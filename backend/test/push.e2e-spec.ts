@@ -9,12 +9,18 @@ import { bearer, createUser, Harness, login, startApp } from './harness';
 /** Firebase, as far as the API can tell: keeps what it was given. */
 class FakePush extends PushTransport {
   sent: OutgoingPush[] = [];
+  badges: { tokens: string[]; badge: number }[] = [];
   gone = new Set<string>();
 
   async send(push: OutgoingPush): Promise<PushResult> {
     this.sent.push(push);
     const gone = push.tokens.filter((t) => this.gone.has(t));
     return { sent: push.tokens.length - gone.length, gone };
+  }
+
+  async setBadge(tokens: string[], badge: number): Promise<PushResult> {
+    this.badges.push({ tokens, badge });
+    return { sent: tokens.length, gone: [] };
   }
 }
 
@@ -193,6 +199,48 @@ describe('push notifications', () => {
     await h.prisma.vitalAlert.deleteMany();
     await h.app.get(VitalAlerts).sweep();
     expect(push.sent).toHaveLength(0);
+  });
+
+  it("sends support's answer to the member's phones, and takes the number off the iPhone's icon once it is read", async () => {
+    await h.prisma.pushDevice.deleteMany();
+    for (const [token, platform] of [
+      ['phone-a', 'android'],
+      ['phone-i', 'ios'],
+    ]) {
+      await h.http().put('/me/devices').set(bearer(member)).send({ token, platform }).expect(204);
+    }
+    await h.http().post('/me/support').set(bearer(member)).send({ message: 'Is the vet coming today?' }).expect(201);
+    // Not the automatic "we received it": the member is in the chat.
+    expect(push.sent).toHaveLength(0);
+
+    const [chat] = (await h.http().get('/admin/conversations?source=app').set(bearer(admin)).expect(200)).body;
+    await h
+      .http()
+      .post(`/admin/conversations/${chat.id}/reply`)
+      .set(bearer(admin))
+      .send({ message: 'Yes, at three.' })
+      .expect(201);
+    for (let i = 0; i < 50 && push.sent.length === 0; i++) await new Promise((r) => setTimeout(r, 20));
+    expect(push.sent).toEqual([
+      expect.objectContaining({
+        title: 'HCS Support',
+        body: 'Yes, at three.',
+        tokens: expect.arrayContaining(['phone-a', 'phone-i']),
+        data: { type: 'support' },
+        channel: 'support',
+        tag: '0',
+        badge: 1,
+      }),
+    ]);
+
+    push.badges = [];
+    await h.http().get('/me/support').set(bearer(member)).expect(200);
+    for (let i = 0; i < 50 && push.badges.length === 0; i++) await new Promise((r) => setTimeout(r, 20));
+    expect(push.badges).toEqual([{ tokens: ['phone-i'], badge: 0 }]);
+    // Read already: nothing more is sent.
+    await h.http().get('/me/support').set(bearer(member)).expect(200);
+    await new Promise((r) => setTimeout(r, 100));
+    expect(push.badges).toHaveLength(1);
   });
 
   it("forgets every phone of a member whose password HCS resets", async () => {
