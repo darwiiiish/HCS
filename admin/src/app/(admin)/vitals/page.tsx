@@ -12,8 +12,9 @@ import {
   PageHeader,
   Textarea,
 } from '@/components/ui';
+import { NoteEditor } from '@/components/note-editor';
 import { useApiMutation, useVitals } from '@/lib/queries';
-import { VITAL_LABELS, type VitalSetting, type VitalSource } from '@/lib/types';
+import { VITAL_LABELS, type GoalNote, type VitalSetting, type VitalSource } from '@/lib/types';
 
 /** At most this many sources under one vital (the API's MAX_SOURCES). */
 const MAX_SOURCES = 12;
@@ -48,12 +49,14 @@ const blankSource = (): VitalSource => ({ name: '', url: '', summary: { en: '', 
 function VitalCard({ vital }: { vital: VitalSetting }) {
   const labels = VITAL_LABELS[vital.vital];
   const [target, setTarget] = useState(String(vital.target));
+  const [why, setWhy] = useState<GoalNote>(vital.why);
   const [sources, setSources] = useState<VitalSource[]>(vital.sources);
   const [saved, setSaved] = useState(false);
 
   // Another admin saved it, or this one did: show what the API has.
   useEffect(() => {
     setTarget(String(vital.target));
+    setWhy(vital.why);
     setSources(vital.sources);
   }, [vital]);
 
@@ -63,6 +66,9 @@ function VitalCard({ vital }: { vital: VitalSetting }) {
       method: 'PUT',
       body: {
         target: Number(target),
+        whyEn: why.en,
+        whyAr: why.ar,
+        whyHe: why.he,
         sources: sources.map((s) => ({
           name: s.name,
           url: s.url,
@@ -122,6 +128,16 @@ function VitalCard({ vital }: { vital: VitalSetting }) {
             className="max-w-40"
           />
         </Field>
+
+        <NoteEditor
+          title="Why this goal? (every horse)"
+          hint="Shown above the sources for every horse without its own words. Write {goal} where the number goes. Leave English empty to use the app's own words."
+          note={why}
+          onChange={(next) => {
+            setWhy(next);
+            setSaved(false);
+          }}
+        />
 
         <div className="flex flex-col gap-3">
           <span className="text-xs font-semibold uppercase tracking-wider text-muted">

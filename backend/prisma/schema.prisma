@@ -178,6 +178,9 @@ model Horse {
   eatingGoalH        Decimal?   @map("eating_goal_h") @db.Decimal(4, 1)
   dailyActiveGoalH   Decimal?   @map("daily_active_goal_h") @db.Decimal(4, 1)
   dailyCareScheduled Int?       @map("daily_care_scheduled")
+  /// The horse's own words for each vital's "why" sheet, in place of the
+  /// stable's: {vital: {en, ar, he}}, {goal} standing for the number.
+  goalNotes          Json       @default("{}") @map("goal_notes")
   groomName          String     @default("") @map("groom_name")
   createdAt          DateTime   @default(now()) @map("created_at") @db.Timestamptz
   updatedAt          DateTime   @updatedAt @map("updated_at") @db.Timestamptz
@@ -488,6 +491,11 @@ model JobLease {
 model VitalSetting {
   vital     Vital    @id
   target    Decimal  @db.Decimal(6, 2)
+  /// What the app's "why" sheet says above the sources, for every horse
+  /// without its own; {goal} stands for the number. Empty: the app's own.
+  whyEn     String   @default("") @map("why_en")
+  whyAr     String   @default("") @map("why_ar")
+  whyHe     String   @default("") @map("why_he")
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
 
   @@map("vital_settings")

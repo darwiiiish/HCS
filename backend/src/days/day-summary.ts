@@ -90,6 +90,11 @@ export interface DayVision {
 /** One horse's day, in the shape the app's dashboard reads (HorseDay). */
 export interface HorseDayDto {
   date: string;
+  /**
+   * The horse's own words for its vitals' "why" sheets, where it has them
+   * (in place of the stable's, which come with /me/vitals).
+   */
+  goalNotes: Partial<Record<'hydration' | 'nutrition' | 'activity' | 'care', { en: string; ar: string; he: string }>>;
   wellness: number;
   hydration: {
     /** Litres: no longer shown; kept for older apps. */
@@ -343,6 +348,7 @@ export function summariseDay(
 
   const day: HorseDayDto = {
     date: window.date,
+    goalNotes: {},
     wellness: round(wellness, 3),
     hydration: {
       target: targets.waterLitres,

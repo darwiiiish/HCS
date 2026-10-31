@@ -43,6 +43,8 @@ export interface Horse {
     activeHours: number | null;
     careVisits: number | null;
   };
+  /** The horse's own words for its vitals' "why" sheets; the stable's elsewhere. */
+  goalNotes: Partial<Record<VitalName, GoalNote>>;
   stall: { id: string; code: string; label: string | null; cameras: number } | null;
   owner: { id: string; fullName: string; email: string } | null;
 }
@@ -308,6 +310,15 @@ export const SOURCE_LABELS: Record<ConversationSource, string> = {
 
 export type VitalName = 'hydration' | 'nutrition' | 'activity' | 'care';
 
+export const VITAL_NAMES: VitalName[] = ['hydration', 'nutrition', 'activity', 'care'];
+
+/** What a goal's "why" sheet says, in each of the app's languages; {goal} is the number. */
+export interface GoalNote {
+  en: string;
+  ar: string;
+  he: string;
+}
+
 /** Research or guidance a vital's goal rests on, as the app lists it. */
 export interface VitalSource {
   name: string;
@@ -322,6 +333,8 @@ export interface VitalSetting {
   unit: 'minutes' | 'hours' | 'visits';
   min: number;
   max: number;
+  /** Above the sources; English empty: the app's own words. */
+  why: GoalNote;
   sources: VitalSource[];
   updatedAt: string;
 }

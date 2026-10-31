@@ -2,7 +2,16 @@
 
 import { FormEvent, useState } from 'react';
 import { useApiMutation, useStalls, useUsers, useVitals } from '@/lib/queries';
-import { COAT_PRESETS, type CoatPreset, type Horse, type VitalName } from '@/lib/types';
+import {
+  COAT_PRESETS,
+  VITAL_LABELS,
+  VITAL_NAMES,
+  type CoatPreset,
+  type GoalNote,
+  type Horse,
+  type VitalName,
+} from '@/lib/types';
+import { NoteEditor } from './note-editor';
 import { Button, cx, ErrorText, Field, Input, Modal, Select } from './ui';
 
 /** The 3D model's coats, as the stall camera shows each. */
@@ -116,6 +125,10 @@ export function HorseFormModal({
     eatingGoalHours: goal(horse?.goals.eatingHours),
     dailyActiveGoalH: goal(horse?.goals.activeHours),
     dailyCareScheduled: goal(horse?.goals.careVisits),
+    // The horse's own "why" words for each vital; English empty: the stable's.
+    goalNotes: Object.fromEntries(
+      VITAL_NAMES.map((vital) => [vital, horse?.goalNotes[vital] ?? { en: '', ar: '', he: '' }]),
+    ) as Record<VitalName, GoalNote>,
     ownerId: horse?.owner?.id ?? defaultOwnerId ?? '',
     stallId: horse?.stall?.id ?? '',
   });
@@ -131,6 +144,12 @@ export function HorseFormModal({
         eatingGoalHours: own(form.eatingGoalHours),
         dailyActiveGoalH: own(form.dailyActiveGoalH),
         dailyCareScheduled: own(form.dailyCareScheduled),
+        goalNotes: Object.fromEntries(
+          VITAL_NAMES.map((vital) => {
+            const note = form.goalNotes[vital];
+            return [vital, note.en.trim() ? note : null];
+          }),
+        ),
         ownerId: form.ownerId || null,
         stallId: form.stallId || null,
       };
@@ -151,6 +170,7 @@ export function HorseFormModal({
   }
 
   const number = (value: string) => (value === '' ? 0 : Number(value));
+  const ownWords = VITAL_NAMES.filter((vital) => form.goalNotes[vital].en.trim()).length;
 
   return (
     <Modal title={horse ? `Edit ${horse.name}` : 'New horse'} onClose={onClose} wide>
@@ -271,6 +291,32 @@ export function HorseFormModal({
             <Input value={form.groomName} onChange={(e) => set('groomName', e.target.value)} />
           </Field>
         </fieldset>
+
+        <details className="rounded-xl border border-surface-high p-4">
+          <summary className="cursor-pointer text-xs font-semibold uppercase tracking-wider text-muted">
+            This horse&apos;s own &quot;why this goal?&quot; words
+            {ownWords > 0 ? ` (${ownWords} set)` : ''}
+          </summary>
+          <p className="mt-3 text-xs text-outline">
+            In place of the stable&apos;s words from the Vitals page, for this horse only. Write
+            {' {goal} '}where the number goes. Leave English empty to use the stable&apos;s.
+          </p>
+          <div className="mt-3 flex flex-col gap-4">
+            {VITAL_NAMES.map((vital) => (
+              <NoteEditor
+                key={vital}
+                title={VITAL_LABELS[vital].title}
+                hint={
+                  form.goalNotes[vital].en.trim()
+                    ? 'This horse\'s own words.'
+                    : 'Empty: the stable\'s words.'
+                }
+                note={form.goalNotes[vital]}
+                onChange={(next) => set('goalNotes', { ...form.goalNotes, [vital]: next })}
+              />
+            ))}
+          </div>
+        </details>
 
         <ErrorText error={save.error} />
         <div className="flex justify-end gap-2">

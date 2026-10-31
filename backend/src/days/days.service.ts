@@ -4,6 +4,7 @@ import { PIPELINE_QUIET_MS, VisionStatus } from '../cameras/camera.dto';
 import { AppConfig } from '../core/app-config';
 import { ClubClock, ClubDay } from '../core/club-clock';
 import { PrismaService } from '../core/prisma.service';
+import { notesOf } from '../vitals/goal-notes';
 import { VitalsService } from '../vitals/vitals.service';
 import { DaySummary, DayTargets, DayVision, summariseDay, targetsOf } from './day-summary';
 
@@ -52,6 +53,7 @@ export class DaysService {
     }
     const summary = summariseDay(events, targets, day, now, this.config.longLieMinutes);
     summary.day.vision = vision;
+    summary.day.goalNotes = notesOf(horse.goalNotes);
     return summary;
   }
 

@@ -57,6 +57,7 @@ export class VitalsService {
         vital,
         target: setting ? num(setting.target) : fallback[vital],
         ...GOAL_UNITS[vital],
+        why: { en: setting?.whyEn ?? '', ar: setting?.whyAr ?? '', he: setting?.whyHe ?? '' },
         sources: sources
           .filter((s) => s.vital === vital)
           .map((s) => ({
@@ -70,19 +71,23 @@ export class VitalsService {
   }
 
   /**
-   * Sets [vital]'s goal for the whole stable and replaces its sources with
-   * [body]'s, in that order, at once.
+   * Sets [vital]'s goal for the whole stable, and what its "why" sheet says,
+   * and replaces its sources with [body]'s, in that order, at once.
    */
   async update(vital: Vital, body: UpdateVitalDto): Promise<VitalView[]> {
     const { min, max, unit } = GOAL_UNITS[vital];
     if (body.target < min || body.target > max) {
       throw new BadRequestException(`The ${vital} goal must be ${min} to ${max} ${unit}`);
     }
+    // Arabic and Hebrew mean nothing without the English they stand beside.
+    const why = body.whyEn
+      ? { whyEn: body.whyEn, whyAr: body.whyAr ?? '', whyHe: body.whyHe ?? '' }
+      : { whyEn: '', whyAr: '', whyHe: '' };
     await this.prisma.$transaction([
       this.prisma.vitalSetting.upsert({
         where: { vital },
-        create: { vital, target: body.target },
-        update: { target: body.target },
+        create: { vital, target: body.target, ...why },
+        update: { target: body.target, ...why },
       }),
       this.prisma.vitalSource.deleteMany({ where: { vital } }),
       this.prisma.vitalSource.createMany({

@@ -1,4 +1,5 @@
 import { CoatPreset, Prisma } from '@prisma/client';
+import { Type } from 'class-transformer';
 import {
   IsEnum,
   IsInt,
@@ -11,8 +12,10 @@ import {
   Min,
   MinLength,
   ValidateIf,
+  ValidateNested,
 } from 'class-validator';
 import { num } from '../core/number';
+import { GoalNotes, GoalNotesDto, notesOf } from '../vitals/goal-notes';
 
 /** What a horse query has to include for [toHorseDto]. */
 export const horseView = {
@@ -56,6 +59,8 @@ export interface HorseDto {
     activeHours: number | null;
     careVisits: number | null;
   };
+  /** The horse's own words for its vitals' "why" sheets; the stable's elsewhere. */
+  goalNotes: GoalNotes;
   stall: {
     id: string;
     code: string;
@@ -89,6 +94,7 @@ export function toHorseDto(horse: HorseWithView, today = new Date()): HorseDto {
       activeHours: orNull(horse.dailyActiveGoalH),
       careVisits: horse.dailyCareScheduled,
     },
+    goalNotes: notesOf(horse.goalNotes),
     stall: horse.stall
       ? {
           id: horse.stall.id,
@@ -191,6 +197,15 @@ export class CreateHorseDto {
   @Max(50)
   dailyCareScheduled?: number | null;
 
+  /**
+   * The horse's own words for its vitals' "why" sheets ({goal} for the
+   * number); a vital absent or null follows the stable's.
+   */
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => GoalNotesDto)
+  goalNotes?: GoalNotesDto;
+
   /** The member who owns the horse; null or absent leaves it unassigned. */
   @IsOptional()
   @ValidateIf((_, value) => value !== null)
@@ -251,6 +266,10 @@ export class UpdateHorseDto {
 
   @IsOptional() @IsInt() @Min(0) @Max(50)
   dailyCareScheduled?: number | null;
+
+  /** As on CreateHorseDto; sent, it replaces all four. */
+  @IsOptional() @ValidateNested() @Type(() => GoalNotesDto)
+  goalNotes?: GoalNotesDto;
 
   @IsOptional()
   @ValidateIf((_, value) => value !== null)

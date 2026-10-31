@@ -70,11 +70,17 @@ describe('the four vitals', () => {
     const app = await connect(h.url, member);
     try {
       const told = next(app, 'vitals.changed');
-      const res = await put('hydration', { target: 8, sources: [source('Second'), source('First')] }).expect(200);
+      const res = await put('hydration', {
+        target: 8,
+        whyEn: 'Horses drink about {goal} minutes a day.',
+        whyAr: 'تشرب الخيول نحو {goal} دقائق يوميًا.',
+        sources: [source('Second'), source('First')],
+      }).expect(200);
       await told;
       expect(res.body[0]).toMatchObject({
         vital: 'hydration',
         target: 8,
+        why: { en: 'Horses drink about {goal} minutes a day.', ar: 'تشرب الخيول نحو {goal} دقائق يوميًا.', he: '' },
         sources: [
           { name: 'Second', summary: { en: 'Second, in English', ar: 'Second, بالعربية', he: '' } },
           { name: 'First' },
@@ -87,9 +93,12 @@ describe('the four vitals', () => {
     expect(mine[0].sources.map((s: { name: string }) => s.name)).toEqual(['Second', 'First']);
     expect((await day()).hydration.targetSeconds).toBe(480);
 
-    // Saving again replaces the list: one taken off, the order as sent.
-    await put('hydration', { target: 8, sources: [source('First')] }).expect(200);
-    expect((await h.http().get('/me/vitals').set(bearer(member)).expect(200)).body[0].sources).toHaveLength(1);
+    // Saving again replaces the list: one taken off, the order as sent; with
+    // no English words, the app goes back to its own.
+    await put('hydration', { target: 8, whyAr: 'وحدها', sources: [source('First')] }).expect(200);
+    const again = (await h.http().get('/me/vitals').set(bearer(member)).expect(200)).body[0];
+    expect(again.sources).toHaveLength(1);
+    expect(again.why).toEqual({ en: '', ar: '', he: '' });
   });
 
   it("measures a horse against its own goal where it has one, and the stable's again once cleared", async () => {
@@ -98,19 +107,27 @@ describe('the four vitals', () => {
       .http()
       .patch(`/admin/horses/${horseId}`)
       .set(bearer(admin))
-      .send({ drinkingGoalMinutes: 5, dailyCareScheduled: 0 })
+      .send({
+        drinkingGoalMinutes: 5,
+        dailyCareScheduled: 0,
+        goalNotes: { hydration: { en: 'Saffron drinks little: {goal} minutes.', he: 'מעט: {goal} דקות.' }, care: null },
+      })
       .expect(200);
     let today = await day();
     expect(today.hydration.targetSeconds).toBe(300);
     expect(today.care.scheduled).toBe(0);
+    expect(today.goalNotes).toEqual({
+      hydration: { en: 'Saffron drinks little: {goal} minutes.', ar: '', he: 'מעט: {goal} דקות.' },
+    });
 
     const cleared = await h
       .http()
       .patch(`/admin/horses/${horseId}`)
       .set(bearer(admin))
-      .send({ drinkingGoalMinutes: null, dailyCareScheduled: null })
+      .send({ drinkingGoalMinutes: null, dailyCareScheduled: null, goalNotes: { hydration: null } })
       .expect(200);
     expect(cleared.body.goals).toMatchObject({ drinkingMinutes: null, careVisits: null });
+    expect(cleared.body.goalNotes).toEqual({});
     today = await day();
     expect(today.hydration.targetSeconds).toBe(480);
     expect(today.care.scheduled).toBe(3);
@@ -125,6 +142,13 @@ describe('the four vitals', () => {
     await put('sleep', { target: 4, sources: [] }).expect(400);
     await put('activity', { target: 4, sources: [] }, member).expect(403);
     await h.http().get('/me/vitals').expect(401);
+    await put('activity', { target: 4, whyEn: 'x'.repeat(2001), sources: [] }).expect(400);
+    await h
+      .http()
+      .patch(`/admin/horses/${horseId}`)
+      .set(bearer(admin))
+      .send({ goalNotes: { activity: { en: '' } } })
+      .expect(400);
     await h
       .http()
       .patch(`/admin/horses/${horseId}`)
