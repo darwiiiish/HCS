@@ -458,6 +458,8 @@
   "deleteAccountTriesLeft": "That is not your password. {count, plural, =1{1 try left} other{{count} tries left}}, then deleting waits an hour.",
   "@deleteAccountTriesLeft": {"description": "A wrong password when deleting the account: how many more tries before deleting is held back for an hour.", "placeholders": {"count": {"type": "int"}}},
   "deleteAccountLocked": "Too many wrong passwords. You can try again in {time}.",
+  "deleteAccountAdmin": "This is an admin account. Admin accounts are deleted from the admin website, not from the app.",
+  "@deleteAccountAdmin": {"description": "An admin signed in to the app taps Delete account: HCS only lets admins be deleted from the admin website."},
   "@deleteAccountLocked": {"description": "After three wrong passwords, deleting the account waits an hour; time counts down as minutes:seconds.", "placeholders": {"time": {"type": "String", "example": "59:30"}}},
   "deleteAccountFailed": "Your account could not be deleted. Check your connection and try again.",
   "accountDeleted": "Your account has been deleted."

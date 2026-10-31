@@ -1383,6 +1383,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get deleteAccountAdmin =>
+      'This is an admin account. Admin accounts are deleted from the admin website, not from the app.';
+
+  @override
   String get deleteAccountFailed =>
       'Your account could not be deleted. Check your connection and try again.';
 
