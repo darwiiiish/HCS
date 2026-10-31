@@ -65,6 +65,14 @@ model User {
   /// The plan an admin has put the member on.
   plan         MembershipPlan @default(caring)
   isActive     Boolean    @default(true) @map("is_active")
+  /// When the member deleted their own account from the app. The account is
+  /// kept, deactivated, until an admin restores it or deletes it for good.
+  deletedAt    DateTime?  @map("deleted_at") @db.Timestamptz
+  /// Wrong passwords given in a row when deleting the account from the app.
+  deleteAttempts Int      @default(0) @map("delete_attempts")
+  /// Until when deleting the account from the app is refused, after too
+  /// many wrong passwords.
+  deleteLockedUntil DateTime? @map("delete_locked_until") @db.Timestamptz
   /// The languages an admin lets this member use the app in; never empty.
   languages    Language[] @default([en])
   /// The one of [languages] the member has picked in the app.

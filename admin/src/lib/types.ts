@@ -15,6 +15,11 @@ export interface User {
   role: Role;
   plan: MembershipPlan;
   isActive: boolean;
+  /**
+   * When the member deleted their own account from the app, or null. Such
+   * an account is deactivated until it is restored or deleted for good.
+   */
+  deletedAt: string | null;
   /** The languages the member may switch the app between; never empty. */
   languages: Language[];
   /** The one of [languages] the member picked in the app. */

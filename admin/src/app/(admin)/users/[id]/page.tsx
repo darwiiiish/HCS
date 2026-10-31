@@ -9,6 +9,7 @@ import {
   Badge,
   Button,
   Card,
+  dateTime,
   Empty,
   ErrorText,
   Loading,
@@ -66,13 +67,15 @@ export default function UserPage() {
           <>
             <Button onClick={() => setEditing(true)}>Edit</Button>
             <Button onClick={() => setResetting(true)}>Reset password</Button>
-            <Button
-              variant={member.isActive ? 'danger' : 'secondary'}
-              busy={setActive.isPending}
-              onClick={() => setActive.mutate(!member.isActive)}
-            >
-              {member.isActive ? 'Deactivate' : 'Reactivate'}
-            </Button>
+            {!member.deletedAt && (
+              <Button
+                variant={member.isActive ? 'danger' : 'secondary'}
+                busy={setActive.isPending}
+                onClick={() => setActive.mutate(!member.isActive)}
+              >
+                {member.isActive ? 'Deactivate' : 'Reactivate'}
+              </Button>
+            )}
           </>
         }
       />
@@ -80,7 +83,11 @@ export default function UserPage() {
         <Badge tone={member.role === 'admin' ? 'gold' : 'neutral'}>{member.role}</Badge>
         <Badge tone={member.plan === 'diagnosing' ? 'ok' : 'neutral'}>{planLabel(member.plan)}</Badge>
         <Badge tone={member.isActive ? 'ok' : 'danger'}>
-          {member.isActive ? 'Active' : 'Deactivated — signed out of the app'}
+          {member.deletedAt
+            ? 'Deleted by member'
+            : member.isActive
+              ? 'Active'
+              : 'Deactivated — signed out of the app'}
         </Badge>
         {member.languages.map((language) => (
           <Badge key={language} tone={language === member.language ? 'gold' : 'neutral'}>
@@ -90,6 +97,42 @@ export default function UserPage() {
         ))}
       </div>
       <ErrorText error={setActive.error ?? remove.error ?? assign.error} />
+
+      {member.deletedAt && (
+        <Card className="mb-6 border-danger/40">
+          <h2 className="mb-2 font-serif text-xl text-danger">Deleted by the member</h2>
+          <p className="mb-4 text-sm text-muted">
+            {member.fullName} deleted their account from the app on {dateTime(member.deletedAt)}.
+            It is disabled: they cannot sign in, and their horses and support chat are kept. Leave
+            it like this, restore it if they ask for it back (they sign in again with the same
+            email and password), or delete it for good.
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="primary"
+              busy={setActive.isPending}
+              onClick={() => {
+                if (confirm(`Restore ${member.fullName}'s account? They can sign in to the app again.`)) {
+                  setActive.mutate(true);
+                }
+              }}
+            >
+              Restore account
+            </Button>
+            <Button
+              variant="danger"
+              busy={remove.isPending}
+              onClick={() => {
+                if (confirm(`Delete ${member.fullName} permanently? This cannot be undone.`)) {
+                  remove.mutate(undefined, { onSuccess: () => router.replace('/users') });
+                }
+              }}
+            >
+              Delete permanently
+            </Button>
+          </div>
+        </Card>
+      )}
 
       <Card className="mb-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -145,23 +188,25 @@ export default function UserPage() {
         )}
       </Card>
 
-      <Card>
-        <h2 className="mb-2 font-serif text-xl text-danger">Delete member</h2>
-        <p className="mb-4 text-sm text-muted">
-          Signs them out everywhere and removes the account. Their horses stay, unassigned.
-        </p>
-        <Button
-          variant="danger"
-          busy={remove.isPending}
-          onClick={() => {
-            if (confirm(`Delete ${member.fullName}? This cannot be undone.`)) {
-              remove.mutate(undefined, { onSuccess: () => router.replace('/users') });
-            }
-          }}
-        >
-          Delete {member.fullName}
-        </Button>
-      </Card>
+      {!member.deletedAt && (
+        <Card>
+          <h2 className="mb-2 font-serif text-xl text-danger">Delete member</h2>
+          <p className="mb-4 text-sm text-muted">
+            Signs them out everywhere and removes the account. Their horses stay, unassigned.
+          </p>
+          <Button
+            variant="danger"
+            busy={remove.isPending}
+            onClick={() => {
+              if (confirm(`Delete ${member.fullName}? This cannot be undone.`)) {
+                remove.mutate(undefined, { onSuccess: () => router.replace('/users') });
+              }
+            }}
+          >
+            Delete {member.fullName}
+          </Button>
+        </Card>
+      )}
 
       {editing && <UserFormModal user={member} onClose={() => setEditing(false)} />}
       {resetting && <ResetPasswordModal user={member} onClose={() => setResetting(false)} />}
