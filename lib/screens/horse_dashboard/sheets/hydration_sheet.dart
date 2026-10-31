@@ -39,7 +39,10 @@ class HydrationSheet extends StatelessWidget {
           tapLabel: l.goalWhy,
           onTap: () => showDashboardSheet(
             context,
-            DrinkingGoalSheet(goalSeconds: water.targetSeconds),
+            DrinkingGoalSheet(
+              goalSeconds: water.targetSeconds,
+              note: day.goalNotes['hydration'],
+            ),
             height: 0.7,
           ),
         ),

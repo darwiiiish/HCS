@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hcs_app/data/stable_update.dart';
 import 'package:hcs_app/l10n/app_localizations.dart';
+import 'package:hcs_app/models/horse_day.dart';
 import 'package:hcs_app/models/vital_guide.dart';
 import 'package:hcs_app/screens/horse_dashboard/sheets/care_sheet.dart';
 import 'package:hcs_app/screens/horse_dashboard/sheets/goal_sheets.dart';
@@ -18,20 +19,25 @@ Future<void> _settle(WidgetTester tester) async {
   }
 }
 
-VitalGuide _guide(String vital, List<String> names, {double target = 6}) =>
-    VitalGuide(
-      vital: vital,
-      target: target,
-      unit: 'minutes',
-      sources: [
-        for (final name in names)
-          VitalSource(
-            name: name,
-            url: 'https://doi.org/10.1000/$name',
-            summary: {'en': '$name in English', 'ar': '', 'he': '$name בעברית'},
-          ),
-      ],
-    );
+VitalGuide _guide(
+  String vital,
+  List<String> names, {
+  double target = 6,
+  Map<String, String> why = const {},
+}) => VitalGuide(
+  vital: vital,
+  target: target,
+  unit: 'minutes',
+  why: why,
+  sources: [
+    for (final name in names)
+      VitalSource(
+        name: name,
+        url: 'https://doi.org/10.1000/$name',
+        summary: {'en': '$name in English', 'ar': '', 'he': '$name בעברית'},
+      ),
+  ],
+);
 
 /// [sheet] over the app's guides, read from [repository] once signed in.
 Future<VitalGuides> _pump(
@@ -158,5 +164,102 @@ void main() {
     await _settle(tester);
     expect(find.text('Why $visits visits?'), findsOneWidget);
     expect(find.text('Groom guide'), findsOneWidget);
+  });
+
+  group('the words above the sources', () {
+    const stable = {
+      'en': 'Every horse here drinks {goal} minutes.',
+      'ar': 'كل خيل هنا تشرب {goal} دقائق.',
+      'he': '',
+    };
+
+    testWidgets("are the stable's, with the goal in them, and change as an "
+        'admin saves', (tester) async {
+      final repository = FixtureStableRepository()
+        ..guides = [
+          _guide('hydration', ['Study A'], why: stable),
+        ];
+      await _pump(
+        tester,
+        repository,
+        const DrinkingGoalSheet(goalSeconds: 480),
+      );
+      expect(find.text('Every horse here drinks 8 minutes.'), findsOneWidget);
+
+      repository.changeVitals([
+        _guide('hydration', ['Study A'], why: {'en': 'Now {goal}, as agreed.'}),
+      ]);
+      await _settle(tester);
+      expect(find.text('Now 8, as agreed.'), findsOneWidget);
+    });
+
+    testWidgets("are the horse's own where it has them", (tester) async {
+      final repository = FixtureStableRepository()
+        ..guides = [
+          _guide('hydration', ['Study A'], why: stable),
+        ];
+      await _pump(
+        tester,
+        repository,
+        const DrinkingGoalSheet(
+          goalSeconds: 300,
+          note: {
+            'en': 'Saffron drinks little: {goal} minutes.',
+            'ar': '',
+            'he': '',
+          },
+        ),
+      );
+      expect(find.text('Saffron drinks little: 5 minutes.'), findsOneWidget);
+      expect(find.textContaining('Every horse here'), findsNothing);
+    });
+
+    testWidgets('are in the app language, or English where it is left empty', (
+      tester,
+    ) async {
+      final repository = FixtureStableRepository()
+        ..guides = [
+          _guide('hydration', ['Study A'], why: stable),
+        ];
+      await _pump(
+        tester,
+        repository,
+        const DrinkingGoalSheet(goalSeconds: 360),
+        locale: const Locale('he'),
+      );
+      expect(find.text('Every horse here drinks 6 minutes.'), findsOneWidget);
+    });
+
+    testWidgets("are the app's own when HCS left them empty", (tester) async {
+      final repository = FixtureStableRepository()
+        ..guides = [
+          _guide('hydration', ['Study A']),
+        ];
+      await _pump(
+        tester,
+        repository,
+        const DrinkingGoalSheet(goalSeconds: 360),
+      );
+      expect(
+        find.textContaining('Horses drink in short bouts'),
+        findsOneWidget,
+      );
+    });
+
+    test("the horse's own come with its day", () {
+      final day = HorseDay.fromJson({
+        'wellness': 0,
+        'hydration': {'target': 30, 'events': []},
+        'nutrition': {'consumed': 0, 'ration': 10, 'feeds': []},
+        'activity': {'score': 0, 'goalHours': 4, 'sessions': []},
+        'care': {'groom': '', 'scheduled': 2, 'entries': []},
+        'behaviour': [],
+        'goalNotes': {
+          'care': {'en': 'Two grooms a day.', 'ar': 'سائسان يوميًا.', 'he': ''},
+        },
+      });
+      expect(day.goalNotes['care']!['ar'], 'سائسان يوميًا.');
+      expect(day.goalNotes['hydration'], isNull);
+    });
   });
 }

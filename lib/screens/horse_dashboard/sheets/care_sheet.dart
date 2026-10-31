@@ -36,7 +36,10 @@ class CareSheet extends StatelessWidget {
           onTap: care.scheduled > 0
               ? () => showDashboardSheet(
                   context,
-                  CareGoalSheet(visits: care.scheduled),
+                  CareGoalSheet(
+                    visits: care.scheduled,
+                    note: day.goalNotes['care'],
+                  ),
                   height: 0.6,
                 )
               : null,

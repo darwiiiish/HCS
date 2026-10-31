@@ -8,12 +8,18 @@ class VitalGuide {
     required this.target,
     required this.unit,
     required this.sources,
+    this.why = const {},
   });
 
   factory VitalGuide.fromJson(Map<String, dynamic> json) => VitalGuide(
     vital: json['vital'] as String,
     target: (json['target'] as num).toDouble(),
     unit: json['unit'] as String,
+    why: {
+      for (final MapEntry(:key, :value)
+          in (json['why'] as Map<String, dynamic>? ?? const {}).entries)
+        key: value as String,
+    },
     sources: [
       for (final s in json['sources'] as List<dynamic>)
         VitalSource.fromJson(s as Map<String, dynamic>),
@@ -29,6 +35,11 @@ class VitalGuide {
 
   /// In the order HCS lists them.
   final List<VitalSource> sources;
+
+  /// What the "why this goal?" sheet says above the sources for every horse
+  /// without its own, by language; `{goal}` stands for the number. English
+  /// empty: the app's own words.
+  final Map<String, String> why;
 }
 
 /// Who published a piece of research or guidance, what it says, and where
