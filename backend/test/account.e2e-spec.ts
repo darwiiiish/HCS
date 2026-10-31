@@ -1,4 +1,5 @@
 import { Role } from '@prisma/client';
+import { UsersService } from '../src/users/users.service';
 import { bearer, createUser, Harness, login, startApp } from './harness';
 
 describe('a member deletes their own account', () => {
@@ -119,6 +120,30 @@ describe('a member deletes their own account', () => {
     await h.http().delete(`/admin/users/${erin.id}`).set(bearer(admin)).expect(204);
     expect(await h.prisma.user.findUnique({ where: { id: erin.id } })).toBeNull();
     expect(await h.prisma.conversation.count({ where: { contactEmail: 'erin@club.test' } })).toBe(0);
+  });
+
+  it('keeps a deleted account 10 days, then deletes it for good', async () => {
+    const day = 24 * 60 * 60 * 1000;
+    const fresh = await createUser(h.prisma, 'fresh@club.test');
+    await remove((await login(h, 'fresh@club.test')).accessToken, 'password123').expect(204);
+    const due = await createUser(h.prisma, 'due@club.test');
+    const dueToken = (await login(h, 'due@club.test')).accessToken;
+    await h.http().post('/me/support').set(bearer(dueToken)).send({ message: 'Hi' }).expect(201);
+    await remove(dueToken, 'password123').expect(204);
+    const deletedAt = new Date(Date.now() - 10 * day - 60_000);
+    await h.prisma.user.update({ where: { id: due.id }, data: { deletedAt } });
+    const kept = await createUser(h.prisma, 'kept@club.test');
+
+    const users = h.app.get(UsersService);
+    const listed = (await users.get(due.id)).purgeAt!;
+    expect(listed.getTime() - deletedAt.getTime()).toBe(10 * day);
+
+    expect(await users.purgeDeleted()).toBe(1);
+    expect(await h.prisma.user.findUnique({ where: { id: due.id } })).toBeNull();
+    expect(await h.prisma.conversation.count({ where: { contactEmail: 'due@club.test' } })).toBe(0);
+    expect(await h.prisma.user.findUnique({ where: { id: fresh.id } })).not.toBeNull();
+    expect(await h.prisma.user.findUnique({ where: { id: kept.id } })).not.toBeNull();
+    expect((await users.get(kept.id)).purgeAt).toBeNull();
   });
 
   it('leaves admins to the admin website', async () => {
