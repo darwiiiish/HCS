@@ -409,6 +409,7 @@
   "deleteAccountWrongPassword": "זו לא הסיסמה שלך.",
   "deleteAccountTriesLeft": "זו לא הסיסמה שלך. {count, plural, =1{נותר ניסיון אחד} =2{נותרו שני ניסיונות} other{נותרו {count} ניסיונות}}, ואז המחיקה תיחסם לשעה.",
   "deleteAccountLocked": "יותר מדי סיסמאות שגויות. אפשר לנסות שוב בעוד {time}.",
+  "deleteAccountAdmin": "זהו חשבון מנהל. חשבונות מנהלים נמחקים מאתר הניהול, לא מהאפליקציה.",
   "deleteAccountFailed": "לא ניתן היה למחוק את החשבון שלך. בדוק את החיבור ונסה שוב.",
   "accountDeleted": "החשבון שלך נמחק."
 }

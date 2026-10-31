@@ -525,14 +525,18 @@ class _MemberProfileSheet extends StatelessWidget {
 
   final Member member;
 
-  Future<void> _deleteAccount(BuildContext context, AuthService auth) async {
+  Future<void> _deleteAccount(
+    BuildContext context,
+    AuthService auth, {
+    required bool admin,
+  }) async {
     HapticFeedback.selectionClick();
     final navigator = Navigator.of(context);
     navigator.pop();
     final deleted = await showDialog<bool>(
       context: navigator.context,
       barrierColor: AppColors.scrim,
-      builder: (_) => _DeleteAccountDialog(auth: auth),
+      builder: (_) => _DeleteAccountDialog(auth: auth, admin: admin),
     );
     if (deleted != true) return;
     navigator.returnToLogin();
@@ -630,7 +634,11 @@ class _MemberProfileSheet extends StatelessWidget {
               if (auth != null) ...[
                 const SizedBox(height: 8),
                 TextButton.icon(
-                  onPressed: () => _deleteAccount(context, auth),
+                  onPressed: () => _deleteAccount(
+                    context,
+                    auth,
+                    admin: member.role == MemberRole.admin,
+                  ),
                   icon: Icon(
                     Icons.delete_outline,
                     size: 20,
@@ -663,10 +671,14 @@ final _deleteHeldUntil = Expando<DateTime>();
 /// Asks the member for their password before their account is deleted, and
 /// deletes it. Pops true once it is gone. After three wrong passwords HCS
 /// holds deleting back for an hour, counted down here.
+///
+/// HCS does not let an [admin] delete their own account from the app, so
+/// they are told to use the admin website instead.
 class _DeleteAccountDialog extends StatefulWidget {
-  const _DeleteAccountDialog({required this.auth});
+  const _DeleteAccountDialog({required this.auth, this.admin = false});
 
   final AuthService auth;
+  final bool admin;
 
   @override
   State<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
@@ -750,6 +762,30 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    if (widget.admin) {
+      return AlertDialog(
+        backgroundColor: AppColors.surfaceContainerLow,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(22),
+          side: BorderSide(
+            color: AppColors.surfaceContainerHigh.withValues(alpha: 0.9),
+          ),
+        ),
+        title: Text(l.deleteAccountTitle, style: _dialogTitle),
+        content: SingleChildScrollView(
+          child: Text(l.deleteAccountAdmin, style: _body),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(
+              l.close,
+              style: TextStyle(color: AppColors.onSurfaceVariant),
+            ),
+          ),
+        ],
+      );
+    }
     final held = _held;
     final canDelete = !_busy && held == null && _password.text.isNotEmpty;
     return AlertDialog(

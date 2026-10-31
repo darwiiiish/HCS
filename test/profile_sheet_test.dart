@@ -19,6 +19,7 @@ Future<void> _openProfile(
   Size size, {
   AuthService? auth,
   double textScale = 1,
+  MemberRole role = MemberRole.member,
 }) async {
   tester.view
     ..devicePixelRatio = 2
@@ -43,8 +44,8 @@ Future<void> _openProfile(
     routes: {AppRoutes.login: (_) => const Scaffold(body: Text('Sign in'))},
     home: Scaffold(
       key: scaffold,
-      drawer: const MemberDrawer(
-        member: Member(id: 'm', email: _email, fullName: _name),
+      drawer: MemberDrawer(
+        member: Member(id: 'm', email: _email, fullName: _name, role: role),
       ),
       body: const SizedBox.expand(),
     ),
@@ -81,9 +82,16 @@ void main() {
       WidgetTester tester, {
       Size size = const Size(360, 780),
       double textScale = 1,
+      MemberRole role = MemberRole.member,
     }) async {
       final auth = FixtureAuthService(rejectPassword: 'wrong');
-      await _openProfile(tester, size, auth: auth, textScale: textScale);
+      await _openProfile(
+        tester,
+        size,
+        auth: auth,
+        textScale: textScale,
+        role: role,
+      );
       await tester.ensureVisible(find.text('Delete account'));
       await tester.tap(find.text('Delete account'));
       await tester.pumpAndSettle();
@@ -186,6 +194,22 @@ void main() {
       expect(auth.accountDeleted, isTrue);
       expect(find.text('Sign in'), findsOneWidget);
       expect(find.text('Your account has been deleted.'), findsOneWidget);
+    });
+
+    testWidgets('tells an admin to use the admin website', (tester) async {
+      final auth = await openDialog(tester, role: MemberRole.admin);
+      expect(
+        find.text(
+          'This is an admin account. Admin accounts are deleted from the '
+          'admin website, not from the app.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.byType(TextField), findsNothing);
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
+      expect(auth.accountDeleted, isFalse);
+      expect(find.text('Delete your account?'), findsNothing);
     });
 
     testWidgets('keeps it when the member changes their mind', (tester) async {

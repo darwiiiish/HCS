@@ -1368,6 +1368,10 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get deleteAccountAdmin =>
+      'זהו חשבון מנהל. חשבונות מנהלים נמחקים מאתר הניהול, לא מהאפליקציה.';
+
+  @override
   String get deleteAccountFailed =>
       'לא ניתן היה למחוק את החשבון שלך. בדוק את החיבור ונסה שוב.';
 

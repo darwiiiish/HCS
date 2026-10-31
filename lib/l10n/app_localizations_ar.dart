@@ -1401,6 +1401,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get deleteAccountAdmin =>
+      'هذا حساب مسؤول. تُحذف حسابات المسؤولين من موقع الإدارة، وليس من التطبيق.';
+
+  @override
   String get deleteAccountFailed =>
       'تعذّر حذف حسابك. تحقق من اتصالك وحاول مرة أخرى.';
 

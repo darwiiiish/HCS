@@ -409,6 +409,7 @@
   "deleteAccountWrongPassword": "كلمة المرور غير صحيحة.",
   "deleteAccountTriesLeft": "كلمة المرور غير صحيحة. {count, plural, =1{بقيت محاولة واحدة} =2{بقيت محاولتان} other{بقيت {count} محاولات}}، ثم يتوقف الحذف لمدة ساعة.",
   "deleteAccountLocked": "محاولات خاطئة كثيرة. يمكنك المحاولة مرة أخرى بعد {time}.",
+  "deleteAccountAdmin": "هذا حساب مسؤول. تُحذف حسابات المسؤولين من موقع الإدارة، وليس من التطبيق.",
   "deleteAccountFailed": "تعذّر حذف حسابك. تحقق من اتصالك وحاول مرة أخرى.",
   "accountDeleted": "تم حذف حسابك."
 }

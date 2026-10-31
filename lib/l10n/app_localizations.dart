@@ -2434,6 +2434,12 @@ abstract class AppLocalizations {
   /// **'Too many wrong passwords. You can try again in {time}.'**
   String deleteAccountLocked(String time);
 
+  /// An admin signed in to the app taps Delete account: HCS only lets admins be deleted from the admin website.
+  ///
+  /// In en, this message translates to:
+  /// **'This is an admin account. Admin accounts are deleted from the admin website, not from the app.'**
+  String get deleteAccountAdmin;
+
   /// No description provided for @deleteAccountFailed.
   ///
   /// In en, this message translates to:
