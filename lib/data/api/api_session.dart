@@ -20,6 +20,7 @@ class ApiSession {
   String? _accessToken;
   String? _refreshToken;
   bool _remember = true;
+  bool _leaving = false;
   Future<bool>? _refreshing;
 
   final _accessTokens = StreamController<String?>.broadcast();
@@ -112,11 +113,24 @@ class ApiSession {
     if (wasOpen) _accessTokens.add(null);
   }
 
-  /// HCS ended the session: forget it and say so.
+  /// HCS ended the session: forget it and say so, unless the member is
+  /// [leaving] it themselves.
   Future<void> end() async {
     if (!isOpen) return;
     await close();
-    _ended.add(null);
+    if (!_leaving) _ended.add(null);
+  }
+
+  /// Runs [leave], the member ending the session themselves (deleting their
+  /// account). HCS ends it from its side as well, and its word can arrive
+  /// before [leave]'s answer; that is not news, so [ended] does not fire.
+  Future<T> leaving<T>(Future<T> Function() leave) async {
+    _leaving = true;
+    try {
+      return await leave();
+    } finally {
+      _leaving = false;
+    }
   }
 
   Future<void> _take(Map<String, dynamic> body) async {

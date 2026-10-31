@@ -199,6 +199,24 @@ void main() {
       );
     });
 
+    testWidgets('survives being sent to sign in while deleting', (
+      tester,
+    ) async {
+      final auth = await openDialog(tester);
+      final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+      // As the app does when HCS's word that the session ended comes first.
+      auth.whileDeleting = () async {
+        navigator.pushNamedAndRemoveUntil(AppRoutes.login, (_) => false);
+      };
+      await tester.enterText(find.byType(TextField), 'password123');
+      await tester.pump();
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(auth.accountDeleted, isTrue);
+      expect(find.text('Sign in'), findsOneWidget);
+    });
+
     testWidgets('tells an admin to use the admin website', (tester) async {
       final auth = await openDialog(tester, role: MemberRole.admin);
       expect(
