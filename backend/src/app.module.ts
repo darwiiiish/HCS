@@ -20,6 +20,7 @@ import { RecordingsModule } from './recordings/recordings.module';
 import { ReportsModule } from './reports/reports.module';
 import { StallsModule } from './stalls/stalls.module';
 import { UsersModule } from './users/users.module';
+import { VlmModule } from './vlm/vlm.module';
 
 /**
  * The whole API, from the bottom up; each layer only uses the ones above
@@ -51,6 +52,7 @@ import { UsersModule } from './users/users.module';
     // What horses did, and what is made of it.
     EventsModule, // YOLO ingest + admin corrections
     RecordingsModule, // recordings of visits
+    VlmModule, // admins test a VLM on a camera's frame
     DaysModule, // a day, live
     ReportsModule, // finished days, filed
 

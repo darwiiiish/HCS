@@ -106,19 +106,28 @@ class TokenKeeper {
 
 export const tokens = new TokenKeeper();
 
-/** Calls the API; [body] is sent as JSON. Resolves to the parsed response. */
+/**
+ * Calls the API; [body] is sent as JSON, or as multipart when it is
+ * FormData. Resolves to the parsed response.
+ */
 export async function api<T>(
   path: string,
   options: { method?: string; body?: unknown; retried?: boolean } = {},
 ): Promise<T> {
+  const form = options.body instanceof FormData;
   const headers: Record<string, string> = {};
-  if (options.body !== undefined) headers['Content-Type'] = 'application/json';
+  if (options.body !== undefined && !form) headers['Content-Type'] = 'application/json';
   if (tokens.accessToken) headers.Authorization = `Bearer ${tokens.accessToken}`;
 
   const response = await fetch(`${API_URL}${path}`, {
     method: options.method ?? 'GET',
     headers,
-    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    body:
+      options.body === undefined
+        ? undefined
+        : form
+          ? (options.body as FormData)
+          : JSON.stringify(options.body),
   });
 
   if (response.status === 401 && !options.retried && (await tokens.refresh())) {
