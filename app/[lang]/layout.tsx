@@ -63,7 +63,7 @@ export async function generateMetadata({
     openGraph: {
       type: "website",
       siteName: BRAND_FULL,
-      // Plain Arabic, not one country's: the page is for Egypt and the Gulf alike.
+      // Plain Arabic, not one country's: the page is for Egypt and the rest of the Middle East alike.
       locale: active === "ar" ? "ar_AR" : "en_US",
       alternateLocale: active === "ar" ? "en_US" : "ar_AR",
       url: `/${active}`,
@@ -108,9 +108,10 @@ export default async function RootLayout({
         style={fontVars as React.CSSProperties}
       >
         {children}
-        {/* Only what is settled: the name, the two languages, the description, the email
-            and what the product does. No address, rating, founding date or price, because
-            none of those are decided. Search engines need absolute URLs here. */}
+        {/* Only what is settled: the name, the two languages, the description, the email,
+            the country and region, and what the product does. No street address, rating,
+            founding date or price, because none of those are decided. Search engines need
+            absolute URLs here. */}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -142,6 +143,11 @@ export default async function RootLayout({
                     caption: t.hero.alt,
                   },
                   email: businessEmail,
+                  address: { "@type": "PostalAddress", addressCountry: "EG" },
+                  areaServed: [
+                    { "@type": "Country", name: "Egypt" },
+                    { "@type": "Place", name: "Middle East" },
+                  ],
                   contactPoint: {
                     "@type": "ContactPoint",
                     contactType: "sales",

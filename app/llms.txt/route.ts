@@ -20,7 +20,7 @@ export function GET() {
     "",
     `> ${t.meta.description}`,
     "",
-    `${BRAND_FULL} is an AI horse monitoring system. It reads a stable (stall) camera feed, recognises the horse's posture and behaviour, and sends the owner a phone alert with the clip that shows why, for example repeated rolling and other colic-related behaviour. It supports monitoring; it is not a veterinary diagnosis. The website and app are in English and Arabic.`,
+    `${BRAND_FULL} is an AI horse monitoring system. It reads a stable (stall) camera feed, recognises the horse's posture and behaviour, and sends the owner a phone alert with the clip that shows why, for example repeated rolling and other colic-related behaviour. It supports monitoring; it is not a veterinary diagnosis. The company is based in Egypt and builds HCS for stables across Egypt and the Middle East, the Gulf included. The website and app are in English and Arabic.`,
     "",
     `- Website: ${SITE_URL}/en (Arabic: ${SITE_URL}/ar)`,
     `- Contact: ${businessEmail}`,
