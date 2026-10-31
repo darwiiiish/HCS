@@ -24,6 +24,8 @@ export type Post = {
   /** focus: which part of the image to keep when it is cropped (CSS object-position); zoom: crop in further, towards focus. */
   image: { src: string; width: number; height: number; focus?: string; zoom?: number };
   title: Record<Lang, string>;
+  /** A shorter title for search results when `title` runs past ~60 characters (Google cuts it). */
+  seoTitle?: Record<Lang, string>;
   description: Record<Lang, string>;
   imageAlt: Record<Lang, string>;
 };
@@ -95,6 +97,10 @@ export const POSTS: Post[] = [
       en: "Colic Alarms and Horse Monitors Compared: Smart Halters, Sensors and AI Cameras",
       ar: "مقارنة أجهزة إنذار المغص ومراقبة الخيول: الرسن الذكي والمستشعرات وكاميرات الذكاء الاصطناعي",
     },
+    seoTitle: {
+      en: "Colic Alarms and Horse Monitors Compared (2026)",
+      ar: "مقارنة أجهزة إنذار المغص وأنظمة مراقبة الخيول",
+    },
     description: {
       en: "Smart halters, body sensors, foaling alarms and AI cameras compared: what each measures, its strengths and weak spots, and which suits your stable.",
       ar: "مقارنة بين الرسن الذكي ومستشعرات الجسم وأجهزة إنذار الولادة وكاميرات الإسطبل بالذكاء الاصطناعي: ماذا يقيس كلٌّ منها، وفيمَ يتفوّق، وما الذي تنتبه إليه، وأيّها يناسب حصانك وإسطبلك.",
@@ -115,6 +121,10 @@ export const POSTS: Post[] = [
     title: {
       en: "Horse Monitoring Systems in Egypt and the Middle East: What Works in Local Stables",
       ar: "أنظمة مراقبة الخيول في مصر والشرق الأوسط: ما الذي يناسب إسطبلاتنا",
+    },
+    seoTitle: {
+      en: "Horse Monitoring Systems in Egypt and the Middle East",
+      ar: "أنظمة مراقبة الخيول في مصر والشرق الأوسط",
     },
     description: {
       en: "Horse monitoring options compared for stables in Egypt, Saudi Arabia, the UAE and the Gulf: heat, dust, power cuts, 4G, local cameras, large studs and Arabic alerts.",
@@ -203,6 +213,10 @@ export const POSTS: Post[] = [
     title: {
       en: "Best Stable Camera for Horses: How to Choose One (Night Vision, Placement, Connection)",
       ar: "أفضل كاميرا لمراقبة الخيل في الإسطبل: كيف تختارها (الرؤية الليلية والتركيب والاتصال)",
+    },
+    seoTitle: {
+      en: "Best Stable Camera for Horses: How to Choose One",
+      ar: "أفضل كاميرا لمراقبة الخيل في الإسطبل وكيف تختارها",
     },
     description: {
       en: "What makes a good horse stall camera: infrared night vision, the right angle, a wired or 4G connection, and an RTSP stream so software can watch it for you.",

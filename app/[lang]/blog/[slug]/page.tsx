@@ -50,7 +50,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/blog/[slug
   const author = AUTHORS[post.author];
   const share = shareImage(post);
   return {
-    title: `${post.title[lang]} | HCS`,
+    title: `${(post.seoTitle ?? post.title)[lang]} | HCS`,
     description: post.description[lang],
     alternates: { canonical: `/${lang}/blog/${post.slug}`, languages: languageLinks(post.slug) },
     authors: [{ name: author.name[lang], url: `/${lang}/blog/authors/${author.id}` }],
