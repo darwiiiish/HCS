@@ -402,11 +402,13 @@
   "supportUnread": "{count, plural, =1{رسالة واحدة غير مقروءة من دعم HCS} =2{رسالتان غير مقروءتين من دعم HCS} few{{count} رسائل غير مقروءة من دعم HCS} other{{count} رسالة غير مقروءة من دعم HCS}}",
   "profileDeleteAccount": "حذف الحساب",
   "deleteAccountTitle": "حذف حسابك؟",
-  "deleteAccountMessage": "سيُحذف حسابك في HCS ومحادثتك مع دعم HCS نهائيًا، ولن يتلقى هذا الهاتف إشعارات بعد الآن. تبقى خيولك في رعاية HCS. أدخل كلمة المرور للتأكيد.",
+  "deleteAccountMessage": "سيُحذف حسابك ولن تتمكن من تسجيل الدخول بعد الآن، ولن يتلقى هذا الهاتف إشعارات. تبقى خيولك في رعاية HCS. إذا غيّرت رأيك، تواصل مع HCS لاستعادة حسابك. أدخل كلمة المرور للتأكيد.",
   "deleteAccountPassword": "كلمة المرور",
   "deleteAccountConfirm": "حذف",
   "deleteAccountKeep": "الإبقاء على الحساب",
   "deleteAccountWrongPassword": "كلمة المرور غير صحيحة.",
+  "deleteAccountTriesLeft": "كلمة المرور غير صحيحة. {count, plural, =1{بقيت محاولة واحدة} =2{بقيت محاولتان} other{بقيت {count} محاولات}}، ثم يتوقف الحذف لمدة ساعة.",
+  "deleteAccountLocked": "محاولات خاطئة كثيرة. يمكنك المحاولة مرة أخرى بعد {time}.",
   "deleteAccountFailed": "تعذّر حذف حسابك. تحقق من اتصالك وحاول مرة أخرى.",
   "accountDeleted": "تم حذف حسابك."
 }

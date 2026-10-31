@@ -2395,7 +2395,7 @@ abstract class AppLocalizations {
   /// Asked before a member deletes their own account from the profile, which the stores require the app to offer.
   ///
   /// In en, this message translates to:
-  /// **'Your HCS account and your chat with HCS Support are deleted for good, and this phone stops getting notifications. Your horses stay in HCS\'s care. Enter your password to confirm.'**
+  /// **'Your account is deleted and you can no longer sign in, and this phone stops getting notifications. Your horses stay in HCS\'s care. If you change your mind, contact HCS to get your account back. Enter your password to confirm.'**
   String get deleteAccountMessage;
 
   /// No description provided for @deleteAccountPassword.
@@ -2421,6 +2421,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'That is not your password.'**
   String get deleteAccountWrongPassword;
+
+  /// A wrong password when deleting the account: how many more tries before deleting is held back for an hour.
+  ///
+  /// In en, this message translates to:
+  /// **'That is not your password. {count, plural, =1{1 try left} other{{count} tries left}}, then deleting waits an hour.'**
+  String deleteAccountTriesLeft(int count);
+
+  /// After three wrong passwords, deleting the account waits an hour; time counts down as minutes:seconds.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many wrong passwords. You can try again in {time}.'**
+  String deleteAccountLocked(String time);
 
   /// No description provided for @deleteAccountFailed.
   ///

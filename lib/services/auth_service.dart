@@ -21,10 +21,14 @@ abstract interface class AuthService {
 
   Future<void> signOut();
 
-  /// Deletes the signed-in member's account for good, confirmed with their
-  /// [password], and ends the session. Throws an [AuthException] saying why
-  /// when HCS did not: [AuthFailure.wrongCredentials] for a wrong password,
-  /// [AuthFailure.unreachable] when it cannot be reached.
+  /// Deletes the signed-in member's account, confirmed with their
+  /// [password], and ends the session. HCS keeps it disabled until it
+  /// restores it or deletes it for good. Throws an [AuthException] saying
+  /// why when HCS did not: [AuthFailure.wrongCredentials] for a wrong
+  /// password, with the tries left in [AuthException.attemptsLeft];
+  /// [AuthFailure.tooManyAttempts] while deleting is held back, until
+  /// [AuthException.retryAt]; [AuthFailure.unreachable] when it cannot be
+  /// reached.
   Future<void> deleteAccount({required String password});
 
   /// Fires when HCS ends the session from its side: the member was
@@ -106,9 +110,16 @@ enum AuthFailure {
 
 /// Signing in did not work, and [reason] is why.
 class AuthException implements Exception {
-  const AuthException(this.reason);
+  const AuthException(this.reason, {this.attemptsLeft, this.retryAt});
 
   final AuthFailure reason;
+
+  /// For a wrong password, how many more tries HCS allows before it makes
+  /// the member wait, when it says.
+  final int? attemptsLeft;
+
+  /// For too many tries, when the member may try again, when HCS says.
+  final DateTime? retryAt;
 
   @override
   String toString() => 'Sign-in failed: ${reason.name}';

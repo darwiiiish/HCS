@@ -90,18 +90,91 @@ void main() {
       return auth;
     }
 
-    testWidgets('asks for the password, and says when it is wrong', (
+    Future<void> tryPassword(WidgetTester tester, String password) async {
+      await tester.enterText(find.byType(TextField), password);
+      await tester.pump();
+      await tester.tap(find.text('Delete'));
+      await tester.pump();
+      await tester.pump();
+    }
+
+    testWidgets('asks for the password, and says how many tries are left', (
       tester,
     ) async {
       final auth = await openDialog(tester);
       expect(find.text('Delete your account?'), findsOneWidget);
 
-      await tester.enterText(find.byType(TextField), 'wrong');
-      await tester.pump();
-      await tester.tap(find.text('Delete'));
-      await tester.pumpAndSettle();
-      expect(find.text('That is not your password.'), findsOneWidget);
+      await tryPassword(tester, 'wrong');
+      expect(
+        find.text(
+          'That is not your password. 2 tries left, then deleting waits an hour.',
+        ),
+        findsOneWidget,
+      );
+      await tryPassword(tester, 'wrong');
+      expect(
+        find.text(
+          'That is not your password. 1 try left, then deleting waits an hour.',
+        ),
+        findsOneWidget,
+      );
       expect(auth.accountDeleted, isFalse);
+    });
+
+    testWidgets('the third wrong password holds deleting back, counting down', (
+      tester,
+    ) async {
+      final auth = await openDialog(tester);
+      auth.deleteHold = const Duration(seconds: 90);
+      for (var i = 0; i < 3; i++) {
+        await tryPassword(tester, 'wrong');
+      }
+      expect(
+        find.textContaining(
+          'Too many wrong passwords. You can try again in 1:',
+        ),
+        findsOneWidget,
+      );
+      expect(tester.widget<TextField>(find.byType(TextField)).enabled, isFalse);
+      final delete = find.ancestor(
+        of: find.text('Delete'),
+        matching: find.byType(TextButton),
+      );
+      expect(tester.widget<TextButton>(delete).onPressed, isNull);
+
+      // Opened again, it still counts down.
+      await tester.tap(find.text('Keep account'));
+      await tester.pumpAndSettle();
+      tester.firstState<ScaffoldState>(find.byType(Scaffold)).openDrawer();
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Profile'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Delete account'));
+      await tester.tap(find.text('Delete account'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.textContaining('Too many wrong passwords'), findsOneWidget);
+      expect(auth.accountDeleted, isFalse);
+    });
+
+    testWidgets('once the hold is over, the member may try again', (
+      tester,
+    ) async {
+      final auth = await openDialog(tester);
+      auth.deleteHold = const Duration(milliseconds: 1500);
+      for (var i = 0; i < 3; i++) {
+        await tryPassword(tester, 'wrong');
+      }
+      expect(find.textContaining('Too many wrong passwords'), findsOneWidget);
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 1600)),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.textContaining('Too many wrong passwords'), findsNothing);
+
+      await tryPassword(tester, 'password123');
+      await tester.pumpAndSettle();
+      expect(auth.accountDeleted, isTrue);
     });
 
     testWidgets('deletes it and returns to sign in', (tester) async {

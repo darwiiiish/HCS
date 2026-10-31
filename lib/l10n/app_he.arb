@@ -402,11 +402,13 @@
   "supportUnread": "{count, plural, =1{הודעה אחת שלא נקראה מתמיכת HCS} other{{count} הודעות שלא נקראו מתמיכת HCS}}",
   "profileDeleteAccount": "מחיקת החשבון",
   "deleteAccountTitle": "למחוק את החשבון שלך?",
-  "deleteAccountMessage": "חשבון ה-HCS שלך והשיחה שלך עם התמיכה של HCS יימחקו לצמיתות, והטלפון הזה יפסיק לקבל התראות. הסוסים שלך נשארים בטיפול HCS. הזן את הסיסמה שלך לאישור.",
+  "deleteAccountMessage": "החשבון שלך יימחק ולא תוכל להתחבר אליו יותר, והטלפון הזה יפסיק לקבל התראות. הסוסים שלך נשארים בטיפול HCS. אם תתחרט, פנה ל-HCS כדי לשחזר את החשבון. הזן את הסיסמה שלך לאישור.",
   "deleteAccountPassword": "סיסמה",
   "deleteAccountConfirm": "מחק",
   "deleteAccountKeep": "השאר את החשבון",
   "deleteAccountWrongPassword": "זו לא הסיסמה שלך.",
+  "deleteAccountTriesLeft": "זו לא הסיסמה שלך. {count, plural, =1{נותר ניסיון אחד} =2{נותרו שני ניסיונות} other{נותרו {count} ניסיונות}}, ואז המחיקה תיחסם לשעה.",
+  "deleteAccountLocked": "יותר מדי סיסמאות שגויות. אפשר לנסות שוב בעוד {time}.",
   "deleteAccountFailed": "לא ניתן היה למחוק את החשבון שלך. בדוק את החיבור ונסה שוב.",
   "accountDeleted": "החשבון שלך נמחק."
 }
