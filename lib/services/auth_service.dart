@@ -21,6 +21,12 @@ abstract interface class AuthService {
 
   Future<void> signOut();
 
+  /// Deletes the signed-in member's account for good, confirmed with their
+  /// [password], and ends the session. Throws an [AuthException] saying why
+  /// when HCS did not: [AuthFailure.wrongCredentials] for a wrong password,
+  /// [AuthFailure.unreachable] when it cannot be reached.
+  Future<void> deleteAccount({required String password});
+
   /// Fires when HCS ends the session from its side: the member was
   /// deactivated, their password reset, or the session ran out.
   Stream<void> get sessionEnded;

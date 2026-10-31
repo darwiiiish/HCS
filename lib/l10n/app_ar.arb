@@ -386,5 +386,14 @@
   "supportReactWith": "تفاعل بـ {emoji}",
   "supportChannel": "رسائل دعم HCS",
   "horseAlertsChannel": "يوم حصانك",
-  "supportUnread": "{count, plural, =1{رسالة واحدة غير مقروءة من دعم HCS} =2{رسالتان غير مقروءتين من دعم HCS} few{{count} رسائل غير مقروءة من دعم HCS} other{{count} رسالة غير مقروءة من دعم HCS}}"
+  "supportUnread": "{count, plural, =1{رسالة واحدة غير مقروءة من دعم HCS} =2{رسالتان غير مقروءتين من دعم HCS} few{{count} رسائل غير مقروءة من دعم HCS} other{{count} رسالة غير مقروءة من دعم HCS}}",
+  "profileDeleteAccount": "حذف الحساب",
+  "deleteAccountTitle": "حذف حسابك؟",
+  "deleteAccountMessage": "سيُحذف حسابك في HCS ومحادثتك مع دعم HCS نهائيًا، ولن يتلقى هذا الهاتف إشعارات بعد الآن. تبقى خيولك في رعاية HCS. أدخل كلمة المرور للتأكيد.",
+  "deleteAccountPassword": "كلمة المرور",
+  "deleteAccountConfirm": "حذف",
+  "deleteAccountKeep": "الإبقاء على الحساب",
+  "deleteAccountWrongPassword": "كلمة المرور غير صحيحة.",
+  "deleteAccountFailed": "تعذّر حذف حسابك. تحقق من اتصالك وحاول مرة أخرى.",
+  "accountDeleted": "تم حذف حسابك."
 }

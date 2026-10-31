@@ -102,6 +102,12 @@ services:
       # The API's public address, for the horse's face beside its
       # notifications, which the phone fetches itself. Unset, they have none.
       PUBLIC_API_URL: ${PUBLIC_API_URL:-}
+      # The oldest app builds that may still run, and where they update
+      # (see .env.example).
+      MIN_APP_BUILD_IOS: ${MIN_APP_BUILD_IOS:-0}
+      MIN_APP_BUILD_ANDROID: ${MIN_APP_BUILD_ANDROID:-0}
+      APP_STORE_URL: ${APP_STORE_URL:-}
+      PLAY_STORE_URL: ${PLAY_STORE_URL:-}
     volumes:
       - recordings:/recordings:ro
     networks: [edge, data]

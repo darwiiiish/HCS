@@ -3,7 +3,7 @@ import { CoatPreset, DevicePlatform, Language } from '@prisma/client';
 import { AppConfig } from '../core/app-config';
 import { PrismaService } from '../core/prisma.service';
 import { PushText } from './push-text';
-import { PushTransport } from './push-transport';
+import { OutgoingPush, PushTransport } from './push-transport';
 
 /**
  * The phones each member is signed in on, and notifications to them. A
@@ -55,15 +55,16 @@ export class PushService {
   /**
    * Sends [text], in the member's language, to every phone of [userId],
    * with the face of a horse in [coat] beside it; how many phones it
-   * reached. [data] gains the coat, for the app to show the same face. A
-   * failure is logged, never thrown: a notification is never worth failing
-   * the work that raised it.
+   * reached. [data] gains the coat, for the app to show the same face;
+   * [options] say how the phone files it. A failure is logged, never
+   * thrown: a notification is never worth failing the work that raised it.
    */
   async toUser(
     userId: string,
     text: (language: Language) => PushText,
     data: Record<string, string>,
     coat?: CoatPreset,
+    options: Pick<OutgoingPush, 'channel' | 'tag' | 'badge'> = {},
   ): Promise<number> {
     try {
       const user = await this.prisma.user.findUnique({
@@ -76,6 +77,7 @@ export class PushService {
         tokens: user.pushDevices.map((d) => d.token),
         data: coat ? { ...data, coat } : data,
         image: coat ? this.faceOf(coat) : undefined,
+        ...options,
       });
       if (gone.length) {
         await this.prisma.pushDevice.deleteMany({ where: { token: { in: gone } } });

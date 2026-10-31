@@ -7,6 +7,7 @@ import { AppConfig } from './core/app-config';
 import { CoreModule } from './core/core.module';
 import { DaysModule } from './days/days.module';
 import { EventsModule } from './events/events.module';
+import { AppVersionController } from './app-version.controller';
 import { HealthController } from './health.controller';
 import { HorsesModule } from './horses/horses.module';
 import { MediaModule } from './media/media.module';
@@ -63,6 +64,6 @@ import { UsersModule } from './users/users.module';
     // Forgot password: needs the users to reset and the mail to send.
     PasswordResetModule,
   ],
-  controllers: [HealthController],
+  controllers: [HealthController, AppVersionController],
 })
 export class AppModule {}

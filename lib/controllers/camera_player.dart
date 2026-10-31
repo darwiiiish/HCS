@@ -49,12 +49,15 @@ class CameraPlayer extends ChangeNotifier {
   /// already playing or on its way.
   Future<void> start() async {
     if (_disposed || _controller != null) return;
-    // A browser's video element sends no headers, so on the web the ticket
-    // rides in the address instead.
+    // A browser's video element sends no headers, and an iPhone's player
+    // drops the Authorization header when it follows the redirect the relay
+    // answers a new viewer with, so on both the ticket rides in the address
+    // instead, which the redirect keeps.
+    final inAddress = kIsWeb || defaultTargetPlatform == TargetPlatform.iOS;
     final controller = VideoPlayerController.networkUrl(
-      kIsWeb ? _stream.urlWithToken : _stream.url,
+      inAddress ? _stream.urlWithToken : _stream.url,
       formatHint: VideoFormat.hls,
-      httpHeaders: kIsWeb ? const {} : _stream.headers,
+      httpHeaders: inAddress ? const {} : _stream.headers,
       videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
     );
     _controller = controller;

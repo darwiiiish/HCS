@@ -173,9 +173,16 @@ HCS is the one who creates accounts. No digital purchases. Expected rating:
 ### Data safety
 
 Does the app collect or share required user data types? **Yes**. All data is
-encrypted in transit. Users can ask for deletion (by email, or by messaging
-Support in the app, as the privacy policy says). Nothing is sold and nothing is
-shared with third parties for their own use.
+encrypted in transit. Users can delete their account in the app (Menu,
+Profile, Delete account), or ask for it by email or by messaging Support in the
+app, as the privacy policy says. Nothing is sold and nothing is shared with
+third parties for their own use.
+
+**Delete account URL** (Play asks for a web page where someone without the app
+can ask): https://horsecaresolutions.com/privacy, whose "Your choices and
+rights" section says to write to HCS@horsecaresolutions.com. Deleting the
+account deletes the name, email, Support chat and notification token; the
+horses stay with HCS, unassigned.
 
 | Data type | Collected | Shared | Why | Optional |
 |---|---|---|---|---|

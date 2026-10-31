@@ -162,5 +162,22 @@ class ApiAuthService implements AuthService {
   }
 
   @override
+  Future<void> deleteAccount({required String password}) async {
+    try {
+      await _api.delete<void>('/me', data: {'password': password});
+    } on DioException catch (error) {
+      // HCS answers a wrong password with 403, so it never reads as the
+      // session running out.
+      throw AuthException(
+        error.response?.statusCode == 403
+            ? AuthFailure.wrongCredentials
+            : signInFailure(error),
+      );
+    }
+    // HCS has forgotten the phone and the session with the account.
+    await _api.session.close();
+  }
+
+  @override
   Stream<void> get sessionEnded => _api.session.ended;
 }

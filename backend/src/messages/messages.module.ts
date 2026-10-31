@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AppConfig } from '../core/app-config';
+import { PushModule } from '../push/push.module';
 import { AdminConversationsController } from './admin-conversations.controller';
 import { ContactController } from './contact.controller';
 import { ConversationsService } from './conversations.service';
@@ -16,6 +17,7 @@ import { OutboxService } from './outbox.service';
  * emailed through Brevo. See EMAIL_SETUP.md.
  */
 @Module({
+  imports: [PushModule],
   controllers: [
     ContactController,
     MeMessagesController,

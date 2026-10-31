@@ -185,3 +185,12 @@ function fill(text: PushText, values: Record<string, string>): PushText {
   const put = (s: string) => s.replace(/\{(\w+)\}/g, (all, key: string) => values[key] ?? all);
   return { title: put(text.title), body: put(text.body) };
 }
+
+/**
+ * Support's answer [text] to a member, under the name the app gives HCS
+ * Support in their language; [text] is support's own words, as written.
+ */
+export function supportAnswerText(language: Language, text: string): PushText {
+  const title = { en: 'HCS Support', ar: 'دعم HCS', he: 'תמיכת HCS' }[language];
+  return { title, body: text };
+}

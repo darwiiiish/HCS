@@ -14,6 +14,15 @@ export interface OutgoingPush extends PushText {
   data: Record<string, string>;
   /** A picture beside it (the horse's face), at an address anyone can open. */
   image?: string;
+  /** The Android channel it is filed under; the horses' unless given. */
+  channel?: string;
+  /**
+   * Shown in place of the phone's earlier notification with the same tag,
+   * rather than beside it: Android's tag, and an iPhone's collapse id.
+   */
+  tag?: string;
+  /** The number on the app's icon on an iPhone. */
+  badge?: number;
 }
 
 export interface PushResult {
@@ -24,6 +33,17 @@ export interface PushResult {
 
 /** The Android channel the app files horse notifications under. */
 export const HORSE_CHANNEL = 'horses';
+
+/** The Android channel the app files support's answers under. */
+export const SUPPORT_CHANNEL = 'support';
+
+/**
+ * The tag support's answers share, so the newest replaces the one before:
+ * the id of the app's own notification for them (PhoneSupportAlerts), which
+ * an Android phone gives every tagged notification and an iPhone takes from
+ * the collapse id. So the app's notification and Firebase's are one.
+ */
+export const SUPPORT_TAG = '0';
 
 /** Sends notifications to phones. The e2e tests swap in a fake. */
 export abstract class PushTransport {
@@ -55,7 +75,7 @@ export class FcmPushTransport extends PushTransport {
     this.messaging = getMessaging(this.app);
   }
 
-  async send({ tokens, title, body, data, image }: OutgoingPush): Promise<PushResult> {
+  async send({ tokens, title, body, data, image, channel, tag, badge }: OutgoingPush): Promise<PushResult> {
     if (!tokens.length) return { sent: 0, gone: [] };
     // By registration token: firebase-admin 14 marks them deprecated in
     // favour of installation IDs, but the app's side of those
@@ -70,15 +90,17 @@ export class FcmPushTransport extends PushTransport {
       android: {
         priority: 'high',
         notification: {
-          channelId: HORSE_CHANNEL,
+          channelId: channel ?? HORSE_CHANNEL,
+          tag,
           icon: 'ic_notification',
           color: '#7D5419',
           sound: 'default',
         },
       },
       apns: {
+        headers: tag ? { 'apns-collapse-id': tag } : undefined,
         // mutable-content hands it to the app's extension, which fetches the face.
-        payload: { aps: { sound: 'default', mutableContent: !!image } },
+        payload: { aps: { sound: 'default', mutableContent: !!image, badge } },
         fcmOptions: image ? { imageUrl: image } : undefined,
       },
     });

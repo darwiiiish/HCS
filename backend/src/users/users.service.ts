@@ -1,6 +1,6 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { Language, Prisma } from '@prisma/client';
-import { hashPassword } from '../auth/passwords';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { ConversationSource, Language, Prisma, Role } from '@prisma/client';
+import { hashPassword, verifyPassword } from '../auth/passwords';
 import { TokenService } from '../auth/token.service';
 import { normaliseEmail } from '../core/email';
 import { conflictOnUnique } from '../core/prisma-errors';
@@ -152,6 +152,34 @@ export class UsersService {
     this.realtime.sessionRevoked(id);
     this.realtime.adminChanged('users');
     this.realtime.adminChanged('horses');
+  }
+
+  /**
+   * The member deletes their own account from the app, confirming with
+   * their password: the account, its sessions and phones, and their support
+   * chat go; their horses stay, unassigned, as when an admin deletes them.
+   * Admins are deleted from the admin website instead.
+   */
+  async removeOwnAccount(id: string, password: string): Promise<void> {
+    const user = await this.prisma.user.findUnique({ where: { id } });
+    if (!user) throw new NotFoundException('User not found');
+    if (user.role !== Role.member) {
+      throw new BadRequestException('Admins are deleted from the admin website');
+    }
+    // 403, not 401: a wrong password must not read as a lost session.
+    if (!(await verifyPassword(user.passwordHash, password))) {
+      throw new ForbiddenException('Wrong password');
+    }
+    await this.prisma.$transaction([
+      this.prisma.conversation.deleteMany({
+        where: { userId: id, source: ConversationSource.app },
+      }),
+      this.prisma.user.delete({ where: { id } }),
+    ]);
+    this.realtime.sessionRevoked(id);
+    this.realtime.adminChanged('users');
+    this.realtime.adminChanged('horses');
+    this.realtime.adminChanged('conversations');
   }
 
   private async endSessions(userId: string): Promise<void> {
