@@ -734,7 +734,11 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
     });
     try {
       await widget.auth.deleteAccount(password: _password.text);
-      if (mounted) Navigator.of(context).pop(true);
+      // Only while the dialog is still on top: popping anything else could
+      // take the last page away.
+      if (mounted && ModalRoute.of(context)?.isCurrent == true) {
+        Navigator.of(context).pop(true);
+      }
     } on AuthException catch (error) {
       if (!mounted) return;
       final l = context.l10n;

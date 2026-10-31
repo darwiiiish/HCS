@@ -78,6 +78,9 @@ class FixtureAuthService implements AuthService {
   bool accountDeleted = false;
   AuthFailure? refuseDelete;
 
+  /// Runs while a delete is under way, before it answers.
+  Future<void> Function()? whileDeleting;
+
   /// As HCS: every third wrong password in a row holds deleting back for
   /// [deleteHold].
   Duration deleteHold = const Duration(hours: 1);
@@ -102,6 +105,7 @@ class FixtureAuthService implements AuthService {
       final until = _deleteHeldUntil = DateTime.now().add(deleteHold);
       throw AuthException(AuthFailure.tooManyAttempts, retryAt: until);
     }
+    await whileDeleting?.call();
     accountDeleted = true;
   }
 

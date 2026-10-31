@@ -164,7 +164,11 @@ class ApiAuthService implements AuthService {
   @override
   Future<void> deleteAccount({required String password}) async {
     try {
-      await _api.delete<void>('/me', data: {'password': password});
+      await _api.session.leaving(() async {
+        await _api.delete<void>('/me', data: {'password': password});
+        // HCS has forgotten the phone and the session with the account.
+        await _api.session.close();
+      });
     } on DioException catch (error) {
       final body = error.response?.data;
       final details = body is Map ? body : const {};
@@ -186,8 +190,6 @@ class ApiAuthService implements AuthService {
             : null,
       );
     }
-    // HCS has forgotten the phone and the session with the account.
-    await _api.session.close();
   }
 
   @override
