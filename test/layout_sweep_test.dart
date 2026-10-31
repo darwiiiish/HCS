@@ -26,31 +26,51 @@ void main() {
   setUpAll(keepPhonePreferences);
   tearDownAll(restorePhonePreferences);
 
-  const phones = <(String, Size)>[
-    ('320x568 small phone', Size(320, 568)),
-    ('360x640 older Android', Size(360, 640)),
-    ('360x780 common Android', Size(360, 780)),
-    ('390x844 iPhone-size', Size(390, 844)),
-    ('412x915 large Android', Size(412, 915)),
-    ('600x960 foldable / small tablet', Size(600, 960)),
-    ('800x1280 tablet', Size(800, 1280)),
+  // With the notch (or status bar) and home indicator each really has, which
+  // the app keeps clear of, scaled up or not (see ScreenScale).
+  const phones = <(String, Size, EdgeInsets)>[
+    ('320x568 small phone', Size(320, 568), EdgeInsets.zero),
+    ('360x640 older Android', Size(360, 640), EdgeInsets.zero),
+    ('360x780 common Android', Size(360, 780), EdgeInsets.zero),
+    ('361x794 Android', Size(361, 794), EdgeInsets.only(top: 40, bottom: 16)),
+    ('375x667 iPhone SE', Size(375, 667), EdgeInsets.only(top: 20)),
+    ('393x852 iPhone', Size(393, 852), EdgeInsets.only(top: 59, bottom: 34)),
+    (
+      '440x956 iPhone Pro Max',
+      Size(440, 956),
+      EdgeInsets.only(top: 62, bottom: 34),
+    ),
+    ('412x915 large Android', Size(412, 915), EdgeInsets.zero),
+    ('600x960 foldable / small tablet', Size(600, 960), EdgeInsets.zero),
+    ('800x1280 tablet', Size(800, 1280), EdgeInsets.zero),
+    (
+      '744x1133 iPad mini',
+      Size(744, 1133),
+      EdgeInsets.only(top: 24, bottom: 20),
+    ),
+    ('820x1180 iPad', Size(820, 1180), EdgeInsets.only(top: 24, bottom: 20)),
+    (
+      '1032x1376 iPad Pro',
+      Size(1032, 1376),
+      EdgeInsets.only(top: 24, bottom: 20),
+    ),
   ];
   const scales = [1.0, 1.3, 2.0];
 
-  for (final (name, size) in phones) {
+  for (final (name, size, insets) in phones) {
     for (final scale in scales) {
       testWidgets('English · $name · text ×$scale', (tester) async {
-        await _walk(tester, size, scale, AppLanguage.english);
+        await _walk(tester, size, insets, scale, AppLanguage.english);
       });
     }
   }
 
   // The right-to-left languages, where a layout most often goes wrong.
   for (final language in [AppLanguage.arabic, AppLanguage.hebrew]) {
-    for (final (name, size) in [phones[0], phones[3], phones[6]]) {
+    for (final (name, size, insets) in [phones[0], phones[5], phones[11]]) {
       for (final scale in [1.0, 2.0]) {
         testWidgets('${language.code} · $name · text ×$scale', (tester) async {
-          await _walk(tester, size, scale, language);
+          await _walk(tester, size, insets, scale, language);
         });
       }
     }
@@ -60,6 +80,7 @@ void main() {
 Future<void> _walk(
   WidgetTester tester,
   Size size,
+  EdgeInsets insets,
   double scale,
   AppLanguage language,
 ) async {
@@ -100,7 +121,15 @@ Future<void> _walk(
   Future<void> shape() async {
     tester.view
       ..devicePixelRatio = 2
-      ..physicalSize = size * 2;
+      ..physicalSize = size * 2
+      ..padding = FakeViewPadding(
+        top: insets.top * 2,
+        bottom: insets.bottom * 2,
+      )
+      ..viewPadding = FakeViewPadding(
+        top: insets.top * 2,
+        bottom: insets.bottom * 2,
+      );
     tester.platformDispatcher.textScaleFactorTestValue = scale;
     addTearDown(() {
       tester.view.reset();

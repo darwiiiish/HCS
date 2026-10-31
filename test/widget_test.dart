@@ -13,8 +13,10 @@ import 'fixtures/fixture_auth_service.dart';
 
 Future<void> pumpLogin(WidgetTester tester, {FixtureAuthService? auth}) async {
   // The login screen is a tall phone layout; the default 800x600 test surface
-  // leaves the CTA off-screen and out of reach of tap().
-  tester.view.physicalSize = const Size(390 * 3, 900 * 3);
+  // leaves the CTA off-screen and out of reach of tap(). Taller than a real
+  // phone, as the test font's square glyphs wrap the 360-wide layout this
+  // is drawn from (see ScreenScale) onto more lines than the app's own do.
+  tester.view.physicalSize = const Size(390 * 3, 1050 * 3);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
 
