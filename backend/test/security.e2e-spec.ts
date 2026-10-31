@@ -131,7 +131,7 @@ describe('security', () => {
     });
 
     it('shuts out a signed-out caller from everything that is not meant to be public', async () => {
-      const publicPrefixes = ['/auth', '/health', '/contact', '/mail', '/ingest', '/media', '/recordings', '/faces', '/socket.io'];
+      const publicPrefixes = ['/auth', '/health', '/contact', '/mail', '/ingest', '/media', '/recordings', '/faces', '/socket.io', '/app/version'];
       const closed = routes().filter(([, path]) => !publicPrefixes.some((p) => path === p || path.startsWith(`${p}/`)));
       expect(closed.length).toBeGreaterThan(30);
       for (const [method, path] of closed) {

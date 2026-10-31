@@ -33,6 +33,11 @@ export class AppConfig implements OnModuleInit {
       ['RATE_LIMIT_PER_MINUTE', this.rateLimitPerMinute],
       ['LONG_LIE_MINUTES', this.longLieMinutes],
     ];
+    for (const [key, value] of Object.entries(this.minAppBuild)) {
+      if (!(Number.isInteger(value) && value >= 0)) {
+        problems.push(`MIN_APP_BUILD_${key.toUpperCase()} must be a whole number, 0 or more`);
+      }
+    }
     for (const [key, value] of positive) {
       if (!(value > 0)) problems.push(`${key} must be a positive number`);
     }
@@ -174,6 +179,28 @@ export class AppConfig implements OnModuleInit {
   }
 
   /**
+   * The Claude API key for the VLM check (admin website: a camera's frame
+   * read by a vision-language model). Unset: the check is off.
+   */
+  get anthropicApiKey(): string | undefined {
+    return this.config.get<string>('ANTHROPIC_API_KEY') || undefined;
+  }
+
+  /**
+   * Another endpoint speaking the Claude Messages API for the VLM check,
+   * e.g. OpenRouter (https://openrouter.ai/api); the key then goes as a
+   * bearer token. Unset: Anthropic's own API.
+   */
+  get anthropicBaseUrl(): string | undefined {
+    return this.config.get<string>('ANTHROPIC_BASE_URL') || undefined;
+  }
+
+  /** The Claude model the VLM check asks (OpenRouter: anthropic/claude-haiku-5.5). */
+  get vlmModel(): string {
+    return this.config.get<string>('VLM_MODEL') || 'claude-haiku-5-5';
+  }
+
+  /**
    * How long a horse may lie down before its owner's dashboard and the
    * admin website raise an alert, in minutes.
    */
@@ -260,6 +287,32 @@ export class AppConfig implements OnModuleInit {
    */
   get publicApiUrl(): string | undefined {
     return this.config.get<string>('PUBLIC_API_URL')?.replace(/\/+$/, '') || undefined;
+  }
+
+  /**
+   * The oldest build of the app (the +N of its version) each platform may
+   * still run; an older one shows only a page asking the member to update.
+   * 0, the default, lets every build in.
+   */
+  get minAppBuild(): { ios: number; android: number } {
+    return {
+      ios: this.number('MIN_APP_BUILD_IOS', 0),
+      android: this.number('MIN_APP_BUILD_ANDROID', 0),
+    };
+  }
+
+  /**
+   * Where that page's Update button takes each platform: the app's page in
+   * the App Store (App Store Connect → App Information → Apple ID gives its
+   * id) and on Google Play.
+   */
+  get appStoreUrls(): { ios: string; android: string } {
+    return {
+      ios: this.config.get<string>('APP_STORE_URL') || 'https://apps.apple.com/',
+      android:
+        this.config.get<string>('PLAY_STORE_URL') ||
+        'https://play.google.com/store/apps/details?id=com.hcs.hcs_app',
+    };
   }
 
   private firebaseProblems(): string[] {

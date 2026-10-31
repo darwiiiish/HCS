@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { FormEvent, useState } from 'react';
 import { LivePlayerModal } from '@/components/live-player';
+import { VlmCheckModal } from '@/components/vlm-check';
 import { ZoneEditorModal } from '@/components/zone-editor';
 import {
   Badge,
@@ -49,6 +50,7 @@ export default function StallsPage() {
   const [camera, setCamera] = useState<{ stall: Stall; camera?: Camera } | null>(null);
   const [watching, setWatching] = useState<Camera | null>(null);
   const [zoning, setZoning] = useState<Camera | null>(null);
+  const [asking, setAsking] = useState<Camera | null>(null);
   const [newKey, setNewKey] = useState<{ camera: string; key: string } | null>(null);
 
   const remove = useApiMutation<string>((id) => ({ path: `/admin/stalls/${id}`, method: 'DELETE' }), [
@@ -150,6 +152,14 @@ export default function StallsPage() {
                           >
                             Feed &amp; water areas{cam.zones?.length ? ` (${cam.zones.length})` : ''}
                           </Button>
+                          <Button
+                            variant="ghost"
+                            disabled={!cam.streamUrl}
+                            title="Test a vision-language model on this camera's picture"
+                            onClick={() => setAsking(cam)}
+                          >
+                            Ask VLM
+                          </Button>
                           <Button variant="ghost" onClick={() => setCamera({ stall, camera: cam })}>
                             Edit
                           </Button>
@@ -243,6 +253,7 @@ export default function StallsPage() {
         <CameraModal stall={camera.stall} camera={camera.camera} onClose={() => setCamera(null)} />
       )}
       {zoning && <ZoneEditorModal camera={zoning} onClose={() => setZoning(null)} />}
+      {asking && <VlmCheckModal camera={asking} onClose={() => setAsking(null)} />}
       {watching && (
         <LivePlayerModal cameraId={watching.id} name={watching.name} onClose={() => setWatching(null)} />
       )}

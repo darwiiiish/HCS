@@ -205,10 +205,8 @@ and https://live.horsecaresolutions.com, set in
 `lib/data/api/api_config.dart`):
 
 ```bash
-flutter build appbundle --release \
-  --dart-define=HCS_EMAIL=HCS@horsecaresolutions.com
-flutter build ipa --release \
-  --dart-define=HCS_EMAIL=HCS@horsecaresolutions.com
+flutter build appbundle --release
+flutter build ipa --release
 ```
 
 The menu's Privacy policy row is built into every build: it opens the landing
@@ -217,9 +215,9 @@ ask for the address in their listing: `https://horsecaresolutions.com/privacy`
 picks the language. `--dart-define=PRIVACY_POLICY_URL=<address>` points a build
 somewhere else.
 
-`HCS_EMAIL` is the address the sign-in page's "Email HCS"
-button opens. Signed-in members chat with HCS support in the app itself
-(menu → Support); that works without it.
+Members reach HCS from the app itself: **Request Access** on the sign-in page
+files a message in the admin site's Inbox, and signed-in members chat with HCS
+support (menu → Support). Neither needs a build setting.
 
 Upload the `.aab` to Google Play and the `.ipa` to App Store Connect.
 
@@ -229,15 +227,20 @@ Upload the `.aab` to Google Play and the `.ipa` to App Store Connect.
 
 1. Once: `.\tool\create_upload_key.ps1` makes the upload key outside the
    project and writes `android/key.properties` (git ignores both). Back up
-   the `.jks` and its password. Without `key.properties` a release is signed
-   with the debug key, which Play refuses (Gradle warns).
+   the `.jks` and its password. Without `key.properties`, `flutter build
+   appbundle` stops with a message saying so, rather than make a bundle signed
+   with the debug key, which Play refuses (an APK still builds, for
+   `flutter run --release`).
 2. Create the app in Play Console with Play App Signing on. The package name
    (`com.hcs.hcs_app`) cannot change after it is published.
-3. Fill in the listing, the **Data safety** form (name, email, support
-   messages, a device id for notifications, and stall video shown to the
-   member; none sold, none for ads), the content rating and the privacy
-   policy address. A new personal developer account must first run a closed
-   test (12 testers, 14 days); an organization account does not.
+3. Fill in the listing, the **Data safety** form, the content rating and the
+   privacy policy address from [store/google-play/LISTING.md](store/google-play/LISTING.md):
+   it has the text in English, Arabic and Hebrew, every form's answers, and
+   the graphics in `store/google-play/graphics/`. (Data safety: name, email,
+   support messages and a notification id; none sold, none for ads; the app
+   uploads no video, it only shows the stall's.) A new personal developer
+   account must first run a closed test (12 testers, 14 days); an
+   organization account does not.
 4. Reviewers cannot get past the sign-in without an account: give Play and
    Apple a demo member (with a horse and some days of data) under *App
    access* / *Review notes*.

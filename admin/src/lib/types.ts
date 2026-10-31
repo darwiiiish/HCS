@@ -184,6 +184,42 @@ export const COAT_PRESETS: { value: CoatPreset; label: string }[] = [
   { value: 'bay', label: 'Bay' },
 ];
 
+/** A vision-language model's reading of one camera frame (VLM check). */
+export interface VlmVerdict {
+  image_quality: 'good' | 'poor' | 'unusable';
+  horse_visible: boolean;
+  posture: 'standing' | 'lying_sternal' | 'lying_lateral' | 'rolling' | 'not_visible' | 'unclear';
+  activity:
+    | 'eating'
+    | 'drinking'
+    | 'resting'
+    | 'moving'
+    | 'standing_idle'
+    | 'being_handled'
+    | 'other'
+    | 'unclear';
+  at_zone: 'feed' | 'water' | 'none' | 'unclear';
+  zone_label: string;
+  person_present: boolean;
+  person_activity: string;
+  concern: 'none' | 'watch' | 'urgent';
+  concern_signs: string[];
+  evidence: string;
+  summary: string;
+  confidence: 'low' | 'medium' | 'high';
+}
+
+/** POST /admin/cameras/:id/vlm-check: the verdict next to what YOLO said. */
+export interface VlmCheck {
+  model: string;
+  verdict: VlmVerdict;
+  yolo: VisionStatus | null;
+  agrees: { posture: boolean | null; person: boolean | null; doing: boolean | null };
+  context: string;
+  usage: { inputTokens: number; outputTokens: number };
+  latencyMs: number;
+}
+
 // ── The Inbox ────────────────────────────────────────────────────────────────
 
 /** Where a conversation began: the landing page, the app, or an email. */

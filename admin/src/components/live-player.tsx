@@ -1,7 +1,7 @@
 'use client';
 
 import Hls from 'hls.js';
-import { ReactNode, useEffect, useRef, useState } from 'react';
+import { ReactNode, RefObject, useEffect, useRef, useState } from 'react';
 import { api, MEDIA_URL } from '@/lib/api';
 import type { StreamTicket } from '@/lib/types';
 import { ErrorText, Modal } from './ui';
@@ -11,8 +11,18 @@ import { ErrorText, Modal } from './ui';
  * it (filling the picture). The relay pulls the camera only while someone
  * watches, so the first picture takes a few seconds.
  */
-export function LiveVideo({ cameraId, children }: { cameraId: string; children?: ReactNode }) {
-  const video = useRef<HTMLVideoElement>(null);
+export function LiveVideo({
+  cameraId,
+  children,
+  videoRef,
+}: {
+  cameraId: string;
+  children?: ReactNode;
+  /** The <video>, for a caller that grabs frames from it. */
+  videoRef?: RefObject<HTMLVideoElement | null>;
+}) {
+  const own = useRef<HTMLVideoElement>(null);
+  const video = videoRef ?? own;
   const [error, setError] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
 
