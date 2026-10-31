@@ -61,7 +61,7 @@ export const productStatus: LandingPage = {
         {
           heading: "Where, how much, and support",
           list: [
-            "**Where:** HCS is based in Egypt. HCS Watch is available to order in Egypt, Saudi Arabia, the UAE and the rest of the Gulf, with remote setup for stables elsewhere.",
+            "**Where:** HCS is based in Cairo, Egypt. HCS Watch is available to order in Egypt, Saudi Arabia, the UAE and the rest of the Gulf, with remote setup for stables elsewhere.",
             "**Price:** **$25 per camera per month**, or **$20 per camera per month billed yearly** ($240 per camera per year). Setup, and cameras from HCS if you need them, are quoted per stable.",
             "**Try it first:** we show you HCS working in a live demo before you order.",
             "**Getting started:** contact us; HCS checks your cameras and connection, then creates the accounts for you and your team.",
@@ -133,7 +133,7 @@ export const productStatus: LandingPage = {
         {
           heading: "أين، وبكم، والدعم",
           list: [
-            "**أين:** مقر HCS في مصر. وHCS Watch متاح للطلب في مصر والسعودية والإمارات وبقية الخليج، مع تجهيز عن بُعد للإسطبلات في أماكن أخرى.",
+            "**أين:** مقر HCS في القاهرة، مصر. وHCS Watch متاح للطلب في مصر والسعودية والإمارات وبقية الخليج، مع تجهيز عن بُعد للإسطبلات في أماكن أخرى.",
             "**السعر:** **25 دولارًا لكل كاميرا شهريًا**، أو **20 دولارًا لكل كاميرا شهريًا عند الدفع السنوي** (240 دولارًا لكل كاميرا سنويًا). ويُسعَّر التجهيز، والكاميرات من HCS عند الحاجة، لكل إسطبل على حدة.",
             "**جرّبه أولًا:** نريك HCS وهو يعمل في عرض توضيحي مباشر قبل أن تطلبه.",
             "**البدء:** تواصل معنا؛ يفحص HCS كاميراتك واتصالك، ثم ينشئ الحسابات لك ولفريقك.",

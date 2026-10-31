@@ -144,9 +144,10 @@ export default async function RootLayout({
                     caption: t.hero.alt,
                   },
                   email: businessEmail,
-                  address: { "@type": "PostalAddress", addressCountry: "EG" },
+                  address: { "@type": "PostalAddress", addressLocality: "Cairo", addressRegion: "Cairo Governorate", addressCountry: "EG" },
                   areaServed: [
                     { "@type": "Country", name: "Egypt" },
+                    { "@type": "City", name: "Cairo" },
                     { "@type": "Country", name: "Saudi Arabia" },
                     { "@type": "Country", name: "United Arab Emirates" },
                     { "@type": "Place", name: "Gulf Cooperation Council countries" },

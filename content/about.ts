@@ -27,12 +27,12 @@ const EMAIL = "HCS@horsecaresolutions.com";
 export const about: Record<Lang, AboutPage> = {
   en: {
     title: "About Horse Care Solutions (HCS)",
-    metaTitle: "About Horse Care Solutions (HCS): AI Horse Monitoring from Egypt",
+    metaTitle: "About Horse Care Solutions (HCS): AI Horse Monitoring from Cairo, Egypt",
     description:
-      "Horse Care Solutions (HCS) is an Egyptian company building AI horse monitoring for stables across the Middle East: what it does, who is behind it, and how to reach the team.",
+      "Horse Care Solutions (HCS) is a Cairo-based company building AI horse monitoring for stables across the Middle East: what it does, who is behind it, and how to reach the team.",
     back: "Back to HCS",
     intro: [
-      "Horse Care Solutions (HCS) is a company based in Egypt that builds AI horse monitoring. HCS watches a horse’s stable camera day and night, reads the horse’s posture and movement, and alerts the owner on their phone when something needs a look, with the video clip that shows why.",
+      "Horse Care Solutions (HCS) is a company based in Cairo, Egypt, that builds AI horse monitoring. HCS watches a horse’s stable camera day and night, reads the horse’s posture and movement, and alerts the owner on their phone when something needs a look, with the video clip that shows why.",
       "HCS is built for horse owners, studs, riding clubs and stables across Egypt and the Middle East, the Gulf included, and works in Arabic and English.",
     ],
     sections: [
@@ -75,7 +75,7 @@ export const about: Record<Lang, AboutPage> = {
       {
         heading: "Where is HCS, and can I get it?",
         body: [
-          "HCS is based in Egypt. HCS Watch is available to order in Egypt, Saudi Arabia, the UAE and the rest of the Gulf, with remote setup for stables elsewhere. **$25 per camera per month**, or **$20 per camera per month billed yearly** ($240 per camera per year). Setup, and cameras from HCS if you need them, are quoted per stable.",
+          "HCS is based in Cairo, Egypt. HCS Watch is available to order in Egypt, Saudi Arabia, the UAE and the rest of the Gulf, with remote setup for stables elsewhere. **$25 per camera per month**, or **$20 per camera per month billed yearly** ($240 per camera per year). Setup, and cameras from HCS if you need them, are quoted per stable.",
         ],
       },
       {
@@ -86,12 +86,12 @@ export const about: Record<Lang, AboutPage> = {
   },
   ar: {
     title: "عن Horse Care Solutions (HCS)",
-    metaTitle: "عن Horse Care Solutions (HCS): مراقبة الخيول بالذكاء الاصطناعي من مصر",
+    metaTitle: "عن Horse Care Solutions (HCS): مراقبة الخيول بالذكاء الاصطناعي من القاهرة",
     description:
-      "Horse Care Solutions (HCS) شركة مصرية تبني نظامًا لمراقبة الخيول بالذكاء الاصطناعي لإسطبلات الشرق الأوسط: ماذا تفعل، ومن وراءها، وكيف تتواصل مع الفريق.",
+      "Horse Care Solutions (HCS) شركة مقرها القاهرة تبني نظامًا لمراقبة الخيول بالذكاء الاصطناعي لإسطبلات الشرق الأوسط: ماذا تفعل، ومن وراءها، وكيف تتواصل مع الفريق.",
     back: "العودة إلى HCS",
     intro: [
-      "Horse Care Solutions (HCS) شركة مقرها مصر تبني نظامًا لمراقبة الخيول بالذكاء الاصطناعي. يراقب HCS كاميرا الإسطبل ليلًا ونهارًا، ويقرأ وضعية جسم الحصان وحركته، وينبّه المالك على هاتفه حين يستدعي أمرٌ ما أن يتفقّده، ومعه مقطع الفيديو الذي يُظهر السبب.",
+      "Horse Care Solutions (HCS) شركة مقرها القاهرة، مصر، تبني نظامًا لمراقبة الخيول بالذكاء الاصطناعي. يراقب HCS كاميرا الإسطبل ليلًا ونهارًا، ويقرأ وضعية جسم الحصان وحركته، وينبّه المالك على هاتفه حين يستدعي أمرٌ ما أن يتفقّده، ومعه مقطع الفيديو الذي يُظهر السبب.",
       "صُمّم HCS لمُلّاك الخيول ومزارع الإنتاج ونوادي الفروسية والإسطبلات في مصر والشرق الأوسط، ومنها الخليج، ويعمل بالعربية والإنجليزية.",
     ],
     sections: [
@@ -134,7 +134,7 @@ export const about: Record<Lang, AboutPage> = {
       {
         heading: "أين مقر HCS، وكيف أحصل عليه؟",
         body: [
-          "مقر HCS في مصر. وHCS Watch متاح للطلب في مصر والسعودية والإمارات وبقية الخليج، مع تجهيز عن بُعد للإسطبلات في أماكن أخرى. **25 دولارًا لكل كاميرا شهريًا**، أو **20 دولارًا لكل كاميرا شهريًا عند الدفع السنوي** (240 دولارًا لكل كاميرا سنويًا). ويُسعَّر التجهيز، والكاميرات من HCS عند الحاجة، لكل إسطبل على حدة.",
+          "مقر HCS في القاهرة، مصر. وHCS Watch متاح للطلب في مصر والسعودية والإمارات وبقية الخليج، مع تجهيز عن بُعد للإسطبلات في أماكن أخرى. **25 دولارًا لكل كاميرا شهريًا**، أو **20 دولارًا لكل كاميرا شهريًا عند الدفع السنوي** (240 دولارًا لكل كاميرا سنويًا). ويُسعَّر التجهيز، والكاميرات من HCS عند الحاجة، لكل إسطبل على حدة.",
         ],
       },
       {

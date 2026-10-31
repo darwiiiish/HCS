@@ -10,7 +10,7 @@ export const copy = {
       // The search-result title: carries the words owners search for.
       searchTitle: "Horse Care Solutions (HCS) – AI Horse Monitoring & Colic Alerts",
       title: "HCS — be there, even when you can’t",
-      description: "Horse Care Solutions (HCS) is AI horse monitoring for your existing stable cameras: it watches day and night, spots concerning behaviour and alerts your phone with the video. From Egypt, for the Middle East.",
+      description: "Horse Care Solutions (HCS) is AI horse monitoring for your existing stable cameras: it watches day and night, spots concerning behaviour and alerts your phone with the video. From Cairo, for the Middle East.",
     },
     accessibility: { skip: "Skip to the main content", loading: "Loading HCS" },
     nav: { features: "Features", about: "About", contact: "Contact", language: "العربية", home: "HCS home", primaryLabel: "Primary navigation", menuOpen: "Open menu", menuClose: "Close menu", footerLabel: "Footer navigation" },
@@ -404,7 +404,7 @@ export const copy = {
         },
         {
           q: "Where is HCS based, and where can I get it?",
-          a: "HCS is based in Egypt. HCS Watch is available to order in Egypt, Saudi Arabia, the UAE and the rest of the Gulf, with remote setup for stables elsewhere. We work in Arabic and English.",
+          a: "HCS is based in Cairo, Egypt. HCS Watch is available to order in Egypt, Saudi Arabia, the UAE and the rest of the Gulf, with remote setup for stables elsewhere. We work in Arabic and English.",
         },
         {
           q: "Can I get HCS now, and what does it cost?",
@@ -442,7 +442,7 @@ export const copy = {
     meta: {
       searchTitle: "Horse Care Solutions (HCS) – مراقبة الخيول بالذكاء الاصطناعي وتنبيهات المغص",
       title: "HCS — كن حاضرًا حتى حين لا تستطيع",
-      description: "Horse Care Solutions (HCS) من مصر: مراقبة الخيول بالذكاء الاصطناعي عبر كاميرات إسطبلك الموجودة لإسطبلات مصر والسعودية والإمارات والخليج. يراقب كاميرا الإسطبل ليلًا ونهارًا: من دخل، وكيف أكل حصانك وارتاح، وأول علامة على أن شيئًا ليس على ما يرام.",
+      description: "Horse Care Solutions (HCS) من القاهرة: مراقبة الخيول بالذكاء الاصطناعي عبر كاميرات إسطبلك الموجودة لإسطبلات مصر والسعودية والإمارات والخليج. يراقب كاميرا الإسطبل ليلًا ونهارًا: من دخل، وكيف أكل حصانك وارتاح، وأول علامة على أن شيئًا ليس على ما يرام.",
     },
     accessibility: { skip: "تخطَّ إلى المحتوى الرئيسي", loading: "جارٍ تحميل HCS" },
     nav: { features: "المزايا", about: "من نحن", contact: "تواصل معنا", language: "English", home: "الصفحة الرئيسية لـ HCS", primaryLabel: "التنقل الرئيسي", menuOpen: "فتح القائمة", menuClose: "إغلاق القائمة", footerLabel: "تنقل التذييل" },
@@ -834,7 +834,7 @@ export const copy = {
         },
         {
           q: "أين مقر HCS، وأين يمكنني الحصول عليه؟",
-          a: "مقر HCS في مصر. وHCS Watch متاح للطلب في مصر والسعودية والإمارات وبقية الخليج، مع تجهيز عن بُعد للإسطبلات في أماكن أخرى. نعمل بالعربية والإنجليزية.",
+          a: "مقر HCS في القاهرة، مصر. وHCS Watch متاح للطلب في مصر والسعودية والإمارات وبقية الخليج، مع تجهيز عن بُعد للإسطبلات في أماكن أخرى. نعمل بالعربية والإنجليزية.",
         },
         {
           q: "هل يمكنني الحصول على HCS الآن، وكم يكلّف؟",
