@@ -38,7 +38,7 @@ const IMAGES: Record<string, string> = {
 };
 
 // A folio of three plates rather than pricing cards: nothing here is for sale yet, so each
-// layer reads as a described scope under an arch, with the price stated as unset.
+// layer reads as a described scope under an arch, with the price of the plan on sale.
 export default function PlanLedger({ plans }: PlanLedgerProps) {
   return (
     <section className="plans" id="plans" aria-labelledby="plans-title">

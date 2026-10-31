@@ -147,7 +147,9 @@ export default async function RootLayout({
                   address: { "@type": "PostalAddress", addressCountry: "EG" },
                   areaServed: [
                     { "@type": "Country", name: "Egypt" },
-                    { "@type": "Place", name: "Middle East" },
+                    { "@type": "Country", name: "Saudi Arabia" },
+                    { "@type": "Country", name: "United Arab Emirates" },
+                    { "@type": "Place", name: "Gulf Cooperation Council countries" },
                   ],
                   contactPoint: {
                     "@type": "ContactPoint",

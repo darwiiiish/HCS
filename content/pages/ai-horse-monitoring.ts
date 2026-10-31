@@ -6,7 +6,7 @@ export const aiHorseMonitoring: LandingPage = {
   status: "published",
   updated: "2026-10-31",
   schema: "software",
-  related: ["horse-colic-monitoring", "horse-stable-camera-monitoring", "horse-monitoring-for-stables", "product-status", "ai-horse-monitoring-comparison", "blog/ai-horse-monitoring"],
+  related: ["ai-monitoring-validation", "horse-colic-monitoring", "horse-stable-camera-monitoring", "horse-monitoring-for-stables", "product-status", "ai-horse-monitoring-comparison", "blog/ai-horse-monitoring"],
   text: {
     en: {
       short: "AI horse monitoring",
@@ -96,13 +96,13 @@ export const aiHorseMonitoring: LandingPage = {
         {
           heading: "See it working",
           body: [
-            "The homepage shows [recorded model output on real stall footage](/en#demo): the same frames as you would watch them, and as HCS reads them, with each behaviour named as it happens. The footage comes from published research (Torcivia & McDonnell, 2021, CC BY 4.0) and is labelled as recorded results, not a live feed. To see HCS on your own cameras, ask us for a demo.",
+            "The homepage shows [recorded model output on real stall footage](/en#demo): the same frames as you would watch them, and as HCS reads them, with each behaviour named as it happens. The footage comes from published research (Torcivia & McDonnell, 2021, CC BY 4.0) and is labelled as recorded results, not a live feed. For our own test results, including where HCS went wrong, see [how HCS is tested](/en/ai-monitoring-validation). To see HCS on your own cameras, ask us for a demo.",
           ],
         },
         {
-          heading: "Plans and price",
+          heading: "Price and plans",
           body: [
-            "**HCS Watch** is available now: behaviour alerts with clips, daily reports and the night board. The price depends on how many stalls and cameras you have, so we send each stable an offer. Coming next are HCS Care, with a private timeline of care visits, and HCS Complete, which adds a girth band for heart rate, breathing and location. See [what is available today](/en/product-status).",
+            "**HCS Watch** is available to order: behaviour alerts with clips, daily reports and the night board. **$25 per camera per month**, or **$20 per camera per month billed yearly** ($240 per camera per year). Setup, and cameras from HCS if you need them, are quoted per stable. Before you order, we show you HCS working in a live demo. Coming next are HCS Care, with a private timeline of care visits, and HCS Complete, which adds a girth band for heart rate, breathing and location. See [what is available today](/en/product-status).",
           ],
         },
       ],
@@ -112,9 +112,9 @@ export const aiHorseMonitoring: LandingPage = {
         { q: "Can HCS monitor horses overnight?", a: "Yes. Night is when it matters most. With an infrared camera, HCS keeps watching after the stable lights go off." },
         { q: "Does HCS detect colic?", a: "HCS recognises behaviours linked to colic, such as repeated rolling, pawing, going down and getting up again and watching the flank, and alerts you when they keep going. It does not diagnose colic; only a vet can. See [colic behaviour monitoring](/en/horse-colic-monitoring)." },
         { q: "Can HCS monitor several horses?", a: "Yes. Each stall camera is watched on its own, and all stalls appear on one night board in the app." },
-        { q: "Where is HCS available?", a: "HCS is based in Egypt and works with stables across Egypt and the Middle East, the Gulf included. Contact us about stables elsewhere." },
+        { q: "Where is HCS available?", a: "HCS is based in Egypt. HCS Watch is available to order in Egypt, Saudi Arabia, the UAE and the rest of the Gulf, with remote setup for stables elsewhere." },
       ],
-      cta: { title: "See HCS on your own cameras", body: "Tell us about your stable: how many stalls, and which cameras you have. We'll show you HCS working and send you an offer.", action: "Request a demo" },
+      cta: { title: "See HCS on your own cameras", body: "Tell us about your stable: how many stalls, and which cameras you have. We'll show you HCS working in a live demo and quote your setup.", action: "Request a demo" },
     },
     ar: {
       short: "مراقبة الخيول بالذكاء الاصطناعي",
@@ -204,13 +204,13 @@ export const aiHorseMonitoring: LandingPage = {
         {
           heading: "شاهده يعمل",
           body: [
-            "تعرض الصفحة الرئيسية [مخرجات النموذج المسجّلة على لقطات حقيقية من البوكس](/ar#demo): اللقطات نفسها كما تشاهدها أنت، وكما يقرؤها HCS، مع تسمية كل سلوك لحظة حدوثه. اللقطات من بحث منشور (Torcivia & McDonnell، 2021، رخصة CC BY 4.0) وموسومة بأنها نتائج مسجّلة لا بث مباشر. ولترى HCS على كاميراتك أنت، اطلب عرضًا.",
+            "تعرض الصفحة الرئيسية [مخرجات النموذج المسجّلة على لقطات حقيقية من البوكس](/ar#demo): اللقطات نفسها كما تشاهدها أنت، وكما يقرؤها HCS، مع تسمية كل سلوك لحظة حدوثه. اللقطات من بحث منشور (Torcivia & McDonnell، 2021، رخصة CC BY 4.0) وموسومة بأنها نتائج مسجّلة لا بث مباشر. ولنتائج اختباراتنا، ومنها مواضع خطأ HCS، اطّلع على [كيف يُختبَر HCS](/ar/ai-monitoring-validation). ولترى HCS على كاميراتك أنت، اطلب عرضًا.",
           ],
         },
         {
           heading: "الخطط والسعر",
           body: [
-            "**HCS Watch** متاح الآن: تنبيهات السلوك مع المقاطع، والتقارير اليومية، واللوحة الليلية. يعتمد السعر على عدد البوكسات والكاميرات، لذا نرسل لكل إسطبل عرضًا. والقادم: HCS Care بخط زمني خاص لزيارات الرعاية، وHCS Complete الذي يضيف حزامًا لنبض القلب والتنفس والموقع. اطّلع على [ما المتاح اليوم](/ar/product-status).",
+            "**HCS Watch** متاح للطلب: تنبيهات السلوك مع المقاطع، والتقارير اليومية، واللوحة الليلية. **25 دولارًا لكل كاميرا شهريًا**، أو **20 دولارًا لكل كاميرا شهريًا عند الدفع السنوي** (240 دولارًا لكل كاميرا سنويًا). ويُسعَّر التجهيز، والكاميرات من HCS عند الحاجة، لكل إسطبل على حدة. وقبل الطلب نريك HCS وهو يعمل في عرض توضيحي مباشر. والقادم: HCS Care بخط زمني خاص لزيارات الرعاية، وHCS Complete الذي يضيف حزامًا لنبض القلب والتنفس والموقع. اطّلع على [ما المتاح اليوم](/ar/product-status).",
           ],
         },
       ],
@@ -220,9 +220,9 @@ export const aiHorseMonitoring: LandingPage = {
         { q: "هل يراقب HCS الخيول ليلًا؟", a: "نعم، فالليل هو أهم وقت. مع كاميرا بالأشعة تحت الحمراء يواصل HCS المراقبة بعد إطفاء أنوار الإسطبل." },
         { q: "هل يكتشف HCS المغص؟", a: "يتعرّف HCS على سلوكيات مرتبطة بالمغص، مثل التمرّغ المتكرر والحفر بالحافر والاستلقاء والنهوض مرارًا والالتفات نحو الخاصرة، وينبّهك حين تستمر. لكنه لا يشخّص المغص؛ هذا عمل الطبيب البيطري وحده. اطّلع على [مراقبة سلوك المغص](/ar/horse-colic-monitoring)." },
         { q: "هل يراقب HCS عدة خيول؟", a: "نعم. تُراقَب كل كاميرا بوكس على حدة، وتظهر كل البوكسات على لوحة ليلية واحدة في التطبيق." },
-        { q: "أين يتوفّر HCS؟", a: "مقر HCS في مصر، ويعمل مع إسطبلات في مصر والشرق الأوسط، ومنها الخليج. تواصل معنا بشأن الإسطبلات في أماكن أخرى." },
+        { q: "أين يتوفّر HCS؟", a: "مقر HCS في مصر. وHCS Watch متاح للطلب في مصر والسعودية والإمارات وبقية الخليج، مع تجهيز عن بُعد للإسطبلات في أماكن أخرى." },
       ],
-      cta: { title: "شاهد HCS على كاميراتك", body: "حدّثنا عن إسطبلك: كم بوكسًا لديك، وما الكاميرات الموجودة. سنريك HCS وهو يعمل ونرسل لك عرضًا.", action: "اطلب عرضًا توضيحيًا" },
+      cta: { title: "شاهد HCS على كاميراتك", body: "حدّثنا عن إسطبلك: كم بوكسًا لديك، وما الكاميرات الموجودة. سنريك HCS وهو يعمل في عرض توضيحي مباشر ونسعّر لك التجهيز.", action: "اطلب عرضًا توضيحيًا" },
     },
   },
 };

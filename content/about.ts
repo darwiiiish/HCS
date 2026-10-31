@@ -75,7 +75,7 @@ export const about: Record<Lang, AboutPage> = {
       {
         heading: "Where is HCS, and can I get it?",
         body: [
-          "HCS is based in Egypt and works with stables across Egypt and the Middle East. The price depends on the number of stalls and cameras; get in touch for an offer for your stable.",
+          "HCS is based in Egypt. HCS Watch is available to order in Egypt, Saudi Arabia, the UAE and the rest of the Gulf, with remote setup for stables elsewhere. **$25 per camera per month**, or **$20 per camera per month billed yearly** ($240 per camera per year). Setup, and cameras from HCS if you need them, are quoted per stable.",
         ],
       },
       {
@@ -134,7 +134,7 @@ export const about: Record<Lang, AboutPage> = {
       {
         heading: "أين مقر HCS، وكيف أحصل عليه؟",
         body: [
-          "مقر HCS في مصر، ويعمل مع إسطبلات في مصر والشرق الأوسط. يعتمد السعر على عدد البوكسات والكاميرات؛ تواصل معنا لنرسل لك عرضًا لإسطبلك.",
+          "مقر HCS في مصر. وHCS Watch متاح للطلب في مصر والسعودية والإمارات وبقية الخليج، مع تجهيز عن بُعد للإسطبلات في أماكن أخرى. **25 دولارًا لكل كاميرا شهريًا**، أو **20 دولارًا لكل كاميرا شهريًا عند الدفع السنوي** (240 دولارًا لكل كاميرا سنويًا). ويُسعَّر التجهيز، والكاميرات من HCS عند الحاجة، لكل إسطبل على حدة.",
         ],
       },
       {

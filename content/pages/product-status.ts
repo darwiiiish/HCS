@@ -8,7 +8,7 @@ export const productStatus: LandingPage = {
   slug: "product-status",
   status: "published",
   updated: "2026-10-31",
-  related: ["ai-horse-monitoring", "horse-monitoring-for-stables", "horse-stable-camera-monitoring", "about"],
+  related: ["ai-horse-monitoring", "ai-monitoring-validation", "horse-monitoring-for-stables", "horse-stable-camera-monitoring", "about"],
   text: {
     en: {
       short: "Product status",
@@ -33,6 +33,7 @@ export const productStatus: LandingPage = {
               ["Night board for many stalls", "Available", "Every stall on one screen"],
               ["Mobile app", "Available", "HCS Watch for Android and iPhone"],
               ["Languages", "Available", "Arabic and English"],
+              ["Live demo before ordering", "Available", "On our test cameras or yours"],
             ],
           },
         },
@@ -60,8 +61,9 @@ export const productStatus: LandingPage = {
         {
           heading: "Where, how much, and support",
           list: [
-            "**Where:** HCS is based in Egypt and works with stables across Egypt and the Middle East, the Gulf included.",
-            "**Price:** depends on the number of stalls and cameras. Each stable receives its own offer; there is no public price list.",
+            "**Where:** HCS is based in Egypt. HCS Watch is available to order in Egypt, Saudi Arabia, the UAE and the rest of the Gulf, with remote setup for stables elsewhere.",
+            "**Price:** **$25 per camera per month**, or **$20 per camera per month billed yearly** ($240 per camera per year). Setup, and cameras from HCS if you need them, are quoted per stable.",
+            "**Try it first:** we show you HCS working in a live demo before you order.",
             "**Getting started:** contact us; HCS checks your cameras and connection, then creates the accounts for you and your team.",
             "**Support:** in Arabic and English, through Support in the app and by email at HCS@horsecaresolutions.com.",
           ],
@@ -69,14 +71,14 @@ export const productStatus: LandingPage = {
         {
           heading: "Evidence",
           body: [
-            "The homepage shows recorded model output on published research footage, labelled as recorded results. We will publish HCS's own test results, with how they were measured, on a dedicated page once they are ready. We don't publish accuracy figures we can't back with a method.",
+            "The homepage shows recorded model output on published research footage, labelled as recorded results. Our first verification test, on six clips, is published with its method, results and errors: see [how HCS is tested](/en/ai-monitoring-validation). We don't publish accuracy percentages until a larger test supports them.",
           ],
         },
       ],
       faq: [
-        { q: "Is HCS available commercially?", a: "Yes. HCS Watch is available now for stables in Egypt and the Middle East. Pricing is by offer, based on stalls and cameras." },
+        { q: "Is HCS available commercially?", a: "Yes. HCS Watch is available to order in Egypt, Saudi Arabia, the UAE and the rest of the Gulf, with remote setup for stables elsewhere, from $25 per camera per month." },
         { q: "What is HCS Watch?", a: "HCS Watch is Horse Care Solutions' AI horse monitoring product and app: behaviour alerts with clips, daily reports and a night board for every stall." },
-        { q: "Is there a public price list?", a: "No. The price depends on the number of stalls and cameras, so each stable gets its own offer." },
+        { q: "How much does HCS cost?", a: "$25 per camera per month, or $20 per camera per month billed yearly ($240 per camera per year). Setup, and cameras from HCS if you need them, are quoted per stable." },
       ],
       cta: { title: "Ask us anything about HCS today", body: "Tell us about your stable, and we'll tell you exactly what HCS can do there and what it costs.", action: "Contact our team" },
     },
@@ -103,6 +105,7 @@ export const productStatus: LandingPage = {
               ["لوحة ليلية لبوكسات كثيرة", "متاح", "كل البوكسات على شاشة واحدة"],
               ["تطبيق الهاتف", "متاح", "HCS Watch لأندرويد وآيفون"],
               ["اللغات", "متاح", "العربية والإنجليزية"],
+              ["عرض توضيحي مباشر قبل الطلب", "متاح", "على كاميراتنا التجريبية أو كاميراتك"],
             ],
           },
         },
@@ -130,8 +133,9 @@ export const productStatus: LandingPage = {
         {
           heading: "أين، وبكم، والدعم",
           list: [
-            "**أين:** مقر HCS في مصر، ويعمل مع إسطبلات في مصر والشرق الأوسط، ومنها الخليج.",
-            "**السعر:** يعتمد على عدد البوكسات والكاميرات. يتلقّى كل إسطبل عرضه الخاص، ولا توجد قائمة أسعار عامة.",
+            "**أين:** مقر HCS في مصر. وHCS Watch متاح للطلب في مصر والسعودية والإمارات وبقية الخليج، مع تجهيز عن بُعد للإسطبلات في أماكن أخرى.",
+            "**السعر:** **25 دولارًا لكل كاميرا شهريًا**، أو **20 دولارًا لكل كاميرا شهريًا عند الدفع السنوي** (240 دولارًا لكل كاميرا سنويًا). ويُسعَّر التجهيز، والكاميرات من HCS عند الحاجة، لكل إسطبل على حدة.",
+            "**جرّبه أولًا:** نريك HCS وهو يعمل في عرض توضيحي مباشر قبل أن تطلبه.",
             "**البدء:** تواصل معنا؛ يفحص HCS كاميراتك واتصالك، ثم ينشئ الحسابات لك ولفريقك.",
             "**الدعم:** بالعربية والإنجليزية، عبر الدعم في التطبيق وبالبريد على HCS@horsecaresolutions.com.",
           ],
@@ -139,14 +143,14 @@ export const productStatus: LandingPage = {
         {
           heading: "الأدلة",
           body: [
-            "تعرض الصفحة الرئيسية مخرجات النموذج المسجّلة على لقطات من بحث منشور، وموسومة بأنها نتائج مسجّلة. وسننشر نتائج اختبارات HCS الخاصة، مع طريقة قياسها، على صفحة مستقلة حين تجهز. ولا ننشر أرقام دقة لا نستطيع إثباتها بمنهجية.",
+            "تعرض الصفحة الرئيسية مخرجات النموذج المسجّلة على لقطات من بحث منشور، وموسومة بأنها نتائج مسجّلة. ونشرنا أول اختبار تحقّق على ستة مقاطع، بمنهجيته ونتائجه وأخطائه: اطّلع على [كيف يُختبَر HCS](/ar/ai-monitoring-validation). ولا ننشر نسب دقة قبل أن يدعمها اختبار أكبر.",
           ],
         },
       ],
       faq: [
-        { q: "هل HCS متاح تجاريًا؟", a: "نعم. HCS Watch متاح الآن لإسطبلات مصر والشرق الأوسط، والسعر بعرض حسب عدد البوكسات والكاميرات." },
+        { q: "هل HCS متاح تجاريًا؟", a: "نعم. HCS Watch متاح للطلب في مصر والسعودية والإمارات وبقية الخليج، مع تجهيز عن بُعد للإسطبلات في أماكن أخرى، بدءًا من 25 دولارًا لكل كاميرا شهريًا." },
         { q: "ما هو HCS Watch؟", a: "HCS Watch هو منتج وتطبيق مراقبة الخيول بالذكاء الاصطناعي من Horse Care Solutions: تنبيهات السلوك مع المقاطع، وتقارير يومية، ولوحة ليلية لكل البوكسات." },
-        { q: "هل توجد قائمة أسعار عامة؟", a: "لا. يعتمد السعر على عدد البوكسات والكاميرات، لذا يحصل كل إسطبل على عرضه الخاص." },
+        { q: "كم يكلّف HCS؟", a: "25 دولارًا لكل كاميرا شهريًا، أو 20 دولارًا لكل كاميرا شهريًا عند الدفع السنوي (240 دولارًا لكل كاميرا سنويًا). ويُسعَّر التجهيز، والكاميرات من HCS عند الحاجة، لكل إسطبل على حدة." },
       ],
       cta: { title: "اسألنا عن أي شيء في HCS اليوم", body: "حدّثنا عن إسطبلك، وسنخبرك بالضبط بما يستطيع HCS فعله هناك وكم يكلّف.", action: "تواصل مع فريقنا" },
     },

@@ -10,7 +10,7 @@ export const copy = {
       // The search-result title: carries the words owners search for.
       searchTitle: "Horse Care Solutions (HCS) – AI Horse Monitoring & Colic Alerts",
       title: "HCS — be there, even when you can’t",
-      description: "Horse Care Solutions (HCS), based in Egypt, is AI horse monitoring for stables across the Middle East. It watches your stable camera day and night: who came in, how your horse ate and rested, and the first sign that something is wrong.",
+      description: "Horse Care Solutions (HCS) is AI horse monitoring for your existing stable cameras: it watches day and night, spots concerning behaviour and alerts your phone with the video. From Egypt, for the Middle East.",
     },
     accessibility: { skip: "Skip to the main content", loading: "Loading HCS" },
     nav: { features: "Features", about: "About", contact: "Contact", language: "العربية", home: "HCS home", primaryLabel: "Primary navigation", menuOpen: "Open menu", menuClose: "Close menu", footerLabel: "Footer navigation" },
@@ -348,11 +348,11 @@ export const copy = {
     plans: {
       title: "Plans",
       numerals: ["I", "II", "III"],
-      statusLabels: { current_focus: "Current focus", planned: "Planned" },
+      statusLabels: { current_focus: "Available now", planned: "Planned" },
       soonLabel: "Soon",
       priceLabel: "Price",
-      priceValue: "Not set",
-      action: "Call us",
+      priceValue: "$25 / camera / month",
+      action: "Order HCS Watch",
       items: [
         { key: "watch", name: "HCS Watch", status: "current_focus" as CapabilityStatus, body: "A daily read on each horse’s health, from the stable camera.", includes: ["Hydration: drinking times", "Nutrition: feeding times", "Activity: movement outside the stall", "Groom visits: who came and when", "A daily report for every horse"] },
         { key: "care", name: "HCS Care", status: "planned" as CapabilityStatus, body: "Everything in Watch, plus a record of who came and what was done, kept under the owner’s control.", includes: ["Everything in HCS Watch", "Caregiver visit clips on a private timeline", "Consent, restricted access and configurable retention"] },
@@ -403,12 +403,12 @@ export const copy = {
           a: "The footage stays under your control. Recording visits requires staff to be told and to agree, access is restricted to the people you choose, and you decide how long clips are kept.",
         },
         {
-          q: "Where is HCS based, and do you work with stables in Egypt and the Middle East?",
-          a: "HCS is based in Egypt and serves stables across Egypt and the Middle East, the Gulf included, and we work in Arabic and English. Wherever your stable is, get in touch.",
+          q: "Where is HCS based, and where can I get it?",
+          a: "HCS is based in Egypt. HCS Watch is available to order in Egypt, Saudi Arabia, the UAE and the rest of the Gulf, with remote setup for stables elsewhere. We work in Arabic and English.",
         },
         {
           q: "Can I get HCS now, and what does it cost?",
-          a: "Yes. HCS is working in stables now. The price depends on how many stalls and cameras you have, so tell us about your yard and we’ll send you an offer and get you set up.",
+          a: "Yes, HCS Watch is available to order. It costs $25 per camera per month, or $20 per camera per month billed yearly ($240 per camera per year). Setup, and cameras from HCS if you need them, are quoted per stable. Ask us for a live demo first.",
         },
       ],
     },
@@ -442,7 +442,7 @@ export const copy = {
     meta: {
       searchTitle: "Horse Care Solutions (HCS) – مراقبة الخيول بالذكاء الاصطناعي وتنبيهات المغص",
       title: "HCS — كن حاضرًا حتى حين لا تستطيع",
-      description: "Horse Care Solutions (HCS) من مصر: نظام لمراقبة الخيول بالذكاء الاصطناعي لإسطبلات الشرق الأوسط. يراقب كاميرا الإسطبل ليلًا ونهارًا: من دخل، وكيف أكل حصانك وارتاح، وأول علامة على أن شيئًا ليس على ما يرام.",
+      description: "Horse Care Solutions (HCS) من مصر: مراقبة الخيول بالذكاء الاصطناعي عبر كاميرات إسطبلك الموجودة لإسطبلات مصر والسعودية والإمارات والخليج. يراقب كاميرا الإسطبل ليلًا ونهارًا: من دخل، وكيف أكل حصانك وارتاح، وأول علامة على أن شيئًا ليس على ما يرام.",
     },
     accessibility: { skip: "تخطَّ إلى المحتوى الرئيسي", loading: "جارٍ تحميل HCS" },
     nav: { features: "المزايا", about: "من نحن", contact: "تواصل معنا", language: "English", home: "الصفحة الرئيسية لـ HCS", primaryLabel: "التنقل الرئيسي", menuOpen: "فتح القائمة", menuClose: "إغلاق القائمة", footerLabel: "تنقل التذييل" },
@@ -778,11 +778,11 @@ export const copy = {
     plans: {
       title: "الخطط",
       numerals: ["١", "٢", "٣"],
-      statusLabels: { current_focus: "محل التركيز الآن", planned: "مخطط له" },
+      statusLabels: { current_focus: "متاح الآن", planned: "مخطط له" },
       soonLabel: "قريبًا",
       priceLabel: "السعر",
-      priceValue: "غير محدد",
-      action: "اتصل بنا",
+      priceValue: "25$ / كاميرا / شهر",
+      action: "اطلب HCS Watch",
       items: [
         { key: "watch", name: "HCS Watch", status: "current_focus" as CapabilityStatus, body: "قراءة يومية لصحة كل حصان من كاميرا الإسطبل.", includes: ["الترطيب: أوقات الشرب", "التغذية: أوقات الأكل", "النشاط: الحركة خارج الإسطبل", "زيارات الرعاية: من حضر ومتى", "تقرير يومي لكل حصان"] },
         { key: "care", name: "HCS Care", status: "planned" as CapabilityStatus, body: "كل ما في Watch، ومعه سجل لمن حضر وماذا فعل، تحت سيطرة المالك.", includes: ["كل ما في HCS Watch", "مقاطع زيارات القائمين على الرعاية على خط زمني خاص", "موافقة ووصول مقيّد ومدة حفظ قابلة للضبط"] },
@@ -833,12 +833,12 @@ export const copy = {
           a: "تبقى التسجيلات تحت سيطرتك. يتطلب تسجيل الزيارات إخطار العاملين وموافقتهم، ويقتصر الوصول على من تختارهم، وأنت من يحدد مدة حفظ المقاطع.",
         },
         {
-          q: "أين مقر HCS، وهل تعملون مع إسطبلات في مصر والشرق الأوسط؟",
-          a: "مقر HCS في مصر، ويخدم إسطبلات مصر والشرق الأوسط، ومنها الخليج، ونعمل بالعربية والإنجليزية. وأينما كان إسطبلك، تواصل معنا.",
+          q: "أين مقر HCS، وأين يمكنني الحصول عليه؟",
+          a: "مقر HCS في مصر. وHCS Watch متاح للطلب في مصر والسعودية والإمارات وبقية الخليج، مع تجهيز عن بُعد للإسطبلات في أماكن أخرى. نعمل بالعربية والإنجليزية.",
         },
         {
           q: "هل يمكنني الحصول على HCS الآن، وكم يكلّف؟",
-          a: "نعم. يعمل HCS في الإسطبلات الآن. يعتمد السعر على عدد البوكسات والكاميرات، فحدّثنا عن إسطبلك وسنرسل لك عرضًا ونجهّزه لك.",
+          a: "نعم، HCS Watch متاح للطلب. سعره 25 دولارًا لكل كاميرا شهريًا، أو 20 دولارًا لكل كاميرا شهريًا عند الدفع السنوي (240 دولارًا لكل كاميرا سنويًا). ويُسعَّر التجهيز، والكاميرات من HCS عند الحاجة، لكل إسطبل على حدة. اطلب عرضًا توضيحيًا مباشرًا أولًا.",
         },
       ],
     },

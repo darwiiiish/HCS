@@ -69,7 +69,7 @@ export const horseMonitoringForStables: LandingPage = {
         {
           heading: "Price",
           body: [
-            "Pricing depends on the number of stalls and cameras, so we send each stable its own offer. Write to us with your stall count and current cameras.",
+            "**$25 per camera per month**, or **$20 per camera per month billed yearly** ($240 per camera per year). Setup, and cameras from HCS if you need them, are quoted per stable. For a 20-stall yard with one camera per stall, that is $500 a month, or $400 a month billed yearly, plus setup.",
           ],
         },
       ],
@@ -79,7 +79,7 @@ export const horseMonitoringForStables: LandingPage = {
         { q: "Can several people get the alerts?", a: "Yes. HCS sets up accounts for your team and owners, and each person sees the stalls they are responsible for." },
         { q: "Do you install it?", a: "We work with you on cameras, placement and connection during setup. Contact us to plan it for your stable." },
       ],
-      cta: { title: "Plan HCS for your stable", body: "Tell us how many stalls you have and which cameras are installed. We'll plan the setup and send you an offer.", action: "Request a demo" },
+      cta: { title: "Plan HCS for your stable", body: "Tell us how many stalls you have and which cameras are installed. We'll show you a live demo and quote your setup.", action: "Request a demo" },
     },
     ar: {
       short: "المراقبة للإسطبلات",
@@ -143,7 +143,7 @@ export const horseMonitoringForStables: LandingPage = {
         {
           heading: "السعر",
           body: [
-            "يعتمد السعر على عدد البوكسات والكاميرات، لذا نرسل لكل إسطبل عرضه الخاص. راسلنا بعدد البوكسات والكاميرات الموجودة.",
+            "**25 دولارًا لكل كاميرا شهريًا**، أو **20 دولارًا لكل كاميرا شهريًا عند الدفع السنوي** (240 دولارًا لكل كاميرا سنويًا). ويُسعَّر التجهيز، والكاميرات من HCS عند الحاجة، لكل إسطبل على حدة. فلإسطبل من 20 بوكسًا بكاميرا لكل بوكس، يكون ذلك 500 دولار شهريًا، أو 400 دولار شهريًا عند الدفع السنوي، إضافة إلى التجهيز.",
           ],
         },
       ],
@@ -153,7 +153,7 @@ export const horseMonitoringForStables: LandingPage = {
         { q: "هل يمكن أن تصل التنبيهات لعدة أشخاص؟", a: "نعم. ينشئ HCS حسابات لفريقك والملّاك، ويرى كل شخص البوكسات المسؤول عنها." },
         { q: "هل تتولّون التركيب؟", a: "نعمل معك على الكاميرات ومكانها والاتصال أثناء التجهيز. تواصل معنا لنخطط له لإسطبلك." },
       ],
-      cta: { title: "خطّط HCS لإسطبلك", body: "أخبرنا بعدد البوكسات والكاميرات المركّبة، وسنخطط التجهيز ونرسل لك عرضًا.", action: "اطلب عرضًا توضيحيًا" },
+      cta: { title: "خطّط HCS لإسطبلك", body: "أخبرنا بعدد البوكسات والكاميرات المركّبة، وسنريك عرضًا توضيحيًا مباشرًا ونسعّر لك التجهيز.", action: "اطلب عرضًا توضيحيًا" },
     },
   },
 };

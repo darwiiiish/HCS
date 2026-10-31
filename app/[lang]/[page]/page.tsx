@@ -195,8 +195,8 @@ export default async function LandingPage({ params }: Props) {
               ...(page.schema === "software"
                 ? [
                     {
-                      // What visitors read on the page: the app, its platforms and what it does. No price
-                      // or rating, because none is published.
+                      // What visitors read on the page: the app, its platforms, what it does and its
+                      // published price. No rating, because there are no customer reviews yet.
                       "@type": "SoftwareApplication",
                       "@id": `${SITE_URL}/#app`,
                       name: "HCS Watch",
@@ -209,6 +209,27 @@ export default async function LandingPage({ params }: Props) {
                       image: `${SITE_URL}/assets/watch-three-phones-warning-v2.webp`,
                       publisher: { "@id": `${SITE_URL}/#organization` },
                       featureList: t.sections.find((s) => s.list && s.heading)?.list?.map(plain),
+                      offers: [
+                        { months: 1, price: "25", name: active === "ar" ? "اشتراك شهري لكل كاميرا" : "Monthly, per camera" },
+                        { months: 12, price: "240", name: active === "ar" ? "اشتراك سنوي لكل كاميرا" : "Yearly, per camera" },
+                      ].map((plan) => ({
+                        "@type": "Offer",
+                        name: plan.name,
+                        price: plan.price,
+                        priceCurrency: "USD",
+                        availability: "https://schema.org/InStock",
+                        url: `${SITE_URL}/${active}/product-status`,
+                        priceSpecification: {
+                          "@type": "UnitPriceSpecification",
+                          price: plan.price,
+                          priceCurrency: "USD",
+                          unitText: "camera",
+                          billingDuration: plan.months,
+                          billingIncrement: 1,
+                          unitCode: plan.months === 1 ? "MON" : "ANN",
+                        },
+                        eligibleRegion: ["EG", "SA", "AE", "QA", "KW", "BH", "OM"].map((c) => ({ "@type": "Country", name: c })),
+                      })),
                     },
                   ]
                 : []),
