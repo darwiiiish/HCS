@@ -1,0 +1,55 @@
+set up 53 members, stalls, horses, cameras in 2.8s
+ingested 21200 events in 28.7s
+
+=== setup
+endpoint                            count     p50     p95     p99     max  status codes
+admin login                             1   102ms   102ms   102ms   102ms   {"200":1}
+admin: camera key                      53    49ms   130ms   179ms   179ms   {"201":53}
+admin: create camera                   53    58ms    98ms   182ms   182ms   {"201":53}
+admin: create horse                    53   114ms   200ms   252ms   252ms   {"201":53}
+admin: create member                   53   184ms   279ms   287ms   287ms   {"201":53}
+admin: create stall                    53    85ms   174ms   175ms   175ms   {"201":53}
+ingest: events batch (100)            212  1297ms  1539ms  1916ms  2031ms   {"200":212}
+
+=== correctness checks
+endpoint                            count     p50     p95     p99     max  status codes
+auth: login                             2    32ms    32ms    32ms    32ms   {"200":2}
+check: delete while held                1     6ms     6ms     6ms     6ms   {"429":1}
+check: delete wrong pw                  5    59ms   107ms   107ms   107ms   {"403":2,"429":3}
+check: duplicate ingest                 5   135ms   136ms   136ms   136ms   {"200":5}
+check: refresh race                     2    13ms    13ms    13ms    13ms   {"200":1,"401":1}
+PASS same 20 events sent 5x at once -> stored 20 (want 20)
+PASS 5 wrong delete passwords at once -> 403,403,429,429,429; right one then -> 429 (want 403,403,429,429,429 then 429)
+PASS one refresh token used twice at once -> 200,401 (want 200,401)
+
+load: 50 members (~2 req/s each), 53 cameras, 1 admin, for 90s
+
+=== load (9101 requests in 96s = 95/s; 0 server errors)
+endpoint                            count     p50     p95     p99     max  status codes
+admin: conversations                   40   238ms   530ms   899ms   899ms   {"200":40}
+admin: horse day                       32   157ms   468ms   476ms   476ms   {"200":32}
+admin: horses list                     58   155ms   397ms   448ms   448ms   {"200":58}
+admin: reply to member                 38   287ms   587ms   690ms   690ms   {"201":38}
+admin: stalls                          44   150ms   387ms   770ms   770ms   {"200":44}
+admin: users list                      74   115ms   309ms   389ms   389ms   {"200":74}
+app: version                          209    14ms   152ms   272ms   315ms   {"200":209}
+auth: login                            50  1456ms  1873ms  2187ms  2187ms   {"200":50}
+auth: refresh                         123   164ms   457ms   581ms   617ms   {"200":123}
+ingest: config                        755    55ms   201ms   284ms  1426ms   {"200":755}
+ingest: heartbeat                     755    83ms  2529ms  3440ms  3782ms   {"204":755}
+ingest: live event                    384   196ms   532ms   689ms  2746ms   {"200":384}
+me: camera tickets                    491   154ms   418ms   492ms   986ms   {"200":491}
+me: delete wrong password             602   117ms   443ms   629ms   913ms   {"403":100,"429":502}
+me: devices (push)                     50   385ms  3828ms  3910ms  3910ms   {"204":50}
+me: horse day (today)                1226   229ms   515ms   618ms  1117ms   {"200":1226}
+me: horse day (yesterday)             610   195ms   496ms   627ms   711ms   {"200":610}
+me: horses                           1016   121ms   341ms   435ms  2859ms   {"200":1016}
+me: language                          144   175ms   399ms   549ms   556ms   {"200":144}
+me: profile                           305    97ms   326ms   411ms   461ms   {"200":305}
+me: reports                           411   350ms   692ms   804ms   836ms   {"200":411}
+me: send support message              187   222ms   498ms   669ms   678ms   {"201":187}
+me: support chat                      379   120ms   334ms   428ms   444ms   {"200":379}
+me: support unread                    243    91ms   326ms   466ms   486ms   {"200":243}
+me: vitals                            384   152ms   434ms   552ms  3618ms   {"200":384}
+media: relay auth (viewer)            491    60ms   211ms   334ms  3322ms   {"200":491}
+sockets: 50 connected, 0 failed, 395 live updates received
