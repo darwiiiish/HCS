@@ -46,12 +46,16 @@ hlsAllowOrigins: ["*"]
 # shrugs that off, but ExoPlayer (Android) stalls on a frozen frame and
 # Apple devices refuse it. Standard HLS has no parts to get wrong, needs
 # about a fifth of the requests per viewer, and can be served from a CDN.
-# The cost is delay: players stay about three segments behind live.
+# The cost is delay: players stay three target durations behind live.
 # Segments are cut at the camera's keyframes, so set each camera's
 # keyframe (I-frame) interval to 1 second to keep that near 3 seconds.
 hlsVariant: fmp4
 hlsSegmentCount: 7
-hlsSegmentDuration: 1s
+# Half the 1 s keyframe interval: segments still come out 1 s long, but
+# the playlist then promises 1 s (TARGETDURATION). At 1s, a camera with
+# B-frames got a promise of 2 s for the same 1 s segments, and players
+# held 6 s behind live instead of 3 (measured with hls.js, 2026-11-01).
+hlsSegmentDuration: 500ms
 # Start packaging as soon as a camera is up, rather than on the first
 # viewer's request, so the first picture is not held up by it.
 hlsAlwaysRemux: true
