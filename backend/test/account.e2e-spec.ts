@@ -68,7 +68,8 @@ describe('a member deletes their own account', () => {
     const locked = (await remove(accessToken, 'nope').expect(429)).body;
     const until = new Date(locked.lockedUntil).getTime();
     expect(until - Date.now()).toBeGreaterThan(59 * 60 * 1000);
-    expect(until - Date.now()).toBeLessThanOrEqual(60 * 60 * 1000);
+    // Timed by the database's clock, which may run a little ahead of this one.
+    expect(until - Date.now()).toBeLessThanOrEqual(60 * 60 * 1000 + 5000);
     expect(locked.retryAfterSeconds).toBeGreaterThan(59 * 60);
 
     // Even the right password waits out the hour.
@@ -85,6 +86,20 @@ describe('a member deletes their own account', () => {
     const gone = await h.prisma.user.findUniqueOrThrow({ where: { id: carol.id } });
     expect(gone.deletedAt).toBeInstanceOf(Date);
     expect(gone.deleteAttempts).toBe(0);
+  });
+
+  it('counts wrong passwords sent at once one by one', async () => {
+    const fay = await createUser(h.prisma, 'fay@club.test');
+    const { accessToken } = await login(h, 'fay@club.test');
+    const codes = (
+      await Promise.all(Array.from({ length: 5 }, () => remove(accessToken, 'nope')))
+    )
+      .map((res) => res.status)
+      .sort();
+    expect(codes).toEqual([403, 403, 429, 429, 429]);
+    const held = await h.prisma.user.findUniqueOrThrow({ where: { id: fay.id } });
+    expect(held.deleteAttempts).toBe(0);
+    expect(held.deleteLockedUntil!.getTime()).toBeGreaterThan(Date.now() + 59 * 60 * 1000);
   });
 
   it('lets an admin restore the account, or delete it for good', async () => {

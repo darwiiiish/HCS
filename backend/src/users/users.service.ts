@@ -238,24 +238,33 @@ export class UsersService {
       throw deleteLocked(user.deleteLockedUntil);
     }
     if (!(await verifyPassword(user.passwordHash, password))) {
-      // Counted in the database, so guesses sent at once all count.
-      const { deleteAttempts } = await this.prisma.user.update({
-        where: { id },
-        data: { deleteAttempts: { increment: 1 } },
-      });
-      if (deleteAttempts >= DELETE_ATTEMPTS) {
-        const lockedUntil = new Date(Date.now() + DELETE_LOCK_MS);
-        await this.prisma.user.update({
-          where: { id },
-          data: { deleteAttempts: 0, deleteLockedUntil: lockedUntil },
-        });
-        throw deleteLocked(lockedUntil);
+      // Counted, and the hold set, in one statement: guesses sent at once
+      // wait their turn on the row, and those after the one that set the
+      // hold find it and are not counted.
+      const [counted] = await this.prisma.$queryRaw<
+        { attempts: number; lockedUntil: Date | null }[]
+      >`
+        UPDATE users SET
+          delete_attempts = CASE WHEN delete_attempts + 1 >= ${DELETE_ATTEMPTS}
+            THEN 0 ELSE delete_attempts + 1 END,
+          delete_locked_until = CASE WHEN delete_attempts + 1 >= ${DELETE_ATTEMPTS}
+            THEN now() + ${DELETE_LOCK_MS}::int * interval '1 millisecond'
+            ELSE delete_locked_until END
+        WHERE id = ${id}::uuid
+          AND (delete_locked_until IS NULL OR delete_locked_until <= now())
+        RETURNING delete_attempts AS attempts, delete_locked_until AS "lockedUntil"`;
+      if (!counted) {
+        const held = await this.prisma.user.findUniqueOrThrow({ where: { id } });
+        throw deleteLocked(held.deleteLockedUntil ?? new Date(Date.now() + DELETE_LOCK_MS));
+      }
+      if (counted.lockedUntil && counted.attempts === 0) {
+        throw deleteLocked(counted.lockedUntil);
       }
       // 403, not 401: a wrong password must not read as a lost session.
       throw new ForbiddenException({
         statusCode: HttpStatus.FORBIDDEN,
         message: 'Wrong password',
-        attemptsLeft: DELETE_ATTEMPTS - deleteAttempts,
+        attemptsLeft: DELETE_ATTEMPTS - counted.attempts,
       });
     }
     await this.prisma.user.update({
