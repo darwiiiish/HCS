@@ -68,3 +68,9 @@ backups/
 
 # Local assistant settings (per machine)
 .claude/
+
+# Stress test working files (infra/stress); cams.json holds camera keys
+infra/stress/gen/
+infra/stress/stats-*.txt
+infra/stress/result-*.txt
+infra/stress/cams.json
