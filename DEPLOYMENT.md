@@ -38,6 +38,14 @@ How the pieces fit together is in
   video.
 - Docker Engine with the Compose plugin:
   `curl -fsSL https://get.docker.com | sh`
+- Keep connections at full speed between video segments. Linux slows a
+  connection back down after each short pause, so every new 1-second
+  segment downloaded slowly to phones:
+
+  ```bash
+  echo 'net.ipv4.tcp_slow_start_after_idle = 0' | sudo tee /etc/sysctl.d/60-hcs-video.conf
+  sudo sysctl -p /etc/sysctl.d/60-hcs-video.conf
+  ```
 - Firewall: allow **80** and **443** (TCP, and UDP 443 for HTTP/3), plus
   SSH. Keep everything else closed. The tunnel needs no open port
   (Tailscale), or one UDP port (WireGuard, below).
