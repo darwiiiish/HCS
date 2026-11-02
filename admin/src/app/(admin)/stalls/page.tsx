@@ -260,8 +260,9 @@ export default function StallsPage() {
       {newKey && (
         <Modal title={`YOLO key for ${newKey.camera}`} onClose={() => setNewKey(null)}>
           <p className="mb-4 text-sm text-muted">
-            Copy it now: this is the only time it is shown. The pipeline watching this camera
-            sends it as <code className="text-gold">x-api-key</code> to{' '}
+            The vision pipeline picks this camera up by itself within a minute: nothing else to
+            set up. Shown only now, for a pipeline run elsewhere, which sends it as{' '}
+            <code className="text-gold">x-api-key</code> to{' '}
             <code className="text-gold">{API_URL}/ingest/events</code>.
           </p>
           <Input

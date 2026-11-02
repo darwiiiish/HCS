@@ -645,5 +645,84 @@ class BufferWatchdogTest(unittest.TestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
 
+class CamerasTest(unittest.TestCase):
+    """Which cameras are watched: those in CAMERAS, and every camera with a key in the admin website."""
+
+    def cameras(self, static=()):
+        started = []
+        return worker.Cameras(list(static), started.append), started
+
+    def test_a_camera_given_a_key_is_watched_at_once(self):
+        cams, started = self.cameras()
+        cams.sync([])
+        self.assertEqual(started, [])
+        cams.sync([{"name": "a-01-82fcc3", "camera_id": "c1", "key": "k1"}])
+        self.assertEqual([(f.name, f.key, f.live) for f in started], [("a-01-82fcc3", "k1", True)])
+        self.assertEqual(started[0].url, worker.RELAY_RTSP.format(key="k1", camera_id="c1"))
+
+    def test_a_new_key_is_used_by_the_running_camera(self):
+        cams, started = self.cameras()
+        cams.sync([{"name": "a", "camera_id": "c1", "key": "k1"}])
+        feed = started[0]
+        feed.api = worker.Api("a", "k1")
+        cams.sync([{"name": "a", "camera_id": "c1", "key": "k2"}])
+        self.assertEqual(len(started), 1)  # the same threads, not a second set
+        self.assertEqual((feed.key, feed.api.key), ("k2", "k2"))
+        self.assertIn("yolo:k2@", feed.url)
+
+    def test_a_revoked_key_stops_the_camera_and_a_new_one_brings_it_back(self):
+        cams, started = self.cameras()
+        cams.sync([{"name": "a", "camera_id": "c1", "key": "k1"}])
+        cams.sync([])
+        self.assertFalse(started[0].live)
+        self.assertEqual(cams.live(), 0)
+        cams.sync([{"name": "a", "camera_id": "c1", "key": "k2"}])
+        self.assertEqual((len(started), started[0].live, started[0].key), (1, True, "k2"))
+
+    def test_cameras_in_CAMERAS_are_always_watched_and_keep_their_name(self):
+        cams, started = self.cameras([{"name": "stall-1", "camera_id": "c1", "key": "old"},
+                                      {"name": "door", "rtsp": "rtsp://cam/door", "key": "k9"}])
+        cams.sync([{"name": "t1-2bb24c", "camera_id": "c1", "key": "new"}])
+        self.assertEqual([(f.name, f.key) for f in started], [("stall-1", "new"), ("door", "k9")])
+        self.assertEqual(started[1].url, "rtsp://cam/door")
+        cams.sync([])  # not listed by the API (an old key): still watched
+        self.assertTrue(all(f.live for f in started))
+
+    def test_when_the_api_cannot_say_nothing_changes(self):
+        cams, started = self.cameras([{"name": "stall-1", "camera_id": "c1", "key": "old"}])
+        cams.sync([{"name": "x", "camera_id": "c1", "key": "new"}, {"name": "b", "camera_id": "c2", "key": "kb"}])
+        cams.sync(None)
+        self.assertEqual([(f.key, f.live) for f in started], [("new", True), ("kb", True)])
+
+    def test_reads_the_cameras_from_the_api_with_the_token(self):
+        class Reply:
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def read(self): return json.dumps([{"cameraId": "82fcc3ce-7782", "stall": "A 01", "name": "A-01 cam",
+                                                "key": "hcs_x"}]).encode()
+        asked = []
+
+        def urlopen(req, timeout=None):
+            asked.append((req.full_url, req.get_header("X-vision-token")))
+            return Reply()
+
+        with mock.patch.object(worker, "VISION_TOKEN", "tok"), \
+                mock.patch.object(worker.urllib.request, "urlopen", urlopen):
+            self.assertEqual(worker.listed_cameras(),
+                             [{"name": "a-01-82fcc3", "camera_id": "82fcc3ce-7782", "key": "hcs_x"}])
+        self.assertEqual(asked, [(f"{worker.API_URL}/vision/cameras", "tok")])
+
+    def test_without_a_token_or_an_api_there_is_no_list(self):
+        with mock.patch.object(worker, "VISION_TOKEN", ""):
+            self.assertIsNone(worker.listed_cameras())
+
+        def down(req, timeout=None):
+            raise ConnectionRefusedError()
+        with mock.patch.object(worker, "VISION_TOKEN", "tok"), \
+                mock.patch.object(worker.urllib.request, "urlopen", down), \
+                self.assertLogs(worker.log, level="WARNING"):
+            self.assertIsNone(worker.listed_cameras())
+
+
 if __name__ == "__main__":
     unittest.main()
