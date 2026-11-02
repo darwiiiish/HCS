@@ -174,6 +174,16 @@ export interface VisionStatus {
   at: string;
 }
 
+/** A camera for the vision pipeline to watch (GET /vision/cameras). */
+export interface VisionCameraDto {
+  cameraId: string;
+  /** Its stall's code, for the pipeline's logs and file names. */
+  stall: string;
+  name: string;
+  /** Its YOLO key: the pipeline reads the camera and posts with it. */
+  key: string;
+}
+
 /** A camera as admins see it: its RTSP address, never its key's hash. */
 export interface CameraDto {
   id: string;

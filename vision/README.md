@@ -73,14 +73,22 @@ Each camera gets its own thread:
 
 ## Set up
 
-1. Admin website → **Stalls & cameras**: for each camera, note its id and
-   use **Create key**.
-2. In `.env` next to `docker-compose.yml`:
+1. In `.env` next to `docker-compose.yml`, once, a secret the API and the
+   pipeline share (at least 24 characters, e.g. `openssl rand -hex 24`):
    ```ini
-   VISION_CAMERAS='[{"name":"stall-1","camera_id":"<camera id>","key":"hcs_…"}]'
+   VISION_TOKEN=…
    ```
-   For a camera the relay doesn't serve, give `"rtsp": "rtsp://…"` in place
-   of `camera_id`.
+2. Admin website → **Stalls & cameras**: give each camera an RTSP address
+   and use **Create key**. That is all: the pipeline asks the API which
+   cameras have a key (`GET /vision/cameras`) every `CAMERAS_SECONDS` (60),
+   starts on a new one at once, uses a replaced key from then on, and stops
+   on a camera whose key is revoked, without restarting the others.
+   A camera the relay doesn't serve can still be listed by hand:
+   ```ini
+   VISION_CAMERAS='[{"name":"door","rtsp":"rtsp://…","key":"hcs_…"}]'
+   ```
+   (Keys made before 2026-11-03 cannot be read back by the API: give such a
+   camera a **New key**, or keep it in `VISION_CAMERAS` with `camera_id`.)
 3. Start it with the rest of the stack:
    ```bash
    docker compose --profile vision up -d --build
@@ -107,7 +115,9 @@ cd vision && python -m unittest test_worker
 
 | Name | Default | |
 |---|---|---|
-| `CAMERAS` | `[]` | JSON list of `{name, key, camera_id \| rtsp}` |
+| `VISION_TOKEN` | | with it, every camera with a key in the admin website is watched |
+| `CAMERAS_SECONDS` | `60` | how often that list is read |
+| `CAMERAS` | `[]` | JSON list of `{name, key, camera_id \| rtsp}`, watched as well |
 | `API_URL` | `http://api:3000` | |
 | `RELAY_RTSP` | `rtsp://yolo:{key}@media:8554/cam-{camera_id}` | |
 | `FPS` | `1` | frames analysed per second, per camera |

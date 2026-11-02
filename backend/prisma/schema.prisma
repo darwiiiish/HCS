@@ -151,6 +151,9 @@ model Camera {
   streamUrl    String?   @map("stream_url")
   keyPrefix    String?   @map("key_prefix")
   keyHash      String?   @unique @map("key_hash")
+  /// The key itself, sealed with the server's secret, for the vision
+  /// pipeline to read back (GET /vision/cameras); never shown to admins.
+  keySealed    String?   @map("key_sealed")
   lastSeenAt   DateTime? @map("last_seen_at") @db.Timestamptz
   visionStatus Json?     @map("vision_status")
   zones        Json      @default("[]")
