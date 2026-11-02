@@ -66,5 +66,7 @@ export class IngestController {
   async heartbeat(@Req() request: Request, @Body() body: HeartbeatDto): Promise<void> {
     // CameraKeyGuard has already recorded the camera's pipeline as seen.
     await this.cameras.report(cameraOf(request), body);
+    // A horse new to the stall gets the posture the camera sees it in.
+    await this.events.seePosture(cameraOf(request), body);
   }
 }

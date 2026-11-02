@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { Camera, EventKind, EventSource, HorseEvent, Prisma } from '@prisma/client';
+import { HeartbeatDto } from '../cameras/camera.dto';
 import { AppConfig } from '../core/app-config';
 import { ClubClock } from '../core/club-clock';
 import { ClipSlot } from '../days/event-data';
@@ -120,6 +121,49 @@ export class EventsService {
       attached: [...attached],
       missing: [...wanted.keys()].filter((id) => !attached.has(id)),
     };
+  }
+
+  /**
+   * The posture the camera watching [camera]'s stall sees the horse in now,
+   * from its heartbeat, recorded when the horse has none yet. The pipeline
+   * posts a posture only when it changes, so a horse that came into a stall
+   * whose camera already saw it standing (the stall's last horse, say) and
+   * stays standing would have no posture at all: no behaviour on its
+   * dashboard. Once per stay; the pipeline's changes carry on from it.
+   */
+  async seePosture(camera: Camera, body: HeartbeatDto): Promise<void> {
+    if (!body.posture || body.horse === false) return;
+    const now = new Date();
+    const stay = await this.prisma.horseStallStay.findFirst({
+      where: { stallId: camera.stallId, startedAt: { lte: now }, endedAt: null },
+      orderBy: { startedAt: 'desc' },
+    });
+    if (!stay) return;
+    const last = await this.prisma.horseEvent.findFirst({
+      where: { horseId: stay.horseId, kind: EventKind.posture },
+      orderBy: { startedAt: 'desc' },
+    });
+    // Seen in this stall already, or still in the posture it came in with.
+    if (last && last.startedAt >= stay.startedAt) return;
+    if (last && !last.endedAt && (last.data as Prisma.JsonObject)?.posture === body.posture) return;
+
+    const row: EventRow = {
+      horseId: stay.horseId,
+      stallId: camera.stallId,
+      kind: EventKind.posture,
+      startedAt: now,
+      endedAt: null,
+      data: { posture: body.posture },
+      confidence: body.confidence ?? null,
+      source: EventSource.vision,
+      externalId: `seen-${stay.id}`,
+    };
+    const accepted = await this.prisma.$transaction(async (tx) => {
+      await chainPostures(tx, [row]);
+      const { count } = await tx.horseEvent.createMany({ data: [row], skipDuplicates: true });
+      return count;
+    });
+    if (accepted) await this.announce([row]);
   }
 
   /** The horse's events on [date] (club calendar), oldest first. */
