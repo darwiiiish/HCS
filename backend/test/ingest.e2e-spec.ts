@@ -436,4 +436,62 @@ describe('vision ingest', () => {
     day = await h.http().get(`/me/horses/${horseId}/day`).set(bearer(member));
     expect(day.body.care.entries).toEqual([]);
   });
+
+  it("gives a horse new to a stall the posture its camera already sees", async () => {
+    // A stall whose camera last saw a horse standing; a new horse moves in and stays standing.
+    const as = (path: string, body: object) =>
+      h.http().post(path).set(bearer(admin)).send(body).expect(201);
+    const stall = await as('/admin/stalls', { code: 'C-3' });
+    const camera = (await as('/admin/cameras', { stallId: stall.body.id, name: 'C-3 cam' })).body;
+    const key = (await as(`/admin/cameras/${camera.id}/key`, {})).body.apiKey;
+    const owner = await h.prisma.user.findUniqueOrThrow({ where: { email: 'owner@club.test' } });
+    const newcomer = (
+      await as('/admin/horses', {
+        name: 'Bashayer',
+        breed: 'Arabian',
+        birthYear: 2019,
+        heightHands: 15,
+        discipline: 'Endurance',
+        coat: 'Grey',
+        coatPreset: 'chestnut',
+        ownerId: owner.id,
+        stallId: stall.body.id,
+      })
+    ).body.id;
+    const beat = (body: object) =>
+      h.http().post('/ingest/heartbeat').set('x-api-key', key).send(body).expect(204);
+    const timeline = async () =>
+      (await h.http().get(`/me/horses/${newcomer}/day`).set(bearer(member)).expect(200)).body.timeline.map(
+        (t: { kind: string; seconds: number | null }) => [t.kind, t.seconds],
+      );
+    expect(await timeline()).toEqual([]);
+
+    // Out of view, or not settled on a posture: nothing to go on.
+    await beat({ posture: null, person: false, horse: true });
+    await beat({ posture: 'standing', confidence: 0.9, person: false, horse: false });
+    expect(await timeline()).toEqual([]);
+
+    await beat({ posture: 'standing', confidence: 0.9, person: false, horse: true });
+    await beat({ posture: 'standing', confidence: 0.9, person: true, horse: true });
+    expect(await timeline()).toEqual([['standing', null]]);
+    const seen = await h.prisma.horseEvent.findMany({ where: { horseId: newcomer } });
+    expect(seen).toMatchObject([{ kind: 'posture', source: 'vision', data: { posture: 'standing' }, endedAt: null }]);
+
+    // The pipeline's next change follows on from it.
+    const lay = new Date(Date.now() + 1000).toISOString();
+    await h
+      .http()
+      .post('/ingest/events')
+      .set('x-api-key', key)
+      .send({ events: [{ kind: 'posture', startedAt: lay, confidence: 0.9, externalId: 'c3-lie', data: { posture: 'lying_down' } }] })
+      .expect(200);
+    const after = await h.prisma.horseEvent.findMany({ where: { horseId: newcomer }, orderBy: { startedAt: 'asc' } });
+    expect(after.map((e) => [(e.data as { posture: string }).posture, e.endedAt?.toISOString() ?? null])).toEqual([
+      ['standing', lay],
+      ['lying_down', null],
+    ]);
+    // And a horse already seen in its stall is left to the pipeline.
+    await beat({ posture: 'standing', confidence: 0.9, person: false, horse: true });
+    expect(await h.prisma.horseEvent.count({ where: { horseId: newcomer } })).toBe(2);
+  });
 });
