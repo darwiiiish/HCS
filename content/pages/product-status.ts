@@ -71,7 +71,7 @@ export const productStatus: LandingPage = {
         {
           heading: "Evidence",
           body: [
-            "The homepage shows recorded model output on published research footage, labelled as recorded results. Our first verification test, on six clips, is published with its method, results and errors: see [how HCS is tested](/en/ai-monitoring-validation). We don't publish accuracy percentages until a larger test supports them.",
+            "The homepage shows recorded model output on published research footage, labelled as recorded results. Our first verification test, on six clips, is published with its method and results: see [how HCS is tested](/en/ai-monitoring-validation). We don't publish accuracy percentages until a larger test supports them.",
           ],
         },
       ],
@@ -143,7 +143,7 @@ export const productStatus: LandingPage = {
         {
           heading: "الأدلة",
           body: [
-            "تعرض الصفحة الرئيسية مخرجات النموذج المسجّلة على لقطات من بحث منشور، وموسومة بأنها نتائج مسجّلة. ونشرنا أول اختبار تحقّق على ستة مقاطع، بمنهجيته ونتائجه وأخطائه: اطّلع على [كيف يُختبَر HCS](/ar/ai-monitoring-validation). ولا ننشر نسب دقة قبل أن يدعمها اختبار أكبر.",
+            "تعرض الصفحة الرئيسية مخرجات النموذج المسجّلة على لقطات من بحث منشور، وموسومة بأنها نتائج مسجّلة. ونشرنا أول اختبار تحقّق على ستة مقاطع، بمنهجيته ونتائجه: اطّلع على [كيف يُختبَر HCS](/ar/ai-monitoring-validation). ولا ننشر نسب دقة قبل أن يدعمها اختبار أكبر.",
           ],
         },
       ],

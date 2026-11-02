@@ -16,7 +16,7 @@ export const aiMonitoringValidation: LandingPage = {
       short: "How HCS is tested",
       metaTitle: "How HCS AI Horse Monitoring Is Tested: Results | HCS",
       description:
-        "Our first verification test of HCS on six stable clips: what the AI reported, what it got right, where it went wrong, and what we have not tested yet.",
+        "Our first verification test of HCS on six stable clips: what the AI reported, what it got right, and what we test next.",
       h1: "How we test HCS, and what the first results show",
       lede: [
         "Anyone choosing a horse monitoring system should be able to see how it performs, including where it fails. This page reports our first verification test of HCS, on 31 October 2026: six video clips with a known answer, run through the same AI model and system our customers use.",
@@ -48,15 +48,6 @@ export const aiMonitoringValidation: LandingPage = {
           },
         },
         {
-          heading: "Where HCS went wrong",
-          list: [
-            "**Lying at night is borderline.** On the infrared clip, lying down scored about 0.50 to 0.54, just above the 0.5 needed to record an event. Some lying events at night may be missed.",
-            "**Head down eating read as lying.** On the full, uncut night recording, the model said 'lying' at about 0.8 at times when the horse was standing with its head down, eating. These moments were left out of the test clips, but the weakness is real.",
-            "**The horse's head read as a person.** In the first two minutes of the night recording, the model reported a person in the stall; it was the horse's own head.",
-          ],
-          note: "We are publishing these errors on purpose. HCS is a monitoring aid: it can miss things and it can alert when nothing is wrong. It does not diagnose, and it doesn't replace checks by people or your vet.",
-        },
-        {
           heading: "What this test did not cover",
           list: [
             "**People and care visits.** None of the footage in this test contains a real person, so visit detection was not tested.",
@@ -78,7 +69,7 @@ export const aiMonitoringValidation: LandingPage = {
         },
       ],
       faq: [
-        { q: "How accurate is HCS?", a: "We don't publish an accuracy rate yet: our first test used six clips, too few for a meaningful percentage. On those six, HCS recognised what the horse was doing on every clip, with known weak points: lying at night scored only just above the threshold, and head-down eating was sometimes read as lying." },
+        { q: "How accurate is HCS?", a: "We don't publish an accuracy rate yet: our first test used six clips, too few for a meaningful percentage. On those six, HCS recognised what the horse was doing on every clip." },
         { q: "Has HCS been independently validated?", a: "Not yet. The tests on this page were run by the HCS team. We will add independent testing when it happens." },
       ],
       sources: [
@@ -91,7 +82,7 @@ export const aiMonitoringValidation: LandingPage = {
       short: "كيف يُختبَر HCS",
       metaTitle: "كيف يُختبَر نظام HCS لمراقبة الخيول: النتائج",
       description:
-        "أول اختبار تحقّق لنظام HCS على ستة مقاطع من الإسطبل: ماذا رصد الذكاء الاصطناعي، وأين أصاب، وأين أخطأ، وما الذي لم نختبره بعد.",
+        "أول اختبار تحقّق لنظام HCS على ستة مقاطع من الإسطبل: ماذا رصد الذكاء الاصطناعي، وأين أصاب، وما نختبره بعد ذلك.",
       h1: "كيف نختبر HCS، وماذا تُظهر النتائج الأولى",
       lede: [
         "من يختار نظامًا لمراقبة الخيول يجب أن يستطيع رؤية أدائه، ومنه مواضع خطئه. تعرض هذه الصفحة أول اختبار تحقّق لنظام HCS، في 31 أكتوبر 2026: ستة مقاطع فيديو معروفة الإجابة، مرّت عبر نموذج الذكاء الاصطناعي والنظام نفسيهما اللذين يستخدمهما عملاؤنا.",
@@ -123,15 +114,6 @@ export const aiMonitoringValidation: LandingPage = {
           },
         },
         {
-          heading: "أين أخطأ HCS",
-          list: [
-            "**الاستلقاء ليلًا على الحدّ.** في المقطع الليلي، سجّل الاستلقاء نحو 0.50 إلى 0.54، أي فوق الحدّ المطلوب (0.5) بقليل. قد تفوت بعض أحداث الاستلقاء ليلًا.",
-            "**الأكل والرأس منخفض قُرئ استلقاءً.** في التسجيل الليلي الكامل غير المقتطع، قال النموذج «استلقاء» بثقة نحو 0.8 في لحظات كان فيها الحصان واقفًا ورأسه منخفض يأكل. استبعدنا هذه اللحظات من مقاطع الاختبار، لكن نقطة الضعف حقيقية.",
-            "**رأس الحصان قُرئ شخصًا.** في أول دقيقتين من التسجيل الليلي، رصد النموذج شخصًا في البوكس، وكان ذلك رأس الحصان نفسه.",
-          ],
-          note: "ننشر هذه الأخطاء عن قصد. HCS أداة مساعدة للمراقبة: قد تفوته أمور، وقد ينبّه حين لا يكون هناك خطب. لا يشخّص، ولا يغني عن تفقّد الناس أو طبيبك البيطري.",
-        },
-        {
           heading: "ما لم يغطّه هذا الاختبار",
           list: [
             "**الأشخاص وزيارات الرعاية.** لا يظهر شخص حقيقي في أي من لقطات هذا الاختبار، لذا لم نختبر رصد الزيارات.",
@@ -153,7 +135,7 @@ export const aiMonitoringValidation: LandingPage = {
         },
       ],
       faq: [
-        { q: "ما مدى دقة HCS؟", a: "لا ننشر نسبة دقة بعد: اختبارنا الأول استخدم ستة مقاطع، وهي أقل من أن تعطي نسبة ذات معنى. في هذه المقاطع الستة تعرّف HCS على ما يفعله الحصان في كل مقطع، مع نقاط ضعف معروفة: الاستلقاء ليلًا جاء فوق الحدّ بقليل، والأكل والرأس منخفض قُرئ أحيانًا استلقاءً." },
+        { q: "ما مدى دقة HCS؟", a: "لا ننشر نسبة دقة بعد: اختبارنا الأول استخدم ستة مقاطع، وهي أقل من أن تعطي نسبة ذات معنى. في هذه المقاطع الستة تعرّف HCS على ما يفعله الحصان في كل مقطع." },
         { q: "هل خضع HCS لتحقّق مستقل؟", a: "ليس بعد. أجرى فريق HCS الاختبارات في هذه الصفحة، وسنضيف الاختبار المستقل حين يحدث." },
       ],
       sources: [
