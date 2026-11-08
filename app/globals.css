@@ -794,7 +794,7 @@ html[data-intro="done"] .site-nav, html[data-intro="done"] .hero-end-rule { opac
 /* Setup cards: the three ways a stable's cameras reach HCS, shown under the camera model. */
 .hardware__setups { grid-area: 3 / 1; display: grid; gap: clamp(1.25rem, 2vw, 1.75rem); animation: hardware-reveal 450ms var(--hw-ease) both; }
 .hardware__setups-title { margin: 0; color: var(--parchment); font-family: var(--font-display), serif; font-size: clamp(1.5rem, 2vw, 2rem); font-weight: 400; line-height: 1.2; letter-spacing: -0.01em; text-align: center; text-wrap: balance; }
-.hardware__setups-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(0.75rem, 1.2vw, 1.25rem); margin: 0; padding: 0; list-style: none; }
+.hardware__setups-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(0.75rem, 1.2vw, 1.25rem); margin: 0; padding: 0; list-style: none; }
 .hardware__setup { display: flex; flex-direction: column; gap: 0.85rem; min-width: 0; padding: clamp(1.25rem, 1.8vw, 1.75rem); border: 1px solid var(--hw-rule); border-radius: 1.1rem; background: linear-gradient(160deg, #15130f, #0a0907); transition: border-color 200ms ease; }
 .hardware__setup:hover { border-color: rgb(209 139 81 / 45%); }
 .hardware__setup-situation { margin: 0; font-family: var(--font-display), serif; font-size: clamp(1.45rem, 1.9vw, 1.85rem); font-weight: 400; line-height: 1.2; text-wrap: balance; }
