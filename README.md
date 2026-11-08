@@ -52,7 +52,7 @@ work can't reach the live site. Commit (and push) first; it prints the rollback 
 | Demo               | `ProcessedDemo.tsx`               | Real model output on a colic (rolling) clip          |
 | Capabilities       | `Capabilities.tsx`                | What HCS does now vs. planned                        |
 | Hardware           | `HardwareStage.tsx`               | Interactive 3D camera + band (`<model-viewer>`, `.glb`) |
-| Plans              | `PlanLedger.tsx`                  | Three service tiers (no prices yet)                  |
+| Plans              | `PlanLedger.tsx`                  | Three service tiers, "Contact us" instead of a price |
 | FAQ                | `FaqSection.tsx`                  | Eleven questions, also sent as FAQPage data          |
 | Contact + footer   | `ContactClose.tsx`                | Contact details and footer links                     |
 

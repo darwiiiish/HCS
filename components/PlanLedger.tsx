@@ -37,8 +37,8 @@ const IMAGES: Record<string, string> = {
   complete: "/assets/plan-soon-b.webp",
 };
 
-// A folio of three plates rather than pricing cards: nothing here is for sale yet, so each
-// layer reads as a described scope under an arch, with the price of the plan on sale.
+// A folio of three plates rather than pricing cards: each layer reads as a described scope
+// under an arch, and asks the stable to contact us instead of naming a price.
 export default function PlanLedger({ plans }: PlanLedgerProps) {
   return (
     <section className="plans" id="plans" aria-labelledby="plans-title">
@@ -95,10 +95,6 @@ export default function PlanLedger({ plans }: PlanLedgerProps) {
                   );
                 })}
               </ul>
-              <p className="plans__price" aria-hidden={hidden}>
-                <span>{show(plans.priceLabel)}</span>
-                <b>{show(plans.priceValue)}</b>
-              </p>
               {/* A blacked-out plan's button can't be seen, so keep it out of the tab order too. */}
               <a className="plans__action" href="#contact" tabIndex={soon ? -1 : undefined} aria-hidden={hidden}>
                 {show(plans.action)}

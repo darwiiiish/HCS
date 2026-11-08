@@ -350,9 +350,7 @@ export const copy = {
       numerals: ["I", "II", "III"],
       statusLabels: { current_focus: "Available now", planned: "Planned" },
       soonLabel: "Soon",
-      priceLabel: "Price",
-      priceValue: "$25 / camera / month",
-      action: "Order HCS Watch",
+      action: "Contact us",
       items: [
         { key: "watch", name: "HCS Watch", status: "current_focus" as CapabilityStatus, body: "A daily read on each horse’s health, from the stable camera.", includes: ["Hydration: drinking times", "Nutrition: feeding times", "Activity: movement outside the stall", "Groom visits: who came and when", "A daily report for every horse"] },
         { key: "care", name: "HCS Care", status: "planned" as CapabilityStatus, body: "Everything in Watch, plus a record of who came and what was done, kept under the owner’s control.", includes: ["Everything in HCS Watch", "Caregiver visit clips on a private timeline", "Consent, restricted access and configurable retention"] },
@@ -780,9 +778,7 @@ export const copy = {
       numerals: ["١", "٢", "٣"],
       statusLabels: { current_focus: "متاح الآن", planned: "مخطط له" },
       soonLabel: "قريبًا",
-      priceLabel: "السعر",
-      priceValue: "25$ / كاميرا / شهر",
-      action: "اطلب HCS Watch",
+      action: "تواصل معنا",
       items: [
         { key: "watch", name: "HCS Watch", status: "current_focus" as CapabilityStatus, body: "قراءة يومية لصحة كل حصان من كاميرا الإسطبل.", includes: ["الترطيب: أوقات الشرب", "التغذية: أوقات الأكل", "النشاط: الحركة خارج الإسطبل", "زيارات الرعاية: من حضر ومتى", "تقرير يومي لكل حصان"] },
         { key: "care", name: "HCS Care", status: "planned" as CapabilityStatus, body: "كل ما في Watch، ومعه سجل لمن حضر وماذا فعل، تحت سيطرة المالك.", includes: ["كل ما في HCS Watch", "مقاطع زيارات القائمين على الرعاية على خط زمني خاص", "موافقة ووصول مقيّد ومدة حفظ قابلة للضبط"] },

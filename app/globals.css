@@ -292,15 +292,12 @@ html[data-intro="loading"] .hero-cue { visibility: hidden; }
 .plans__includes li { padding-block: 0.75rem; border-block-start: 1px solid color-mix(in srgb, var(--parchment) 10%, transparent); text-wrap: balance; }
 .plans__include-title { color: var(--honey); font-weight: 600; }
 .plans__includes li:last-child { border-block-end: 1px solid color-mix(in srgb, var(--parchment) 10%, transparent); }
-.plans__price { display: flex; gap: 0.7rem; align-items: baseline; justify-content: center; margin: 1.5rem 0 0; }
-.plans__price span { color: color-mix(in srgb, var(--parchment) 48%, transparent); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; }
-.plans__price b { font-family: var(--font-display), serif; font-size: 1.35rem; font-style: italic; font-weight: 400; }
-.plans__action { display: inline-flex; min-height: 3rem; margin-block-start: 1.4rem; padding: 0 1.8rem; align-items: center; border: 1px solid color-mix(in srgb, var(--parchment) 40%, transparent); color: var(--parchment); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.22em; text-decoration: none; text-transform: uppercase; transition: color 220ms ease-out, background 220ms ease-out, border-color 220ms ease-out; }
+.plans__action { display: inline-flex; min-height: 3rem; margin-block-start: 1.8rem; padding: 0 1.8rem; align-items: center; border: 1px solid color-mix(in srgb, var(--parchment) 40%, transparent); color: var(--parchment); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.22em; text-decoration: none; text-transform: uppercase; transition: color 220ms ease-out, background 220ms ease-out, border-color 220ms ease-out; }
 .plans__item[data-status="current_focus"] .plans__action { border-color: var(--honey); color: var(--night); background: var(--honey); }
 .plans__action:hover, .plans__action:focus-visible, .plans__item[data-status="current_focus"] .plans__action:hover, .plans__item[data-status="current_focus"] .plans__action:focus-visible { border-color: var(--parchment); color: var(--night); background: var(--parchment); }
 .plans__action:focus-visible { outline: 2px solid var(--honey); outline-offset: 4px; }
 .plans__note { max-width: 44rem; margin: clamp(2.5rem, 5vh, 3.5rem) auto 0; color: color-mix(in srgb, var(--parchment) 48%, transparent); font-size: 0.8rem; font-style: italic; line-height: 1.7; text-align: center; }
-[dir="rtl"] .plans__status, [dir="rtl"] .plans__price span, [dir="rtl"] .plans__action { letter-spacing: normal; text-transform: none; }
+[dir="rtl"] .plans__status, [dir="rtl"] .plans__action { letter-spacing: normal; text-transform: none; }
 [dir="rtl"] .plans__numeral, [dir="rtl"] .plans__name { font-style: normal; }
 [dir="rtl"] .plans__body { font-family: var(--font-body), sans-serif; font-size: 1.25rem; line-height: 1.7; }
 /* Side by side, larger arches lead each plan while type and spacing follow viewport height. */
@@ -318,12 +315,13 @@ html[data-intro="loading"] .hero-cue { visibility: hidden; }
   .plans__body { margin-top: clamp(0.5rem, 1.3vh, 1rem); font-size: clamp(1.15rem, 2.5vh, 1.45rem); line-height: 1.4; }
   .plans__includes { margin-top: clamp(0.6rem, 1.5vh, 1.2rem); font-size: clamp(0.98rem, 2vh, 1.15rem); line-height: 1.35; }
   .plans__includes li { padding-block: clamp(0.3rem, 0.85vh, 0.6rem); }
-  /* The price and button sit on the plate's floor, so they line up across all three. */
+  /* The button sits on the plate's floor, so it lines up across all three. */
   .plans__item { display: flex; flex-direction: column; align-items: center; }
   /* Watch leads the source order but stands in the middle, Care and Complete either side. */
   .plans__item:nth-child(2) { order: -1; }
-  .plans__price { margin-top: auto; padding-top: clamp(0.6rem, 1.4vh, 1.1rem); }
-  .plans__action { min-height: clamp(2.3rem, 4.6vh, 2.8rem); margin-top: clamp(0.6rem, 1.4vh, 1.1rem); }
+  /* An auto top margin pushes the button down; the padding on the list above keeps a minimum gap. */
+  .plans__includes { padding-bottom: clamp(1.2rem, 2.8vh, 2.2rem); }
+  .plans__action { min-height: clamp(2.3rem, 4.6vh, 2.8rem); margin-top: auto; }
   [dir="rtl"] .plans__body { font-size: clamp(1.1rem, 2.3vh, 1.3rem); line-height: 1.6; }
 }
 
