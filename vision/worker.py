@@ -9,14 +9,16 @@ model about once a second, and posts to the API
   - `away`: each spell of the horse out of its stall (no horse in view),
     with a clip of it leaving and another of it coming back;
   - `care`: each visit of a person to the stall;
-  - a heartbeat with what the camera sees right now, for the admin website.
+  - a heartbeat with what the camera sees right now, for the admin website;
+  - a "sight" for every frame analysed: every box the model found and the
+    settled status, which the admin website draws over the live video.
 
 Every detection also gets a short video clip, from a few seconds before it
 to a few seconds after: the camera is copied nonstop into a rolling buffer
 of short segments, the clip is cut from them once the detection is over,
 and attached to it afterwards (POST /ingest/clips).
 
-    python worker.py                      # cameras from CAMERAS (see README.md)
+    python worker.py                      # cameras from the API, and CAMERAS (see README.md)
     python worker.py --test clip.mp4      # one video file, prints what it sees, posts nothing
 """
 import argparse
@@ -45,13 +47,14 @@ import openvino as ov  # noqa: E402
 HERE = Path(__file__).resolve().parent
 API_URL = os.environ.get("API_URL", "http://api:3000").rstrip("/")
 RELAY_RTSP = os.environ.get("RELAY_RTSP", "rtsp://yolo:{key}@media:8554/cam-{camera_id}")
-MODEL = os.environ.get("MODEL", str(HERE / "models/posture4-person-edits/posture4.xml"))
+MODEL = os.environ.get("MODEL", str(HERE / "models/posture4-night-ir81-20261104/blend_epoch1_50.xml"))
 FPS = float(os.environ.get("FPS", "1"))                  # frames analysed per second, per camera
 CONF = float(os.environ.get("CONF", "0.35"))             # lowest box confidence that counts
-CONFIRM = int(os.environ.get("CONFIRM", "5"))            # samples in a row before a change is believed
-VISIT_CONFIRM = int(os.environ.get("VISIT_CONFIRM", "3"))  # samples in a row with a person that start a visit
+CONFIRM = int(os.environ.get("CONFIRM", "3"))            # samples in a row before a change is believed
+VISIT_CONFIRM = int(os.environ.get("VISIT_CONFIRM", "2"))  # samples in a row with a person that start a visit
 VISIT_GAP = float(os.environ.get("VISIT_GAP", "60"))     # seconds without a person that end a stall visit
-VISIT_MIN = float(os.environ.get("VISIT_MIN", "60"))     # shortest stall visit that counts as care
+VISIT_MIN = float(os.environ.get("VISIT_MIN", "3"))      # shortest stall visit that counts as care (posted once it is this long)
+SIGHTS = os.environ.get("SIGHTS", "1") == "1"            # post every frame's boxes, for the live overlay
 ZONE_CONFIRM = int(os.environ.get("ZONE_CONFIRM", "3"))  # samples of the head in a zone that start eating/drinking
 ZONE_GAP = float(os.environ.get("ZONE_GAP", "20"))       # seconds out of the zone that end it
 ZONE_MIN = float(os.environ.get("ZONE_MIN", "30"))       # shortest spell that counts (the API drops shorter ones too)
@@ -85,10 +88,15 @@ BUFFER_SECONDS = max(CLIP_MAX, CARE_CLIP_MAX) + CLIP_BEFORE + CLIP_AFTER + AWAY_
 BATCH_SECONDS = float(os.environ.get("BATCH_SECONDS", "15"))
 HEARTBEAT_SECONDS = float(os.environ.get("HEARTBEAT_SECONDS", "60"))
 CONFIG_SECONDS = float(os.environ.get("CONFIG_SECONDS", "60"))
+# With VISION_TOKEN, every camera given a YOLO key in the admin website is watched (GET /vision/cameras),
+# read again every CAMERAS_SECONDS: no CAMERAS to keep up to date by hand.
+VISION_TOKEN = os.environ.get("VISION_TOKEN", "")
+CAMERAS_SECONDS = float(os.environ.get("CAMERAS_SECONDS", "60"))
 OV_THREADS = int(os.environ.get("OV_THREADS", "0"))      # 0 = OpenVINO decides
 
 # Model classes: 0 standing, 1 lying, 2 person, 3 head.
 POSTURES = {0: "standing", 1: "lying_down"}
+CLASS_NAMES = {0: "standing", 1: "lying_down", 2: "person", 3: "head"}
 PERSON, HEAD = 2, 3
 VISIT_TASK = "Stall visit"
 MOVE_NAME = "Stall Movement"
@@ -108,6 +116,7 @@ class Sight:
     person: bool = False
     heads: list = field(default_factory=list)  # (x, y) centres of horse heads, 0-1 of the frame
     box: tuple | None = None        # the posture box, (x1, y1, x2, y2) 0-1 of the frame
+    boxes: list = field(default_factory=list)  # every box: (class name, score, (x1, y1, x2, y2) 0-1)
 
     @property
     def horse(self) -> bool:
@@ -149,6 +158,10 @@ def best_of(dets: np.ndarray, to_frame=lambda x, y: (x, y)) -> Sight:
         if score < CONF:
             continue
         cls = int(cls)
+        if cls in CLASS_NAMES:
+            (fx1, fy1), (fx2, fy2) = to_frame(x1, y1), to_frame(x2, y2)
+            sight.boxes.append((CLASS_NAMES[cls], float(score),
+                                tuple(min(1.0, max(0.0, float(v))) for v in (fx1, fy1, fx2, fy2))))
         if cls == PERSON:
             sight.person = True
         elif cls == HEAD:
@@ -163,7 +176,7 @@ class Debounce:
     """Believes a new posture only after CONFIRM samples in a row agree."""
 
     def __init__(self):
-        self.current, self.conf = None, 0.0
+        self.current, self.conf, self.current_since = None, 0.0, None
         self.candidate, self.since, self.confs = None, 0.0, []
 
     def update(self, ts: float, posture: str | None, conf: float):
@@ -175,6 +188,7 @@ class Debounce:
         self.confs.append(conf)
         if posture != self.current and len(self.confs) >= CONFIRM:
             self.current, self.conf = posture, float(np.mean(self.confs))
+            self.current_since = self.since
             return posture, self.since, self.conf
         return None
 
@@ -218,12 +232,19 @@ class Sessions:
 class Visits(Sessions):
     """A person in the stall: a visit, once seen VISIT_CONFIRM samples in a row,
     lasting until nobody is seen for VISIT_GAP; it counts from VISIT_MIN on,
-    so someone passing the door does not."""
+    so someone passing the door does not. It is posted as soon as it counts,
+    so the admin website lists it while it runs, and again with its real end
+    once it is over (the same externalId: the API moves the end)."""
 
     def __init__(self):
         # Fewer than CONFIRM: the model finds a person in only about half the
         # frames that show one, and VISIT_MIN already keeps out the passer-by.
         super().__init__(VISIT_CONFIRM, VISIT_GAP, VISIT_MIN)
+        self.posted = False  # the running visit has been posted
+
+    def counts(self) -> bool:
+        """The running visit is long enough to count."""
+        return self.start is not None and self.last - self.start >= self.minimum
 
 
 class Away(Sessions):
@@ -331,13 +352,22 @@ def safe_name(text: str) -> str:
     return re.sub(r"[^\w-]", "-", text)
 
 
+def resolve(url) -> str:
+    """A stream's address: given as is, or read when it is needed (it holds a key that can change)."""
+    return url() if callable(url) else url
+
+
+def always() -> bool:
+    return True
+
+
 class Buffer(threading.Thread):
     """Copies the camera nonstop (no re-encoding) into SEGMENT-second pieces,
     RECORDINGS/.buffer/<camera>/<unix time>.ts, keeping BUFFER_SECONDS of them."""
 
-    def __init__(self, name: str, url: str):
+    def __init__(self, name: str, url, live=always):
         super().__init__(daemon=True, name=f"buffer-{name}")
-        self.cam, self.url = name, url
+        self.cam, self.url, self.live = name, url, live
         self.dir = RECORDINGS / ".buffer" / safe_name(name)
 
     def run(self):
@@ -346,6 +376,9 @@ class Buffer(threading.Thread):
             old.unlink(missing_ok=True)
         threading.Thread(target=self._prune, daemon=True, name=f"prune-{self.cam}").start()
         while True:
+            if not self.live():  # its camera is no longer watched
+                time.sleep(5)
+                continue
             try:
                 self._capture()
             except OSError as e:
@@ -353,7 +386,7 @@ class Buffer(threading.Thread):
             time.sleep(10)
 
     def _command(self) -> list[str]:
-        return ["ffmpeg", "-hide_banner", "-loglevel", "error", "-rtsp_transport", "tcp", "-i", self.url,
+        return ["ffmpeg", "-hide_banner", "-loglevel", "error", "-rtsp_transport", "tcp", "-i", resolve(self.url),
                 "-map", "0:v", "-c", "copy", "-f", "segment", "-segment_time", str(SEGMENT),
                 "-segment_format", "mpegts", "-reset_timestamps", "1", "-strftime", "1",
                 str(self.dir / "%s.ts")]
@@ -368,6 +401,9 @@ class Buffer(threading.Thread):
             started = time.time()
             while proc.poll() is None:
                 time.sleep(min(2.0, STALL / 2))
+                if not self.live():
+                    proc.kill()
+                    break
                 quiet = time.time() - max(self._newest_piece(), started)
                 if quiet > STALL:
                     log.warning("%s: nothing written for %.0f s, restarting the buffer", self.cam, quiet)
@@ -684,11 +720,11 @@ class Api:
         with self.lock:
             self.queue.append(event)
 
-    def _call(self, method: str, path: str, body: dict | None = None):
+    def _call(self, method: str, path: str, body: dict | None = None, timeout: float = 15):
         data = json.dumps(body).encode() if body is not None else None
         req = urllib.request.Request(f"{API_URL}{path}", data=data, method=method,
                                      headers={"x-api-key": self.key, "content-type": "application/json"})
-        with urllib.request.urlopen(req, timeout=15) as res:
+        with urllib.request.urlopen(req, timeout=timeout) as res:
             raw = res.read()
             return json.loads(raw) if raw else None
 
@@ -711,6 +747,17 @@ class Api:
             log.warning("%s: skipped %s: %s", self.name, event["kind"], s["reason"])
             if self.on_skipped and event.get("externalId"):
                 self.on_skipped(event["externalId"])
+
+    def sight(self, sight: dict):
+        """Every frame: what it showed, for the live overlay. Never retried,
+        and a quick timeout, so a slow API cannot hold up the frames."""
+        try:
+            self._call("POST", "/ingest/sight", sight, timeout=2)
+            self.sight_failing = False
+        except API_ERRORS as e:
+            if not getattr(self, "sight_failing", False):
+                log.warning("%s: sight failed: %s", self.name, e)
+            self.sight_failing = True
 
     def heartbeat(self, status: dict):
         try:
@@ -737,22 +784,25 @@ class Api:
 class LatestFrame(threading.Thread):
     """Reads a stream nonstop, keeping only the newest frame, reconnecting on loss."""
 
-    def __init__(self, name: str, url: str):
+    def __init__(self, name: str, url, live=always):
         super().__init__(daemon=True, name=f"read-{name}")
-        self.cam, self.url = name, url
+        self.cam, self.url, self.live = name, url, live
         self.frame, self.ts = None, 0.0
         self.lock = threading.Lock()
 
     def run(self):
         while True:
-            cap = cv2.VideoCapture(self.url, cv2.CAP_FFMPEG)
+            if not self.live():  # its camera is no longer watched
+                time.sleep(5)
+                continue
+            cap = cv2.VideoCapture(resolve(self.url), cv2.CAP_FFMPEG)
             if not cap.isOpened():
                 log.warning("%s: cannot open stream, retrying in 10 s", self.cam)
                 time.sleep(10)
                 continue
             log.info("%s: stream open", self.cam)
             last = 0.0
-            while True:
+            while self.live():
                 # grab() keeps up with the stream; only the frames analysed are converted (retrieve)
                 if not cap.grab():
                     log.warning("%s: stream lost, reconnecting", self.cam)
@@ -783,12 +833,30 @@ class Watcher:
         self.name, self.clipper = name, clipper
         self.debounce, self.visits, self.away, self.zones = Debounce(), Visits(), Away(), Zones()
         self.moving = Moving()
+        self.person_now = False
+        self.person_change_samples = 0
+        self.last_sight: Sight | None = None
+
+    def sight(self, ts: float) -> dict:
+        """What the last frame showed, with every box, and the settled status:
+        drawn over the live video at this frame's time. The posture says since
+        when it holds, so the overlay can switch at the frame it changed."""
+        s = self.last_sight or Sight()
+        status = self.status()
+        d = self.debounce
+        return {"at": utc_iso(ts),
+                "posture": status["posture"], "confidence": status["confidence"],
+                "postureSince": utc_iso(d.current_since) if status["posture"] and d.current_since else None,
+                "person": s.person, "visit": self.visits.present,
+                "horse": status["horse"], "doing": status["doing"],
+                "boxes": [{"label": label, "score": round(score, 3), "box": [round(v, 4) for v in box]}
+                          for label, score, box in s.boxes[:40]]}
 
     def status(self) -> dict:
         return {"posture": self.debounce.current if not self.away.present else None,
                 "confidence": round(self.debounce.conf, 3) if self.debounce.current and not self.away.present
                 else None,
-                "person": self.visits.present, "horse": not self.away.present,
+                "person": self.person_now, "horse": not self.away.present,
                 "doing": self.zones.doing() if not self.away.present else None,
                 # Out of the stall since when: the API counts the spell while it runs.
                 "outSince": utc_iso(self.away.start) if self.away.present else None}
@@ -796,6 +864,16 @@ class Watcher:
     def see(self, ts: float, sight: Sight) -> list[dict]:
         events = []
         name = self.name
+        self.last_sight = sight
+
+        # Live presence needs a short debounce independent of care-visit timing.
+        if sight.person == self.person_now:
+            self.person_change_samples = 0
+        else:
+            self.person_change_samples += 1
+            if self.person_change_samples == 2:
+                self.person_now = sight.person
+                self.person_change_samples = 0
 
         change = self.debounce.update(ts, sight.posture, sight.conf)
         if change:
@@ -836,14 +914,25 @@ class Watcher:
                            "externalId": f"{name}-{int(start)}-activity",
                            "data": {"name": MOVE_NAME, "place": "stall"}})
 
-        visit = self._spell(self.visits, ts, sight.person, "care", lambda start: f"{name}-{int(start)}-care")
+        visits = self.visits
+        visit = self._spell(visits, ts, sight.person, "care", lambda start: f"{name}-{int(start)}-care")
         if visit:
             start, end = visit
             log.info("%s: stall visit, %.0f s", name, end - start)
-            events.append({"kind": "care", "startedAt": utc_iso(start), "endedAt": utc_iso(end),
-                           "externalId": f"{name}-{int(start)}-care",
-                           "data": {"task": VISIT_TASK, "note": "Seen by the stall camera"}})
+            events.append(self._care(start, end))
+            visits.posted = False
+        elif not visits.present:
+            visits.posted = False
+        elif not visits.posted and visits.counts():
+            log.info("%s: a person came into the stall", name)
+            events.append(self._care(visits.start, visits.last))
+            visits.posted = True
         return events
+
+    def _care(self, start: float, end: float) -> dict:
+        return {"kind": "care", "startedAt": utc_iso(start), "endedAt": utc_iso(end),
+                "externalId": f"{self.name}-{int(start)}-care",
+                "data": {"task": VISIT_TASK, "note": "Seen by the stall camera"}}
 
     def _clips(self, kind: str) -> bool:
         return self.clipper is not None and kind in CLIP_KINDS
@@ -882,15 +971,104 @@ class Watcher:
         return spell
 
 
-def watch(model: PostureModel, cam: dict):
-    name = cam["name"]
-    url = cam.get("rtsp") or RELAY_RTSP.format(key=cam["key"], camera_id=cam["camera_id"])
-    reader = LatestFrame(name, url)
+class Feed:
+    """A camera being watched. Its key can be replaced, and the camera dropped and brought back,
+    while its threads run: they read its address and whether it is live each time they connect."""
+
+    def __init__(self, cam: dict):
+        self.name, self.camera_id, self.rtsp = cam["name"], cam.get("camera_id"), cam.get("rtsp")
+        self.key, self.live = cam["key"], True
+        self.api: "Api | None" = None
+
+    @property
+    def url(self) -> str:
+        return self.rtsp or RELAY_RTSP.format(key=self.key, camera_id=self.camera_id)
+
+    def set_key(self, key: str):
+        self.key = key
+        if self.api:
+            self.api.key = key
+
+
+def listed_cameras() -> list[dict] | None:
+    """Every camera with a YOLO key in the admin website (GET /vision/cameras), named after its
+    stall; None without VISION_TOKEN, or when the API cannot say right now."""
+    if not VISION_TOKEN:
+        return None
+    req = urllib.request.Request(f"{API_URL}/vision/cameras", headers={"x-vision-token": VISION_TOKEN})
+    try:
+        with urllib.request.urlopen(req, timeout=15) as res:
+            listed = json.loads(res.read())
+        return [{"name": safe_name(f"{c['stall']}-{c['cameraId'][:6]}").lower(),
+                 "camera_id": c["cameraId"], "key": c["key"]} for c in listed]
+    except (*API_ERRORS, KeyError, TypeError) as e:
+        log.warning("cannot read the cameras to watch: %s", e)
+        return None
+
+
+class Cameras:
+    """The cameras watched: those in CAMERAS, and every one the API lists. A camera the API
+    lists starts at once; a key replaced in the admin website is used from then on (also for a
+    camera in CAMERAS); a camera that is no longer listed (its key revoked, or removed) stops
+    being read and posted for. The cameras in CAMERAS are always watched."""
+
+    def __init__(self, static: list[dict], start):
+        self.static = {self._id(c): c for c in static}
+        self.start = start  # starts the threads watching a new Feed
+        self.feeds: dict[str, Feed] = {}
+
+    @staticmethod
+    def _id(cam: dict) -> str:
+        return cam.get("camera_id") or f"rtsp:{cam['name']}"
+
+    def sync(self, listed: list[dict] | None):
+        """Brings the cameras watched in line with [listed]; None (the API cannot say) changes
+        nothing that runs, so a moment's trouble with the API never stops a camera."""
+        for cid, cam in self.static.items():
+            if cid not in self.feeds:
+                self._add(cid, cam)
+        if listed is None:
+            return
+        wanted = {}
+        for cam in listed:
+            cid = self._id(cam)
+            # A camera also in CAMERAS keeps its name there, so its clips and detections keep theirs.
+            wanted[cid] = {**cam, "name": self.static[cid]["name"]} if cid in self.static else cam
+        for cid, cam in wanted.items():
+            feed = self.feeds.get(cid)
+            if feed is None:
+                self._add(cid, cam)
+                continue
+            if feed.key != cam["key"]:
+                log.info("%s: new key", feed.name)
+                feed.set_key(cam["key"])
+            if not feed.live:
+                log.info("%s: watched again", feed.name)
+                feed.live = True
+        for cid, feed in self.feeds.items():
+            if cid not in wanted and cid not in self.static and feed.live:
+                log.info("%s: no longer has a key, not watched", feed.name)
+                feed.live = False
+
+    def _add(self, cid: str, cam: dict):
+        feed = self.feeds[cid] = Feed(cam)
+        log.info("%s: watching", feed.name)
+        self.start(feed)
+
+    def live(self) -> int:
+        return sum(feed.live for feed in self.feeds.values())
+
+
+def watch(model: PostureModel, feed: Feed):
+    name = feed.name
+    url, live = (lambda: feed.url), (lambda: feed.live)
+    reader = LatestFrame(name, url, live)
     reader.start()
-    api, request = Api(name, cam["key"]), model.request()
+    api, request = Api(name, feed.key), model.request()
+    feed.api = api
     clipper = None
     if RECORD:
-        buffer = Buffer(name, url)
+        buffer = Buffer(name, url, live)
         buffer.start()
         clipper = Clipper(name, buffer, api)
         clipper.start()
@@ -899,6 +1077,9 @@ def watch(model: PostureModel, cam: dict):
     next_flush = next_beat = next_config = time.time()
     sent = None
     while True:
+        if not feed.live:  # its key revoked: nothing it sees can be posted
+            time.sleep(5)
+            continue
         tick = time.time()
         if tick >= next_config:
             zones = api.zones()
@@ -912,6 +1093,8 @@ def watch(model: PostureModel, cam: dict):
                 api.add(event)
             if events:
                 next_flush = 0  # post changes at once, so the app follows the video closely
+            if SIGHTS:
+                api.sight(watcher.sight(ts))
         if tick >= next_flush:
             api.flush()
             next_flush = tick + BATCH_SECONDS
@@ -967,20 +1150,24 @@ def main():
         for path in args.test:
             test_video(model, path, json.loads(args.zones))
         return
-    cameras = json.loads(os.environ.get("CAMERAS", "[]"))
-    if not cameras:
-        raise SystemExit("CAMERAS is empty: see vision/README.md")
+    static = json.loads(os.environ.get("CAMERAS", "[]"))
+    if not static and not VISION_TOKEN:
+        raise SystemExit("CAMERAS is empty and VISION_TOKEN unset: see vision/README.md")
     if RECORD:
         threading.Thread(target=prune_recordings, daemon=True, name="prune").start()
         # Clips cut before thumbnails were made get theirs, once, in the background.
         threading.Thread(
             target=lambda: log.info("made %d thumbnail(s) of earlier clips", thumbnail_all()),
             daemon=True, name="thumbnails").start()
-    for cam in cameras:
-        threading.Thread(target=watch, args=(model, cam), daemon=True, name=f"watch-{cam['name']}").start()
-    log.info("watching %d camera(s), %.1f fps each, API %s", len(cameras), FPS, API_URL)
+    cameras = Cameras(static, lambda feed: threading.Thread(
+        target=watch, args=(model, feed), daemon=True, name=f"watch-{feed.name}").start())
+    cameras.sync(listed_cameras())
+    log.info("watching %d camera(s), %.1f fps each, API %s%s", cameras.live(), FPS, API_URL,
+             ", and every camera with a key there" if VISION_TOKEN else "")
     while True:
-        time.sleep(3600)
+        time.sleep(CAMERAS_SECONDS if VISION_TOKEN else 3600)
+        if VISION_TOKEN:
+            cameras.sync(listed_cameras())
 
 
 if __name__ == "__main__":

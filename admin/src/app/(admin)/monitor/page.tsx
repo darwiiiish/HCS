@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { describeEvent } from '@/components/horse-rows';
 import { LiveVideo } from '@/components/live-player';
 import {
@@ -19,7 +19,9 @@ import {
 } from '@/components/ui';
 import { ZoneBox } from '@/components/zone-editor';
 import { useHorseEvents, useStalls } from '@/lib/queries';
-import type { Camera, EventKind, Stall, VisionStatus } from '@/lib/types';
+import { sightForPlayback, statusForPlayback } from '@/lib/playback-status';
+import { useCameraSights } from '@/lib/realtime';
+import type { Camera, EventKind, SightBox, Stall, VisionStatus } from '@/lib/types';
 
 /** A YOLO pipeline not heard from in this long is shown as offline. */
 const QUIET_AFTER_MS = 5 * 60 * 1000;
@@ -44,7 +46,7 @@ type Watched = Stall & { horse: NonNullable<Stall['horse']> };
  * without opening each horse.
  */
 export default function MonitorPage() {
-  const stalls = useStalls();
+  const stalls = useStalls(15_000);
   const [kind, setKind] = useState<EventKind | 'all'>('all');
   const [video, setVideo] = useState(true);
 
@@ -164,20 +166,11 @@ function HorseTile({
 
       {video &&
         (camera ? (
-          <LiveVideo key={camera.id} cameraId={camera.id}>
-            {camera.zones?.map((z) => (
-              <ZoneBox
-                key={z.id}
-                zone={z}
-                active={
-                  camera.id === reporting?.id &&
-                  ((z.kind === 'feed' && status?.doing === 'eating') ||
-                    (z.kind === 'water' && status?.doing === 'drinking'))
-                }
-              />
-            ))}
-            {status && <SeenChips status={status} />}
-          </LiveVideo>
+          <MonitorVideo
+            key={camera.id}
+            camera={camera}
+            status={camera.id === reporting?.id ? status : null}
+          />
         ) : (
           <p className="flex aspect-video items-center justify-center rounded-xl bg-surface-low text-sm text-outline">
             No camera stream
@@ -242,8 +235,89 @@ function live(camera: Camera | undefined): VisionStatus | null {
   return camera.visionStatus;
 }
 
-/** What the AI sees right now, as chips over the top of the picture. */
-function SeenChips({ status }: { status: VisionStatus }) {
+function MonitorVideo({ camera, status }: { camera: Camera; status: VisionStatus | null }) {
+  const [history, setHistory] = useState<VisionStatus[]>([]);
+  // Every frame the pipeline analysed, with its boxes; an older pipeline sends none.
+  const sights = useCameraSights(camera.id);
+
+  useEffect(() => {
+    if (!status) {
+      setHistory([]);
+      return;
+    }
+    setHistory((previous) => {
+      if (previous.some((item) => item.at === status.at)) return previous;
+      const cutoff = Date.parse(status.at) - 120_000;
+      return [...previous.filter((item) => Date.parse(item.at) >= cutoff), status];
+    });
+  }, [status]);
+
+  return (
+    <LiveVideo cameraId={camera.id} renderOverlay={(playbackTime) => {
+      const seen = status ? sightForPlayback(sights, playbackTime) : null;
+      const shown = seen ?? (status ? statusForPlayback(history, playbackTime) : null);
+      return (
+        <>
+          {camera.zones?.map((zone) => (
+            <ZoneBox
+              key={zone.id}
+              zone={zone}
+              active={(zone.kind === 'feed' && shown?.doing === 'eating') ||
+                (zone.kind === 'water' && shown?.doing === 'drinking')}
+            />
+          ))}
+          {seen && <SightBoxes boxes={seen.boxes} />}
+          {shown && <SeenChips status={shown} />}
+        </>
+      );
+    }} />
+  );
+}
+
+const BOX_STYLE: Record<SightBox['label'], { color: string; name: string }> = {
+  standing: { color: '#4ade80', name: 'Standing' },
+  lying_down: { color: '#f87171', name: 'Lying' },
+  person: { color: '#ffffff', name: 'Person' },
+  head: { color: '#facc15', name: 'Head' },
+};
+
+/** The boxes the model found in the frame shown (the video fills the picture, so fractions map straight on). */
+function SightBoxes({ boxes }: { boxes: SightBox[] }) {
+  return (
+    <>
+      {boxes.map(({ label, score, box: [x1, y1, x2, y2] }, i) => {
+        const style = BOX_STYLE[label];
+        return (
+          <div
+            key={i}
+            className="pointer-events-none absolute rounded-sm border-2"
+            style={{
+              left: `${x1 * 100}%`,
+              top: `${y1 * 100}%`,
+              width: `${(x2 - x1) * 100}%`,
+              height: `${(y2 - y1) * 100}%`,
+              borderColor: style.color,
+            }}
+          >
+            {label !== 'head' && (
+              <span
+                className="absolute bottom-0 left-0 whitespace-nowrap px-1 text-[10px] font-bold leading-4 text-black"
+                style={{ background: style.color }}
+              >
+                {style.name} {percent(score)}
+              </span>
+            )}
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
+type Seen = Pick<VisionStatus, 'posture' | 'confidence' | 'person' | 'horse' | 'doing'>;
+
+/** Vision status for the time shown in the video. */
+function SeenChips({ status }: { status: Seen }) {
   const chips: { label: string; tone: string }[] = [];
   if (status.horse === false) {
     chips.push({ label: 'Horse out of stall', tone: 'bg-surface-high text-on-surface' });

@@ -74,3 +74,6 @@ infra/stress/gen/
 infra/stress/stats-*.txt
 infra/stress/result-*.txt
 infra/stress/cams.json
+
+# Server-only: test logins kept beside the stack
+test-accounts.txt

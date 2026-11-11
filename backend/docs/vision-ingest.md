@@ -68,7 +68,7 @@ Send up to 500 detections per request. Batches every 10–30 seconds work well.
 | `feed` | `{ "name": string, "kilograms"?: number }` | Horse eating at the manger, from `startedAt` to `endedAt`. Feed is measured by that time; `kilograms` is optional and is not shown. |
 | `activity` | `{ "name": string, "place": "paddock" \| "stall", "location"?: string, "quality"?: 0–1 }` | Horse moving. `quality` rates the gait and whether there are signs of distress. |
 | `posture` | `{ "posture": "standing" \| "lying_down" \| "rolling" }` | Send one when the posture changes. Repeated rolling marks the day restless in the daily report. |
-| `care` | `{ "task": string, "note"?: string }` | A person working in the stall. |
+| `care` | `{ "task": string, "note"?: string }` | A person working in the stall. Post it as soon as the visit counts, and again with the same `externalId` once it is over: the second moves the stored visit's `endedAt` later. |
 | `away` | `{}` | The horse out of its stall, from `startedAt` to `endedAt`. |
 
 Any `data` may also carry `"clip"`: the file name (`[\w-]+.mp4`) of the
@@ -141,6 +141,30 @@ now, which the admin website shows under the camera:
 | `confidence` | 0–1, for `posture`. |
 | `person` | Whether a person is in the stall. |
 | `horse` | Whether the horse is in its stall (false once it has been gone a while). |
+
+## `POST /ingest/sight`
+
+Optional, about once a second: what one analysed frame showed, for the
+admin website to draw over the live video at that frame's time. Nothing is
+stored; it goes straight to the admins watching, and a lost one is not
+retried.
+
+```json
+{
+  "at": "2026-11-04T18:44:16Z",
+  "posture": "lying_down", "confidence": 0.82, "postureSince": "2026-11-04T18:44:14Z",
+  "person": true, "visit": true, "horse": true, "doing": null,
+  "boxes": [{ "label": "lying_down", "score": 0.82, "box": [0.62, 0.18, 0.95, 0.62] }]
+}
+```
+
+| Field | Notes |
+|---|---|
+| `at` | When the frame was captured. |
+| `posture`, `confidence` | The settled posture now, as in the heartbeat. |
+| `postureSince` | The first frame that showed that posture, so the overlay switches at the frame it changed. |
+| `person` | A person is in this frame. `visit`: a stall visit is running. |
+| `boxes` | Up to 50: `label` is `standing`, `lying_down`, `person` or `head`; `box` is x1, y1, x2, y2 as fractions of the picture from the top left. |
 
 ## What happens next
 

@@ -10,5 +10,6 @@ process.env.CLUB_TIMEZONE = 'UTC';
 process.env.INGEST_MIN_CONFIDENCE = '0.5';
 process.env.CORS_ORIGINS = 'http://localhost:3001';
 process.env.MEDIA_SECRET = 'test-media-secret';
+process.env.VISION_TOKEN = 'test-vision-token-0123456789';
 process.env.RECORDINGS_DIR = require('node:path').join(require('node:os').tmpdir(), 'hcs-recordings-test');
 process.env.SUPPORT_FILES_DIR = require('node:path').join(require('node:os').tmpdir(), 'hcs-support-files-test');

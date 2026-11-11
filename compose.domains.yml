@@ -1,0 +1,18 @@
+# Server-only additions for horsecaresolutions.com.
+services:
+  gateway:
+    # The old sslip.io addresses are served too, so apps built before the
+    # move keep working; drop them once every phone has the new app.
+    environment:
+      API_SITE: "api.horsecaresolutions.com, api.16-16-199-137.sslip.io"
+      LIVE_SITE: "live.horsecaresolutions.com, live.16-16-199-137.sslip.io"
+      ADMIN_SITE: "admin.horsecaresolutions.com, admin.16-16-199-137.sslip.io"
+    # The stack's Caddyfile, plus the landing page at horsecaresolutions.com
+    # (infra/gateway/Caddyfile.domains), served from its static files in ~/site.
+    volumes:
+      - ./infra/gateway/Caddyfile:/etc/caddy/Caddyfile.base:ro
+      - ./infra/gateway/Caddyfile.domains:/etc/caddy/Caddyfile:ro
+      - /home/ubuntu/site:/srv/site:ro
+  api:
+    environment:
+      CORS_ORIGINS: "https://admin.horsecaresolutions.com,https://admin.16-16-199-137.sslip.io,https://horsecaresolutions.com,https://www.horsecaresolutions.com,${APP_DEV_ORIGIN:-}"

@@ -35,6 +35,11 @@ class BestOfTest(unittest.TestCase):
         self.assertAlmostEqual(sight.heads[0][0], 0.3, places=5)
         self.assertAlmostEqual(sight.heads[0][1], 0.4, places=5)
 
+    def test_keeps_every_box_clamped_to_the_frame(self):
+        sight = best_of(boxes((0.9, 0, (-0.1, 0.2, 0.5, 1.2)), (0.7, worker.HEAD, (0.2, 0.2, 0.3, 0.3))))
+        self.assertEqual([(b[0], tuple(round(v, 4) for v in b[2])) for b in sight.boxes],
+                         [("standing", (0.0, 0.2, 0.5, 1.0)), ("head", (0.2, 0.2, 0.3, 0.3))])
+
     def test_ignores_boxes_below_conf(self):
         low = worker.CONF / 2
         sight = best_of(boxes((low, 0), (low, worker.PERSON), (low, worker.HEAD)))
@@ -74,7 +79,7 @@ class VisitsTest(unittest.TestCase):
         self.assertFalse(v.present)
 
     def test_someone_passing_the_door_does_not(self):
-        _, ended = self.run_visit(CONFIRM + 2)
+        _, ended = self.run_visit(int(VISIT_MIN))  # seen VISIT_MIN samples: start to last is one short
         self.assertEqual(ended, [])
 
     def test_a_flicker_never_starts_a_visit(self):
@@ -218,7 +223,10 @@ class WatcherTest(unittest.TestCase):
         for t in range(int(VISIT_MIN) + 10, int(VISIT_MIN) + 12 + int(VISIT_GAP)):
             events += w.see(t, horse)
         care = [e for e in events if e["kind"] == "care"]
-        self.assertEqual(len(care), 1)
+        # Posted once it counts, while it runs, then again with its real end.
+        self.assertEqual([e["externalId"] for e in care], ["cam-0-care", "cam-0-care"])
+        self.assertEqual(care[0]["endedAt"], worker.utc_iso(VISIT_MIN))
+        self.assertEqual(care[1]["endedAt"], worker.utc_iso(VISIT_MIN + 9))
         visit = [c for c in clips.calls if c[1] == care[0]["externalId"]]
         self.assertEqual(visit, [("begin", "cam-0-care", 0, worker.CARE_CLIP_MAX),
                                  ("finish", "cam-0-care", VISIT_MIN + 9)])
@@ -226,11 +234,13 @@ class WatcherTest(unittest.TestCase):
     def test_a_short_visit_throws_its_clip_away(self):
         clips = FakeClipper()
         w = Watcher("cam", clips)
-        for t in range(CONFIRM + 2):
-            w.see(t, Sight(person=True))
-        for t in range(CONFIRM + 2, CONFIRM + 4 + int(VISIT_GAP)):
-            w.see(t, Sight())
+        events = []
+        for t in range(int(VISIT_MIN)):
+            events += w.see(t, Sight(person=True))
+        for t in range(int(VISIT_MIN), int(VISIT_MIN) + 2 + int(VISIT_GAP)):
+            events += w.see(t, Sight())
         self.assertIn(("finish", "cam-0-care", None), clips.calls)
+        self.assertEqual([e for e in events if e["kind"] == "care"], [])
 
     def test_a_drink_and_a_posture_get_clips(self):
         clips = FakeClipper()
@@ -276,6 +286,28 @@ class WatcherTest(unittest.TestCase):
         finally:
             worker.CLIP_KINDS = kinds
         self.assertEqual(clips.calls, [])
+
+    def test_a_person_coming_in_is_posted_at_once(self):
+        w, events = Watcher("cam"), []
+        for t in range(int(VISIT_MIN) + 1):
+            events += w.see(t, Sight(posture="standing", conf=0.9, person=True))
+        care = [e for e in events if e["kind"] == "care"]
+        self.assertEqual(len(care), 1)
+        self.assertEqual(care[0]["startedAt"], worker.utc_iso(0))
+        for t in range(int(VISIT_MIN) + 1, int(VISIT_MIN) + 20):  # still there: not posted again
+            self.assertEqual([e for e in w.see(t, Sight(person=True)) if e["kind"] == "care"], [])
+
+    def test_a_sight_has_every_box_and_since_when_the_posture_holds(self):
+        w = Watcher("cam")
+        for t in range(10, 10 + CONFIRM):
+            w.see(t, best_of(boxes((0.9, 0, (0.1, 0.2, 0.5, 0.8)), (0.8, worker.PERSON, (0.6, 0.1, 0.9, 0.9)))))
+        sight = w.sight(10 + CONFIRM - 1)
+        self.assertEqual(sight["posture"], "standing")
+        self.assertEqual(sight["postureSince"], worker.utc_iso(10))
+        self.assertTrue(sight["person"])
+        self.assertEqual([b["label"] for b in sight["boxes"]], ["standing", "person"])
+        self.assertEqual(sight["boxes"][0]["box"], [0.1, 0.2, 0.5, 0.8])
+        json.dumps(sight)  # posted as is
 
     def test_status_says_when_the_horse_is_out(self):
         w = Watcher("cam")
@@ -643,6 +675,85 @@ class BufferWatchdogTest(unittest.TestCase):
         finally:
             worker.STALL, worker.RECORDINGS = stall, recordings
             shutil.rmtree(tmp, ignore_errors=True)
+
+
+class CamerasTest(unittest.TestCase):
+    """Which cameras are watched: those in CAMERAS, and every camera with a key in the admin website."""
+
+    def cameras(self, static=()):
+        started = []
+        return worker.Cameras(list(static), started.append), started
+
+    def test_a_camera_given_a_key_is_watched_at_once(self):
+        cams, started = self.cameras()
+        cams.sync([])
+        self.assertEqual(started, [])
+        cams.sync([{"name": "a-01-82fcc3", "camera_id": "c1", "key": "k1"}])
+        self.assertEqual([(f.name, f.key, f.live) for f in started], [("a-01-82fcc3", "k1", True)])
+        self.assertEqual(started[0].url, worker.RELAY_RTSP.format(key="k1", camera_id="c1"))
+
+    def test_a_new_key_is_used_by_the_running_camera(self):
+        cams, started = self.cameras()
+        cams.sync([{"name": "a", "camera_id": "c1", "key": "k1"}])
+        feed = started[0]
+        feed.api = worker.Api("a", "k1")
+        cams.sync([{"name": "a", "camera_id": "c1", "key": "k2"}])
+        self.assertEqual(len(started), 1)  # the same threads, not a second set
+        self.assertEqual((feed.key, feed.api.key), ("k2", "k2"))
+        self.assertIn("yolo:k2@", feed.url)
+
+    def test_a_revoked_key_stops_the_camera_and_a_new_one_brings_it_back(self):
+        cams, started = self.cameras()
+        cams.sync([{"name": "a", "camera_id": "c1", "key": "k1"}])
+        cams.sync([])
+        self.assertFalse(started[0].live)
+        self.assertEqual(cams.live(), 0)
+        cams.sync([{"name": "a", "camera_id": "c1", "key": "k2"}])
+        self.assertEqual((len(started), started[0].live, started[0].key), (1, True, "k2"))
+
+    def test_cameras_in_CAMERAS_are_always_watched_and_keep_their_name(self):
+        cams, started = self.cameras([{"name": "stall-1", "camera_id": "c1", "key": "old"},
+                                      {"name": "door", "rtsp": "rtsp://cam/door", "key": "k9"}])
+        cams.sync([{"name": "t1-2bb24c", "camera_id": "c1", "key": "new"}])
+        self.assertEqual([(f.name, f.key) for f in started], [("stall-1", "new"), ("door", "k9")])
+        self.assertEqual(started[1].url, "rtsp://cam/door")
+        cams.sync([])  # not listed by the API (an old key): still watched
+        self.assertTrue(all(f.live for f in started))
+
+    def test_when_the_api_cannot_say_nothing_changes(self):
+        cams, started = self.cameras([{"name": "stall-1", "camera_id": "c1", "key": "old"}])
+        cams.sync([{"name": "x", "camera_id": "c1", "key": "new"}, {"name": "b", "camera_id": "c2", "key": "kb"}])
+        cams.sync(None)
+        self.assertEqual([(f.key, f.live) for f in started], [("new", True), ("kb", True)])
+
+    def test_reads_the_cameras_from_the_api_with_the_token(self):
+        class Reply:
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+            def read(self): return json.dumps([{"cameraId": "82fcc3ce-7782", "stall": "A 01", "name": "A-01 cam",
+                                                "key": "hcs_x"}]).encode()
+        asked = []
+
+        def urlopen(req, timeout=None):
+            asked.append((req.full_url, req.get_header("X-vision-token")))
+            return Reply()
+
+        with mock.patch.object(worker, "VISION_TOKEN", "tok"), \
+                mock.patch.object(worker.urllib.request, "urlopen", urlopen):
+            self.assertEqual(worker.listed_cameras(),
+                             [{"name": "a-01-82fcc3", "camera_id": "82fcc3ce-7782", "key": "hcs_x"}])
+        self.assertEqual(asked, [(f"{worker.API_URL}/vision/cameras", "tok")])
+
+    def test_without_a_token_or_an_api_there_is_no_list(self):
+        with mock.patch.object(worker, "VISION_TOKEN", ""):
+            self.assertIsNone(worker.listed_cameras())
+
+        def down(req, timeout=None):
+            raise ConnectionRefusedError()
+        with mock.patch.object(worker, "VISION_TOKEN", "tok"), \
+                mock.patch.object(worker.urllib.request, "urlopen", down), \
+                self.assertLogs(worker.log, level="WARNING"):
+            self.assertIsNone(worker.listed_cameras())
 
 
 if __name__ == "__main__":

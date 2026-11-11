@@ -29,6 +29,8 @@ export const RealtimeEvent = {
   adminChanged: 'admin.changed',
   /** Admins only: a detection was ingested. */
   ingestEvent: 'ingest.event',
+  /** Admins only: what one frame of camera `cameraId` showed, boxes and all (about 1 a second). */
+  cameraSight: 'camera.sight',
 } as const;
 
 export type AdminEntity =

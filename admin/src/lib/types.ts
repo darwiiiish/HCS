@@ -101,6 +101,31 @@ export interface VisionStatus {
   at: string;
 }
 
+/** One box the model found in a frame; box is x1, y1, x2, y2 as fractions of the picture. */
+export interface SightBox {
+  label: 'standing' | 'lying_down' | 'person' | 'head';
+  score: number;
+  box: [number, number, number, number];
+}
+
+/** What one analysed frame of a camera showed (camera.sight, about 1 a second). */
+export interface CameraSight {
+  cameraId: string;
+  /** When the frame was captured. */
+  at: string;
+  posture: 'standing' | 'lying_down' | null;
+  confidence: number | null;
+  /** Since when the posture holds: the first frame that showed it. */
+  postureSince: string | null;
+  /** A person is in this frame. */
+  person: boolean;
+  /** A stall visit is running. */
+  visit: boolean;
+  horse: boolean;
+  doing: 'eating' | 'drinking' | null;
+  boxes: SightBox[];
+}
+
 /** A ticket to watch a camera through the media relay. */
 export interface StreamTicket {
   cameraId: string;

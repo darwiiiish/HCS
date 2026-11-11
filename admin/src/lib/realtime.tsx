@@ -4,9 +4,40 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { io } from 'socket.io-client';
 import { API_URL, tokens } from './api';
+import type { CameraSight } from './types';
 
 /** `conversation.typing` from the socket: a CustomEvent per ping, detail the id. */
 const typing = new EventTarget();
+
+/** `camera.sight` from the socket: a CustomEvent named after the camera, detail the sight. */
+const sights = new EventTarget();
+
+/** How long a camera's sights are kept: more than the live video lags behind. */
+const SIGHTS_KEPT_MS = 60_000;
+
+/**
+ * The last minute of what camera [cameraId]'s pipeline saw, frame by frame,
+ * oldest first, for drawing over its live video at the frame being shown.
+ */
+export function useCameraSights(cameraId: string): CameraSight[] {
+  const [history, setHistory] = useState<CameraSight[]>([]);
+
+  useEffect(() => {
+    setHistory([]);
+    const onSight = (event: Event) => {
+      const sight = (event as CustomEvent<CameraSight>).detail;
+      const cutoff = Date.parse(sight.at) - SIGHTS_KEPT_MS;
+      setHistory((previous) => [
+        ...previous.filter((s) => Date.parse(s.at) >= cutoff && s.at < sight.at),
+        sight,
+      ]);
+    };
+    sights.addEventListener(cameraId, onSight);
+    return () => sights.removeEventListener(cameraId, onSight);
+  }, [cameraId]);
+
+  return history;
+}
 
 /** How long a member counts as typing after their last ping (sent every 3 s). */
 const TYPING_SHOWS_MS = 6_000;
@@ -72,6 +103,9 @@ export function RealtimeSync() {
     });
     socket.on('report.updated', ({ horseId }: { horseId: string }) =>
       refresh('horse', horseId, 'reports'),
+    );
+    socket.on('camera.sight', (sight: CameraSight) =>
+      sights.dispatchEvent(new CustomEvent(sight.cameraId, { detail: sight })),
     );
     socket.on('conversation.typing', ({ conversationId }: { conversationId: string }) =>
       typing.dispatchEvent(new CustomEvent('typing', { detail: conversationId })),

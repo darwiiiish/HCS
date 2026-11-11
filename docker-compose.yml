@@ -115,6 +115,9 @@ services:
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       ANTHROPIC_BASE_URL: ${ANTHROPIC_BASE_URL:-}
       VLM_MODEL: ${VLM_MODEL:-claude-haiku-5-5}
+      # Shared with the vision pipeline, which reads with it which cameras
+      # have a YOLO key (GET /vision/cameras). Unset: VISION_CAMERAS only.
+      VISION_TOKEN: ${VISION_TOKEN:-}
     volumes:
       - recordings:/recordings:ro
       - support-files:/support-files
@@ -189,6 +192,9 @@ services:
     environment:
       API_URL: http://api:3000
       RELAY_RTSP: rtsp://yolo:{key}@media:8554/cam-{camera_id}
+      # Every camera with a YOLO key in the admin website, read from the API
+      # every minute; VISION_CAMERAS adds any the relay does not serve.
+      VISION_TOKEN: ${VISION_TOKEN:-}
       CAMERAS: ${VISION_CAMERAS:-[]}
       FPS: ${VISION_FPS:-1}
       OV_THREADS: ${VISION_THREADS:-0}

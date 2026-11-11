@@ -10,10 +10,11 @@ import {
 import { ApiHeader, ApiTags } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
 import { Request } from 'express';
-import { HeartbeatDto } from '../cameras/camera.dto';
+import { HeartbeatDto, SightDto } from '../cameras/camera.dto';
 import { CAMERA_KEY_HEADER, CameraKeyGuard, cameraOf } from '../cameras/camera-key.guard';
 import { CamerasService } from '../cameras/cameras.service';
 import { Public } from '../core/decorators';
+import { RealtimeService } from '../realtime/realtime.service';
 import { AttachClipsDto, AttachClipsResult, IngestBatchDto, IngestResult } from './event.dto';
 import { EventsService } from './events.service';
 
@@ -32,7 +33,18 @@ export class IngestController {
   constructor(
     private readonly events: EventsService,
     private readonly cameras: CamerasService,
+    private readonly realtime: RealtimeService,
   ) {}
+
+  /**
+   * What one frame showed, every box with the settled status, about once a
+   * second: passed to the admins watching the live video, not stored.
+   */
+  @Post('sight')
+  @HttpCode(204)
+  sight(@Req() request: Request, @Body() body: SightDto): void {
+    this.realtime.cameraSight(cameraOf(request).id, body);
+  }
 
   /** A batch of detections (up to 500). */
   @Post('events')
@@ -66,5 +78,7 @@ export class IngestController {
   async heartbeat(@Req() request: Request, @Body() body: HeartbeatDto): Promise<void> {
     // CameraKeyGuard has already recorded the camera's pipeline as seen.
     await this.cameras.report(cameraOf(request), body);
+    // A horse new to the stall gets the posture the camera sees it in.
+    await this.events.seePosture(cameraOf(request), body);
   }
 }

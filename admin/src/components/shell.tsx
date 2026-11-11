@@ -16,6 +16,7 @@ const NAV = [
   { href: '/vitals', label: 'Vitals' },
   { href: '/monitor', label: 'Live monitor' },
   { href: '/stalls', label: 'Stalls & cameras' },
+  { href: '/test-lab', label: 'Test Lab' },
 ];
 
 /** Every signed-in page: the navigation, and live updates while open. */

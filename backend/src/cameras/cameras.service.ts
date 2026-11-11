@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { Camera, Prisma } from '@prisma/client';
-import { randomSecret, sha256 } from '../core/crypto';
+import { AppConfig } from '../core/app-config';
+import { randomSecret, seal, sha256, unseal } from '../core/crypto';
 import { MediaRelayService } from '../media/media-relay.service';
 import { PrismaService } from '../core/prisma.service';
 import { RealtimeService } from '../realtime/realtime.service';
@@ -13,6 +14,7 @@ import {
   SetZonesDto,
   toCameraDto,
   UpdateCameraDto,
+  VisionCameraDto,
   VisionStatus,
 } from './camera.dto';
 
@@ -30,6 +32,7 @@ export class CamerasService {
     private readonly prisma: PrismaService,
     private readonly realtime: RealtimeService,
     private readonly relay: MediaRelayService,
+    private readonly config: AppConfig,
   ) {}
 
   async get(id: string): Promise<CameraDto> {
@@ -87,6 +90,7 @@ export class CamerasService {
       data: {
         keyPrefix: apiKey.slice(0, KEY_PREFIX.length + 6),
         keyHash: sha256(apiKey),
+        keySealed: seal(apiKey, this.keySecret),
         lastSeenAt: null,
         visionStatus: Prisma.DbNull,
       },
@@ -100,7 +104,13 @@ export class CamerasService {
     await this.find(id);
     const camera = await this.prisma.camera.update({
       where: { id },
-      data: { keyPrefix: null, keyHash: null, lastSeenAt: null, visionStatus: Prisma.DbNull },
+      data: {
+        keyPrefix: null,
+        keyHash: null,
+        keySealed: null,
+        lastSeenAt: null,
+        visionStatus: Prisma.DbNull,
+      },
       select: cameraView,
     });
     this.realtime.adminChanged('cameras');
@@ -117,6 +127,29 @@ export class CamerasService {
     });
     this.realtime.adminChanged('cameras');
     return toCameraDto(camera);
+  }
+
+  /**
+   * Every camera with a YOLO key, and the key, for the vision pipeline to
+   * watch: a camera given a key here is picked up within a minute, and one
+   * whose key is replaced or revoked follows. Keys made before keys were
+   * sealed cannot be read back, so those cameras are left out (a new key
+   * brings them in).
+   */
+  async watched(): Promise<VisionCameraDto[]> {
+    const cameras = await this.prisma.camera.findMany({
+      where: { keySealed: { not: null } },
+      select: { id: true, name: true, keyHash: true, keySealed: true, stall: { select: { code: true } } },
+      orderBy: { createdAt: 'asc' },
+    });
+    const watched: VisionCameraDto[] = [];
+    for (const camera of cameras) {
+      const key = unseal(camera.keySealed!, this.keySecret);
+      // Sealed under another secret, or not this camera's key any more.
+      if (!key || sha256(key) !== camera.keyHash) continue;
+      watched.push({ cameraId: camera.id, stall: camera.stall.code, name: camera.name, key });
+    }
+    return watched;
   }
 
   /** The camera [apiKey] belongs to, or null. */
@@ -183,6 +216,11 @@ export class CamerasService {
       });
       if (horse) this.realtime.horseDayUpdated(horse.id, horse.ownerId);
     }
+  }
+
+  /** Seals the keys apart from anything else the access secret signs. */
+  private get keySecret(): string {
+    return `${this.config.jwtAccessSecret}:camera-keys`;
   }
 
   private async find(id: string): Promise<Camera> {

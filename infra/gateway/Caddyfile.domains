@@ -1,0 +1,36 @@
+# The server-only gateway config: the stack's own sites, plus the landing
+# page (a static export of E:\hcs-yolo\site, uploaded to ~/site).
+import /etc/caddy/Caddyfile.base
+
+horsecaresolutions.com {
+	encode zstd gzip
+	root * /srv/site
+
+	# "/" picks a language from the browser, defaulting to English. The English
+	# redirect is permanent so search engines treat /en, not "/", as the page;
+	# the Arabic one stays temporary so browsers don't cache a language choice.
+	@arabic {
+		path /
+		header_regexp Accept-Language (?i)^\s*ar
+	}
+	redir @arabic /ar 302
+	redir / /en 301
+
+	@static path /_next/static/*
+	header @static Cache-Control "public, max-age=31536000, immutable"
+	# Images, video and 3D models: their names carry a version (-v2, -v3), so a month
+	# of caching is safe; a replaced file gets a new name.
+	@assets path /assets/*
+	header @assets Cache-Control "public, max-age=2592000"
+
+	try_files {path} {path}.html
+	file_server
+	handle_errors 404 {
+		rewrite * /404.html
+		file_server
+	}
+}
+
+www.horsecaresolutions.com {
+	redir https://horsecaresolutions.com{uri} permanent
+}

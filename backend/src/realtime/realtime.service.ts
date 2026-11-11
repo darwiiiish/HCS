@@ -84,6 +84,12 @@ export class RealtimeService {
     this.toAdmins(RealtimeEvent.ingestEvent, payload);
   }
 
+  /** What a frame of [cameraId] showed, for the admins watching its live video. */
+  cameraSight(cameraId: string, sight: object): void {
+    // Volatile: a frame that cannot be delivered now is of no use later.
+    this.server?.to(ADMINS_ROOM).volatile.emit(RealtimeEvent.cameraSight, { ...sight, cameraId });
+  }
+
   /** To the horse's owner, if it has one, and to every admin. */
   private toOwnerAndAdmins(ownerId: string | null, event: string, payload: object): void {
     if (ownerId) this.toUser(ownerId, event, payload);

@@ -108,6 +108,74 @@ export class HeartbeatDto {
   outSince?: string | null;
 }
 
+/** One box the model found in a frame: x1, y1, x2, y2 as fractions of the picture. */
+export class SightBoxDto {
+  @IsIn(['standing', 'lying_down', 'person', 'head'])
+  label: 'standing' | 'lying_down' | 'person' | 'head';
+
+  @IsNumber()
+  @Min(0)
+  @Max(1)
+  score: number;
+
+  @IsArray()
+  @ArrayMaxSize(4)
+  @IsNumber({}, { each: true })
+  @Min(0, { each: true })
+  @Max(1, { each: true })
+  box: number[];
+}
+
+/**
+ * What one analysed frame showed: every box, and the settled status at that
+ * moment. Not stored: passed straight to the admins watching, who draw it
+ * over the live video at the frame's time.
+ */
+export class SightDto {
+  /** When the frame was captured. */
+  @IsISO8601()
+  at: string;
+
+  @IsOptional()
+  @IsIn(SEEN_POSTURES)
+  posture?: (typeof SEEN_POSTURES)[number] | null;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  @Max(1)
+  confidence?: number | null;
+
+  /** Since when the posture holds: the first frame that showed it. */
+  @IsOptional()
+  @IsISO8601()
+  postureSince?: string | null;
+
+  /** A person is in this frame. */
+  @IsOptional()
+  @IsBoolean()
+  person?: boolean;
+
+  /** A stall visit is running (a person was seen lately). */
+  @IsOptional()
+  @IsBoolean()
+  visit?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  horse?: boolean;
+
+  @IsOptional()
+  @IsIn(['eating', 'drinking'])
+  doing?: 'eating' | 'drinking' | null;
+
+  @IsArray()
+  @ArrayMaxSize(50)
+  @ValidateNested({ each: true })
+  @Type(() => SightBoxDto)
+  boxes: SightBoxDto[];
+}
+
 /**
  * A feeder or waterer in a camera's picture. The pipeline counts the time
  * the horse's head spends inside it as eating or drinking, at [rate] kg or
@@ -172,6 +240,16 @@ export interface VisionStatus {
   /** While the horse is out: since when; absent from older pipelines. */
   outSince?: string | null;
   at: string;
+}
+
+/** A camera for the vision pipeline to watch (GET /vision/cameras). */
+export interface VisionCameraDto {
+  cameraId: string;
+  /** Its stall's code, for the pipeline's logs and file names. */
+  stall: string;
+  name: string;
+  /** Its YOLO key: the pipeline reads the camera and posts with it. */
+  key: string;
 }
 
 /** A camera as admins see it: its RTSP address, never its key's hash. */

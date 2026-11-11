@@ -116,6 +116,16 @@ export class AppConfig implements OnModuleInit {
   }
 
   /**
+   * Shared with the vision pipeline: with it, the pipeline reads which
+   * cameras have a YOLO key, and their keys (GET /vision/cameras), so a
+   * camera given a key in the admin website is watched at once. Unset, the
+   * pipeline only watches the cameras in its own VISION_CAMERAS.
+   */
+  get visionToken(): string | undefined {
+    return this.config.get<string>('VISION_TOKEN') || undefined;
+  }
+
+  /**
    * The media relay's control API (MediaMTX, e.g. http://media:9997);
    * unset, the relay is not told about cameras (tests, or no relay).
    */
@@ -344,6 +354,10 @@ export class AppConfig implements OnModuleInit {
     const token = this.mailWebhookToken;
     if (token && token.length < 24) {
       problems.push('MAIL_WEBHOOK_TOKEN must be at least 24 characters');
+    }
+    const vision = this.visionToken;
+    if (vision && vision.length < 24) {
+      problems.push('VISION_TOKEN must be at least 24 characters');
     }
     return problems;
   }

@@ -91,8 +91,8 @@ export const useUnreadCount = () =>
 export const useVitals = () =>
   useQuery({ queryKey: ['vitals'], queryFn: () => api<VitalSetting[]>('/admin/vitals') });
 
-export const useStalls = () =>
-  useQuery({ queryKey: ['stalls'], queryFn: () => api<Stall[]>('/admin/stalls') });
+export const useStalls = (refetchInterval?: number) =>
+  useQuery({ queryKey: ['stalls'], queryFn: () => api<Stall[]>('/admin/stalls'), refetchInterval });
 
 /**
  * A write to the API that refetches [invalidates] when it succeeds. The

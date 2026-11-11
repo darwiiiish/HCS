@@ -14,15 +14,20 @@ import { ErrorText, Modal } from './ui';
 export function LiveVideo({
   cameraId,
   children,
+  renderOverlay,
   videoRef,
 }: {
   cameraId: string;
   children?: ReactNode;
+  /** Draws an overlay using the HLS timestamp of the frame being displayed. */
+  renderOverlay?: (playbackTime: number | null) => ReactNode;
   /** The <video>, for a caller that grabs frames from it. */
   videoRef?: RefObject<HTMLVideoElement | null>;
 }) {
   const own = useRef<HTMLVideoElement>(null);
   const video = videoRef ?? own;
+  const relay = useRef<Hls | null>(null);
+  const [playbackTime, setPlaybackTime] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [playing, setPlaying] = useState(false);
 
@@ -54,12 +59,14 @@ export function LiveVideo({
         });
         hls.loadSource(`${MEDIA_URL}${ticket.path}`);
         hls.attachMedia(video.current);
+        relay.current = hls;
       })
       .catch((err: Error) => setError(err.message));
 
     return () => {
       cancelled = true;
       hls?.destroy();
+      relay.current = null;
     };
   }, [cameraId]);
 
@@ -72,6 +79,9 @@ export function LiveVideo({
           autoPlay
           playsInline
           onPlaying={() => setPlaying(true)}
+          onTimeUpdate={renderOverlay ? () => {
+            setPlaybackTime(relay.current?.playingDate?.getTime() ?? null);
+          } : undefined}
           className="h-full w-full object-fill"
         />
         {!playing && !error && (
@@ -80,6 +90,7 @@ export function LiveVideo({
           </p>
         )}
         {children}
+        {renderOverlay?.(error ? null : playbackTime)}
       </div>
       <div className="mt-3">
         <ErrorText error={error} />
