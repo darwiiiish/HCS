@@ -20,7 +20,10 @@ Limits are Play's: name 30, short description 80, full description 4000.
 | Privacy policy | https://horsecaresolutions.com/privacy |
 | App icon | `graphics/icon-512.png` |
 | Feature graphic | `graphics/feature-graphic-1024x500.png` |
-| Phone screenshots | `graphics/screenshots/1` to `5` (1080 x 2160) |
+| Phone screenshots | `graphics/store-images/1` to `6` (1080 x 1920, designed: logo, headline, app in a phone) |
+| 7-inch tablet screenshots | `graphics/tablet-7-inch/1` to `6` (1200 x 1920) |
+| 10-inch tablet screenshots | `graphics/tablet-10-inch/1` to `6` (1600 x 2560) |
+| Plain captures | `graphics/screenshots/` (1080 x 2160), the screens inside the designed images |
 
 ### English
 
@@ -215,7 +218,7 @@ on HCS's behalf, which Play does not count as "sharing".
 | | |
 |---|---|
 | Package name | `com.hcs.hcs_app` (cannot change after publishing) |
-| Version | 1.0.0 (build 1) |
+| Version | 1.0.0 (build 5) |
 | Build | `flutter build appbundle --release` |
 | Output | `build/app/outputs/bundle/release/app-release.aab` (about 85 MB; Play delivers about 45 MB per phone) |
 | App signing | Play App Signing on; the upload key from `tool/create_upload_key.ps1` |
