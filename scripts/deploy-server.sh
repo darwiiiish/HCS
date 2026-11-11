@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds the landing page from a clean checkout of committed code and, unless --build-only,
-# swaps it into ~/site, which the gateway serves at horsecaresolutions.com.
+# swaps it into ~/apps/site, which the gateway serves at horsecaresolutions.com.
 #
 #   scripts/deploy-server.sh                 # build and deploy HEAD
 #   scripts/deploy-server.sh --build-only    # build HEAD and check it, deploy nothing
@@ -20,8 +20,8 @@ for arg in "$@"; do
 done
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
-SITE="${SITE_DIR:-$HOME/site}"
-BACKUPS="${BACKUP_DIR:-$HOME/site-backups}"
+SITE="${SITE_DIR:-$HOME/apps/site}"
+BACKUPS="${BACKUP_DIR:-$HOME/backups/site}"
 LIVE_URL="${LIVE_URL:-https://horsecaresolutions.com}"
 API_URL="${NEXT_PUBLIC_API_URL:-https://api.horsecaresolutions.com}"
 STAMP="$(date +%Y%m%d-%H%M%S)"
