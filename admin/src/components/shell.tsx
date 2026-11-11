@@ -17,6 +17,8 @@ const NAV = [
   { href: '/monitor', label: 'Live monitor' },
   { href: '/stalls', label: 'Stalls & cameras' },
   { href: '/test-lab', label: 'Test Lab' },
+  { href: '/system', label: 'System' },
+  { href: '/server-health', label: 'Server health' },
 ];
 
 /** Every signed-in page: the navigation, and live updates while open. */

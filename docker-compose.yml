@@ -118,9 +118,13 @@ services:
       # Shared with the vision pipeline, which reads with it which cameras
       # have a YOLO key (GET /vision/cameras). Unset: VISION_CAMERAS only.
       VISION_TOKEN: ${VISION_TOKEN:-}
+      # The server's vitals, written by the host's collector
+      # (infra/server-health), for the admin website's Server health tab.
+      SERVER_HEALTH_FILE: /server-health/health.json
     volumes:
       - recordings:/recordings:ro
       - support-files:/support-files
+      - ${SERVER_HEALTH_DIR:-/var/lib/hcs-health}:/server-health:ro
     networks: [edge, data]
     healthcheck:
       # Up and able to reach the database.

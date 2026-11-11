@@ -18,6 +18,7 @@ import { PushModule } from './push/push.module';
 import { RealtimeModule } from './realtime/realtime.module';
 import { RecordingsModule } from './recordings/recordings.module';
 import { ReportsModule } from './reports/reports.module';
+import { ServerHealthModule } from './server-health/server-health.module';
 import { StallsModule } from './stalls/stalls.module';
 import { UsersModule } from './users/users.module';
 import { VitalsModule } from './vitals/vitals.module';
@@ -67,6 +68,9 @@ import { VlmModule } from './vlm/vlm.module';
 
     // Forgot password: needs the users to reset and the mail to send.
     PasswordResetModule,
+
+    // The server itself, for admins: the Server health tab.
+    ServerHealthModule,
   ],
   controllers: [HealthController, AppVersionController],
 })

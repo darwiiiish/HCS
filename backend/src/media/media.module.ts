@@ -16,6 +16,6 @@ import { RelayClient } from './relay-client';
   imports: [JwtModule.register({})],
   controllers: [MediaController],
   providers: [MediaService, MediaRelayService, RelayClient],
-  exports: [MediaService, MediaRelayService],
+  exports: [MediaService, MediaRelayService, RelayClient],
 })
 export class MediaModule {}

@@ -178,6 +178,11 @@ export class AppConfig implements OnModuleInit {
     return this.number('INGEST_MIN_CONFIDENCE', 0.5);
   }
 
+  /** The server's vitals, written by the host's collector (infra/server-health). */
+  get serverHealthFile(): string {
+    return this.config.get<string>('SERVER_HEALTH_FILE') || '/server-health/health.json';
+  }
+
   /** Where the YOLO pipeline keeps its recordings of visits (shared with it). */
   get recordingsDir(): string {
     return this.config.get<string>('RECORDINGS_DIR') || '/recordings';

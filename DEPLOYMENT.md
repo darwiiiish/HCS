@@ -314,6 +314,28 @@ first: `docker compose restart backup` writes one immediately.
 | More API capacity | `docker compose up -d --scale api=3` |
 | Disk use | `docker system df`, and `docker image prune` after updates |
 
+### Server health tab
+
+The admin website's **Server health** tab shows CPU, memory, disk, load,
+network and disk I/O (with 24 hours of history), every container's state
+and usage, the database, the API process, backups, HTTPS certificates,
+the public addresses' response times, pending updates and whether a reboot
+is needed, and lists anything that needs attention.
+
+A small collector on the host (`infra/server-health/collect.py`, standard
+Python, no Docker socket in any container) writes those readings to
+`$SERVER_HEALTH_DIR/health.json` every 15 seconds; the API reads that
+file through a read-only mount. Install it once, as the user that runs
+Docker:
+
+```bash
+sudo infra/server-health/install.sh
+```
+
+It runs as the `hcs-health` systemd service (`systemctl status hcs-health`).
+Without it the tab still shows the database and the API, and says the host
+collector is missing.
+
 Worth adding: an outside uptime check (e.g. UptimeRobot, free) on
 `https://api.club.com/health`, so someone is told when the site is down.
 
