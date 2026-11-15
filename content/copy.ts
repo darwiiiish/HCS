@@ -345,8 +345,8 @@ export const copy = {
       soonLabel: "Soon",
       action: "Contact us",
       items: [
-        { key: "watch", name: "HCS Watch", status: "current_focus" as CapabilityStatus, body: "A daily read on each horse’s health, from the stable camera.", includes: ["Hydration: drinking times", "Nutrition: feeding times", "Activity: movement outside the stall", "Groom visits: who came and when", "A daily report for every horse"] },
-        { key: "care", name: "HCS Care", status: "planned" as CapabilityStatus, body: "Everything in Watch, plus a record of who came and what was done, kept under the owner’s control.", includes: ["Everything in HCS Watch", "Caregiver visit clips on a private timeline", "Consent, restricted access and configurable retention"] },
+        { key: "watch", name: "HCS Caring plan", status: "current_focus" as CapabilityStatus, body: "A daily read on each horse’s health, from the stable camera.", includes: ["Hydration: drinking times", "Nutrition: feeding times", "Activity: movement outside the stall", "Groom visits: who came and when", "A daily report for every horse"] },
+        { key: "care", name: "HCS Care", status: "planned" as CapabilityStatus, body: "Everything in the Caring plan, plus a record of who came and what was done, kept under the owner’s control.", includes: ["Everything in the Caring plan", "Caregiver visit clips on a private timeline", "Consent, restricted access and configurable retention"] },
         { key: "complete", name: "HCS Complete", status: "planned" as CapabilityStatus, body: "Behaviour and body together. The planned wearable adds what is happening under the coat.", includes: ["Everything in HCS Care", "Heart rate, breathing and location from the band", "Both readings on one timeline"] },
       ],
     },
@@ -766,8 +766,8 @@ export const copy = {
       soonLabel: "قريبًا",
       action: "تواصل معنا",
       items: [
-        { key: "watch", name: "HCS Watch", status: "current_focus" as CapabilityStatus, body: "قراءة يومية لصحة كل حصان من كاميرا الإسطبل.", includes: ["الترطيب: أوقات الشرب", "التغذية: أوقات الأكل", "النشاط: الحركة خارج الإسطبل", "زيارات الرعاية: من حضر ومتى", "تقرير يومي لكل حصان"] },
-        { key: "care", name: "HCS Care", status: "planned" as CapabilityStatus, body: "كل ما في Watch، ومعه سجل لمن حضر وماذا فعل، تحت سيطرة المالك.", includes: ["كل ما في HCS Watch", "مقاطع زيارات القائمين على الرعاية على خط زمني خاص", "موافقة ووصول مقيّد ومدة حفظ قابلة للضبط"] },
+        { key: "watch", name: "HCS خطة الرعاية", status: "current_focus" as CapabilityStatus, body: "قراءة يومية لصحة كل حصان من كاميرا الإسطبل.", includes: ["الترطيب: أوقات الشرب", "التغذية: أوقات الأكل", "النشاط: الحركة خارج الإسطبل", "زيارات الرعاية: من حضر ومتى", "تقرير يومي لكل حصان"] },
+        { key: "care", name: "HCS Care", status: "planned" as CapabilityStatus, body: "كل ما في خطة الرعاية، ومعه سجل لمن حضر وماذا فعل، تحت سيطرة المالك.", includes: ["كل ما في خطة الرعاية", "مقاطع زيارات القائمين على الرعاية على خط زمني خاص", "موافقة ووصول مقيّد ومدة حفظ قابلة للضبط"] },
         { key: "complete", name: "HCS Complete", status: "planned" as CapabilityStatus, body: "السلوك والجسد معًا. يضيف الجهاز المخطط له ما يجري تحت الفرو.", includes: ["كل ما في HCS Care", "نبض القلب والتنفس والموقع من الحزام", "القراءتان على خط زمني واحد"] },
       ],
     },
