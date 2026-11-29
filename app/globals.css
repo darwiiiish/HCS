@@ -182,7 +182,9 @@ canvas.hero-walk { width: 100%; height: 100%; }
 .hero-story__lede { margin: 0; color: color-mix(in srgb, var(--parchment) 78%, transparent); font-size: clamp(0.95rem, 1.1vw, 1.1rem); line-height: 1.6; }
 .hero-story__action { display: inline-flex; min-height: 3rem; margin-top: 0.4rem; padding: 0.8rem 1.6rem; align-items: center; border: 1px solid var(--honey); color: var(--night); background: var(--honey); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.12em; text-decoration: none; text-transform: uppercase; transition: color 180ms ease-out, background 180ms ease-out; }
 .hero-story__action:hover, .hero-story__action:focus-visible { --r: 1; color: var(--honey); background: transparent; }
-.folio-hero:not([data-story="open"]) .hero-story__action:not(:focus-visible) { pointer-events: none; }
+@media (width > 720px) {
+  .folio-hero:not([data-story="open"]) .hero-story__action:not(:focus-visible) { pointer-events: none; }
+}
 .hero-cue { position: absolute; z-index: 6; inset-block-end: 2rem; inset-inline-start: 50%; display: grid; justify-items: center; gap: 0.7rem; color: color-mix(in srgb, var(--parchment) 70%, transparent); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; opacity: calc(1 - clamp(0, var(--hero-p, 1) / 0.08, 1)); transform: translateX(-50%); pointer-events: none; }
 .hero-cue::after { width: 1px; height: 2.6rem; background: linear-gradient(var(--honey), transparent); content: ""; transform-origin: top; animation: hero-cue 1.8s ease-in-out infinite; }
 @keyframes hero-cue { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1); opacity: 0; } }

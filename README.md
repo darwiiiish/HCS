@@ -13,6 +13,8 @@ npm run dev
 
 Open http://localhost:3000. `/` redirects to `/en` or `/ar` based on the browser language.
 
+Run the demo-button browser regression check against a running site with `HCS_TEST_URL=http://localhost:3000 node scripts/test-mobile-demo.mjs` (requires Playwright Chromium). It checks real mobile taps and desktop reveal behavior in both languages without submitting the contact form.
+
 | Script          | What it does                               |
 | --------------- | ------------------------------------------ |
 | `npm run dev`   | Dev server with hot reload                 |
