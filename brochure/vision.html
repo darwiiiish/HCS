@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HCS — The Vision</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+/* Tokens lifted from the landing page (app/globals.css). */
+:root {
+  --moss: #182818; --oxblood: #6b111b; --limestone: #a37d53; --sand: #c8a679;
+  --parchment: #f5efda; --parchment-deep: #e6dcc0; --ink: #1d1912; --honey: #d18b51;
+  --night: #120d08; --night-deep: #0b0805; --ember: #5a402e;
+  --rule: color-mix(in srgb, var(--parchment) 22%, var(--night));
+  --rule-soft: color-mix(in srgb, var(--parchment) 14%, var(--night));
+  --body-dim: color-mix(in srgb, var(--parchment) 75%, var(--night));
+  --display: "Bodoni Moda", serif;
+  --body: "Archivo", sans-serif;
+  --pad: 17mm;
+}
+@page { size: 297mm 210mm; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--night); }
+body { color: var(--parchment); font-family: var(--body); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+img { display: block; max-width: 100%; }
+p { margin: 0; }
+
+.page { position: relative; width: 297mm; height: 210mm; overflow: hidden; background: var(--night); page-break-after: always; break-after: page; }
+.page:last-child { page-break-after: auto; break-after: auto; }
+.page > * { position: relative; }
+.bg { position: absolute !important; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* Landing-page vocabulary */
+.eyebrow { margin: 0 0 5mm; color: var(--honey); font-size: 8.2pt; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; }
+h1, h2, h3 { margin: 0; font-family: var(--display); font-weight: 400; }
+h2 { font-size: 40pt; line-height: 0.98; letter-spacing: -0.03em; }
+h3 { font-size: 17pt; line-height: 1.05; letter-spacing: -0.02em; }
+.lede { color: var(--body-dim); font-size: 10.6pt; line-height: 1.6; max-width: 60ch; }
+.small { color: var(--body-dim); font-size: 8.6pt; line-height: 1.55; }
+.honey { color: var(--honey); }
+.chip { display: inline-block; padding: 1.1mm 3mm; border: 1px solid var(--honey); color: var(--honey); font-size: 6.8pt; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
+.chip.solid { background: var(--honey); color: var(--night); }
+.chip.dim { border-color: color-mix(in srgb, var(--parchment) 38%, transparent); color: var(--body-dim); }
+.dotted { border-top: 2px dotted color-mix(in srgb, var(--parchment) 30%, transparent); }
+.hair { border-top: 1px solid var(--rule); }
+
+/* Running head and folio */
+.head { position: absolute !important; inset: 9mm var(--pad) auto var(--pad); display: flex; align-items: center; justify-content: space-between; z-index: 5; }
+.head .brand-logo { height: 10mm; width: auto; }
+.head .brand { font-family: var(--display); font-size: 12pt; letter-spacing: 0.36em; }
+.head .where { font-size: 7pt; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: var(--body-dim); }
+.folio { position: absolute !important; inset: auto var(--pad) 8mm var(--pad); display: flex; align-items: center; gap: 4mm; z-index: 5; font-size: 7.6pt; font-weight: 600; color: var(--body-dim); }
+.folio .idx { flex: none; color: var(--honey); font-family: var(--display); font-size: 15pt; font-weight: 400; letter-spacing: 0; }
+.folio .rule { flex: 1; border-top: 2px dotted color-mix(in srgb, var(--parchment) 30%, transparent); }
+.folio .t { letter-spacing: 0.18em; text-transform: uppercase; font-size: 6.8pt; }
+
+
+.step-track { display: flex; align-items: center; gap: 2.2mm; font-size: 6.6pt; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: color-mix(in srgb, var(--parchment) 45%, var(--night)); }
+.step-track i { width: 7mm; border-top: 1px solid var(--rule); }
+.step-track span.on { padding: 1mm 3mm; background: var(--honey); color: var(--night); }
+.road .col:not(:last-child)::after { content: "→"; position: absolute; z-index: 3; right: -4.2mm; top: 22mm; display: grid; place-items: center; width: 8.4mm; height: 8.4mm; border: 1px solid var(--honey); border-radius: 50%; background: var(--night); color: var(--honey); font-size: 11pt; }
+
+/* ---------- 1 · Cover: the landing page hero, layer for layer ---------- */
+.cover { background: var(--night); }
+/* The same wall carries on above the plate so the top of the page is wall, not a dark bar. */
+.cover .wall { position: absolute; inset: 0; background: url("img/hero-room.jpg") center top / cover no-repeat; }
+.cover .plate { position: absolute; inset: auto 0 0 0; width: 297mm; height: 127.3mm; overflow: hidden; --horse-scale: 1.25; --horse-hoof: 36.1%; }
+.cover .plate > img, .cover .plate > .wordmark { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cover .plate .room { object-fit: cover; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%); mask-image: linear-gradient(to bottom, transparent, #000 14%); }
+.cover .plate .cutout, .cover .plate .shadow { scale: var(--horse-scale); translate: 0 calc((1 - var(--horse-scale)) * var(--horse-hoof)); }
+.cover .wordmark { direction: ltr; color: var(--honey); font-family: var(--display); font-size: 86.1mm; font-weight: 400; line-height: 1; letter-spacing: 0.08em; transform: translateY(-4%); -webkit-mask: url("img/hero-mask.png") center / cover no-repeat; mask: url("img/hero-mask.png") center / cover no-repeat; }
+.cover .wordmark .ink { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding-inline-start: 0.08em; background: radial-gradient(ellipse 48% 100% at 50% 6%, #f7dca6 0%, #e2a966 36%, #a86c36 72%, #6a4322 100%); -webkit-background-clip: text; background-clip: text; color: transparent; opacity: 0.9; }
+.cover .vignette { position: absolute; inset: 0; background: linear-gradient(90deg, rgb(18 13 8 / 56%), transparent 32%, transparent 70%, rgb(18 13 8 / 48%)), rgb(11 8 5 / 62%); }
+.cover .logo { position: absolute; inset: 11mm auto auto var(--pad); height: 13mm; width: auto; }
+.cover .profile { position: absolute; inset: 38mm auto auto var(--pad); width: 170mm; }
+.cover .profile h1 { font-family: var(--display); font-size: 84pt; font-weight: 400; line-height: 0.98; letter-spacing: -0.03em; white-space: nowrap; }
+.cover .profile h1 span { display: block; }
+.cover .profile .eyebrow { margin: 0 0 5mm; font-size: 8.2pt; }
+
+/* ---------- 2 · Roadmap ---------- */
+.road .intro { position: absolute; inset: 29mm var(--pad) auto var(--pad); display: grid; grid-template-columns: 1.5fr 1fr; gap: 14mm; align-items: end; }
+.road .cols { position: absolute; inset: 78mm var(--pad) 24mm var(--pad); display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border: 1px solid var(--rule); }
+.road .col { position: relative; display: flex; flex-direction: column; padding: 6mm 7mm 6mm; border-inline-end: 1px solid var(--rule); }
+.road .col:last-child { border-inline-end: 0; }
+.road .col.now { background: color-mix(in srgb, var(--honey) 9%, var(--night)); }
+.road .num { font-family: var(--display); font-size: 30pt; line-height: 1; color: var(--honey); letter-spacing: -0.02em; }
+.road .col .row { display: flex; justify-content: space-between; align-items: flex-start; }
+.road .col img { width: 100%; height: 46mm; object-fit: cover; object-position: center 30%; margin: 4mm 0 4mm; border: 1px solid var(--rule-soft); }
+.road .col h3 { margin-bottom: 2.2mm; font-size: 22pt; }
+.road .col .small { flex: 1; font-size: 11pt; line-height: 1.4; color: var(--parchment-deep); }
+.road .col .eye { margin-top: 3.5mm; padding-top: 3mm; border-top: 1px dotted color-mix(in srgb, var(--parchment) 30%, transparent); font-size: 6.8pt; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--honey); }
+
+/* ---------- 3 · Phase I ---------- */
+.p1 .copy { position: absolute; inset: 27mm auto auto var(--pad); width: 128mm; }
+.p1 .pillars { position: absolute; inset: 80mm auto auto var(--pad); width: 128mm; display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--rule); }
+.p1 .pil { display: grid; grid-template-columns: 9mm 1fr; column-gap: 3.5mm; align-items: center; padding: 9.5mm 3mm 9.5mm 0; border-bottom: 1px solid var(--rule); }
+.p1 .pil:nth-child(odd) { padding-right: 5mm; }
+.p1 .pil:nth-child(even) { padding-left: 5mm; border-left: 1px solid var(--rule); }
+.p1 .pil svg { width: 8.5mm; height: 8.5mm; margin-top: 0.5mm; stroke: var(--honey); fill: none; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.p1 .pil b { display: block; font-family: var(--display); font-weight: 400; font-size: 16pt; letter-spacing: -0.01em; margin-bottom: 0.8mm; }
+.p1 .flow { position: absolute; inset: auto auto 22mm var(--pad); width: 128mm; display: flex; align-items: center; gap: 3mm; font-size: 7pt; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--body-dim); }
+.p1 .flow i { flex: 1; border-top: 1px dotted color-mix(in srgb, var(--parchment) 40%, transparent); }
+.p1 .flow span.on { color: var(--honey); }
+.p1 .cam { position: absolute; inset: 27mm var(--pad) auto auto; width: 118mm; height: 52mm; border: 1px solid var(--rule); overflow: hidden; }
+.p1 .cam img { width: 100%; height: 100%; object-fit: cover; object-position: center 55%; filter: contrast(1.05); }
+.p1 .cam .rec { position: absolute; left: 3mm; top: 3mm; display: flex; align-items: center; gap: 1.6mm; padding: 1mm 2.4mm; background: rgb(11 8 5 / 70%); font-size: 6pt; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; }
+.p1 .cam .rec::before { content: ""; width: 1.8mm; height: 1.8mm; border-radius: 50%; background: #d4372b; }
+.p1 .cam .cap { position: absolute; right: 3mm; bottom: 3mm; padding: 1mm 2.4mm; background: rgb(11 8 5 / 70%); font-size: 6pt; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--parchment-deep); }
+.p1 .phones { position: absolute; inset: 84mm var(--pad) auto auto; width: 118mm; display: flex; gap: 6mm; justify-content: flex-end; align-items: flex-start; }
+.p1 .phone { width: 36mm; border: 1.2mm solid #2a2118; border-radius: 4.5mm; overflow: hidden; background: #000; box-shadow: 0 0 0 1px var(--rule); }
+.p1 .phone img { width: 100%; }
+.p1 .phone.tall { height: 106mm; }
+.p1 .phone.tall img { height: 100%; object-fit: cover; object-position: top; }
+.p1 .phones .note { align-self: flex-end; width: 36mm; }
+.p1 .phones .note b { display: block; margin-bottom: 1.5mm; font-family: var(--display); font-weight: 400; font-size: 11.5pt; line-height: 1.1; }
+
+/* ---------- 4 · Phase II ---------- */
+.p2 .art { position: absolute; inset: 0 auto 0 0; width: 118mm; overflow: hidden; }
+.p2 .art img { width: 100%; height: 100%; object-fit: cover; object-position: 38% 50%; }
+.p2 .art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 55%, var(--night) 100%), linear-gradient(0deg, var(--night), transparent 28%), linear-gradient(180deg, var(--night), transparent 22%); }
+.p2 .copy { position: absolute; inset: 27mm var(--pad) auto 112mm; }
+.p2 .steps { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 8mm; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.p2 .step { padding: 5mm 4mm 5.5mm 0; font-size: 10pt; }
+.p2 .step + .step { padding-left: 4mm; border-left: 1px solid var(--rule); }
+.p2 .step em { display: block; margin-bottom: 1.5mm; font-style: normal; color: var(--honey); font-size: 6.6pt; font-weight: 700; letter-spacing: 0.2em; }
+.p2 .step b { display: block; margin-bottom: 1mm; font-family: var(--display); font-weight: 400; font-size: 22pt; }
+.p2 .signs { margin-top: 5mm; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 6mm; }
+.p2 .signs li { padding: 3.4mm 0 3.4mm 6mm; border-bottom: 1px dotted color-mix(in srgb, var(--parchment) 28%, transparent); font-size: 11pt; color: var(--parchment-deep); list-style: none; position: relative; }
+.p2 .signs li::before { content: ""; position: absolute; left: 0; top: 6.4mm; width: 1.8mm; height: 1.8mm; background: var(--honey); transform: rotate(45deg); }
+.p2 .signs { padding: 0; margin-bottom: 0; }
+.p2 .night { position: absolute; inset: auto var(--pad) 21mm 112mm; }
+.p2 .night .lab { display: flex; justify-content: space-between; margin-bottom: 2.4mm; font-size: 6.6pt; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--body-dim); }
+.p2 .night .lab b { color: var(--honey); font-family: var(--display); font-weight: 400; letter-spacing: -0.01em; font-size: 22pt; text-transform: none; }
+.p2 .bar { position: relative; height: 6mm; border: 1px solid var(--rule); background: repeating-linear-gradient(90deg, transparent 0 calc(8.333% - 1px), var(--rule-soft) calc(8.333% - 1px) 8.333%); }
+.p2 .bar .gap { position: absolute; top: 0; bottom: 0; left: 62%; width: 38%; background: color-mix(in srgb, var(--honey) 22%, transparent); }
+.p2 .bar .pin { position: absolute; top: -3.5mm; bottom: -3.5mm; width: 0; border-left: 1.6px solid var(--honey); }
+.p2 .bar .pin.m { border-left-color: var(--parchment); }
+.p2 .bar .pin span { position: absolute; top: 100%; margin-top: 0.8mm; white-space: nowrap; font-size: 6.2pt; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--honey); }
+.p2 .bar .pin.m span { color: var(--parchment); right: 0; text-align: right; }
+.p2 .hours { display: flex; justify-content: space-between; margin-top: 8mm; font-size: 6.2pt; letter-spacing: 0.1em; color: var(--body-dim); font-variant-numeric: tabular-nums; }
+.p2 .disc { margin-top: 2.5mm; font-size: 6.6pt; color: color-mix(in srgb, var(--parchment) 55%, var(--night)); }
+
+/* ---------- 5 · Phase III hardware ---------- */
+.p3 .copy { position: absolute; inset: 27mm auto auto var(--pad); width: 150mm; }
+.p3 .bandbox { position: absolute; inset: 27mm var(--pad) auto auto; width: 100mm; height: 62mm; border: 1px solid var(--rule); overflow: hidden; background: #000; }
+.p3 .bandbox img { width: 100%; height: 100%; object-fit: cover; object-position: center 55%; transform: scale(1.12); }
+.p3 .bandbox span { position: absolute; left: 3mm; bottom: 2.4mm; font-size: 6pt; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--body-dim); }
+.p3 .tiles { position: absolute; inset: 103mm var(--pad) 29mm var(--pad); display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; }
+.p3 .tile { position: relative; display: flex; flex-direction: column; border: 1px solid var(--rule); overflow: hidden; background: var(--night-deep); }
+.p3 .tile .ph { height: 50mm; flex: none; overflow: hidden; position: relative; }
+.p3 .tile .ph img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.92); }
+.p3 .tile .ph.gfx { display: grid; place-items: center; background: radial-gradient(ellipse 70% 80% at 50% 40%, color-mix(in srgb, var(--ember) 80%, var(--night)), var(--night-deep) 80%); }
+.p3 .tile .ph.gfx svg { width: 70%; height: 80%; fill: none; stroke: var(--honey); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.p3 .tile .ph i { position: absolute; left: 3mm; top: 3mm; font-style: normal; font-family: var(--display); font-size: 12pt; color: var(--honey); }
+.p3 .tile .tx { padding: 3.6mm 4mm 4mm; }
+.p3 .tile .tx b { display: block; margin-bottom: 1.4mm; font-family: var(--display); font-weight: 400; font-size: 17pt; letter-spacing: -0.01em; }
+.p3 .tile .tx .small { font-size: 10pt; }
+
+/* ---------- 6 · Strava for horses ---------- */
+.p4 .copy { position: absolute; inset: 27mm auto auto var(--pad); width: 104mm; }
+.p4 .uses { position: absolute; inset: 88mm auto 24mm var(--pad); width: 104mm; display: grid; grid-template-rows: repeat(3, 1fr); border-top: 1px solid var(--rule); }
+.p4 .use { display: grid; grid-template-columns: 10mm 1fr; column-gap: 3mm; align-items: center; border-bottom: 1px solid var(--rule); }
+.p4 .use em { font-family: var(--display); font-style: normal; font-size: 18pt; color: var(--honey); }
+.p4 .use b { display: block; margin-bottom: 0.8mm; font-family: var(--display); font-weight: 400; font-size: 16pt; }
+.p4 .use .small { font-size: 10pt; }
+.p4 .card { position: absolute; inset: 27mm var(--pad) 24mm auto; width: 150mm; border: 1px solid var(--rule); background: linear-gradient(180deg, color-mix(in srgb, var(--ember) 24%, var(--night)), var(--night-deep)); overflow: hidden; display: flex; flex-direction: column; }
+.p4 .card .top { display: flex; justify-content: space-between; align-items: flex-start; padding: 4.5mm 6mm 3mm; }
+.p4 .card .top b { display: block; font-family: var(--display); font-weight: 400; font-size: 15pt; letter-spacing: -0.01em; }
+.p4 .card .top .small { font-size: 7.2pt; }
+.p4 .route { height: 49mm; border-block: 1px solid var(--rule-soft); background: #0e0a06; position: relative; }
+.p4 .route svg { width: 100%; height: 100%; display: block; }
+.p4 .stats { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 1px solid var(--rule-soft); }
+.p4 .stat { padding: 3mm 6mm 3mm 6mm; border-inline-end: 1px solid var(--rule-soft); }
+.p4 .stat:last-child { border-inline-end: 0; }
+.p4 .stat span { display: block; font-size: 5.8pt; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--body-dim); }
+.p4 .stat b { display: block; margin-top: 1mm; font-family: var(--display); font-weight: 400; font-size: 17pt; letter-spacing: -0.02em; font-variant-numeric: lining-nums; }
+.p4 .stat b small { font-family: var(--body); font-size: 6.8pt; color: var(--body-dim); letter-spacing: 0.04em; margin-left: 0.8mm; }
+.p4 .charts { flex: 1; display: grid; grid-template-rows: 1fr 1fr; }
+.p4 .ch { position: relative; padding: 0 6mm; }
+.p4 .ch + .ch { border-top: 1px solid var(--rule-soft); }
+.p4 .ch svg { width: 100%; height: 100%; display: block; }
+.p4 .ch .l { position: absolute; left: 6mm; top: 2mm; font-size: 6pt; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--body-dim); }
+.p4 .ch .l b { color: var(--honey); font-weight: 700; }
+
+/* ---------- 7 · Close ---------- */
+.close .bg { object-position: 50% 60%; filter: brightness(0.55); }
+.close::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgb(18 13 8 / 88%), rgb(18 13 8 / 40%) 45%, rgb(18 13 8 / 94%) 100%); }
+.close .z { z-index: 3; }
+.close .quote { position: absolute; inset: 30mm var(--pad) auto var(--pad); max-width: 215mm; }
+.close .quote h2 { font-size: 46pt; }
+.close .quote h2 em { font-style: normal; color: var(--honey); }
+.close .stack { position: absolute; inset: auto var(--pad) 22mm var(--pad); display: grid; grid-template-columns: repeat(3, 1fr); gap: 8mm; }
+.close .stack div { padding-top: 3.5mm; border-top: 1px solid color-mix(in srgb, var(--parchment) 38%, transparent); }
+.close .stack em { font-family: var(--display); font-style: normal; color: var(--honey); font-size: 16pt; margin-right: 2mm; }
+.close .stack b { font-family: var(--display); font-weight: 400; font-size: 20pt; }
+.close .stack .small { margin-top: 1.2mm; font-size: 11pt; color: var(--parchment-deep); }
+.close .contact { position: absolute; inset: auto var(--pad) 18mm var(--pad); display: flex; justify-content: space-between; align-items: flex-end; gap: 10mm; }
+.close .contact .cta { display: inline-block; padding: 3.6mm 7mm; background: var(--honey); color: var(--night); font-size: 8pt; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none; }
+.close .contact .lede { max-width: 54ch; font-size: 18pt; font-family: var(--display); color: var(--parchment); }
+.close .legal { position: absolute; inset: auto var(--pad) 7mm var(--pad); font-size: 6.4pt; color: color-mix(in srgb, var(--parchment) 55%, var(--night)); line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<!-- 1 · COVER -->
+<section class="page cover">
+  <div class="wall"></div>
+  <div class="plate">
+    <img class="room" src="img/hero-room.jpg" alt="">
+    <span class="wordmark" aria-hidden="true"><span class="ink">HCS</span></span>
+    <img class="shadow" src="img/hero-shadow.png" alt="">
+    <img class="cutout" src="img/hero-horse.png" alt="">
+  </div>
+  <div class="vignette"></div>
+  <img class="logo" src="img/logo.png" alt="HCS">
+  <div class="profile">
+    <p class="eyebrow">Horse Care Solutions</p>
+    <h1>Our Vision</h1>
+  </div>
+</section>
+
+<!-- 2 · ROADMAP -->
+<section class="page road">
+  <div class="head"><img class="brand-logo" src="img/logo.png" alt="HCS"><span class="where">The vision</span></div>
+  <div class="intro">
+    <div>
+      <p class="eyebrow">Roadmap</p>
+      <h2>Three phases.<br>Every horse.</h2>
+    </div>
+    <p class="lede">Each phase builds on the last.</p>
+  </div>
+  <div class="cols">
+    <div class="col now">
+      <div class="row"><span class="num">I</span><span class="chip solid">Current focus</span></div>
+      <img src="img/cap-visits.jpg" alt="">
+      <h3>Care</h3>
+      <p class="small">Camera and app follow the daily care.</p>
+      <p class="eye">Camera · App</p>
+    </div>
+    <div class="col">
+      <div class="row"><span class="num">II</span><span class="chip">Planned</span></div>
+      <img src="img/colic.jpg" alt="">
+      <h3>Early warning</h3>
+      <p class="small">Spots colic and similar problems early.</p>
+      <p class="eye">Detection · Alerts</p>
+    </div>
+    <div class="col">
+      <div class="row"><span class="num">III</span><span class="chip">Planned · Wearable</span></div>
+      <img src="img/cap-vitals.jpg" alt="">
+      <h3>Performance</h3>
+      <p class="small">Tracks vitals, location and every ride.</p>
+      <p class="eye">HCS band · Vitals · GPS</p>
+    </div>
+  </div>
+  <div class="folio"><span class="idx">02</span><span class="rule"></span><span class="t">Roadmap</span></div>
+</section>
+
+<!-- 3 · PHASE I -->
+<section class="page p1">
+  <div class="head"><img class="brand-logo" src="img/logo.png" alt="HCS"><div class="step-track"><span class="on">I · Care</span><i></i><span>II · Early warning</span><i></i><span>III · Performance</span></div></div>
+  <div class="copy">
+    <p class="eyebrow">Phase I · Now</p>
+    <h2>Care, every day.</h2>
+    <p class="lede" style="margin-top:5mm">A camera in the stall. A report in your app.</p>
+  </div>
+  <div class="pillars">
+    <div class="pil">
+      <svg viewBox="0 0 32 32"><g transform="rotate(-35 16 16)"><rect x="12.5" y="2" width="7" height="13" rx="2"/><path d="M10 15h12v5H10z"/><path d="M12 20v8M16 20v8M20 20v8"/></g></svg>
+      <div><b>Grooming</b><p class="small">Who came, and when.</p></div>
+    </div>
+    <div class="pil">
+      <svg viewBox="0 0 32 32"><path d="M6 12h20l-2.5 16h-15z"/><path d="M6 12c0-8 20-8 20 0"/><path d="M12 17v6M20 17v6"/></svg>
+      <div><b>Nutrition</b><p class="small">When it was fed.</p></div>
+    </div>
+    <div class="pil">
+      <svg viewBox="0 0 32 32"><path d="M16 4c5 7 8 11 8 16a8 8 0 0 1-16 0c0-5 3-9 8-16z"/><path d="M12 21a4 4 0 0 0 4 4"/></svg>
+      <div><b>Hydration</b><p class="small">How often it drinks.</p></div>
+    </div>
+    <div class="pil">
+      <svg viewBox="0 0 32 32"><path d="M3 24c4-1 5-6 9-6s5 5 9 5 5-6 8-8"/><circle cx="24" cy="8" r="3"/><path d="M3 28h26"/></svg>
+      <div><b>Activity</b><p class="small">Rest and movement.</p></div>
+    </div>
+  </div>
+  <div class="flow"><span>1 · Camera watches</span><i></i><span>2 · HCS reads</span><i></i><span class="on">3 · You get the report</span></div>
+
+  <div class="cam"><img src="img/cctv.jpg" alt=""><span class="rec">Rec · Stall camera</span><span class="cap">What the camera sees</span></div>
+  <div class="phones">
+    <div class="note"><b>One daily report for every horse.</b></div>
+    <div class="phone tall"><img src="img/2-dashboard.jpg" alt=""></div>
+    <div class="phone tall"><img src="img/3-daily-report.jpg" alt=""></div>
+  </div>
+  <div class="folio"><span class="idx">03</span><span class="rule"></span><span class="t">Phase I · Care</span></div>
+</section>
+
+<!-- 4 · PHASE II -->
+<section class="page p2">
+  <div class="art"><img src="img/colic.jpg" alt=""></div>
+  <div class="head"><img class="brand-logo" src="img/logo.png" alt="HCS"><div class="step-track"><span>I · Care</span><i></i><span class="on">II · Early warning</span><i></i><span>III · Performance</span></div></div>
+  <div class="copy">
+    <p class="eyebrow">Phase II · Next</p>
+    <h2>Spot trouble early.</h2>
+    <p class="lede" style="margin-top:5mm">HCS learns the signs of colic and similar problems.</p>
+    <div class="steps">
+      <div class="step"><em>01</em><b>See</b><p class="small">The camera watches.</p></div>
+      <div class="step"><em>02</em><b>Understand</b><p class="small">HCS reads posture and movement.</p></div>
+      <div class="step"><em>03</em><b>Alert</b><p class="small">You get the clip that shows why.</p></div>
+    </div>
+    <ul class="signs">
+      <li>Pawing</li><li>Rolling</li><li>Flank watching</li>
+      <li>Restlessness</li><li>Eating less</li><li>Can’t get up</li>
+    </ul>
+  </div>
+  <div class="night">
+    <div class="lab"><span>The night</span><b>4h 18m earlier</b></div>
+    <div class="bar">
+      <div class="gap"></div>
+      <div class="pin" style="left:62%"><span>HCS alert · 01:42</span></div>
+      <div class="pin m" style="left:100%"><span>Morning check · 06:00</span></div>
+    </div>
+    <div class="hours"><span>18:00</span><span>21:00</span><span>00:00</span><span>03:00</span><span>06:00</span></div>
+    <p class="disc">Illustrative night. HCS flags; a veterinarian decides.</p>
+  </div>
+  <div class="folio"><span class="idx">04</span><span class="rule"></span><span class="t">Phase II · Early warning</span></div>
+</section>
+
+<!-- 5 · PHASE III hardware -->
+<section class="page p3">
+  <div class="head"><img class="brand-logo" src="img/logo.png" alt="HCS"><div class="step-track"><span>I · Care</span><i></i><span>II · Early warning</span><i></i><span class="on">III · Performance</span></div></div>
+  <div class="copy">
+    <p class="eyebrow">Phase III · Then</p>
+    <h2>Listening from the inside.</h2>
+    <p class="lede" style="margin-top:6mm">A soft band that reads the body and follows the horse anywhere.</p>
+  </div>
+  <div class="bandbox"><img src="img/band.jpg" alt=""><span>The HCS band · concept render</span></div>
+  <div class="tiles">
+    <div class="tile">
+      <div class="ph"><img src="img/heart.jpg" alt=""><i>01</i></div>
+      <div class="tx"><b>Heart rate</b><p class="small">The pulse, live.</p></div>
+    </div>
+    <div class="tile">
+      <div class="ph"><img src="img/breath.jpg" alt=""><i>02</i></div>
+      <div class="tx"><b>Respiratory rate</b><p class="small">Every breath.</p></div>
+    </div>
+    <div class="tile">
+      <div class="ph gfx"><i>03</i>
+        <svg viewBox="0 0 80 60"><rect x="35" y="6" width="10" height="34" rx="5"/><circle cx="40" cy="45" r="8"/><path d="M40 45V18"/><path d="M52 14h8M52 22h5M52 30h8"/></svg>
+      </div>
+      <div class="tx"><b>Temperature</b><p class="small">Body heat, steady.</p></div>
+    </div>
+    <div class="tile">
+      <div class="ph"><img src="img/gps.jpg" alt=""><i>04</i></div>
+      <div class="tx"><b>Location</b><p class="small">Where it is, and where it went.</p></div>
+    </div>
+  </div>
+  <p class="small" style="position:absolute;inset:auto var(--pad) 18mm var(--pad);font-size:6.4pt;color:color-mix(in srgb,var(--parchment) 55%,var(--night))">Concept renders. Specifications and availability are not final.</p>
+  <div class="folio"><span class="idx">05</span><span class="rule"></span><span class="t">Phase III · The HCS band</span></div>
+</section>
+
+<!-- 6 · Strava for horses -->
+<section class="page p4">
+  <div class="head"><img class="brand-logo" src="img/logo.png" alt="HCS"><div class="step-track"><span>I · Care</span><i></i><span>II · Early warning</span><i></i><span class="on">III · Performance</span></div></div>
+  <div class="copy">
+    <p class="eyebrow">Phase III · Then</p>
+    <h2 style="font-size:36pt;white-space:nowrap">Strava, for horses.</h2>
+    <p class="lede" style="margin-top:6mm">Every ride, measured.</p>
+  </div>
+  <div class="uses">
+    <div class="use"><em>i</em><div><b>The desert ride</b><p class="small">Route and distance.</p></div></div>
+    <div class="use"><em>ii</em><div><b>Arena training</b><p class="small">Effort against vitals.</p></div></div>
+    <div class="use"><em>iii</em><div><b>Recovery</b><p class="small">How fast it settles.</p></div></div>
+  </div>
+
+  <div class="card">
+    <div class="top">
+      <div><b>Morning ride · Desert track</b><p class="small">Illustrative ride, not real data</p></div>
+      <span class="chip">HCS band</span>
+    </div>
+    <div class="route"><svg id="route" viewBox="0 0 150 49" preserveAspectRatio="xMidYMid slice"></svg></div>
+    <div class="stats">
+      <div class="stat"><span>Distance</span><b>18.4<small>km</small></b></div>
+      <div class="stat"><span>Time</span><b>1:42<small>h</small></b></div>
+      <div class="stat"><span>Peak heart rate</span><b>186<small>bpm</small></b></div>
+      <div class="stat"><span>Back to rest</span><b>9<small>min</small></b></div>
+    </div>
+    <div class="charts">
+      <div class="ch"><span class="l"><b>Heart rate</b> · beats per minute, along the route</span><svg id="chHr" viewBox="0 0 138 30" preserveAspectRatio="none"></svg></div>
+      <div class="ch"><span class="l"><b>Speed</b> · kilometres per hour, along the route</span><svg id="chSp" viewBox="0 0 138 30" preserveAspectRatio="none"></svg></div>
+    </div>
+  </div>
+  <div class="folio"><span class="idx">06</span><span class="rule"></span><span class="t">Phase III · Strava, for horses</span></div>
+</section>
+
+<!-- 7 · CLOSE -->
+<section class="page close">
+  <img class="bg" src="img/close.jpg" alt="">
+  <div class="head z"><img class="brand-logo" src="img/logo.png" alt="HCS"><span class="where">The whole picture</span></div>
+  <div class="quote z">
+    <p class="eyebrow">Every horse, seen from the outside and the inside</p>
+    <h2>First we watch.<br>Then we understand.<br><em>Then we know.</em></h2>
+  </div>
+  <div class="stack z">
+    <div><em>I</em><b>Care</b><p class="small">Seen every day.</p></div>
+    <div><em>II</em><b>Early warning</b><p class="small">Caught early.</p></div>
+    <div><em>III</em><b>Performance</b><p class="small">Measured every ride.</p></div>
+  </div>
+</section>
+
+<script>
+// Illustrative ride, deterministic: a loop route plus heart rate and speed along its distance.
+(function () {
+  var N = 120, pts = [], hr = [], sp = [];
+  function rnd(i) { var x = Math.sin(i * 12.9898) * 43758.5453; return x - Math.floor(x); }
+  for (var i = 0; i <= N; i++) {
+    var t = i / N, a = t * Math.PI * 2;
+    var x = 70 + Math.cos(a) * 46 + Math.sin(a * 2.3) * 8;
+    var y = 24.5 + Math.sin(a) * 15 + Math.cos(a * 3) * 3;
+    pts.push([x, y]);
+    // warm-up, canter on the long straight, a hill, cool-down
+    var eff = 0.12 + 0.88 * Math.sin(Math.min(1, t * 1.12) * Math.PI);
+    var surge = Math.exp(-Math.pow((t - 0.55) / 0.1, 2)) * 0.28 + Math.exp(-Math.pow((t - 0.25) / 0.07, 2)) * 0.16;
+    var v = 3 + eff * 9 + surge * 32 + (rnd(i) - 0.5) * 2;
+    sp.push(Math.max(4, v));
+    var h = 58 + eff * 80 + surge * 110 + (rnd(i + 99) - 0.5) * 6;
+    hr.push(h);
+  }
+  var hm = Math.max.apply(null, hr); hr = hr.map(function (v) { return 58 + (v - 58) * (186 - 58) / (hm - 58); });
+  var NS = 'http://www.w3.org/2000/svg';
+  function el(n, a, p) { var e = document.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
+
+  var r = document.getElementById('route');
+  // faint terrain contours
+  for (var c = 0; c < 6; c++) {
+    var d = ''; for (var i = 0; i <= 40; i++) { var X = i * 3.75; var Y = 6 + c * 8 + Math.sin(i * 0.38 + c * 1.3) * 3.2; d += (i ? 'L' : 'M') + X.toFixed(1) + ' ' + Y.toFixed(1); }
+    el('path', { d: d, fill: 'none', stroke: '#f5efda', 'stroke-opacity': 0.06, 'stroke-width': 0.35 }, r);
+  }
+  var d = ''; pts.forEach(function (p, i) { d += (i ? 'L' : 'M') + p[0].toFixed(2) + ' ' + p[1].toFixed(2); });
+  el('path', { d: d, fill: 'none', stroke: '#d18b51', 'stroke-opacity': 0.25, 'stroke-width': 3.4, 'stroke-linejoin': 'round' }, r);
+  el('path', { d: d, fill: 'none', stroke: '#d18b51', 'stroke-width': 1.1, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, r);
+  [[pts[0], 'Start'], [pts[Math.round(N * 0.5)], '9.2 km']].forEach(function (m, i) {
+    el('circle', { cx: m[0][0], cy: m[0][1], r: 1.9, fill: i ? '#120d08' : '#f5efda', stroke: i ? '#f5efda' : '#120d08', 'stroke-width': 0.6 }, r);
+    var t = el('text', { x: m[0][0] + (i ? -3 : 2.6), y: m[0][1] + (i ? 5.4 : 7), fill: '#e6dcc0', 'font-size': 3.2, 'font-family': 'Archivo', 'font-weight': 600, 'letter-spacing': 0.3, 'text-anchor': i ? 'end' : 'start' }, r); t.textContent = m[1].toUpperCase();
+  });
+
+  function line(id, data, lo, hi, color, ticks, unit) {
+    var s = document.getElementById(id), W = 138, H = 30, T = 8, B = 4;
+    ticks.forEach(function (tk) {
+      var y = H - B - (tk - lo) / (hi - lo) * (H - T - B);
+      el('line', { x1: 8, x2: W, y1: y, y2: y, stroke: '#f5efda', 'stroke-opacity': 0.1, 'stroke-width': 0.2 }, s);
+      var t = el('text', { x: 0, y: y + 1.2, fill: '#c9bfa5', 'font-size': 3, 'font-family': 'Archivo' }, s); t.textContent = tk;
+    });
+    var dd = '', ar = '';
+    data.forEach(function (v, i) { var x = 8 + i / N * (W - 8), y = H - B - (v - lo) / (hi - lo) * (H - T - B); dd += (i ? 'L' : 'M') + x.toFixed(2) + ' ' + y.toFixed(2); });
+    el('path', { d: dd + 'L' + W + ' ' + (H - B) + 'L8 ' + (H - B) + 'Z', fill: color, 'fill-opacity': 0.14 }, s);
+    el('path', { d: dd, fill: 'none', stroke: color, 'stroke-width': 0.7, 'vector-effect': 'non-scaling-stroke', 'stroke-linejoin': 'round' }, s);
+    return s;
+  }
+  line('chHr', hr, 40, 200, '#d18b51', [60, 120, 180]);
+  line('chSp', sp, 0, 30, '#c8a679', [0, 15, 30]);
+  [['chHr', 'Start'], ['chSp', 'Start']].forEach(function () {});
+  // x labels along the bottom of the speed chart
+  var s = document.getElementById('chSp');
+  [['0 km', 8, 'start'], ['9 km', 8 + (138 - 8) / 2, 'middle'], ['18.4 km', 138, 'end']].forEach(function (l) {
+    var t = el('text', { x: l[1], y: 29.6, fill: '#c9bfa5', 'font-size': 3, 'font-family': 'Archivo', 'text-anchor': l[2] }, s); t.textContent = l[0];
+  });
+})();
+</script>
+</body>
+</html>
