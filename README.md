@@ -121,6 +121,14 @@ health fact. Google rewards a few useful articles over many thin ones.
 
 ## Notes
 
+### Current landing server
+
+- `horsecaresolutions.com` and `www.horsecaresolutions.com` use DNS-only A records pointing to `185.218.125.54`.
+- Caddy serves the production static export from `/home/agamy/apps/site`; its configuration is `/home/agamy/.config/caddy/Caddyfile`.
+- Domain migration backups are under `/home/agamy/backups/hcs-domain/`.
+- The local checkout is `/home/agamy/HCS-landing`. Build with `STATIC_EXPORT=1 NEXT_PUBLIC_API_URL=https://api.horsecaresolutions.com npm run build`; the output is `out/`. The existing deployment script publishes committed code to `~/apps/site`.
+- Cloudflare credentials are in the Git-ignored `.env.cloudflare` file with owner-only access. `.env.example` lists placeholders; never commit real credentials.
+
 - Every file in `public/assets/` is used by the page. `hcs-clinic-*.source.txt` records where each demo clip came from and its licence (CC BY 4.0, credited on the page) — keep it next to the clip.
 - `ProcessedDemo.tsx` timings are measured from the clips `hcs-clinic-rolling.mp4` and `hcs-clinic-repositioning.mp4`; if you replace a clip, update its timings (see the comment at the top of the file).
 - The site is fully static; only the contact form calls out, to the stable API.
