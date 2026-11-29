@@ -46,6 +46,49 @@ class BestOfTest(unittest.TestCase):
         self.assertEqual((sight.posture, sight.person, sight.heads), (None, False, []))
 
 
+class StillnessTest(unittest.TestCase):
+    """Whether a frame is worth running the model on."""
+
+    def frame(self, value=100):
+        return np.full((360, 640, 3), value, np.uint8)
+
+    def test_the_first_frame_always_runs(self):
+        self.assertTrue(worker.Stillness().changed(self.frame(), 0))
+
+    def test_a_still_picture_runs_only_every_still_max(self):
+        s = worker.Stillness()
+        s.changed(self.frame(), 0)
+        self.assertFalse(s.changed(self.frame(), 1))
+        self.assertFalse(s.changed(self.frame(), worker.STILL_MAX - 0.5))
+        self.assertTrue(s.changed(self.frame(), worker.STILL_MAX))
+
+    def test_a_person_detection_requires_a_fresh_check_in_a_still_picture(self):
+        s = worker.Stillness()
+        frame = self.frame()
+        self.assertTrue(s.changed(frame, 0))
+        self.assertTrue(s.changed(frame, 1, person_seen=True))
+        self.assertFalse(s.changed(frame, 2, person_seen=False))
+
+    def test_something_moving_runs_at_once(self):
+        s = worker.Stillness()
+        s.changed(self.frame(), 0)
+        moved = self.frame()
+        moved[100:200, 200:320] = 220  # a horse's head swinging into an empty patch of straw
+        self.assertTrue(s.changed(moved, 1))
+
+    def test_noise_is_not_movement(self):
+        s = worker.Stillness()
+        s.changed(self.frame(), 0)
+        noisy = (self.frame().astype(np.int16) + np.random.default_rng(1).integers(-6, 7, (360, 640, 3))).astype(np.uint8)
+        self.assertFalse(s.changed(noisy, 1))
+
+    def test_motion_zero_always_runs(self):
+        with mock.patch.object(worker, "MOTION", 0.0):
+            s = worker.Stillness()
+            s.changed(self.frame(), 0)
+            self.assertTrue(s.changed(self.frame(), 1))
+
+
 class DebounceTest(unittest.TestCase):
     def test_believes_a_posture_after_confirm_samples(self):
         d = Debounce()

@@ -31,6 +31,23 @@ export function describeEvent(event: HorseEvent): string {
   }
 }
 
+/** The horse's 3D coat, cropped to the horse in its stall picture. */
+export function CoatThumb({ coat, size = 36 }: { coat: Horse['coatPreset']; size?: number }) {
+  return (
+    <span
+      aria-hidden
+      className="block shrink-0 rounded-[9px] bg-surface-high ring-1 ring-inset ring-white/5"
+      style={{
+        width: size,
+        height: size,
+        backgroundImage: `url(/coats/${coat}.jpg)`,
+        backgroundSize: '520% auto',
+        backgroundPosition: '45.5% 50%',
+      }}
+    />
+  );
+}
+
 /** A table of horses, each linking to its page, with an optional action. */
 export function HorseRows({
   horses,
@@ -41,32 +58,31 @@ export function HorseRows({
   showOwner?: boolean;
   action?: (horse: Horse) => ReactNode;
 }) {
-  const head = ['Horse', '3D coat', 'Stall', ...(showOwner ? ['Owner'] : [])];
+  const head = ['Horse', 'Stall', '3D coat', ...(showOwner ? ['Owner'] : [])];
   if (action) head.push('');
   return (
-    <Table head={head}>
+    <Table head={head} bare>
       {horses.map((horse) => (
-        <tr key={horse.id} className="hover:bg-surface-low">
-          <td className="px-4 py-3">
-            <Link href={`/horses/${horse.id}`} className="font-semibold hover:text-gold">
-              {horse.name}
+        <tr key={horse.id}>
+          <td className="px-4 py-2.5">
+            <Link href={`/horses/${horse.id}`} className="group flex items-center gap-3">
+              <CoatThumb coat={horse.coatPreset} />
+              <span>
+                <span className="block font-serif text-base leading-tight group-hover:text-gold">
+                  {horse.name}
+                </span>
+                <span className="block text-xs text-outline">
+                  {[horse.breed, horse.age ? `${horse.age} yrs` : null].filter(Boolean).join(' · ')}
+                </span>
+              </span>
             </Link>
-            <p className="text-xs text-muted">{horse.breed}</p>
           </td>
-          <td className="px-4 py-3">
-            <span className="flex items-center gap-2">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={`/coats/${horse.coatPreset}.jpg`}
-                alt=""
-                className="h-8 w-10 rounded-md object-cover object-[50%_35%]"
-              />
-              {coatLabel(horse.coatPreset)}
-            </span>
+          <td className="px-4 py-2.5 font-mono text-[13px]">
+            {horse.stall?.code ?? <span className="text-outline">—</span>}
           </td>
-          <td className="px-4 py-3">{horse.stall?.code ?? <span className="text-outline">—</span>}</td>
+          <td className="px-4 py-2.5 text-muted">{coatLabel(horse.coatPreset)}</td>
           {showOwner && (
-            <td className="px-4 py-3">
+            <td className="px-4 py-2.5">
               {horse.owner ? (
                 <Link href={`/users/${horse.owner.id}`} className="hover:text-gold">
                   {horse.owner.fullName}
@@ -76,7 +92,7 @@ export function HorseRows({
               )}
             </td>
           )}
-          {action && <td className="px-4 py-3 text-right">{action(horse)}</td>}
+          {action && <td className="px-4 py-2.5 text-right">{action(horse)}</td>}
         </tr>
       ))}
     </Table>

@@ -1,13 +1,15 @@
 'use client';
 
-import { ReactNode, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Icon } from '@/components/icons';
 import { MetricChart, Sparkline } from '@/components/metric-chart';
-import { Badge, Card, cx, ErrorText, Loading, PageHeader, Table } from '@/components/ui';
+import { Badge, Card, cx, ErrorText, Loading, PageHeader } from '@/components/ui';
 import {
   ago,
   alerts,
   bytes,
   type Alert,
+  type Container,
   type HostHealth,
   type Level,
   level,
@@ -29,8 +31,7 @@ const RANGE_KEY = 'hcs.admin.serverHealthRange';
 
 /**
  * The server's vitals: what is wrong right now, the machine's CPU, memory,
- * disk and network over the last day, every container, the database, the
- * API, backups, certificates and the public addresses. Refreshes every 15 s.
+ * disk and network over the last day, containers and storage. Refreshes every 15 s.
  */
 export default function ServerHealthPage() {
   const health = useServerHealth();
@@ -62,11 +63,7 @@ function Report({ data }: { data: ServerHealth }) {
   return (
     <div className="flex flex-col gap-6">
       <Alerts list={list} />
-      {host.available ? <HostSections host={host} data={data} /> : null}
-      <div className="grid gap-5 xl:grid-cols-2">
-        <DatabaseCard data={data} />
-        <ApiCard data={data} />
-      </div>
+      {host.available ? <HostSections host={host} /> : null}
     </div>
   );
 }
@@ -136,7 +133,7 @@ function LevelBadge({ level }: { level: Level }) {
 
 // ── The machine ────────────────────────────────────────────────────────────
 
-function HostSections({ host, data }: { host: HostHealth; data: ServerHealth }) {
+function HostSections({ host }: { host: HostHealth }) {
   const [hours, setHours] = useState(6);
   useEffect(() => {
     try {
@@ -215,7 +212,7 @@ function HostSections({ host, data }: { host: HostHealth; data: ServerHealth }) 
           label="Containers"
           value={`${host.containers.filter((c) => c.state === 'running').length} / ${host.containers.length} running`}
           detail={`${host.containers.filter((c) => c.health === 'healthy').length} healthy`}
-          status={host.containers.some((c) => c.health === 'unhealthy' || ['restarting', 'dead'].includes(c.state)) ? 'critical' : 'ok'}
+          status={host.containers.some((c) => containerLevel(c) === 'critical') ? 'critical' : host.containers.some((c) => containerLevel(c) === 'warning') ? 'warning' : 'ok'}
         />
         <Stat
           label="Uptime"
@@ -267,15 +264,8 @@ function HostSections({ host, data }: { host: HostHealth; data: ServerHealth }) 
 
       <Containers host={host} />
 
-      <div className="grid gap-5 xl:grid-cols-2">
-        <PublicCard host={host} />
-        <BackupsCard host={host} />
-        <DisksCard host={host} />
-        <SystemCard host={host} />
-      </div>
+      <DisksCard host={host} />
 
-      <Processes host={host} />
-      {data.generatedAt && null}
     </>
   );
 }
@@ -341,267 +331,84 @@ function Meter({ label, fraction, text, status }: { label: string; fraction: num
   );
 }
 
-// ── Containers and processes ──────────────────────────────────────────────
+// ── Containers ────────────────────────────────────────────────────────────
 
-function Containers({ host }: { host: HostHealth }) {
-  const totalMem = host.memory.total;
-  return (
-    <section>
-      <h2 className="mb-3 font-serif text-xl">Containers</h2>
-      <Table head={['Service', 'State', 'CPU', 'Memory', 'Network in / out', 'Disk read / write', 'Started', 'Restarts']}>
-        {host.containers.map((c) => {
-          const status: Level =
-            c.health === 'unhealthy' || ['restarting', 'dead'].includes(c.state) || (c.state === 'exited' && c.exitCode !== 0)
-              ? 'critical'
-              : c.restartCount > 0 || c.health === 'starting'
-                ? 'warning'
-                : 'ok';
-          return (
-            <tr key={c.name}>
-              <td className="px-4 py-3">
-                <div className="font-semibold">{c.service}</div>
-                <div className="text-xs text-outline">{c.image}</div>
-              </td>
-              <td className="px-4 py-3">
-                <span className="flex items-center gap-2">
-                  <StatusDot level={status} />
-                  <span>
-                    {c.state}
-                    {c.health ? ` · ${c.health}` : ''}
-                    {c.state === 'exited' ? ` (${c.exitCode})` : ''}
-                  </span>
-                </span>
-              </td>
-              <td className="px-4 py-3 tabular-nums">{c.cpu !== undefined ? `${c.cpu.toFixed(1)}%` : '—'}</td>
-              <td className="px-4 py-3 tabular-nums">
-                {c.memUsed !== undefined ? bytes(c.memUsed) : '—'}
-                {c.memUsed !== undefined && c.memLimit && c.memLimit < totalMem * 0.98 && (
-                  <span className="text-xs text-outline"> of {bytes(c.memLimit)}</span>
-                )}
-              </td>
-              <td className="px-4 py-3 tabular-nums text-muted">
-                {c.netIn !== undefined ? `${bytes(c.netIn)} / ${bytes(c.netOut)}` : '—'}
-              </td>
-              <td className="px-4 py-3 tabular-nums text-muted">
-                {c.blockIn !== undefined ? `${bytes(c.blockIn)} / ${bytes(c.blockOut)}` : '—'}
-              </td>
-              <td className="px-4 py-3 text-muted">{c.state === 'running' ? ago(c.startedAt) : '—'}</td>
-              <td className={cx('px-4 py-3 tabular-nums', c.restartCount ? 'text-gold' : 'text-muted')}>
-                {c.restartCount}
-                {c.oomKilled && <span className="ml-2 text-danger">OOM</span>}
-              </td>
-            </tr>
-          );
-        })}
-      </Table>
-    </section>
-  );
+function containerLevel(c: Container): Level {
+  if (c.oomKilled || c.health === 'unhealthy' ||
+    (c.state !== 'running' && !(c.state === 'exited' && c.exitCode === 0))) return 'critical';
+  return c.restartCount > 0 || c.health === 'starting' ? 'warning' : 'ok';
 }
 
-function Processes({ host }: { host: HostHealth }) {
+function Containers({ host }: { host: HostHealth }) {
+  const rank = { critical: 0, warning: 1, ok: 2 };
+  const containers = [...host.containers].sort((a, b) =>
+    rank[containerLevel(a)] - rank[containerLevel(b)] || a.service.localeCompare(b.service));
+  const attention = containers.filter((c) => containerLevel(c) !== 'ok').length;
   return (
-    <section>
-      <h2 className="mb-3 font-serif text-xl">Busiest processes</h2>
-      <Table head={['Command', 'PID', 'User', 'CPU', 'Memory', 'Running for']}>
-        {host.topProcesses.map((p) => (
-          <tr key={p.pid}>
-            <td className="px-4 py-3 font-mono text-xs">{p.command}</td>
-            <td className="px-4 py-3 tabular-nums text-muted">{p.pid}</td>
-            <td className="px-4 py-3 text-muted">{p.user}</td>
-            <td className="px-4 py-3 tabular-nums">{p.cpu.toFixed(1)}%</td>
-            <td className="px-4 py-3 tabular-nums">{bytes(p.rss)} <span className="text-xs text-outline">({p.mem.toFixed(1)}%)</span></td>
-            <td className="px-4 py-3 text-muted">{span(p.ageSeconds)}</td>
-          </tr>
-        ))}
-      </Table>
-      <p className="mt-2 text-xs text-outline">CPU above 100% means more than one core. Ranked by average CPU since each process started.</p>
+    <section aria-labelledby="containers-title" className="overflow-hidden rounded-[14px] border border-surface-high bg-surface-low">
+      <header className="flex flex-wrap items-center justify-between gap-3 border-b border-surface-high px-5 py-4">
+        <div>
+          <h2 id="containers-title" className="font-serif text-xl">Containers</h2>
+          <p className="mt-1 text-sm text-muted">Select a service for details. Scroll to see more.</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Badge>{containers.filter((c) => c.state === 'running').length} / {containers.length} running</Badge>
+          {attention > 0 && <Badge tone={containers.some((c) => containerLevel(c) === 'critical') ? 'danger' : 'gold'}>{attention} need attention</Badge>}
+        </div>
+      </header>
+      {containers.length ? (
+        <div role="region" aria-label="Container services" tabIndex={0} className="grid max-h-80 gap-2 overflow-y-auto overscroll-contain p-3 xl:grid-cols-2">
+          {containers.map((c) => (
+            <details key={c.name} className="group self-start rounded-lg border border-surface-high bg-surface-lowest open:border-outline-variant">
+              <summary className="flex cursor-pointer list-none items-center gap-3 rounded-lg p-3 hover:bg-surface-mid [&::-webkit-details-marker]:hidden">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2">
+                    <StatusDot level={containerLevel(c)} />
+                    <span className="truncate text-sm font-semibold" title={c.name}>{c.service}</span>
+                  </div>
+                  <p className="mt-1 truncate text-[13px] text-outline" title={c.name}>
+                    {c.state}{c.health ? ` · ${c.health}` : ''}{c.oomKilled ? ' · out of memory' : ''}
+                  </p>
+                </div>
+                <div className="w-14 shrink-0 text-right text-sm tabular-nums">
+                  <span className="block text-xs text-outline">CPU</span>
+                  {c.cpu !== undefined ? `${c.cpu.toFixed(1)}%` : '—'}
+                </div>
+                <div className="w-20 shrink-0 text-right text-sm tabular-nums">
+                  <span className="block text-xs text-outline">Memory</span>
+                  {bytes(c.memUsed)}
+                </div>
+                <Icon name="next" size={16} className="shrink-0 text-outline transition-transform group-open:rotate-90" />
+              </summary>
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-3 border-t border-surface-high p-3 text-sm">
+                <div className="col-span-2 min-w-0"><dt className="text-outline">Container</dt><dd className="break-all">{c.name}</dd></div>
+                <div className="col-span-2 min-w-0"><dt className="text-outline">Image</dt><dd className="break-all">{c.image}</dd></div>
+                <div><dt className="text-outline">Started</dt><dd>{c.state === 'running' ? ago(c.startedAt) : '—'}</dd></div>
+                <div><dt className="text-outline">Restarts</dt><dd>{c.restartCount}{c.oomKilled && <span className="ml-2 text-danger">Out of memory</span>}</dd></div>
+                <div><dt className="text-outline">Network in / out</dt><dd className="tabular-nums">{bytes(c.netIn)} / {bytes(c.netOut)}</dd></div>
+                <div><dt className="text-outline">Disk read / write</dt><dd className="tabular-nums">{bytes(c.blockIn)} / {bytes(c.blockOut)}</dd></div>
+                {c.memLimit !== undefined && <div><dt className="text-outline">Memory limit</dt><dd>{bytes(c.memLimit)}</dd></div>}
+                {c.state === 'exited' && <div><dt className="text-outline">Exit code</dt><dd>{c.exitCode}</dd></div>}
+              </dl>
+            </details>
+          ))}
+        </div>
+      ) : <p className="p-5 text-sm text-muted">No containers reported.</p>}
     </section>
   );
 }
 
 // ── Cards ──────────────────────────────────────────────────────────────────
 
-function Rows({ children }: { children: ReactNode }) {
-  return <dl className="flex flex-col divide-y divide-surface-high text-sm">{children}</dl>;
-}
-
-function Row({ label, children, status }: { label: string; children: ReactNode; status?: Level }) {
-  return (
-    <div className="flex items-start justify-between gap-4 py-2">
-      <dt className="flex items-center gap-2 text-muted">
-        {status && <StatusDot level={status} />}
-        {label}
-      </dt>
-      <dd className="text-right tabular-nums">{children}</dd>
-    </div>
-  );
-}
-
-function CardTitle({ children }: { children: ReactNode }) {
-  return <h2 className="mb-3 font-serif text-xl">{children}</h2>;
-}
-
-function PublicCard({ host }: { host: HostHealth }) {
-  return (
-    <Card>
-      <CardTitle>Public addresses</CardTitle>
-      <Rows>
-        {(host.endpoints ?? []).map((e) => (
-          <Row key={e.url} label={e.name} status={e.ok ? (e.ms && e.ms > 1500 ? 'warning' : 'ok') : 'critical'}>
-            {e.ok ? `${e.ms} ms` : e.error ?? `HTTP ${e.status}`}
-            <div className="text-xs text-outline">{e.url.replace('https://', '')}</div>
-          </Row>
-        ))}
-        {host.certificates.map((c) => (
-          <Row
-            key={c.host}
-            label={`Certificate · ${c.host.split('.')[0]}`}
-            status={!c.ok ? 'critical' : (c.daysLeft ?? 0) <= LIMITS.certDays.critical ? 'critical' : (c.daysLeft ?? 0) <= LIMITS.certDays.warning ? 'warning' : 'ok'}
-          >
-            {c.ok ? `${Math.floor(c.daysLeft!)} days left` : 'check failed'}
-            <div className="text-xs text-outline">{c.ok ? `${c.issuer} · renews automatically` : c.error}</div>
-          </Row>
-        ))}
-      </Rows>
-    </Card>
-  );
-}
-
-function BackupsCard({ host }: { host: HostHealth }) {
-  const b = host.backups;
-  const hours = b?.latestAt ? (Date.now() - Date.parse(b.latestAt)) / 3.6e6 : null;
-  return (
-    <Card>
-      <CardTitle>Database backups</CardTitle>
-      {!b ? (
-        <p className="text-sm text-muted">BACKUP_DIR is not set in the stack’s .env.</p>
-      ) : b.error ? (
-        <ErrorText error={b.error} />
-      ) : (
-        <Rows>
-          <Row label="Latest" status={hours === null ? 'critical' : hours >= LIMITS.backupHours.critical ? 'critical' : hours >= LIMITS.backupHours.warning ? 'warning' : 'ok'}>
-            {b.latestAt ? ago(b.latestAt) : 'none'}
-            {b.latest && <div className="text-xs text-outline">{b.latest} · {bytes(b.latestSize)}</div>}
-          </Row>
-          <Row label="Kept">{b.count} dumps · {bytes(b.totalSize)}</Row>
-          <Row label="Folder"><span className="font-mono text-xs">{b.folder}</span></Row>
-          <Row label="Schedule">Nightly at 03:00 club time</Row>
-        </Rows>
-      )}
-    </Card>
-  );
-}
-
 function DisksCard({ host }: { host: HostHealth }) {
+  const main = host.filesystems.find((f) => f.mount === '/') ?? host.filesystems[0];
   return (
     <Card>
-      <CardTitle>Storage</CardTitle>
-      <div className="mb-4 flex flex-col gap-2">
-        {host.filesystems.map((f) => (
-          <Meter key={f.mount} label={f.mount} fraction={f.usedFraction}
-            text={`${bytes(f.free)} free`} status={level(f.usedFraction, LIMITS.disk)} />
-        ))}
-      </div>
-      {host.dockerDisk && (
-        <Rows>
-          {host.dockerDisk.map((d) => (
-            <Row key={d.type} label={`Docker ${d.type.toLowerCase()}`}>
-              {bytes(d.size)} <span className="text-xs text-outline">· {d.count}</span>
-              {d.reclaimable > 0 && <div className="text-xs text-outline">{bytes(d.reclaimable)} reclaimable</div>}
-            </Row>
-          ))}
-        </Rows>
-      )}
-    </Card>
-  );
-}
-
-function SystemCard({ host }: { host: HostHealth }) {
-  const sys = host.system;
-  return (
-    <Card>
-      <CardTitle>System</CardTitle>
-      <Rows>
-        <Row label="Host">{host.host.hostname}</Row>
-        <Row label="OS">{host.host.os}<div className="text-xs text-outline">kernel {host.host.kernel}</div></Row>
-        <Row label="CPU">{host.host.cpuModel}<div className="text-xs text-outline">{host.host.cores} cores</div></Row>
-        {sys && (
-          <>
-            <Row label="Reboot" status={sys.rebootRequired ? 'warning' : 'ok'}>
-              {sys.rebootRequired ? 'Needed to finish updates' : 'Not needed'}
-            </Row>
-            <Row label="Updates" status={sys.securityUpdates ? 'warning' : 'ok'}>
-              {sys.pendingUpdates ?? '—'} waiting
-              {sys.securityUpdates ? <div className="text-xs text-outline">{sys.securityUpdates} security</div> : null}
-            </Row>
-            <Row label="Failed services" status={sys.failedUnits.length ? 'warning' : 'ok'}>
-              {sys.failedUnits.length ? sys.failedUnits.join(', ') : 'None'}
-            </Row>
-          </>
-        )}
-        {host.temperatures.map((t) => (
-          <Row key={t.name} label={`Temperature · ${t.name}`}>{t.celsius.toFixed(0)} °C</Row>
-        ))}
-      </Rows>
-    </Card>
-  );
-}
-
-function DatabaseCard({ data }: { data: ServerHealth }) {
-  const db = data.database;
-  return (
-    <Card>
-      <CardTitle>Database</CardTitle>
-      {!db.ok ? (
-        <ErrorText error={db.error} />
-      ) : (
-        <Rows>
-          <Row label="Answers in" status={db.latencyMs! > 200 ? 'warning' : 'ok'}>{db.latencyMs!.toFixed(1)} ms</Row>
-          <Row label="Size">{bytes(db.sizeBytes)}</Row>
-          <Row label="Connections" status={level(db.connections!.total / db.connections!.max, { warning: 0.7, critical: 0.9 })}>
-            {db.connections!.total} of {db.connections!.max}
-            <div className="text-xs text-outline">
-              {db.connections!.active} active{db.connections!.idleInTransaction ? ` · ${db.connections!.idleInTransaction} idle in transaction` : ''}
-            </div>
-          </Row>
-          <Row label="Longest running query" status={(db.longestQuerySeconds ?? 0) > 60 ? 'warning' : 'ok'}>
-            {db.longestQuerySeconds ? span(db.longestQuerySeconds) : 'none'}
-          </Row>
-          <Row label="Cache hit rate" status={db.cacheHitFraction != null && db.cacheHitFraction < 0.9 ? 'warning' : 'ok'}>
-            {db.cacheHitFraction != null ? `${(db.cacheHitFraction * 100).toFixed(1)}%` : '—'}
-          </Row>
-          <Row label="Deadlocks">{db.deadlocks}</Row>
-          <Row label="Running since">{db.startedAt ? ago(db.startedAt) : '—'}<div className="text-xs text-outline">{db.version}</div></Row>
-          {db.largestTables?.length ? (
-            <Row label="Largest tables">
-              {db.largestTables.slice(0, 5).map((t) => (
-                <div key={t.name} className="text-xs">
-                  <span className="font-mono">{t.name}</span>{' '}
-                  <span className="text-outline">{bytes(t.bytes)} · {t.rows.toLocaleString()} rows</span>
-                </div>
-              ))}
-            </Row>
-          ) : null}
-        </Rows>
-      )}
-    </Card>
-  );
-}
-
-function ApiCard({ data }: { data: ServerHealth }) {
-  const a = data.api;
-  return (
-    <Card>
-      <CardTitle>API</CardTitle>
-      <Rows>
-        <Row label="Running for">{span(a.uptimeSeconds)}</Row>
-        <Row label="Memory">{bytes(a.rssBytes)}<div className="text-xs text-outline">heap {bytes(a.heapUsedBytes)} of {bytes(a.heapTotalBytes)}</div></Row>
-        <Row label="Event loop delay" status={a.eventLoopDelayMs.p99 > 200 ? 'warning' : 'ok'}>
-          {a.eventLoopDelayMs.mean.toFixed(1)} ms average
-          <div className="text-xs text-outline">p99 {a.eventLoopDelayMs.p99.toFixed(1)} ms · max {a.eventLoopDelayMs.max.toFixed(1)} ms</div>
-        </Row>
-        <Row label="Node.js">{a.node}</Row>
-      </Rows>
+      <h2 className="mb-3 font-serif text-xl">Storage</h2>
+      {main ? (
+        <Meter label={main.mount} fraction={main.usedFraction}
+          text={`${bytes(main.free)} free`} status={level(main.usedFraction, LIMITS.disk)} />
+      ) : <p className="text-sm text-muted">Storage readings unavailable.</p>}
     </Card>
   );
 }

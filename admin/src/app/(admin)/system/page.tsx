@@ -1,22 +1,21 @@
 'use client';
 
-import Link from 'next/link';
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Badge, Card, cx, ErrorText, Loading, PageHeader } from '@/components/ui';
 import { ago, useServerHealth } from '@/lib/server-health';
-import { buildSystem, EDGES, LANES, type Status, type SystemNode } from '@/lib/system';
+import { buildSystem, type Status, type SystemNode } from '@/lib/system';
 
 /**
- * The whole platform on one map: who connects, the public addresses, the
- * gateway, each container, the data, the outside services and the jobs on
- * the server, each coloured by its health. Click a box for its details.
- * Refreshes every 15 s, from the same report as Server health.
+ * The system architecture as one diagram: who connects, the club's cameras,
+ * the cloud server with its containers grouped by network, and the outside
+ * services, each box coloured by its health. Hover a box to light up its
+ * connections. Refreshes every 15 s, from the same report as Server health.
  */
 export default function SystemPage() {
   const health = useServerHealth();
   const data = health.data;
   const nodes = useMemo(() => (data ? buildSystem(data) : []), [data]);
-  const [selected, setSelected] = useState<string | null>(null);
+  const [picked, setPicked] = useState<string | null>(null);
 
   const counts = useMemo(() => {
     const c = { ok: 0, warning: 0, critical: 0, off: 0 };
@@ -30,8 +29,8 @@ export default function SystemPage() {
         title="System"
         subtitle={
           data
-            ? `Every part of the platform and how it is doing · updated ${ago(data.generatedAt)}`
-            : 'Every part of the platform and how it is doing.'
+            ? `The platform's architecture and how each part is doing · updated ${ago(data.generatedAt)}`
+            : "The platform's architecture and how each part is doing."
         }
         actions={health.isFetching ? <Badge>Refreshing</Badge> : data ? <Badge tone="ok">Live</Badge> : null}
       />
@@ -39,13 +38,8 @@ export default function SystemPage() {
       <ErrorText error={health.error} />
       {data && (
         <div className="flex flex-col gap-6">
-          <Summary nodes={nodes} counts={counts} onPick={setSelected} />
-          <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
-            <SystemMap nodes={nodes} selected={selected} onSelect={setSelected} />
-            <div className="xl:sticky xl:top-6">
-              <Details node={nodes.find((n) => n.id === selected) ?? null} nodes={nodes} onSelect={setSelected} />
-            </div>
-          </div>
+          <Summary nodes={nodes} counts={counts} onPick={(id) => setPicked(picked === id ? null : id)} />
+          <Architecture nodes={nodes} picked={picked} onPick={setPicked} />
           <Legend />
         </div>
       )}
@@ -181,327 +175,250 @@ function Count({ n, label, status }: { n: number; label: string; status: Status 
   );
 }
 
-// ── The map ────────────────────────────────────────────────────────────────
+// ── The diagram ────────────────────────────────────────────────────────────
 
-interface Line {
-  key: string;
-  d: string;
-  from: string;
-  to: string;
-  status: Status;
+const W = 1460;
+const H = 905;
+
+/** Boundaries: where each part runs and which network it sits on. */
+const ZONES: { x: number; y: number; w: number; h: number; title: string; hint: string; strong?: boolean; below?: boolean }[] = [
+  { x: 10, y: 60, w: 230, h: 140, title: 'The club', hint: 'private network' },
+  { x: 10, y: 220, w: 230, h: 380, title: 'Internet', hint: 'who connects' },
+  { x: 10, y: 640, w: 230, h: 140, title: 'Third party', hint: 'certificates', strong: true },
+  { x: 262, y: 10, w: 863, h: 885, title: 'Cloud server', hint: 'AWS eu-north-1 · Docker', strong: true },
+  { x: 520, y: 70, w: 590, h: 135, title: 'Video & AI', hint: 'live video and the model' },
+  { x: 520, y: 480, w: 400, h: 214, title: 'Data', hint: 'private network · no internet', below: true },
+  { x: 520, y: 704, w: 400, h: 181, title: 'Websites', hint: 'served through the gateway' },
+  { x: 920, y: 470, w: 190, h: 415, title: 'Upkeep', hint: 'on the host' },
+  { x: 1145, y: 10, w: 305, h: 885, title: 'Third-party services', hint: 'outside', strong: true },
+];
+
+/** Where each box sits. Public addresses are drawn inside the gateway. */
+const POS: Record<string, { x: number; y: number; w: number; h: number }> = {
+  cameras: { x: 25, y: 98, w: 200, h: 64 },
+  'members-app': { x: 25, y: 248, w: 200, h: 64 },
+  'admin-browser': { x: 25, y: 368, w: 200, h: 64 },
+  visitors: { x: 25, y: 488, w: 200, h: 64 },
+  letsencrypt: { x: 25, y: 686, w: 200, h: 64 },
+  gateway: { x: 300, y: 230, w: 180, h: 650 },
+  media: { x: 540, y: 100, w: 150, h: 90 },
+  vision: { x: 750, y: 108, w: 150, h: 64 },
+  'test-lab': { x: 940, y: 108, w: 155, h: 64 },
+  api: { x: 540, y: 240, w: 360, h: 210 },
+  db: { x: 540, y: 510, w: 170, h: 64 },
+  redis: { x: 730, y: 510, w: 170, h: 64 },
+  backup: { x: 540, y: 606, w: 170, h: 64 },
+  admin: { x: 540, y: 734, w: 220, h: 64 },
+  landing: { x: 540, y: 808, w: 220, h: 64 },
+  server: { x: 935, y: 500, w: 160, h: 64 },
+  collector: { x: 935, y: 590, w: 160, h: 64 },
+  watchdog: { x: 935, y: 686, w: 160, h: 64 },
+  offsite: { x: 935, y: 776, w: 160, h: 64 },
+  claude: { x: 1160, y: 238, w: 270, h: 64 },
+  firebase: { x: 1160, y: 313, w: 270, h: 64 },
+  brevo: { x: 1160, y: 388, w: 270, h: 64 },
+  storage: { x: 1160, y: 776, w: 270, h: 64 },
+};
+
+/**
+ * Connections, routed by hand: each starts and ends on a box edge, at most
+ * one bend, no two share a segment and none crosses a box or another line.
+ */
+const WIRES: { from: string; to: string; label: string; path: [number, number][]; both?: boolean }[] = [
+  { from: 'media', to: 'cameras', label: 'pulls RTSP over the tunnel', path: [[540, 130], [225, 130]] },
+  { from: 'members-app', to: 'gateway', label: 'REST · video', path: [[225, 280], [300, 280]] },
+  { from: 'admin-browser', to: 'gateway', label: 'pages · REST', path: [[225, 400], [300, 400]] },
+  { from: 'visitors', to: 'gateway', label: 'website', path: [[225, 520], [300, 520]] },
+  { from: 'gateway', to: 'letsencrypt', label: 'certificates', path: [[300, 718], [225, 718]] },
+  { from: 'gateway', to: 'media', label: 'HLS video', path: [[440, 230], [440, 170], [540, 170]] },
+  { from: 'gateway', to: 'api', label: 'API calls', path: [[480, 300], [540, 300]] },
+  { from: 'gateway', to: 'admin', label: 'pages', path: [[480, 766], [540, 766]] },
+  { from: 'gateway', to: 'landing', label: 'files', path: [[480, 840], [540, 840]] },
+  { from: 'vision', to: 'media', label: 'frames', path: [[750, 140], [690, 140]] },
+  { from: 'api', to: 'media', label: 'cameras · viewer check', path: [[615, 240], [615, 190]], both: true },
+  { from: 'vision', to: 'api', label: 'detections & clips', path: [[825, 172], [825, 240]] },
+  { from: 'api', to: 'claude', label: 'VLM check', path: [[900, 270], [1160, 270]] },
+  { from: 'api', to: 'firebase', label: 'push notifications', path: [[900, 345], [1160, 345]] },
+  { from: 'api', to: 'brevo', label: 'email', path: [[900, 420], [1160, 420]] },
+  { from: 'api', to: 'db', label: 'reads & writes', path: [[625, 450], [625, 510]] },
+  { from: 'api', to: 'redis', label: 'live events', path: [[815, 450], [815, 510]] },
+  { from: 'backup', to: 'db', label: 'nightly dump', path: [[625, 606], [625, 574]] },
+  { from: 'collector', to: 'server', label: 'samples', path: [[1015, 590], [1015, 564]] },
+  { from: 'watchdog', to: 'brevo', label: 'alert emails', path: [[1095, 718], [1300, 718], [1300, 452]] },
+  { from: 'offsite', to: 'storage', label: 'copies dumps', path: [[1095, 808], [1160, 808]] },
+];
+
+const STORAGE: SystemNode = {
+  id: 'storage', lane: 'outside', title: 'Off-site storage', role: 'rclone remote', status: 'none',
+  about: 'Where the off-site backup job copies the nightly dumps.', details: [],
+};
+
+function worstOf(a?: Status, b?: Status): Status {
+  const s = [a, b];
+  return s.includes('critical') ? 'critical' : s.includes('warning') ? 'warning' : 'ok';
 }
 
-function SystemMap({
+/** The middle of the longest segment, where a wire's label goes. */
+function labelAt(path: [number, number][]) {
+  let best = { x: path[0][0], y: path[0][1], len: -1, vertical: false };
+  for (let i = 1; i < path.length; i++) {
+    const [x1, y1] = path[i - 1];
+    const [x2, y2] = path[i];
+    const len = Math.abs(x2 - x1) + Math.abs(y2 - y1);
+    if (len > best.len) best = { x: (x1 + x2) / 2, y: (y1 + y2) / 2, len, vertical: x1 === x2 };
+  }
+  return best;
+}
+
+function Architecture({
   nodes,
-  selected,
-  onSelect,
+  picked,
+  onPick,
 }: {
   nodes: SystemNode[];
-  selected: string | null;
-  onSelect: (id: string | null) => void;
+  picked: string | null;
+  onPick: (id: string | null) => void;
 }) {
-  const box = useRef<HTMLDivElement>(null);
-  const refs = useRef(new Map<string, HTMLElement>());
-  const [lines, setLines] = useState<Line[]>([]);
-  const [size, setSize] = useState({ w: 0, h: 0 });
   const [hover, setHover] = useState<string | null>(null);
-  const focus = hover ?? selected;
-
-  const byId = useMemo(() => new Map(nodes.map((n) => [n.id, n])), [nodes]);
-
-  const measure = useCallback(() => {
-    const root = box.current;
-    if (!root) return;
-    const base = root.getBoundingClientRect();
-    const rect = (id: string) => {
-      const el = refs.current.get(id);
-      if (!el) return null;
-      const r = el.getBoundingClientRect();
-      return { x: r.left - base.left, y: r.top - base.top, w: r.width, h: r.height };
-    };
-    const next: Line[] = [];
-    for (const e of EDGES) {
-      const a = rect(e.from);
-      const b = rect(e.to);
-      if (!a || !b) continue;
-      let d: string;
-      const sameRow = Math.abs(a.y - b.y) < 8;
-      if (sameRow) {
-        // Side to side, bowing below the row.
-        const leftToRight = a.x < b.x;
-        const x1 = leftToRight ? a.x + a.w : a.x;
-        const x2 = leftToRight ? b.x : b.x + b.w;
-        const y = a.y + a.h * 0.7;
-        d = `M${x1},${y} C${x1 + (leftToRight ? 24 : -24)},${y + 26} ${x2 + (leftToRight ? -24 : 24)},${y + 26} ${x2},${y}`;
-      } else {
-        const down = b.y > a.y;
-        // Spread several lines leaving one box across its edge.
-        const x1 = a.x + a.w / 2 + Math.max(-a.w / 3, Math.min(a.w / 3, (b.x + b.w / 2 - (a.x + a.w / 2)) / 6));
-        const x2 = b.x + b.w / 2 + Math.max(-b.w / 3, Math.min(b.w / 3, (a.x + a.w / 2 - (b.x + b.w / 2)) / 6));
-        const y1 = down ? a.y + a.h : a.y;
-        const y2 = down ? b.y : b.y + b.h;
-        const bend = Math.max(30, Math.abs(y2 - y1) / 2);
-        d = `M${x1},${y1} C${x1},${y1 + (down ? bend : -bend)} ${x2},${y2 + (down ? -bend : bend)} ${x2},${y2}`;
-      }
-      const s = [byId.get(e.from)?.status, byId.get(e.to)?.status];
-      const status: Status = s.includes('critical') ? 'critical' : s.includes('warning') ? 'warning' : 'ok';
-      next.push({ key: `${e.from}>${e.to}`, d, from: e.from, to: e.to, status });
-    }
-    setLines(next);
-    setSize({ w: root.scrollWidth, h: root.scrollHeight });
-  }, [byId]);
-
-  useLayoutEffect(measure, [measure, nodes]);
-  useEffect(() => {
-    const root = box.current;
-    if (!root) return;
-    const observer = new ResizeObserver(() => measure());
-    observer.observe(root);
-    window.addEventListener('resize', measure);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener('resize', measure);
-    };
-  }, [measure]);
+  const focus = hover ?? picked;
+  const byId = useMemo(() => new Map([...nodes, STORAGE].map((n) => [n.id, n])), [nodes]);
+  const sites = nodes.filter((n) => n.lane === 'public');
 
   const linked = useMemo(() => {
     if (!focus) return null;
     const set = new Set([focus]);
-    for (const e of EDGES) {
-      if (e.from === focus) set.add(e.to);
-      if (e.to === focus) set.add(e.from);
+    for (const w of WIRES) {
+      if (w.from === focus) set.add(w.to);
+      if (w.to === focus) set.add(w.from);
     }
     return set;
   }, [focus]);
 
   return (
-    <Card className="overflow-hidden p-0">
-      <div ref={box} className="relative px-4 py-5 sm:px-6" onClick={(e) => e.target === e.currentTarget && onSelect(null)}>
-        <svg
-          className="pointer-events-none absolute inset-0 hidden sm:block"
-          width={size.w}
-          height={size.h}
-          aria-hidden
-        >
-          <defs>
-            {(['ok', 'warning', 'critical'] as Status[]).map((s) => (
-              <marker key={s} id={`arrow-${s}`} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M0,0 L8,4 L0,8 z" fill={STROKE[s]} />
-              </marker>
-            ))}
-          </defs>
-          {lines.map((l) => {
-            const on = !linked || (linked.has(l.from) && linked.has(l.to) && (l.from === focus || l.to === focus));
-            const lit = !!linked && on;
-            const color = lit ? STROKE[l.status === 'ok' ? 'ok' : l.status] : l.status === 'ok' ? 'var(--color-outline)' : STROKE[l.status];
-            return (
-              <path
-                key={l.key}
-                d={l.d}
-                fill="none"
-                stroke={color}
-                strokeWidth={lit ? 2 : 1.25}
-                strokeOpacity={linked ? (on ? 0.95 : 0.06) : l.status === 'ok' ? 0.28 : 0.6}
-                strokeDasharray={l.status === 'ok' ? undefined : '5 4'}
-                markerEnd={lit ? `url(#arrow-${l.status})` : undefined}
-                className="transition-[stroke-opacity] duration-200"
-              />
-            );
-          })}
-        </svg>
-
-        <div className="relative flex flex-col gap-9">
-          {LANES.map((lane) => {
-            const inLane = nodes.filter((n) => n.lane === lane.id);
-            if (!inLane.length) return null;
-            return (
-              <section key={lane.id} className="flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-6">
-                <div className="lg:w-36 lg:shrink-0">
-                  <h2 className="text-[11px] font-bold uppercase tracking-wider text-gold">{lane.title}</h2>
-                  <p className="text-xs text-muted">{lane.hint}</p>
-                </div>
-                <div
-                  className={cx(
-                    'grid flex-1 gap-3 sm:flex sm:flex-wrap sm:justify-center',
-                    lane.id === 'data' && 'rounded-2xl border border-dashed border-surface-high p-3',
-                  )}
-                >
-                  {inLane.map((n) => (
-                    <NodeBox
-                      key={n.id}
-                      node={n}
-                      selected={selected === n.id}
-                      dim={!!linked && !linked.has(n.id)}
-                      onSelect={() => onSelect(selected === n.id ? null : n.id)}
-                      onHover={setHover}
-                      register={(el) => {
-                        if (el) refs.current.set(n.id, el);
-                        else refs.current.delete(n.id);
-                      }}
-                    />
-                  ))}
-                </div>
-              </section>
-            );
-          })}
-        </div>
-      </div>
-    </Card>
-  );
-}
-
-function NodeBox({
-  node,
-  selected,
-  dim,
-  onSelect,
-  onHover,
-  register,
-}: {
-  node: SystemNode;
-  selected: boolean;
-  dim: boolean;
-  onSelect: () => void;
-  onHover: (id: string | null) => void;
-  register: (el: HTMLElement | null) => void;
-}) {
-  const outside = node.status === 'none';
-  return (
-    <button
-      ref={register}
-      onClick={onSelect}
-      onMouseEnter={() => onHover(node.id)}
-      onMouseLeave={() => onHover(null)}
-      onFocus={() => onHover(node.id)}
-      onBlur={() => onHover(null)}
-      title={node.reason}
-      className={cx(
-        'group relative flex w-full flex-col gap-1 rounded-xl border-2 bg-surface-low px-3.5 py-3 text-left transition sm:w-52',
-        BORDER[node.status],
-        outside && 'bg-surface',
-        selected && 'ring-2 ring-gold ring-offset-2 ring-offset-surface-low',
-        dim ? 'opacity-35' : 'hover:-translate-y-0.5 hover:shadow-lg hover:shadow-black/30',
-        node.status === 'critical' && 'shadow-[0_0_0_4px] shadow-danger/10',
-      )}
-    >
-      <span className="flex items-center justify-between gap-2">
-        <span className="truncate font-semibold">{node.title}</span>
-        {!outside && <Dot status={node.status} />}
-      </span>
-      <span className="truncate text-xs text-muted">{node.role}</span>
-      {node.metric && <span className="truncate text-xs tabular-nums text-on-surface/80">{node.metric}</span>}
-      {node.status === 'critical' && (
-        <span className="absolute -right-1 -top-1 flex h-3 w-3">
-          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-danger opacity-60" />
-          <span className="relative inline-flex h-3 w-3 rounded-full bg-danger" />
-        </span>
-      )}
-    </button>
-  );
-}
-
-// ── Details ────────────────────────────────────────────────────────────────
-
-function Details({
-  node,
-  nodes,
-  onSelect,
-}: {
-  node: SystemNode | null;
-  nodes: SystemNode[];
-  onSelect: (id: string) => void;
-}) {
-  if (!node) {
-    return (
-      <Card>
-        <p className="font-semibold">Pick a part</p>
-        <p className="mt-1 text-sm text-muted">
-          Click any box on the map to see what it does, its numbers, and what it talks to. Hover a box to light up
-          its connections.
-        </p>
-      </Card>
-    );
-  }
-  const title = (id: string) => nodes.find((n) => n.id === id)?.title ?? id;
-  const out = EDGES.filter((e) => e.from === node.id);
-  const into = EDGES.filter((e) => e.to === node.id);
-  return (
-    <Card className={cx('flex flex-col gap-4', BORDER[node.status])}>
-      <div>
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <h2 className="font-serif text-2xl">{node.title}</h2>
-            <p className="text-sm text-muted">{node.role}</p>
-          </div>
-          {node.status !== 'none' && (
-            <Badge
-              tone={node.status === 'ok' ? 'ok' : node.status === 'warning' ? 'gold' : node.status === 'critical' ? 'danger' : 'neutral'}
-            >
-              {STATUS_WORD[node.status]}
-            </Badge>
-          )}
-        </div>
-        {node.reason && (
-          <p
-            className={cx(
-              'mt-3 rounded-lg px-3 py-2 text-sm',
-              node.status === 'critical' ? 'bg-danger/10 text-danger' : node.status === 'warning' ? 'bg-gold/10 text-gold' : 'bg-surface-high text-muted',
-            )}
-          >
-            {node.reason}
-          </p>
-        )}
-        <p className="mt-3 text-sm leading-relaxed">{node.about}</p>
-      </div>
-
-      {node.details.length > 0 && (
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 border-t border-surface-high pt-4 text-sm">
-          {node.details.map(([k, v]) => (
-            <div key={k} className="contents">
-              <dt className="text-muted">{k}</dt>
-              <dd className="break-words tabular-nums">{v}</dd>
-            </div>
+    <Card className="overflow-x-auto p-3 sm:p-4">
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        className="block w-full min-w-[1100px]"
+        role="img"
+        aria-label="System architecture"
+        onClick={(e) => e.target === e.currentTarget && onPick(null)}
+      >
+        <defs>
+          {(['ok', 'warning', 'critical', 'off'] as Status[]).map((s) => (
+            <marker key={s} id={`arch-${s}`} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="9" markerHeight="9" orient="auto-start-reverse">
+              <path d="M0,0 L8,4 L0,8 z" fill={STROKE[s]} />
+            </marker>
           ))}
-        </dl>
-      )}
+        </defs>
 
-      {node.list && node.list.length > 0 && (
-        <ul className="flex max-h-64 flex-col gap-1.5 overflow-y-auto border-t border-surface-high pt-4 text-sm">
-          {node.list.map((row, i) => (
-            <li key={i} className="flex items-center gap-2">
-              <Dot status={row.status} className="h-4 w-4 text-[9px]" />
-              <span className="flex-1 truncate">{row.label}</span>
-              {row.value && <span className="truncate text-xs text-muted">{row.value}</span>}
-            </li>
-          ))}
-        </ul>
-      )}
+        {ZONES.map((z) => (
+          <g key={z.title}>
+            <rect
+              x={z.x}
+              y={z.y}
+              width={z.w}
+              height={z.h}
+              rx={14}
+              fill={z.strong ? 'var(--color-surface)' : 'color-mix(in srgb, var(--color-surface-high) 35%, transparent)'}
+              stroke="var(--color-outline)"
+              strokeOpacity={z.strong ? 0.45 : 0.3}
+              strokeDasharray={z.strong ? undefined : '6 5'}
+            />
+            <text x={z.x + 14} y={z.below ? z.y + z.h - 10 : z.y + 20} className="fill-gold text-[11px] font-bold uppercase tracking-wider">
+              {z.title}
+              <tspan className="fill-muted text-[11px] font-normal normal-case tracking-normal"> · {z.hint}</tspan>
+            </text>
+          </g>
+        ))}
 
-      {(out.length > 0 || into.length > 0) && (
-        <div className="flex flex-col gap-2 border-t border-surface-high pt-4 text-sm">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-muted">Connections</p>
-          {out.map((e) => (
-            <button key={`o${e.to}`} onClick={() => onSelect(e.to)} className="flex items-baseline gap-2 text-left hover:text-gold">
-              <span className="text-gold">→</span>
-              <span className="font-semibold">{title(e.to)}</span>
-              <span className="text-muted">{e.label}</span>
-            </button>
-          ))}
-          {into.map((e) => (
-            <button key={`i${e.from}`} onClick={() => onSelect(e.from)} className="flex items-baseline gap-2 text-left hover:text-gold">
-              <span className="text-muted">←</span>
-              <span className="font-semibold">{title(e.from)}</span>
-              <span className="text-muted">{e.label}</span>
-            </button>
-          ))}
-        </div>
-      )}
+        {WIRES.map((w) => {
+          const status = worstOf(byId.get(w.from)?.status, byId.get(w.to)?.status);
+          const lit = !!linked && (w.from === focus || w.to === focus);
+          const faded = !!linked && !lit;
+          const color = lit || status !== 'ok' ? STROKE[status] : 'var(--color-outline)';
+          return (
+            <polyline
+              key={`${w.from}>${w.to}`}
+              points={w.path.map((p) => p.join(',')).join(' ')}
+              fill="none"
+              stroke={color}
+              strokeWidth={lit ? 2.5 : 1.75}
+              strokeOpacity={faded ? 0.1 : lit ? 1 : 0.8}
+              strokeDasharray={status === 'ok' ? undefined : '5 4'}
+              strokeLinejoin="round"
+              markerEnd={`url(#arch-${lit || status !== 'ok' ? status : 'off'})`}
+              markerStart={w.both ? `url(#arch-${lit || status !== 'ok' ? status : 'off'})` : undefined}
+              className="transition-[stroke-opacity] duration-200"
+            />
+          );
+        })}
 
-      {node.lane !== 'clients' && (
-        <Link href="/server-health" className="text-sm text-gold hover:underline">
-          Full vitals and history in Server health →
-        </Link>
-      )}
+        {[...byId.values()].map((n) => {
+          const p = POS[n.id];
+          if (!p) return null;
+          const dim = !!linked && !linked.has(n.id);
+          return (
+            <foreignObject key={n.id} x={p.x} y={p.y} width={p.w} height={p.h} className="overflow-visible">
+              <button
+                onClick={() => onPick(picked === n.id ? null : n.id)}
+                onMouseEnter={() => setHover(n.id)}
+                onMouseLeave={() => setHover(null)}
+                onFocus={() => setHover(n.id)}
+                onBlur={() => setHover(null)}
+                title={[n.reason, n.about].filter(Boolean).join('\n\n')}
+                className={cx(
+                  'flex h-full w-full flex-col overflow-hidden leading-snug rounded-xl border-2 bg-surface-low px-3 py-1.5 text-left transition',
+                  BORDER[n.status],
+                  n.status === 'none' && 'bg-surface',
+                  picked === n.id && 'ring-2 ring-gold',
+                  dim ? 'opacity-30' : 'hover:shadow-lg hover:shadow-black/30',
+                  n.status === 'critical' && 'shadow-[0_0_0_4px] shadow-danger/10',
+                )}
+              >
+                <span className="flex items-center justify-between gap-2">
+                  <span className="truncate text-[14px] font-semibold">{n.title}</span>
+                  {n.status !== 'none' && <Dot status={n.status} className="h-4 w-4 text-[9px]" />}
+                </span>
+                <span className="truncate text-[11px] text-muted">{n.role}</span>
+                {n.metric && <span className="truncate text-[11px] tabular-nums text-on-surface/80">{n.metric}</span>}
+                {n.id === 'gateway' && (
+                  <span className="mt-3 flex flex-col gap-2 border-t border-surface-high pt-3">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-muted">Public addresses</span>
+                    {sites.map((s) => (
+                      <span key={s.id} title={s.reason} className="flex flex-col rounded-lg bg-surface px-2 py-1.5">
+                        <span className="flex items-center justify-between gap-2">
+                          <span className="truncate text-[12px] font-semibold">{s.title}</span>
+                          <Dot status={s.status} className="h-4 w-4 text-[9px]" />
+                        </span>
+                        <span className="truncate text-[10px] text-muted">{s.role}</span>
+                        {s.metric && <span className="truncate text-[10px] tabular-nums text-on-surface/80">{s.metric}</span>}
+                      </span>
+                    ))}
+                  </span>
+                )}
+              </button>
+            </foreignObject>
+          );
+        })}
+
+        {WIRES.map((w) => {
+          const at = labelAt(w.path);
+          const lit = !!linked && (w.from === focus || w.to === focus);
+          const width = w.label.length * 6 + 14;
+          // Short horizontal links: the label shows only while lit.
+          if (!at.vertical && width > at.len - 8 && !lit) return null;
+          const x = at.vertical ? at.x + 6 : at.x - width / 2;
+          const y = at.vertical ? at.y - 10 : at.y - 22;
+          return (
+            <g key={`label-${w.from}>${w.to}`} className="pointer-events-none" opacity={linked && !lit ? 0.15 : 1}>
+              <rect x={x} y={y} width={width} height={18} rx={9} fill={lit ? 'var(--color-surface-high)' : 'var(--color-surface-low)'} />
+              <text x={x + width / 2} y={y + 13} textAnchor="middle" className={cx('text-[11px]', lit ? 'fill-on-surface' : 'fill-muted')}>
+                {w.label}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
     </Card>
   );
 }
@@ -526,7 +443,7 @@ function Legend() {
         </svg>
         a connection with a problem at one end
       </span>
-      <span>Outside services show whether they are set up; this page does not call them.</span>
+      <span>Hover a box to light up its connections and see what each one carries.</span>
     </div>
   );
 }

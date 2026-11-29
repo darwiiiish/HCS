@@ -77,3 +77,6 @@ infra/stress/cams.json
 
 # Server-only: test logins kept beside the stack
 test-accounts.txt
+
+# Local timestamped source backups
+*.bak-*

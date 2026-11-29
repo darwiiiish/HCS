@@ -166,6 +166,12 @@ export interface Services {
 
 export interface ServerHealth {
   generatedAt: string;
+  reboot?: { available: false } | {
+    available: true;
+    required: boolean;
+    pending: boolean;
+    bootId: string;
+  };
   /** Absent from an API older than the System tab. */
   services?: Services;
   host: HostHealth | { available: false; reason: string };

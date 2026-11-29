@@ -6,6 +6,7 @@ import { PIPELINE_QUIET_MS } from '../cameras/camera.dto';
 import { AppConfig } from '../core/app-config';
 import { PrismaService } from '../core/prisma.service';
 import { RelayClient } from '../media/relay-client';
+import { RebootControlService } from './reboot-control.service';
 
 /** Older than this, the host's collector has stopped. */
 const STALE_SECONDS = 90;
@@ -26,6 +27,7 @@ export class ServerHealthService implements OnModuleDestroy {
     private readonly config: AppConfig,
     private readonly prisma: PrismaService,
     private readonly relay: RelayClient,
+    private readonly control: RebootControlService,
   ) {
     this.loop.enable();
   }
@@ -35,16 +37,18 @@ export class ServerHealthService implements OnModuleDestroy {
   }
 
   async report() {
-    const [host, database, redis, relay, cameras] = await Promise.all([
+    const [host, database, redis, relay, cameras, reboot] = await Promise.all([
       this.host(),
       this.database(),
       this.redisCheck(),
       this.relayCheck(),
       this.cameras(),
+      this.control.status(),
     ]);
     return {
       generatedAt: new Date().toISOString(),
       host,
+      reboot,
       database,
       api: this.api(),
       services: { redis, relay, cameras, integrations: this.integrations() },

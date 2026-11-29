@@ -72,7 +72,7 @@ export function LiveVideo({
 
   return (
     <>
-      <div className="relative aspect-video overflow-hidden rounded-xl bg-black">
+      <div className="relative aspect-video overflow-hidden rounded-[10px] bg-black">
         <video
           ref={video}
           muted
@@ -85,16 +85,19 @@ export function LiveVideo({
           className="h-full w-full object-fill"
         />
         {!playing && !error && (
-          <p className="absolute inset-0 flex items-center justify-center text-sm text-muted">
+          <p className="absolute inset-0 flex items-center justify-center gap-2 font-mono text-xs text-outline">
+            <span className="size-3 animate-spin rounded-full border-2 border-white/15 border-t-gold" />
             Connecting to the camera…
           </p>
         )}
         {children}
         {renderOverlay?.(error ? null : playbackTime)}
       </div>
-      <div className="mt-3">
-        <ErrorText error={error} />
-      </div>
+      {error && (
+        <div className="mt-3">
+          <ErrorText error={error} />
+        </div>
+      )}
     </>
   );
 }

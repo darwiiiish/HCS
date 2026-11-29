@@ -96,12 +96,8 @@ export default function ConversationPage() {
 
   return (
     <>
-      <p className="mb-2 text-sm">
-        <Link href="/inbox" className="text-muted hover:text-gold">
-          ← Inbox
-        </Link>
-      </p>
       <PageHeader
+        back={{ href: '/inbox', label: 'Inbox' }}
         title={c.subject}
         subtitle={c.contactName ? `${c.contactName} · ${c.contactEmail}` : c.contactEmail}
         actions={
@@ -166,7 +162,7 @@ export default function ConversationPage() {
           Reply
         </label>
         {replyTo && (
-          <div className="flex items-start gap-3 rounded-xl border-l-4 border-gold bg-surface px-3 py-2 text-sm">
+          <div className="flex items-start gap-3 rounded-[10px] border border-gold/30 bg-gold/[0.06] px-3 py-2 text-sm">
             <div className="min-w-0 flex-1">
               <p className="text-xs font-semibold text-gold">
                 Answering {replyTo.direction === 'outbound' ? 'HCS Support' : member}
@@ -273,7 +269,7 @@ function MessageBubble({
           dir="auto"
         >
           {replyTo && (
-            <div className="mb-2 rounded-lg border-l-4 border-gold bg-surface/70 px-3 py-1.5">
+            <div className="mb-2 rounded-lg border border-gold/30 bg-gold/[0.06] px-3 py-1.5">
               <p className="text-xs font-semibold text-gold">{replyTo.fromSupport ? 'HCS Support' : member}</p>
               <p className="line-clamp-2 text-xs text-muted">
                 {replyTo.text || (replyTo.attachment === 'video' ? '🎥 Video' : replyTo.attachment ? '📷 Photo' : '')}

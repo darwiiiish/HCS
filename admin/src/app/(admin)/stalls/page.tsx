@@ -5,10 +5,11 @@ import { FormEvent, useState } from 'react';
 import { LivePlayerModal } from '@/components/live-player';
 import { VlmCheckModal } from '@/components/vlm-check';
 import { ZoneEditorModal } from '@/components/zone-editor';
+import { Icon } from '@/components/icons';
 import {
+  ago,
   Badge,
   Button,
-  Card,
   dateTime,
   Empty,
   percent,
@@ -16,8 +17,10 @@ import {
   Field,
   Input,
   Loading,
+  Menu,
   Modal,
   PageHeader,
+  Panel,
 } from '@/components/ui';
 import { API_URL } from '@/lib/api';
 import { useApiMutation, useStalls } from '@/lib/queries';
@@ -69,13 +72,26 @@ export default function StallsPage() {
     [['stalls']],
   );
 
+  const sorted = (stalls.data ?? [])
+    .slice()
+    .sort((x, y) => x.code.localeCompare(y.code, undefined, { numeric: true }));
+  const cameraCount = sorted.reduce((n, st) => n + st.cameras.length, 0);
+
+  function newKeyFor(cam: Camera) {
+    if (cam.keyPrefix && !confirm('Replace the key? The pipeline using the old one stops working.')) {
+      return;
+    }
+    issueKey.mutate(cam, { onSuccess: (r) => setNewKey({ camera: cam.name, key: r.apiKey }) });
+  }
+
   return (
     <>
       <PageHeader
         title="Stalls & cameras"
-        subtitle="The club's stalls, the horse in each, and their cameras: the live feed the horse's owner watches in the app, and the key for the YOLO pipeline that watches it."
+        subtitle="The club's stalls, the horse in each, and their cameras: the live feed the owner watches in the app, and the key the AI pipeline watches it with."
         actions={
           <Button variant="primary" onClick={() => setEditing('new')}>
+            <Icon name="plus" size={16} />
             New stall
           </Button>
         }
@@ -85,74 +101,136 @@ export default function StallsPage() {
       />
       {stalls.isPending ? (
         <Loading />
-      ) : stalls.data?.length ? (
-        <div className="grid gap-4 xl:grid-cols-2">
-          {stalls.data.map((stall) => (
-            <Card key={stall.id}>
-              <div className="mb-3 flex items-start justify-between gap-2">
-                <div>
-                  <p className="font-serif text-2xl">{stall.code}</p>
-                  {stall.label && <p className="text-sm text-muted">{stall.label}</p>}
+      ) : sorted.length ? (
+        <Panel title="All stalls" meta={`${sorted.length} stalls · ${cameraCount} cameras`} flush>
+          <div className="hidden grid-cols-[200px_minmax(0,1fr)] gap-5 border-b border-surface-high px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-outline lg:grid">
+            <span>Stall &amp; horse</span>
+            <span className="grid grid-cols-[minmax(0,1.3fr)_minmax(0,1.1fr)_auto] gap-4 px-3">
+              <span>Camera</span>
+              <span>AI pipeline</span>
+              <span className="w-[262px]" />
+            </span>
+          </div>
+          <ul className="divide-y divide-surface-high">
+            {sorted.map((stall) => (
+              <li
+                key={stall.id}
+                className="grid gap-x-5 gap-y-3 px-5 py-4 lg:grid-cols-[200px_minmax(0,1fr)]"
+              >
+                <div className="flex items-start justify-between gap-3 lg:flex-col lg:justify-start">
+                  <div className="min-w-0">
+                    <p className="flex items-baseline gap-2">
+                      <span className="font-mono text-base font-medium">{stall.code}</span>
+                      {stall.label && (
+                        <span className="truncate text-xs text-outline">{stall.label}</span>
+                      )}
+                    </p>
+                    {stall.horse ? (
+                      <p className="mt-1">
+                        <Link
+                          href={`/horses/${stall.horse.id}`}
+                          className="font-serif text-[15px] hover:text-gold"
+                        >
+                          {stall.horse.name}
+                        </Link>
+                        <span className="block text-xs text-outline">
+                          {stall.horse.owner
+                            ? `${stall.horse.owner.fullName} watches`
+                            : 'No owner to watch'}
+                        </span>
+                      </p>
+                    ) : (
+                      <p className="mt-1 text-sm text-outline">Empty stall</p>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-1 lg:-ml-2.5">
+                    <Button size="sm" variant="ghost" onClick={() => setCamera({ stall })}>
+                      <Icon name="plus" size={13} />
+                      Camera
+                    </Button>
+                    <Menu
+                      label={`Stall ${stall.code} actions`}
+                      items={[
+                        { label: 'Edit stall', onClick: () => setEditing(stall) },
+                        {
+                          label: stall.horse ? 'Delete (move the horse out first)' : 'Delete stall',
+                          danger: true,
+                          disabled: !!stall.horse,
+                          onClick: () =>
+                            confirm(`Delete stall ${stall.code}?`) && remove.mutate(stall.id),
+                        },
+                      ]}
+                    />
+                  </div>
                 </div>
-                <div className="flex">
-                  <Button variant="ghost" onClick={() => setEditing(stall)}>
-                    Edit
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    disabled={!!stall.horse}
-                    title={stall.horse ? 'Move the horse out first' : undefined}
-                    onClick={() =>
-                      confirm(`Delete stall ${stall.code}?`) && remove.mutate(stall.id)
-                    }
-                  >
-                    Delete
-                  </Button>
-                </div>
-              </div>
-              <p className="mb-4 text-sm">
-                {stall.horse ? (
-                  <>
-                    <Link href={`/horses/${stall.horse.id}`} className="font-semibold hover:text-gold">
-                      {stall.horse.name}
-                    </Link>
-                    <span className="text-muted">
-                      {' · '}
-                      {stall.horse.owner
-                        ? `${stall.horse.owner.fullName} watches its cameras`
-                        : 'no owner to watch its cameras'}
-                    </span>
-                  </>
-                ) : (
-                  <Badge>Empty</Badge>
-                )}
-              </p>
 
-              <div className="space-y-3">
-                {stall.cameras.map((cam) => {
-                  const quiet =
-                    !cam.lastSeenAt ||
-                    Date.now() - new Date(cam.lastSeenAt).getTime() > QUIET_AFTER_MS;
-                  return (
-                    <div key={cam.id} className="rounded-xl border border-surface-high p-3">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="font-semibold">{cam.name}</p>
-                        <div className="flex flex-wrap">
-                          <Button
-                            variant="ghost"
-                            disabled={!cam.streamUrl}
-                            onClick={() => setWatching(cam)}
+                <div className="flex min-w-0 flex-col gap-2">
+                  {stall.cameras.map((cam) => {
+                    const quiet =
+                      !cam.lastSeenAt ||
+                      Date.now() - new Date(cam.lastSeenAt).getTime() > QUIET_AFTER_MS;
+                    const url = cam.streamUrl ? maskPassword(cam.streamUrl) : null;
+                    return (
+                      <div
+                        key={cam.id}
+                        className="grid items-center gap-x-4 gap-y-2 rounded-[10px] border border-surface-high bg-surface-lowest/60 px-3 py-2.5 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1.1fr)_auto]"
+                      >
+                        <div className="min-w-0">
+                          <p className="flex items-center gap-2 text-sm font-semibold">
+                            <Icon name="camera" size={15} className="shrink-0 text-outline" />
+                            {cam.name}
+                          </p>
+                          <p
+                            className="mt-0.5 truncate font-mono text-[11px] text-outline"
+                            title={url ?? undefined}
                           >
-                            Watch live
+                            {url ?? 'No stream address yet'}
+                          </p>
+                        </div>
+                        <div className="min-w-0 text-xs">
+                          {cam.keyPrefix ? (
+                            <>
+                              <p className="flex items-center gap-2">
+                                {quiet ? (
+                                  <Badge tone="danger">Quiet</Badge>
+                                ) : (
+                                  <Badge tone="ok">Reporting</Badge>
+                                )}
+                                <span
+                                  className="font-mono text-outline"
+                                  title={`Last heard ${dateTime(cam.lastSeenAt)}`}
+                                >
+                                  {ago(cam.lastSeenAt)}
+                                </span>
+                              </p>
+                              <p className="mt-1 truncate text-muted">
+                                {!quiet && cam.visionStatus ? (
+                                  seen(cam.visionStatus)
+                                ) : (
+                                  <span className="font-mono text-outline">key {cam.keyPrefix}…</span>
+                                )}
+                              </p>
+                            </>
+                          ) : (
+                            <Badge>No AI key</Badge>
+                          )}
+                        </div>
+                        <div className="flex items-center gap-1 lg:justify-end">
+                          <Button size="sm" disabled={!cam.streamUrl} onClick={() => setWatching(cam)}>
+                            <Icon name="play" size={11} />
+                            Live
                           </Button>
                           <Button
+                            size="sm"
                             variant="ghost"
                             disabled={!cam.streamUrl}
+                            title="The feeder and waterer, drawn over the picture"
                             onClick={() => setZoning(cam)}
                           >
-                            Feed &amp; water areas{cam.zones?.length ? ` (${cam.zones.length})` : ''}
+                            Zones{cam.zones?.length ? ` · ${cam.zones.length}` : ''}
                           </Button>
                           <Button
+                            size="sm"
                             variant="ghost"
                             disabled={!cam.streamUrl}
                             title="Test a vision-language model on this camera's picture"
@@ -160,88 +238,48 @@ export default function StallsPage() {
                           >
                             Ask VLM
                           </Button>
-                          <Button variant="ghost" onClick={() => setCamera({ stall, camera: cam })}>
-                            Edit
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            onClick={() =>
-                              confirm(`Remove camera ${cam.name}?`) && removeCamera.mutate(cam.id)
-                            }
-                          >
-                            Remove
-                          </Button>
+                          <Menu
+                            label={`${cam.name} actions`}
+                            items={[
+                              { label: 'Edit camera', onClick: () => setCamera({ stall, camera: cam }) },
+                              {
+                                label: cam.keyPrefix ? 'New AI key' : 'Create AI key',
+                                disabled: issueKey.isPending,
+                                onClick: () => newKeyFor(cam),
+                              },
+                              !!cam.keyPrefix && {
+                                label: 'Revoke AI key',
+                                danger: true,
+                                onClick: () => confirm('Revoke this key?') && revokeKey.mutate(cam.id),
+                              },
+                              {
+                                label: 'Remove camera',
+                                danger: true,
+                                onClick: () =>
+                                  confirm(`Remove camera ${cam.name}?`) && removeCamera.mutate(cam.id),
+                              },
+                            ]}
+                          />
                         </div>
                       </div>
-                      <p className="mt-1 break-all font-mono text-xs text-muted">
-                        {cam.streamUrl ? maskPassword(cam.streamUrl) : 'No stream address yet'}
-                      </p>
-                      <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-surface-high pt-3 text-xs">
-                        <span className="font-semibold uppercase tracking-wider text-muted">
-                          YOLO key
-                        </span>
-                        {cam.keyPrefix ? (
-                          <>
-                            <span className="font-mono text-muted">{cam.keyPrefix}…</span>
-                            {quiet ? (
-                              <Badge>Quiet</Badge>
-                            ) : (
-                              <Badge tone="ok">Reporting</Badge>
-                            )}
-                            <span className="text-outline">last heard {dateTime(cam.lastSeenAt)}</span>
-                            {!quiet && cam.visionStatus && (
-                              <span className="basis-full text-on-surface">
-                                <span className="font-semibold uppercase tracking-wider text-muted">
-                                  Sees{' '}
-                                </span>
-                                {seen(cam.visionStatus)}
-                              </span>
-                            )}
-                          </>
-                        ) : (
-                          <span className="text-outline">none</span>
-                        )}
-                        <span className="ml-auto flex">
-                          <Button
-                            variant="ghost"
-                            busy={issueKey.isPending && issueKey.variables?.id === cam.id}
-                            onClick={() => {
-                              if (
-                                cam.keyPrefix &&
-                                !confirm('Replace the key? The pipeline using the old one stops working.')
-                              ) {
-                                return;
-                              }
-                              issueKey.mutate(cam, {
-                                onSuccess: (r) => setNewKey({ camera: cam.name, key: r.apiKey }),
-                              });
-                            }}
-                          >
-                            {cam.keyPrefix ? 'New key' : 'Create key'}
-                          </Button>
-                          {cam.keyPrefix && (
-                            <Button
-                              variant="ghost"
-                              onClick={() =>
-                                confirm('Revoke this key?') && revokeKey.mutate(cam.id)
-                              }
-                            >
-                              Revoke
-                            </Button>
-                          )}
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })}
-                {!stall.cameras.length && <p className="text-sm text-outline">No cameras yet.</p>}
-              </div>
-              <Button className="mt-4" onClick={() => setCamera({ stall })}>
-                Add camera
-              </Button>
-            </Card>
-          ))}
-        </div>
+                    );
+                  })}
+                  {!stall.cameras.length && (
+                    <p className="rounded-[10px] border border-dashed border-outline-variant/70 px-3 py-3 text-[13px] text-outline">
+                      No cameras yet.{' '}
+                      <button
+                        className="font-semibold text-gold hover:underline"
+                        onClick={() => setCamera({ stall })}
+                      >
+                        Add one
+                      </button>
+                    </p>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Panel>
       ) : (
         <Empty>No stalls yet. Add the club&apos;s stalls, then their cameras and horses.</Empty>
       )}
@@ -258,7 +296,7 @@ export default function StallsPage() {
         <LivePlayerModal cameraId={watching.id} name={watching.name} onClose={() => setWatching(null)} />
       )}
       {newKey && (
-        <Modal title={`YOLO key for ${newKey.camera}`} onClose={() => setNewKey(null)}>
+        <Modal title={`AI key for ${newKey.camera}`} onClose={() => setNewKey(null)}>
           <p className="mb-4 text-sm text-muted">
             The vision pipeline picks this camera up by itself within a minute: nothing else to
             set up. Shown only now, for a pipeline run elsewhere, which sends it as{' '}

@@ -55,12 +55,8 @@ export default function UserPage() {
 
   return (
     <>
-      <p className="mb-2 text-sm">
-        <Link href="/users" className="text-muted hover:text-gold">
-          ← Members
-        </Link>
-      </p>
       <PageHeader
+        back={{ href: '/users', label: 'Members' }}
         title={member.fullName}
         subtitle={member.email}
         actions={

@@ -183,6 +183,10 @@ export class AppConfig implements OnModuleInit {
     return this.config.get<string>('SERVER_HEALTH_FILE') || '/server-health/health.json';
   }
 
+  get serverControlSocket(): string {
+    return this.config.get<string>('SERVER_CONTROL_SOCKET') || '/server-control/control.sock';
+  }
+
   /** Where the YOLO pipeline keeps its recordings of visits (shared with it). */
   get recordingsDir(): string {
     return this.config.get<string>('RECORDINGS_DIR') || '/recordings';

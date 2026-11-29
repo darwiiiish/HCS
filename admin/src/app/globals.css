@@ -1,19 +1,57 @@
 @import 'tailwindcss';
 
-/* The app's palette (lib/theme/app_colors.dart): warm dark surfaces, gold. */
+/*
+ * The member app's palette (lib/theme/app_colors.dart, the dark "saddle
+ * leather / obsidian" set): warm dark surfaces and gold. On top of it, the
+ * chart inks every horse's day is drawn in, one per kind of detection, the
+ * same on every page.
+ */
 @theme {
+  --color-surface-lowest: #110e0c;
   --color-surface: #161311;
   --color-surface-low: #1e1b19;
+  --color-surface-mid: #221f1d;
   --color-surface-high: #2d2927;
+  --color-outline-variant: #4f453a;
   --color-outline: #9b8f81;
   --color-on-surface: #e9e1dd;
   --color-muted: #d2c4b5;
   --color-gold: #ecbf84;
   --color-gold-dark: #b88b50;
-  --color-danger: #e5786d;
-  --color-ok: #8fbf8a;
+  --color-gold-pale: #ffddb4;
+  --color-on-gold: #110e0c;
+  --color-danger: #ef8a7d;
+  --color-warn: #e5b45c;
+  --color-ok: #9cc994;
+
+  /* Chart inks. */
+  --color-ink-stand: #6b6157;
+  --color-ink-lie: #a99be6;
+  --color-ink-water: #7cb8e8;
+  --color-ink-feed: #9cc994;
+  --color-ink-care: #ecbf84;
+  --color-ink-move: #d99a6c;
+  --color-ink-away: #3a342f;
+
   --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif;
   --font-serif: 'Playfair Display', ui-serif, Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  --animate-lit: lit 2.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes lit {
+  from {
+    background-color: color-mix(in srgb, var(--color-gold) 16%, transparent);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+
+html {
+  color-scheme: dark;
+  scrollbar-color: var(--color-outline-variant) transparent;
 }
 
 html,
@@ -21,8 +59,52 @@ body {
   background: var(--color-surface);
   color: var(--color-on-surface);
   font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
   background: color-mix(in srgb, var(--color-gold) 35%, transparent);
+  color: var(--color-on-surface);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 2px;
+}
+
+input,
+textarea {
+  caret-color: var(--color-gold);
+}
+
+a {
+  text-underline-offset: 3px;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-outline-variant);
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Times, readings and codes line up in columns. */
+.font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

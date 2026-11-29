@@ -35,7 +35,7 @@ import time
 import urllib.error
 import urllib.request
 from collections import deque
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -93,6 +93,22 @@ CONFIG_SECONDS = float(os.environ.get("CONFIG_SECONDS", "60"))
 VISION_TOKEN = os.environ.get("VISION_TOKEN", "")
 CAMERAS_SECONDS = float(os.environ.get("CAMERAS_SECONDS", "60"))
 OV_THREADS = int(os.environ.get("OV_THREADS", "0"))      # 0 = OpenVINO decides
+# LATENCY: measured on one core with hyperthreading (the server's t3), THROUGHPUT ran the
+# same number of frames a second for twice the CPU, so it stays LATENCY.
+OV_HINT = os.environ.get("OV_HINT", "LATENCY")
+# Decode only the camera's keyframes (about one a second on most cameras) instead of every
+# frame: the model looks at about one a second anyway, and decoding the rest was most of
+# the cost of reading a camera. 0 decodes every frame (for a camera with keyframes far apart).
+KEYFRAMES_ONLY = os.environ.get("KEYFRAMES_ONLY", "1") == "1"
+# A camera whose keyframes come further apart than this (seconds) is read frame by frame
+# instead, thinned to 2 a second: keyframes alone would leave the model too few frames.
+KEYFRAME_GAP_MAX = float(os.environ.get("KEYFRAME_GAP_MAX", "2.5"))
+# Skip the model while the picture stands still: the last frame's result holds, with the new
+# time. A change in more than MOTION of the picture runs it again at once, and it runs at
+# least every STILL_MAX seconds whatever happens. MOTION=0 runs the model on every sample.
+MOTION = float(os.environ.get("MOTION", "0.003"))       # share of the picture that must change
+MOTION_LEVEL = int(os.environ.get("MOTION_LEVEL", "12"))  # how much a pixel must change (0-255) to count
+STILL_MAX = float(os.environ.get("STILL_MAX", "10"))    # longest a result is reused, in seconds
 
 # Model classes: 0 standing, 1 lying, 2 person, 3 head.
 POSTURES = {0: "standing", 1: "lying_down"}
@@ -127,11 +143,21 @@ class PostureModel:
     """The posture4-person-edits YOLO26s, exported to OpenVINO at 384x640 (NMS-free)."""
 
     def __init__(self, path: str):
-        config = {"PERFORMANCE_HINT": "LATENCY"}
+        config = {"PERFORMANCE_HINT": OV_HINT}
         if OV_THREADS:
             config["INFERENCE_NUM_THREADS"] = OV_THREADS
-        self.compiled = ov.Core().compile_model(path, "CPU", config)
-        _, _, self.h, self.w = self.compiled.inputs[0].shape
+        core = ov.Core()
+        model = core.read_model(path)
+        _, _, self.h, self.w = model.inputs[0].shape
+        # The model takes the letterboxed frame as it is (8-bit BGR, height x width x 3) and
+        # converts it itself, faster than numpy did: to RGB, to floats 0-1, channels first.
+        ppp = ov.preprocess.PrePostProcessor(model)
+        ppp.input().tensor().set_element_type(ov.Type.u8).set_layout(ov.Layout("NHWC")) \
+            .set_color_format(ov.preprocess.ColorFormat.BGR)
+        ppp.input().model().set_layout(ov.Layout("NCHW"))
+        ppp.input().preprocess().convert_element_type(ov.Type.f32) \
+            .convert_color(ov.preprocess.ColorFormat.RGB).scale(255.0)
+        self.compiled = core.compile_model(ppp.build(), "CPU", config)
 
     def request(self):
         """One per thread: an infer request is not safe to share."""
@@ -143,9 +169,9 @@ class PostureModel:
         nh, nw = round(fh * r), round(fw * r)
         canvas = np.full((self.h, self.w, 3), 114, np.uint8)
         top, left = (self.h - nh) // 2, (self.w - nw) // 2
-        canvas[top:top + nh, left:left + nw] = cv2.resize(frame, (nw, nh), interpolation=cv2.INTER_LINEAR)
-        x = canvas[:, :, ::-1].transpose(2, 0, 1)[None].astype(np.float32) / 255.0
-        dets = request.infer({0: x})[0][0]  # (300, 6): x1 y1 x2 y2 score class, in input pixels
+        canvas[top:top + nh, left:left + nw] = (
+            frame if (nh, nw) == (fh, fw) else cv2.resize(frame, (nw, nh), interpolation=cv2.INTER_LINEAR))
+        dets = request.infer({0: canvas[None]})[0][0]  # (300, 6): x1 y1 x2 y2 score class, in input pixels
         # Boxes back to fractions of the frame, undoing the letterbox.
         return best_of(dets, lambda px, py: ((px - left) / nw, (py - top) / nh))
 
@@ -170,6 +196,31 @@ def best_of(dets: np.ndarray, to_frame=lambda x, y: (x, y)) -> Sight:
             sight.posture, sight.conf = POSTURES[cls], float(score)
             sight.box = (*to_frame(x1, y1), *to_frame(x2, y2))
     return sight
+
+
+class Stillness:
+    """Says whether a frame is worth running the model on: whether it differs from the
+    last one the model saw (more than MOTION of a small, blurred grey copy changed by
+    more than MOTION_LEVEL), or that result is STILL_MAX seconds old. A horse standing
+    or lying still, or an empty stall, then costs almost nothing. Recheck every
+    sample after seeing a person so cached detections cannot confirm or extend a visit."""
+
+    def __init__(self):
+        self.ref, self.at = None, 0.0
+
+    def changed(self, frame: np.ndarray, ts: float, *, person_seen: bool = False) -> bool:
+        if MOTION <= 0:
+            return True
+        small = cv2.GaussianBlur(cv2.cvtColor(
+            cv2.resize(frame, (160, 96), interpolation=cv2.INTER_AREA), cv2.COLOR_BGR2GRAY), (5, 5), 0)
+        if (person_seen or self.ref is None or ts - self.at >= STILL_MAX or abs(ts - self.at) > 3600
+                or np.count_nonzero(cv2.absdiff(small, self.ref) > MOTION_LEVEL) > MOTION * small.size):
+            self.ref, self.at = small, ts
+            return True
+        return False
+
+
+SAMPLES: dict[str, int] = {}  # samples seen per camera, model run or not (for the benchmark)
 
 
 class Debounce:
@@ -782,41 +833,103 @@ class Api:
 
 
 class LatestFrame(threading.Thread):
-    """Reads a stream nonstop, keeping only the newest frame, reconnecting on loss."""
+    """Reads a stream nonstop, keeping only the newest frame, reconnecting on loss.
 
-    def __init__(self, name: str, url, live=always):
+    ffmpeg does the reading: it decodes only the keyframes (KEYFRAMES_ONLY), shrinks each to
+    fit the model's input on one thread, and hands them over raw, so this process never
+    decodes or resizes a full-size picture."""
+
+    _SIZE = re.compile(r"Video: rawvideo\b.*?, (\d+)x(\d+)")
+
+    def __init__(self, name: str, url, live=always, size: tuple[int, int] = (640, 384)):
         super().__init__(daemon=True, name=f"read-{name}")
         self.cam, self.url, self.live = name, url, live
+        self.width, self.height = size
+        self.keyframes = KEYFRAMES_ONLY  # turned off for this camera if its keyframes are too far apart
         self.frame, self.ts = None, 0.0
         self.lock = threading.Lock()
+
+    def _command(self, url: str) -> list[str]:
+        scale = f"scale={self.width}:{self.height}:force_original_aspect_ratio=decrease:flags=fast_bilinear"
+        if not self.keyframes:
+            scale = f"fps={2 * FPS:g}," + scale
+        source = ["-rtsp_transport", "tcp", "-timeout", "10000000"] if url.startswith("rtsp") else []
+        return ["ffmpeg", "-hide_banner", "-nostats", "-loglevel", "info", "-fflags", "nobuffer",
+                *source, *(["-skip_frame", "nokey"] if self.keyframes else []), "-threads", "1",
+                "-i", url, "-an", "-sn", "-vf", scale, "-fps_mode", "passthrough",
+                "-f", "rawvideo", "-pix_fmt", "bgr24", "pipe:1"]
 
     def run(self):
         while True:
             if not self.live():  # its camera is no longer watched
                 time.sleep(5)
                 continue
-            cap = cv2.VideoCapture(resolve(self.url), cv2.CAP_FFMPEG)
-            if not cap.isOpened():
-                log.warning("%s: cannot open stream, retrying in 10 s", self.cam)
-                time.sleep(10)
-                continue
-            log.info("%s: stream open", self.cam)
-            last = 0.0
-            while self.live():
-                # grab() keeps up with the stream; only the frames analysed are converted (retrieve)
-                if not cap.grab():
-                    log.warning("%s: stream lost, reconnecting", self.cam)
-                    break
-                now = time.time()
-                if now - last < 0.5 / FPS:
-                    continue
-                ok, frame = cap.retrieve()
-                if ok:
-                    last = now
-                    with self.lock:
-                        self.frame, self.ts = frame, now
-            cap.release()
+            try:
+                self._read()
+            except OSError as e:
+                log.warning("%s: cannot read the stream: %s", self.cam, e)
             time.sleep(2)
+
+    def _read(self):
+        proc = subprocess.Popen(self._command(resolve(self.url)), stdin=subprocess.DEVNULL,
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=0)
+        said: deque = deque(maxlen=5)
+        size: list = []
+        sized = threading.Event()
+
+        def messages():  # the frame size ffmpeg writes, then anything it complains about
+            for raw in proc.stderr:
+                line = raw.decode(errors="replace").strip()
+                found = not size and self._SIZE.search(line)
+                if found:
+                    size.extend((int(found[1]), int(found[2])))
+                    sized.set()
+                elif line and not line.startswith(("Input #", "Output #", "Stream", "Duration", "  ")):
+                    said.append(line)
+            sized.set()
+
+        threading.Thread(target=messages, daemon=True, name=f"read-{self.cam}-log").start()
+        try:
+            if not sized.wait(30) or not size:
+                log.warning("%s: cannot open stream (%s), retrying in 10 s", self.cam, " / ".join(said) or "no answer")
+                time.sleep(8)
+                return
+            w, h = size
+            nbytes = w * h * 3
+            log.info("%s: stream open, reading %s at %dx%d", self.cam,
+                     "keyframes" if self.keyframes else "frames", w, h)
+            arrived: list[float] = []
+            while self.live():
+                buf = bytearray(nbytes)
+                view, got = memoryview(buf), 0
+                while got < nbytes:
+                    n = proc.stdout.readinto(view[got:])
+                    if not n:
+                        break
+                    got += n
+                if got < nbytes:
+                    log.warning("%s: stream lost (%s), reconnecting", self.cam, " / ".join(said) or proc.poll())
+                    return
+                frame, now = np.frombuffer(buf, np.uint8).reshape(h, w, 3), time.time()
+                with self.lock:
+                    self.frame, self.ts = frame, now
+                if self.keyframes:
+                    # Counted from the second frame (the first may have waited for the stream): two
+                    # long gaps in a row, or one twice as long. A false alarm (the network stalled)
+                    # only costs this camera some CPU, never what it sees.
+                    arrived.append(now)
+                    gaps = [b - a for a, b in zip(arrived[1:], arrived[2:])]
+                    if gaps and (gaps[-1] > 2 * KEYFRAME_GAP_MAX
+                                 or len(gaps) >= 2 and min(gaps[-2:]) > KEYFRAME_GAP_MAX):
+                        log.warning("%s: a keyframe only every %.1f s, reading every frame instead "
+                                    "(set the camera's keyframe interval to 1 s to save CPU)", self.cam, gaps[-1])
+                        self.keyframes = False
+                        return
+                    if len(arrived) > 4:
+                        del arrived[1:-3]  # the first, and the last three
+        finally:
+            proc.kill()
+            proc.wait()
 
     def take(self):
         with self.lock:
@@ -1062,8 +1175,9 @@ class Cameras:
 def watch(model: PostureModel, feed: Feed):
     name = feed.name
     url, live = (lambda: feed.url), (lambda: feed.live)
-    reader = LatestFrame(name, url, live)
+    reader = LatestFrame(name, url, live, (model.w, model.h))
     reader.start()
+    still, last = Stillness(), None
     api, request = Api(name, feed.key), model.request()
     feed.api = api
     clipper = None
@@ -1088,7 +1202,10 @@ def watch(model: PostureModel, feed: Feed):
             next_config = tick + CONFIG_SECONDS
         frame, ts = reader.take()
         if frame is not None:
-            events = watcher.see(ts, model.detect(request, frame))
+            if still.changed(frame, ts, person_seen=last is not None and last.person):
+                last = model.detect(request, frame)
+            SAMPLES[name] = SAMPLES.get(name, 0) + 1
+            events = watcher.see(ts, replace(last))
             for event in events:
                 api.add(event)
             if events:
@@ -1113,7 +1230,8 @@ def test_video(model: PostureModel, path: str, zones: list):
     request, watcher = model.request(), Watcher("test")
     watcher.zones.set(zones)
     counts: dict = {}
-    next_t, n, spent, t = 0.0, 0, 0.0, 0.0
+    next_t, n, runs, spent, t = 0.0, 0, 0, 0.0, 0.0
+    still, sight = Stillness(), None
     while True:
         ok, frame = cap.read()
         if not ok:
@@ -1122,9 +1240,17 @@ def test_video(model: PostureModel, path: str, zones: list):
         if t < next_t:
             continue
         next_t = t + 1.0 / FPS
-        start = time.perf_counter()
-        sight = model.detect(request, frame)
-        spent += time.perf_counter() - start
+        # As live: shrunk to the model's input first (the reader does it there), then the model
+        # runs only when the picture changed.
+        r = min(model.h / frame.shape[0], model.w / frame.shape[1])
+        frame = cv2.resize(frame, (round(frame.shape[1] * r), round(frame.shape[0] * r)),
+                           interpolation=cv2.INTER_LINEAR)
+        if still.changed(frame, t, person_seen=sight is not None and sight.person):
+            start = time.perf_counter()
+            sight = model.detect(request, frame)
+            spent += time.perf_counter() - start
+            runs += 1
+        sight = replace(sight)
         n += 1
         counts[sight.posture] = counts.get(sight.posture, 0) + 1
         counts["head"] = counts.get("head", 0) + bool(sight.heads)
@@ -1135,7 +1261,7 @@ def test_video(model: PostureModel, path: str, zones: list):
     for event in watcher.see(t + max(VISIT_GAP, ZONE_GAP, AWAY_AFTER, MOVE_GAP) + 1, Sight()):
         if event["kind"] != "away":
             print(f"  {event['kind']:8} {json.dumps(event['data'])}  (at the end)")
-    print(f"{Path(path).name}: {n} samples, {counts}, {spent / max(n, 1) * 1000:.0f} ms/frame")
+    print(f"{Path(path).name}: {n} samples, model run on {runs}, {counts}, {spent / max(runs, 1) * 1000:.0f} ms/frame")
 
 
 def main():

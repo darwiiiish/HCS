@@ -317,10 +317,10 @@ first: `docker compose restart backup` writes one immediately.
 ### Server health tab
 
 The admin website's **Server health** tab shows CPU, memory, disk, load,
-network and disk I/O (with 24 hours of history), every container's state
-and usage, the database, the API process, backups, HTTPS certificates,
-the public addresses' response times, pending updates and whether a reboot
-is needed, and lists anything that needs attention.
+network and disk I/O (with 24 hours of history), compact expandable container
+rows and storage. Alerts still cover the database, API, backups and public
+addresses. A notification at the top of the portal appears when a server
+restart is required.
 
 A small collector on the host (`infra/server-health/collect.py`, standard
 Python, no Docker socket in any container) writes those readings to
@@ -333,8 +333,24 @@ sudo infra/server-health/install.sh
 ```
 
 It runs as the `hcs-health` systemd service (`systemctl status hcs-health`).
-Without it the tab still shows the database and the API, and says the host
-collector is missing.
+Without it the tab reports that the host collector is missing.
+
+Install the restart button's host service once, before recreating the API:
+
+```bash
+sudo sh infra/server-health/install-control.sh
+docker compose up -d --no-deps api
+```
+
+`hcs-server-control` exposes only status and a fixed, delayed reboot action
+over `/run/hcs-server-control/control.sock`, mounted read-only into the API.
+Its socket group defaults to GID 1000, matching the API's `node` user; set
+`HCS_CONTROL_GROUP` when installing if that image uses another group.
+Only authenticated admins can request a restart, with explicit confirmation,
+and the host accepts it only while `/var/run/reboot-required` exists. A
+confirmed request schedules a reboot after 15 seconds; the portal, API and
+live video are temporarily unavailable during the restart. Installing or
+reading the service does not schedule a reboot.
 
 Worth adding: an outside uptime check (e.g. UptimeRobot, free) on
 `https://api.club.com/health`, so someone is told when the site is down.
