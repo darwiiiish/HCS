@@ -261,7 +261,7 @@ footer { padding: 32px 0 56px; color: var(--muted); font-size: 13px; border-top:
       </svg>
       <figcaption>Green is HCS. It runs on a mini PC in the stable; <a href="#where">why</a>.</figcaption>
     </figure>
-    <div class="note"><strong>The trade-off:</strong> if the NVR stops, HCS stops seeing too. Keep the NVR on the UPS, and check the NVR handles all 24 small streams going out at once (its limit is 160 Mbps out; HCS needs ≈ 34 Mbps, per the <a href="https://www.getic.com/files/catalogue/3096/datasheetofds7732nik4_16pnvre_471410_20221026-6384bc1fb0a32.pdf">datasheet</a>).</div>
+    <div class="note"><strong>The trade-off:</strong> if the NVR stops, HCS stops seeing too. Keep the NVR on the UPS, and check the NVR handles all 24 small streams going out at once (its limit is 160 Mbps out; HCS needs ≈ 24 Mbps, per the <a href="https://www.getic.com/files/catalogue/3096/datasheetofds7732nik4_16pnvre_471410_20221026-6384bc1fb0a32.pdf">datasheet</a>).</div>
   </section>
 
   <!-- ============ PLAN ============ -->
@@ -310,7 +310,7 @@ footer { padding: 32px 0 56px; color: var(--muted); font-size: 13px; border-top:
         <h3>One HCS mini PC in the stable</h3>
         <ul>
           <li><strong>Video never leaves the stable.</strong> HCS reads the NVR over the local network.</li>
-          <li>Mobile data is used only when an owner opens live view (≈ 0.63 GB per camera per hour) or plays a clip (≈ 1.6 MB per clip minute).</li>
+          <li>Mobile data is used only when an owner opens live view (≈ 0.45 GB per camera per hour) or plays a clip (≈ 1.6 MB per clip minute).</li>
           <li>If the 4G signal drops, HCS keeps watching and recording clips; alerts arrive when the signal is back.</li>
           <li>Cost: mini PC ≈ <strong>54,600 EGP once</strong>, then only the data plan.</li>
           <li>Needs some setup work: all of HCS on the box, plus a secure outgoing tunnel so phones can reach it. Mobile networks usually do not give the router an address phones can reach directly.</li>
@@ -335,22 +335,22 @@ footer { padding: 32px 0 56px; color: var(--muted); font-size: 13px; border-top:
         <h3>Why not the cloud</h3>
         <p>In the cloud, all 24 small streams would have to leave the stable all the time:</p>
         <ul>
-          <li>≈ 34 Mbps of upload, 24 hours a day <span class="badge b-est">Calculated</span></li>
-          <li>≈ <strong>10.9 TB of data a month</strong></li>
-          <li>The biggest WE Air 4G+ plan listed is <strong>325 GB a month</strong> for 650 EGP (<a href="https://te.eg/wps/portal/te/Personal/We-Air-4G?1dmy&amp;urile=wcm:path:/te/residential/gis/packages/package3/package3">WE Air 4G+</a>), about <strong>33 times too small</strong>.</li>
+          <li>≈ 24 Mbps of upload (24 × 1 Mbps), 24 hours a day <span class="badge b-est">Calculated</span></li>
+          <li>≈ <strong>7.8 TB of data a month</strong></li>
+          <li>The biggest WE Air 4G+ plan listed is <strong>325 GB a month</strong> for 650 EGP (<a href="https://te.eg/wps/portal/te/Personal/We-Air-4G?1dmy&amp;urile=wcm:path:/te/residential/gis/packages/package3/package3">WE Air 4G+</a>), about <strong>24 times too small</strong>.</li>
         </ul>
         <p>4G upload also changes with the signal and the time of day, and a dropped signal would leave HCS blind. The cloud only makes sense with a fixed business line of at least 50 Mbps upload, which this stable does not have.</p>
       </div>
     </div>
     <h3>How much mobile data to buy <span class="badge b-est">Calculated</span></h3>
-    <p>Live view uses the small stream: 1.4 Mbps × 3,600 s ÷ 8 ≈ <strong>0.63 GB per camera per hour</strong> watched. Clips and alerts are tiny next to that.</p>
+    <p>Live view uses the small stream, capped at about 1 Mbps: 1 Mbps × 3,600 s ÷ 8 ≈ <strong>0.45 GB per camera per hour</strong> watched. Clips and alerts are tiny next to that.</p>
     <div class="tablewrap"><table>
       <thead><tr><th>Monthly plan</th><th class="num">Price (EGP)</th><th class="num">Hours of live view a month</th><th class="num">≈ per day</th></tr></thead>
       <tbody>
-        <tr><td>WE Air 4G+ 90 GB</td><td class="num">250</td><td class="num">≈ 143 camera-hours</td><td class="num">≈ 4.8 h</td></tr>
-        <tr><td><strong>WE Air 4G+ 180 GB</strong></td><td class="num">400</td><td class="num">≈ 285 camera-hours</td><td class="num">≈ 9.5 h</td></tr>
-        <tr><td>WE Air 4G+ 325 GB</td><td class="num">650</td><td class="num">≈ 515 camera-hours</td><td class="num">≈ 17 h</td></tr>
-        <tr><td>Vodafone home wireless 250 GB</td><td class="num">720</td><td class="num">≈ 395 camera-hours</td><td class="num">≈ 13 h</td></tr>
+        <tr><td>WE Air 4G+ 90 GB</td><td class="num">250</td><td class="num">≈ 200 camera-hours</td><td class="num">≈ 6.7 h</td></tr>
+        <tr><td><strong>WE Air 4G+ 180 GB</strong></td><td class="num">400</td><td class="num">≈ 400 camera-hours</td><td class="num">≈ 13 h</td></tr>
+        <tr><td>WE Air 4G+ 325 GB</td><td class="num">650</td><td class="num">≈ 720 camera-hours</td><td class="num">≈ 24 h</td></tr>
+        <tr><td>Vodafone home wireless 250 GB</td><td class="num">720</td><td class="num">≈ 555 camera-hours</td><td class="num">≈ 18.5 h</td></tr>
       </tbody>
     </table></div>
     <p class="label">"Camera-hours" adds up every owner and camera: 3 owners each watching one camera for 1 hour is 3 camera-hours. Plan prices from <a href="https://te.eg/wps/portal/te/Personal/We-Air-4G?1dmy&amp;urile=wcm:path:/te/residential/gis/packages/package3/package3">WE Air 4G+</a> and <a href="https://web.vodafone.com.eg/en/wireless-net">Vodafone</a> pages read 2 Dec 2026; their pages disagree with each other in places and prices may exclude tax, so confirm in the shop. Start with the 180 GB plan and change it after the first month's usage.</p>
@@ -390,8 +390,8 @@ footer { padding: 32px 0 56px; color: var(--muted); font-size: 13px; border-top:
       <thead><tr><th>Setting</th><th>Set it to</th><th>Why</th></tr></thead>
       <tbody>
         <tr><td>Main stream (for the NVR)</td><td>2688×1520, H.265, 15 fps, VBR, max 3 Mbps</td><td>Full detail for 24/7 recording.</td></tr>
-        <tr><td>Sub-stream (for HCS)</td><td>1280×720, <strong>H.264</strong>, 10 fps</td><td>HCS only needs a small picture. The big stream costs 5–9× more computer power to read (measured).</td></tr>
-        <tr><td>I-frame interval on the sub-stream</td><td><strong>10</strong> (same as the frame rate), never more than 2.5 seconds apart</td><td>HCS only reads these full pictures. If they come less often, HCS needs much more computer power.</td></tr>
+        <tr><td>Sub-stream (for HCS)</td><td>1280×720, <strong>H.264</strong>, <strong>5 fps</strong>, VBR, max bitrate <strong>1,024 Kbps</strong>, quality "higher"</td><td>The AI only looks at one picture a second; 5 fps keeps clips and live view smooth enough to see a horse roll or paw. Going lower saves little data (<a href="#fps">tested</a>). The big stream costs 5–9× more computer power to read (measured).</td></tr>
+        <tr><td>I-frame interval on the sub-stream</td><td><strong>5</strong> (same as the frame rate: one full picture every second)</td><td>HCS only reads these full pictures. If they come less often, HCS needs much more computer power.</td></tr>
         <tr><td>H.264+ / H.265+ (Smart Codec)</td><td><strong>Off</strong> on the sub-stream</td><td>These modes move the full pictures around (<a href="https://us-legacy.hikvision.com/sites/default/files/hikvision_h.265_final.pdf">Hikvision</a>); other video software makers report long gaps with them (<a href="https://www.bensoftware.com/forum/discussion/comment/10592/">SecuritySpy forum</a>).</td></tr>
         <tr><td>NVR</td><td>Add all 24 cameras, in box order (camera 1 = channel 1). Keep RTSP on.</td><td>HCS reads channel N's small stream at <code>/Streaming/Channels/N02</code> (<a href="https://supportusa.hikvision.com/support/solutions/articles/17000129064">Hikvision support</a>).</td></tr>
         <tr><td>Mounting</td><td>High in a stall corner, looking down over the whole box, out of the horse's reach and away from the bedding</td><td>The HCS models were trained on this view. Ammonia from urine corrodes metal, so check housings yearly.</td></tr>
@@ -477,6 +477,19 @@ footer { padding: 32px 0 56px; color: var(--muted); font-size: 13px; border-top:
     <div class="bar"><span class="name">Keeping the last 48 min</span><span class="track"><span class="fill" style="width:2%"></span></span><span class="v">0.01</span></div>
     <div class="bar"><span class="name"><strong>Total per camera</strong></span><span class="track"><span class="fill alt" style="width:100%"></span></span><span class="v">0.48</span></div>
     <p class="label">Cores per camera on the 720p stream. Reading the 1080p main stream instead costs 0.14; the 4 MP H.265 main stream 0.25. One model run took ≈ 290 ms on one core.</p>
+
+    <h3 id="fps">Which frame rate the small stream needs <span class="badge b-meas">Measured</span></h3>
+    <p>HCS's AI looks at <strong>one full picture (keyframe) a second</strong> and skips the frames in between, so 10 fps is not needed. We re-encoded the real stall clip at the same picture quality, always with one keyframe a second, and ran the live HCS model on each version.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Small stream</th><th class="num">Data rate</th><th>What HCS saw (180 pictures)</th></tr></thead>
+      <tbody>
+        <tr><td>Source camera, 10 fps</td><td class="num">1.41 Mbps</td><td>standing 180, model confidence 0.95</td></tr>
+        <tr><td><strong>5 fps (recommended)</strong></td><td class="num">1.09 Mbps</td><td>standing 180, confidence 0.95: identical</td></tr>
+        <tr><td>2 fps</td><td class="num">1.04 Mbps</td><td>standing 180, confidence 0.93</td></tr>
+        <tr><td>1 fps</td><td class="num">0.69 Mbps</td><td>standing 180, confidence 0.88</td></tr>
+      </tbody>
+    </table></div>
+    <p class="label">Still pictures stay as sharp at every rate: sharpness comes from resolution and bitrate, not frame rate. Data barely drops from 10 to 2 fps because the one full picture a second is most of the data. 1–2 fps would make clips and live view play like a slideshow. Tested on one daytime clip of a standing horse; night (infrared) and a horse lying down are not tested yet.</p>
 
     <details>
       <summary>How HCS handles one camera</summary>
@@ -579,7 +592,8 @@ footer { padding: 32px 0 56px; color: var(--muted); font-size: 13px; border-top:
       <li><span class="badge b-risk">Not verified</span> Speed of the Beelink mini PC. It has a much newer processor than the test server and should be faster, but the test was not run on it. <strong>Step 3 covers this.</strong></li>
       <li><span class="badge b-risk">Not verified</span> The 4G signal and upload speed at the stable, and the router price. <strong>Step 1 covers this.</strong></li>
       <li><span class="badge b-risk">Not verified</span> A physical camera, NVR or DVR. HCS was tested with real stall footage played as camera streams, not with these exact devices. <strong>Step 2 covers this.</strong></li>
-      <li><span class="badge b-risk">Not verified</span> The NVR serving all 24 small streams to HCS at the same time, on top of recording. Its datasheet allows 160 Mbps out; HCS needs ≈ 34 Mbps. <strong>Check after step 5, before relying on it.</strong></li>
+      <li><span class="badge b-risk">Not verified</span> The NVR serving all 24 small streams to HCS at the same time, on top of recording. Its datasheet allows 160 Mbps out; HCS needs ≈ 24 Mbps. <strong>Check after step 5, before relying on it.</strong></li>
+      <li><span class="badge b-risk">Not verified</span> The 5 fps, 1 Mbps small stream at night (infrared) and with a horse lying down. Night video is noisier and may need more data per picture. <strong>Step 2 covers this.</strong></li>
       <li><span class="badge b-risk">Not verified</span> How well the AI works with a new stable's camera angles and lighting. The models were trained on overhead stall-corner views. <strong>Step 2 covers this.</strong></li>
       <li><span class="badge b-doc">Listings</span> Data plan prices: WE's and Vodafone's own pages list different prices in places. Egyptian prices vary a lot between shops and change often. Ask one distributor for one quote.</li>
       <li><span class="badge b-est">Assumed</span> The example layout (two rows of 12), cable length (610 m) and clip minutes per horse. Measure the real stable.</li>
