@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="color-scheme" content="light">
+<title>Stable Build Steps · HCS</title>
+<meta name="description" content="The 24-box stable built one piece at a time: camera, NVR, HCS mini PC, 4G router, PoE switch and UPS, then all 24 boxes.">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Bodoni+Moda:opsz,wght@6..96,500;6..96,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  --paper: #faf6ea; --paper-2: #f1ead6; --card: #fffdf7; --ink: #1d1912; --ink-2: #463e30; --muted: #675d4a;
+  --moss: #182818; --moss-2: #2f4a2c; --oxblood: #6b111b; --honey: #9a5a24;
+  --rule: #ddd3bb; --rule-2: #c9bc9e;
+  --good: #2b6230; --warn: #8a5010; --bad: #8f1d25;
+  --good-bg: #e6eedb; --warn-bg: #f7e8cf; --bad-bg: #f6e0dc;
+  --code-bg: #efe6cf;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--paper); scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.6 "Archivo", system-ui, sans-serif; }
+::selection { background: var(--moss-2); color: #fff; }
+a { color: var(--oxblood); text-underline-offset: 0.2em; }
+a:focus-visible, summary:focus-visible { outline: 2px solid var(--oxblood); outline-offset: 3px; border-radius: 4px; }
+.wrap { max-width: 1000px; margin: 0 auto; padding: 0 16px; }
+header.top { border-bottom: 1px solid var(--rule); background: var(--card); }
+header.top .wrap { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-block: 14px; }
+.brand { font-family: "Bodoni Moda", serif; font-weight: 600; letter-spacing: 0.08em; text-decoration: none; color: var(--ink); }
+.tag { font-size: 13px; color: var(--muted); }
+h1, h2, h3 { font-family: "Bodoni Moda", serif; font-weight: 600; line-height: 1.15; color: var(--ink); text-wrap: balance; }
+h1 { font-size: clamp(2.1rem, 5vw, 3.3rem); margin: 56px 0 14px; }
+h2 { font-size: clamp(1.6rem, 3.4vw, 2.2rem); margin: 0 0 10px; }
+h3 { font-size: 1.2rem; margin: 32px 0 8px; }
+.lead { font-size: 1.2rem; color: var(--ink-2); max-width: 60ch; margin: 0 0 12px; }
+section { padding: 56px 0; border-top: 1px solid var(--rule); }
+section > p, .intro { max-width: 68ch; }
+p { max-width: 72ch; }
+.label { font-size: 13.5px; color: var(--muted); }
+.toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 40px; padding: 0; list-style: none; }
+.toc a { display: inline-block; padding: 6px 13px; border: 1px solid var(--rule-2); border-radius: 999px; text-decoration: none; color: var(--ink); font-size: 14px; background: var(--card); }
+.toc a:hover { border-color: var(--oxblood); color: var(--oxblood); }
+
+/* Summary strip */
+.summary { background: var(--moss); color: #f3eedd; border-radius: 14px; padding: 26px 28px; margin: 8px 0 0; }
+.summary h2 { color: #fff; font-size: 1.5rem; margin-bottom: 14px; }
+.summary ul { margin: 0; padding-left: 20px; }
+.summary li { margin: 8px 0; max-width: 78ch; }
+.summary strong { color: #fff; }
+.summary a { color: #f2c89d; }
+
+/* Steps */
+ol.plan { list-style: none; counter-reset: step; padding: 0; margin: 28px 0 0; }
+ol.plan > li { counter-increment: step; position: relative; padding: 0 0 30px 64px; }
+ol.plan > li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 42px; height: 42px; border-radius: 50%; background: var(--moss-2); color: #fff; font: 600 1.15rem/42px "Archivo", sans-serif; text-align: center; }
+ol.plan > li::after { content: ""; position: absolute; left: 20px; top: 48px; bottom: 6px; width: 2px; background: var(--rule); }
+ol.plan > li:last-child::after { display: none; }
+ol.plan h3 { margin: 6px 0 6px; font-size: 1.3rem; }
+ol.plan p { margin: 6px 0; }
+.done { font-size: 14.5px; color: var(--good); margin-top: 8px; }
+.done strong { color: var(--good); }
+.cost { display: inline-block; font-size: 13px; font-weight: 600; color: var(--ink-2); background: var(--paper-2); border: 1px solid var(--rule); padding: 2px 9px; border-radius: 6px; margin-left: 4px; vertical-align: 2px; font-family: "Archivo", sans-serif; }
+
+/* Decision */
+.question { font-family: "Bodoni Moda", serif; font-size: clamp(1.25rem, 2.6vw, 1.6rem); line-height: 1.3; margin: 22px 0 18px; max-width: 34ch; }
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+.choice { background: var(--card); border: 1px solid var(--rule-2); border-radius: 12px; padding: 20px; }
+.choice .ans { font-size: 13px; font-weight: 700; letter-spacing: 0.04em; color: var(--muted); margin: 0; }
+.choice h3 { margin: 2px 0 10px; font-size: 1.45rem; }
+.choice ul { padding-left: 18px; margin: 10px 0 0; }
+.choice li { margin: 5px 0; }
+.choice figure { margin: 14px 0 0; }
+
+.badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; vertical-align: middle; font-family: "Archivo", sans-serif; white-space: nowrap; }
+.b-meas { background: var(--good-bg); color: var(--good); }
+.b-doc { background: var(--code-bg); color: var(--ink-2); }
+.b-est { background: var(--warn-bg); color: var(--warn); }
+.b-risk { background: var(--bad-bg); color: var(--bad); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13.5px; color: var(--muted); margin: 14px 0 6px; }
+.note { border: 1px solid var(--rule); background: var(--warn-bg); padding: 14px 18px; border-radius: 10px; margin: 18px 0; max-width: 80ch; }
+.note.bad { background: var(--bad-bg); border-color: #e9c7c1; }
+.note.good { background: var(--good-bg); border-color: #cddcbf; }
+.tablewrap { overflow-x: auto; margin: 14px 0; border: 1px solid var(--rule); border-radius: 10px; background: var(--card); }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 14.5px; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 600; background: var(--paper-2); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+tr.total td { font-weight: 700; background: var(--paper-2); }
+code { background: var(--code-bg); padding: 1px 6px; border-radius: 4px; font-size: 0.9em; overflow-wrap: anywhere; }
+
+figure { margin: 22px 0; }
+figure svg { width: 100%; height: auto; display: block; }
+figcaption { font-size: 13.5px; color: var(--muted); margin-top: 8px; max-width: 80ch; }
+.diagram { background: var(--card); border: 1px solid var(--rule); border-radius: 12px; padding: 14px; overflow-x: auto; }
+.only-narrow { display: none; }
+@media (max-width: 700px) {
+  .only-wide { display: none; }
+  .only-narrow { display: block; }
+  .diagram.scroll svg { min-width: 720px; }
+  .diagram.small svg { min-width: 0; }
+}
+.svg-box { fill: var(--paper-2); stroke: var(--ink-2); stroke-width: 1.2; }
+.svg-hcs { fill: var(--good-bg); stroke: var(--good); stroke-width: 1.5; }
+.svg-net { fill: var(--warn-bg); stroke: var(--warn); stroke-width: 1.2; }
+.svg-cloud { fill: var(--code-bg); stroke: var(--ink-2); stroke-width: 1.2; stroke-dasharray: 5 4; }
+.svg-line { stroke: var(--ink-2); stroke-width: 1.6; fill: none; }
+.svg-main { stroke: var(--ink-2); stroke-width: 2.4; fill: none; }
+.svg-sub { stroke: var(--good); stroke-width: 2.4; fill: none; }
+.svg-thick { stroke: var(--moss-2); stroke-width: 3; fill: none; }
+.svg-dash { stroke: var(--honey); stroke-width: 2; fill: none; stroke-dasharray: 6 4; }
+svg text { font-family: "Archivo", sans-serif; font-size: 13px; fill: var(--ink); }
+svg text.s { font-size: 12px; fill: var(--muted); }
+svg text.b { font-weight: 700; }
+svg text.big { font-size: 15px; font-weight: 700; }
+svg text.g { fill: var(--good); font-weight: 600; }
+
+.bar { display: grid; grid-template-columns: minmax(150px, 230px) 1fr 76px; gap: 10px; align-items: center; margin: 8px 0; font-size: 14px; }
+.bar .track { display: block; background: var(--paper-2); border-radius: 6px; height: 22px; overflow: hidden; }
+.bar .fill { display: block; height: 100%; background: var(--moss-2); border-radius: 6px; }
+.bar .fill.alt { background: var(--honey); }
+.bar .v { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+ul.clean { padding-left: 20px; } ul.clean li { margin: 8px 0; max-width: 78ch; }
+dl.terms { display: grid; grid-template-columns: minmax(120px, 190px) 1fr; gap: 0; margin: 18px 0 0; border-top: 1px solid var(--rule); }
+dl.terms dt, dl.terms dd { padding: 11px 0; border-bottom: 1px solid var(--rule); margin: 0; }
+dl.terms dt { font-weight: 600; padding-right: 16px; }
+details { background: var(--card); border: 1px solid var(--rule); border-radius: 12px; margin: 14px 0; }
+details > summary { cursor: pointer; padding: 16px 20px; font-weight: 600; font-size: 1.05rem; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary::after { content: "+"; font-size: 1.3rem; line-height: 1; color: var(--muted); }
+details[open] > summary::after { content: "−"; }
+details > .inner { padding: 0 20px 20px; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 8px 28px; }
+.two h3 { margin-top: 18px; }
+footer { padding: 32px 0 56px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--rule); }
+@media (max-width: 560px) {
+  .bar { grid-template-columns: 1fr 64px; } .bar .name { grid-column: 1 / -1; }
+  section { padding: 40px 0; }
+  ol.plan > li { padding-left: 54px; }
+  dl.terms { grid-template-columns: 1fr; } dl.terms dt { border-bottom: 0; padding-bottom: 0; }
+  .summary { padding: 22px 18px; }
+}
+@media print { header.top, .toc { display: none; } details { break-inside: avoid; } details:not([open]) > .inner { display: block; } }
+
+/* Build steps */
+.step { padding: 56px 0; border-top: 1px solid var(--rule); }
+.step-head { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.step-num { flex: none; width: 52px; height: 52px; border-radius: 50%; background: var(--moss-2); color: #fff; font: 600 1.4rem/52px "Archivo", sans-serif; text-align: center; }
+.step-head h2 { margin: 0; }
+.step-meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+.pill { font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 6px; background: var(--paper-2); border: 1px solid var(--rule); color: var(--ink-2); }
+.pill.run { background: var(--card); }
+.why { font-size: 1.08rem; color: var(--ink-2); max-width: 66ch; margin: 14px 0 6px; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 4px 32px; }
+.cols h3 { margin: 22px 0 6px; font-size: 1.1rem; }
+.cols ul { padding-left: 20px; margin: 6px 0; }
+.cols li { margin: 6px 0; }
+.test { border: 1px solid #cddcbf; background: var(--good-bg); border-radius: 10px; padding: 14px 18px; margin: 18px 0 0; max-width: 80ch; }
+.test h3 { margin: 0 0 6px; font-size: 1.05rem; color: var(--good); }
+.test ol { margin: 6px 0 0; padding-left: 20px; } .test li { margin: 5px 0; }
+.svg-new { fill: none; stroke: var(--oxblood); stroke-width: 2.4; stroke-dasharray: 7 4; }
+.svg-tagbg { fill: var(--oxblood); }
+svg text.tag { font-size: 11px; font-weight: 700; fill: #fff; letter-spacing: 0.06em; }
+.svg-test { fill: var(--card); stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.svg-ups { stroke: var(--honey); stroke-width: 1.6; fill: none; stroke-dasharray: 2 4; }
+.roadmap { list-style: none; padding: 0; margin: 18px 0 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.roadmap a { display: block; height: 100%; padding: 12px 14px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.18); border-radius: 10px; text-decoration: none; color: #f3eedd; }
+.roadmap a:hover { border-color: #f2c89d; }
+.roadmap .n { display: block; font-size: 12px; letter-spacing: 0.06em; color: #f2c89d; font-weight: 700; }
+.roadmap .t { display: block; font-weight: 600; color: #fff; margin: 2px 0; }
+.roadmap .c { display: block; font-size: 13px; }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/en">HCS</a>
+  <span class="tag">Private planning report · not indexed</span>
+</div></header>
+
+<main class="wrap">
+  <h1>Building the stable, step by step</h1>
+  <p class="lead">One piece at a time, starting with a single camera. Each step adds one part, shows the stable so far, and ends with a test before you spend more.</p>
+  <p class="label">Prepared 2 December 2026. Companion to the <a href="/report/stable-24-plan">24-box stable plan</a>, which has the full reasoning, sizing and evidence. Prices in Egyptian pounds from listings found on 2 Dec 2026.</p>
+
+  <div class="summary">
+    <h2>The six steps</h2>
+    <ul>
+      <li><strong>Steps 1–5 use only one camera.</strong> Every part of the system is bought once and tested on box 1 before money goes on the other 23.</li>
+      <li><strong>Total:</strong> ≈ 222,500 – 314,300 EGP one time, plus the data plan (250 – 720 EGP / month).</li>
+    </ul>
+    <ol class="roadmap">
+<li><a href="#step-1"><span class="n">STEP 1</span><span class="t">Camera</span><span class="c">≈ 3,300 – 5,400 EGP</span></a></li>
+<li><a href="#step-2"><span class="n">STEP 2</span><span class="t">NVR</span><span class="c">≈ 28,000 – 35,700 EGP</span></a></li>
+<li><a href="#step-3"><span class="n">STEP 3</span><span class="t">HCS mini PC</span><span class="c">≈ 54,600 EGP</span></a></li>
+<li><a href="#step-4"><span class="n">STEP 4</span><span class="t">4G router</span><span class="c">≈ 1,200 EGP + 250 – 720 / month</span></a></li>
+<li><a href="#step-5"><span class="n">STEP 5</span><span class="t">PoE switch + UPS</span><span class="c">≈ 19,300 – 23,500 EGP</span></a></li>
+<li><a href="#step-6"><span class="n">STEP 6</span><span class="t">All 24 boxes</span><span class="c">≈ 116,200 – 193,900 EGP</span></a></li>
+    </ol>
+  </div>
+
+  <section class="step" id="step-1">
+    <div class="step-head"><span class="step-num">1</span><h2>One camera</h2></div>
+    <div class="step-meta"><span class="pill">This step ≈ 3,300 – 5,400 EGP</span><span class="pill run">Spent so far ≈ 3,300 – 5,400 EGP</span></div>
+    <p class="why">Everything starts with the picture. Before buying anything else, make sure one camera, mounted in a real box, gives HCS the view it needs, by day and at night.</p>
+    <figure class="diagram scroll">
+      <svg viewBox="0 0 960 312" role="img" aria-labelledby="d1-t"><title id="d1-t">The stable after step 1</title>
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#463e30"/></marker><marker id="g1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b6230"/></marker><marker id="h1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9a5a24"/></marker></defs>
+<rect class="svg-box" x="16" y="120" width="140" height="80" rx="10"/>
+<text x="86" y="147" text-anchor="middle" class="big">1 camera</text>
+<text x="86" y="165" text-anchor="middle" class="s">box 1</text>
+<text x="86" y="183" text-anchor="middle" class="s">2 video copies</text>
+<rect class="svg-new" x="11" y="115" width="150" height="90" rx="13"/>
+<rect class="svg-tagbg" x="112" y="106" width="46" height="18" rx="9"/>
+<text x="135" y="119" text-anchor="middle" class="tag">NEW</text>
+<rect class="svg-net" x="196" y="130" width="126" height="60" rx="10"/>
+<text x="259" y="156" text-anchor="middle" class="b">PoE injector</text>
+<text x="259" y="174" text-anchor="middle" class="s">powers the camera</text>
+<rect class="svg-new" x="191" y="125" width="136" height="70" rx="13"/>
+<rect class="svg-tagbg" x="278" y="116" width="46" height="18" rx="9"/>
+<text x="301" y="129" text-anchor="middle" class="tag">NEW</text>
+<path class="svg-line" d="M156,160 H196" marker-end="url(#a1)"/>
+<rect class="svg-test" x="372" y="130" width="130" height="60" rx="10"/>
+<text x="437" y="156" text-anchor="middle" class="b">Your laptop</text>
+<text x="437" y="174" text-anchor="middle" class="s">VLC, test only</text>
+<path class="svg-line" d="M322,160 H372" marker-end="url(#a1)"/>
+</svg>
+      <figcaption>The stable after step 1. The part added in this step is marked <strong>NEW</strong>. Dotted grey boxes are only for the test.</figcaption>
+    </figure>
+    <div class="cols">
+      <div><h3>What to buy</h3><ul><li>1 × Hikvision DS-2CD2143G2-I(U) 2.8 mm camera: 2,273 – 4,399 EGP (<a href="https://www.amazon.eg/-/en/Hikvision-vandal-built-camera-ds-2cd2143g2-iu/dp/B08SMS623K">Amazon.eg</a>, <a href="https://egyptlaptop.com/low-current-systems/surveillance-systems/hikvision-ds-2cd2143g2-iu-4-mp-acusense-built-in-mic-fixed-dome-network-camera">Egyptlaptop</a>)</li>
+<li>1 × PoE injector, e.g. TP-Link TL-POE150S: ≈ 1,000 EGP <span class="badge b-risk">Not verified</span> (≈ US$18 abroad; <a href="https://egyptlaptop.com/networking/tp-link-tl-poe150s-poe-injector">Egyptlaptop</a> quotes on request)</li>
+<li>A Cat6 cable long enough to reach from the box to where you test.</li></ul></div>
+      <div><h3>How to connect it</h3><ul><li>Mount it <strong>high in a stall corner</strong>, looking down over the whole box, out of the horse's reach.</li>
+<li>Camera → injector (<em>PoE</em> port) with one cable. The injector plugs into a wall socket and sends power down the same cable.</li>
+<li>Injector (<em>LAN</em> port) → your laptop.</li>
+<li>Open the camera's web page and apply the <a href="#settings">camera settings</a>: big copy 4 MP, small copy 720p H.264, I-frame 10, Smart Codec off.</li></ul></div>
+    </div>
+    <div class="test"><h3>Test before step 2</h3><ol><li>Open <code>rtsp://CAMERA-IP/Streaming/Channels/102</code> in VLC on the laptop. You see the small copy (720p).</li>
+<li>The whole box and the horse are in view, including the corners where it lies down.</li>
+<li>At night the picture switches to infrared and the horse is still clearly visible.</li></ol></div>
+    <p class="label">The injector is not wasted: after step 5 it becomes the spare for any camera that needs testing.</p>
+  </section>
+  <section class="step" id="step-2">
+    <div class="step-head"><span class="step-num">2</span><h2>The NVR and its first drive</h2></div>
+    <div class="step-meta"><span class="pill">This step ≈ 28,000 – 35,700 EGP</span><span class="pill run">Spent so far ≈ 31,300 – 41,100 EGP</span></div>
+    <p class="why">The NVR is the stable's recorder. It records the big copy of every camera 24/7 and passes the small copy on to HCS, so HCS only ever needs one address.</p>
+    <figure class="diagram scroll">
+      <svg viewBox="0 0 960 312" role="img" aria-labelledby="d2-t"><title id="d2-t">The stable after step 2</title>
+<defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#463e30"/></marker><marker id="g2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b6230"/></marker><marker id="h2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9a5a24"/></marker></defs>
+<rect class="svg-box" x="16" y="120" width="140" height="80" rx="10"/>
+<text x="86" y="147" text-anchor="middle" class="big">1 camera</text>
+<text x="86" y="165" text-anchor="middle" class="s">box 1</text>
+<text x="86" y="183" text-anchor="middle" class="s">2 video copies</text>
+<rect class="svg-net" x="196" y="130" width="126" height="60" rx="10"/>
+<text x="259" y="156" text-anchor="middle" class="b">PoE injector</text>
+<text x="259" y="174" text-anchor="middle" class="s">powers the camera</text>
+<path class="svg-line" d="M156,160 H196" marker-end="url(#a2)"/>
+<rect class="svg-net" x="372" y="130" width="130" height="60" rx="10"/>
+<text x="437" y="156" text-anchor="middle" class="b">Small switch</text>
+<text x="437" y="174" text-anchor="middle" class="s">5 ports</text>
+<rect class="svg-new" x="367" y="125" width="140" height="70" rx="13"/>
+<rect class="svg-tagbg" x="458" y="116" width="46" height="18" rx="9"/>
+<text x="481" y="129" text-anchor="middle" class="tag">NEW</text>
+<path class="svg-line" d="M322,160 H372" marker-end="url(#a2)"/>
+<rect class="svg-box" x="556" y="20" width="170" height="84" rx="10"/>
+<text x="641" y="49" text-anchor="middle" class="big">NVR</text>
+<text x="641" y="67" text-anchor="middle" class="s">records the big copy</text>
+<text x="641" y="85" text-anchor="middle" class="s">1 × 8 TB</text>
+<rect class="svg-new" x="551" y="15" width="180" height="94" rx="13"/>
+<rect class="svg-tagbg" x="682" y="6" width="46" height="18" rx="9"/>
+<text x="705" y="19" text-anchor="middle" class="tag">NEW</text>
+<path class="svg-thick" d="M502,150 C530,150 530,62 556,62"/>
+<rect class="svg-test" x="556" y="216" width="170" height="64" rx="10"/>
+<text x="641" y="244" text-anchor="middle" class="b">Laptop / screen</text>
+<text x="641" y="262" text-anchor="middle" class="s">check recording</text>
+<path class="svg-line" d="M502,170 C530,170 530,248 556,248" marker-end="url(#a2)"/>
+</svg>
+      <figcaption>The stable after step 2. The part added in this step is marked <strong>NEW</strong>. Dotted grey boxes are only for the test.</figcaption>
+    </figure>
+    <div class="cols">
+      <div><h3>What to buy</h3><ul><li>1 × Hikvision DS-7732NI-K4 32-channel NVR: 11,000 – 12,900 EGP (<a href="https://yaoota.com/en-eg/product/hikvision-ds-7732ni-k4-network-video-recorder-price-from-jumia-egypt">Yaoota</a>, <a href="https://eg.pricena.com/en/product/32-ch-1-5u-4k-nvr-price-in-Egypt-32547152">Pricena</a>)</li>
+<li>1 × WD Purple 8 TB drive: 16,500 – 21,899 EGP (<a href="https://wd-stores.com/wd-purple-8tb-surveillance-hard-drive-wd85purz">WD store</a>). The other 3 come in step 6.</li>
+<li>1 × small 5-port gigabit switch: ≈ 500 – 900 EGP <span class="badge b-risk">Not verified</span>. It joins the NVR, the camera and later HCS and the router.</li></ul></div>
+      <div><h3>How to connect it</h3><ul><li>Fit the drive inside the NVR.</li>
+<li>Injector (<em>LAN</em>) → small switch. NVR → small switch. Laptop → small switch.</li>
+<li>In the NVR, add the camera as <strong>channel 1</strong> and keep RTSP on.</li>
+<li>Set recording to continuous, 24/7.</li></ul></div>
+    </div>
+    <div class="test"><h3>Test before step 3</h3><ol><li>The NVR shows the camera live and records it. Play back the last hour.</li>
+<li>In VLC, open <code>rtsp://NVR-IP/Streaming/Channels/102</code>. This is the small copy of channel 1, passed on by the NVR. It is the address HCS will use.</li></ol></div>
+    <p class="label">The DS-7732NI-K4 has no PoE ports of its own, so cameras get power from the injector now and from the PoE switch in step 5.</p>
+  </section>
+  <section class="step" id="step-3">
+    <div class="step-head"><span class="step-num">3</span><h2>The HCS mini PC</h2></div>
+    <div class="step-meta"><span class="pill">This step ≈ 54,600 EGP</span><span class="pill run">Spent so far ≈ 85,900 – 95,700 EGP</span></div>
+    <p class="why">This is the brain. HCS runs here, in the stable, next to the NVR, so the video never has to leave the stable over mobile data.</p>
+    <figure class="diagram scroll">
+      <svg viewBox="0 0 960 312" role="img" aria-labelledby="d3-t"><title id="d3-t">The stable after step 3</title>
+<defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#463e30"/></marker><marker id="g3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b6230"/></marker><marker id="h3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9a5a24"/></marker></defs>
+<rect class="svg-box" x="16" y="120" width="140" height="80" rx="10"/>
+<text x="86" y="147" text-anchor="middle" class="big">1 camera</text>
+<text x="86" y="165" text-anchor="middle" class="s">box 1</text>
+<text x="86" y="183" text-anchor="middle" class="s">2 video copies</text>
+<rect class="svg-net" x="196" y="130" width="126" height="60" rx="10"/>
+<text x="259" y="156" text-anchor="middle" class="b">PoE injector</text>
+<text x="259" y="174" text-anchor="middle" class="s">powers the camera</text>
+<path class="svg-line" d="M156,160 H196" marker-end="url(#a3)"/>
+<rect class="svg-net" x="372" y="130" width="130" height="60" rx="10"/>
+<text x="437" y="156" text-anchor="middle" class="b">Small switch</text>
+<text x="437" y="174" text-anchor="middle" class="s">5 ports</text>
+<path class="svg-line" d="M322,160 H372" marker-end="url(#a3)"/>
+<rect class="svg-box" x="556" y="20" width="170" height="84" rx="10"/>
+<text x="641" y="49" text-anchor="middle" class="big">NVR</text>
+<text x="641" y="67" text-anchor="middle" class="s">records the big copy</text>
+<text x="641" y="85" text-anchor="middle" class="s">1 × 8 TB</text>
+<path class="svg-thick" d="M502,150 C530,150 530,62 556,62"/>
+<rect class="svg-hcs" x="556" y="216" width="170" height="84" rx="10"/>
+<text x="641" y="245" text-anchor="middle" class="big">HCS mini PC</text>
+<text x="641" y="263" text-anchor="middle" class="s">watches each horse</text>
+<text x="641" y="281" text-anchor="middle" class="s">keeps event clips</text>
+<rect class="svg-new" x="551" y="211" width="180" height="94" rx="13"/>
+<rect class="svg-tagbg" x="682" y="202" width="46" height="18" rx="9"/>
+<text x="705" y="215" text-anchor="middle" class="tag">NEW</text>
+<path class="svg-thick" d="M502,170 C530,170 530,258 556,258"/>
+<path class="svg-sub" d="M641,104 V210" marker-end="url(#g3)"/>
+<text x="650" y="150" class="g">small copy</text>
+<text x="650" y="166" class="s">ch. N02</text>
+</svg>
+      <figcaption>The stable after step 3. The part added in this step is marked <strong>NEW</strong>. Green is HCS.</figcaption>
+    </figure>
+    <div class="cols">
+      <div><h3>What to buy</h3><ul><li>1 × Beelink SER8 (Ryzen 7 8845HS, 8 cores / 16 threads, 32 GB, 1 TB): ≈ 54,600 EGP (<a href="https://www.amazon.eg/-/en/Beelink-SER8-PCIe4-0-Computer-Triple-Display/dp/B0D49PCZYX">Amazon.eg</a>) <span class="badge b-risk">Not tested</span></li></ul></div>
+      <div><h3>How to connect it</h3><ul><li>Mini PC → small switch.</li>
+<li>Install HCS on it, with <code>OV_HINT=THROUGHPUT</code> and <code>VISION_THREADS=0</code> so it uses every core.</li>
+<li>Add box 1 in HCS with the NVR address from step 2: <code>rtsp://NVR-IP/Streaming/Channels/102</code>.</li></ul></div>
+    </div>
+    <div class="test"><h3>Test before step 4</h3><ol><li>Run the 30-minute benchmark on this machine (the same test as in the <a href="/report/stable-24-plan#evidence">main report</a>). It must keep up with one picture per second for 24 cameras, with room to spare.</li>
+<li>Over a full day and night, HCS shows box 1 correctly: standing, lying, eating.</li></ol></div>
+    <p class="label">This is the step that decides the computer. If the benchmark falls short, stop here and pick a bigger machine before buying more cameras.</p>
+  </section>
+  <section class="step" id="step-4">
+    <div class="step-head"><span class="step-num">4</span><h2>The 4G router</h2></div>
+    <div class="step-meta"><span class="pill">This step ≈ 1,200 EGP + 250 – 720 / month</span><span class="pill run">Spent so far ≈ 87,100 – 96,900 EGP</span></div>
+    <p class="why">The stable has no phone line. A SIM-card router lets owners get alerts, clips and live view on their phones. HCS keeps working without it; only the phones need it.</p>
+    <figure class="diagram scroll">
+      <svg viewBox="0 0 960 312" role="img" aria-labelledby="d4-t"><title id="d4-t">The stable after step 4</title>
+<defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#463e30"/></marker><marker id="g4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b6230"/></marker><marker id="h4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9a5a24"/></marker></defs>
+<rect class="svg-box" x="16" y="120" width="140" height="80" rx="10"/>
+<text x="86" y="147" text-anchor="middle" class="big">1 camera</text>
+<text x="86" y="165" text-anchor="middle" class="s">box 1</text>
+<text x="86" y="183" text-anchor="middle" class="s">2 video copies</text>
+<rect class="svg-net" x="196" y="130" width="126" height="60" rx="10"/>
+<text x="259" y="156" text-anchor="middle" class="b">PoE injector</text>
+<text x="259" y="174" text-anchor="middle" class="s">powers the camera</text>
+<path class="svg-line" d="M156,160 H196" marker-end="url(#a4)"/>
+<rect class="svg-net" x="372" y="130" width="130" height="60" rx="10"/>
+<text x="437" y="156" text-anchor="middle" class="b">Small switch</text>
+<text x="437" y="174" text-anchor="middle" class="s">5 ports</text>
+<path class="svg-line" d="M322,160 H372" marker-end="url(#a4)"/>
+<rect class="svg-box" x="556" y="20" width="170" height="84" rx="10"/>
+<text x="641" y="49" text-anchor="middle" class="big">NVR</text>
+<text x="641" y="67" text-anchor="middle" class="s">records the big copy</text>
+<text x="641" y="85" text-anchor="middle" class="s">1 × 8 TB</text>
+<path class="svg-thick" d="M502,150 C530,150 530,62 556,62"/>
+<rect class="svg-hcs" x="556" y="216" width="170" height="84" rx="10"/>
+<text x="641" y="245" text-anchor="middle" class="big">HCS mini PC</text>
+<text x="641" y="263" text-anchor="middle" class="s">watches each horse</text>
+<text x="641" y="281" text-anchor="middle" class="s">keeps event clips</text>
+<path class="svg-thick" d="M502,170 C530,170 530,258 556,258"/>
+<path class="svg-sub" d="M641,104 V210" marker-end="url(#g4)"/>
+<text x="650" y="150" class="g">small copy</text>
+<text x="650" y="166" class="s">ch. N02</text>
+<rect class="svg-net" x="780" y="216" width="160" height="84" rx="10"/>
+<text x="860" y="245" text-anchor="middle" class="big">4G router</text>
+<text x="860" y="263" text-anchor="middle" class="s">SIM card</text>
+<text x="860" y="281" text-anchor="middle" class="s">data plan</text>
+<rect class="svg-new" x="775" y="211" width="170" height="94" rx="13"/>
+<rect class="svg-tagbg" x="896" y="202" width="46" height="18" rx="9"/>
+<text x="919" y="215" text-anchor="middle" class="tag">NEW</text>
+<path class="svg-thick" d="M726,258 H780"/>
+<rect class="svg-cloud" x="780" y="20" width="160" height="84" rx="10"/>
+<text x="860" y="49" text-anchor="middle" class="b">Owners' phones</text>
+<text x="860" y="67" text-anchor="middle" class="s">alerts, clips,</text>
+<text x="860" y="85" text-anchor="middle" class="s">live view</text>
+<rect class="svg-new" x="775" y="15" width="170" height="94" rx="13"/>
+<rect class="svg-tagbg" x="896" y="6" width="46" height="18" rx="9"/>
+<text x="919" y="19" text-anchor="middle" class="tag">NEW</text>
+<path class="svg-dash" d="M860,216 V110" marker-end="url(#h4)"/>
+<text x="870" y="160" class="s">over 4G</text>
+</svg>
+      <figcaption>The stable after step 4. The part added in this step is marked <strong>NEW</strong>. Green is HCS.</figcaption>
+    </figure>
+    <div class="cols">
+      <div><h3>What to buy</h3><ul><li>The 4G home router of the strongest network at the stable, plus SIM: ≈ 1,200 EGP <span class="badge b-risk">Not verified</span>. Vodafone's home bundles only work on its own routers (<a href="https://web.vodafone.com.eg/en/wireless-net">Vodafone</a>).</li>
+<li>Data plan: start with WE Air 4G+ 180 GB, 400 EGP / month (<a href="https://te.eg/wps/portal/te/Personal/We-Air-4G?1dmy&amp;urile=wcm:path:/te/residential/gis/packages/package3/package3">WE</a>), and adjust after the first month.</li></ul></div>
+      <div><h3>How to connect it</h3><ul><li>Before buying: run a speed test with each network's SIM (WE, Vodafone, Orange) where the rack will stand. Pick the strongest.</li>
+<li>Router (Ethernet port) → small switch.</li>
+<li>Set up HCS's secure outgoing tunnel. <strong>Never</strong> open camera or NVR ports on the router.</li></ul></div>
+    </div>
+    <div class="test"><h3>Test before step 5</h3><ol><li>Speed test at the rack: at least ≈ 2 Mbps upload (one owner watching one camera live).</li>
+<li>An owner's phone, on its own mobile data, gets an alert from box 1 and plays its clip and live view.</li></ol></div>
+    <p class="label">Live view uses ≈ 0.63 GB per camera per hour watched. Recording and HCS use no mobile data at all.</p>
+  </section>
+  <section class="step" id="step-5">
+    <div class="step-head"><span class="step-num">5</span><h2>The PoE switch and the UPS</h2></div>
+    <div class="step-meta"><span class="pill">This step ≈ 19,300 – 23,500 EGP</span><span class="pill run">Spent so far ≈ 106,400 – 120,400 EGP</span></div>
+    <p class="why">Now get the stable ready for 24 cameras. The PoE switch powers every camera through its cable, and the UPS keeps the system running through power cuts.</p>
+    <figure class="diagram scroll">
+      <svg viewBox="0 0 960 380" role="img" aria-labelledby="d5-t"><title id="d5-t">The stable after step 5</title>
+<defs><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#463e30"/></marker><marker id="g5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b6230"/></marker><marker id="h5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9a5a24"/></marker></defs>
+<rect class="svg-box" x="16" y="120" width="140" height="80" rx="10"/>
+<text x="86" y="147" text-anchor="middle" class="big">1 camera</text>
+<text x="86" y="165" text-anchor="middle" class="s">box 1</text>
+<text x="86" y="183" text-anchor="middle" class="s">2 video copies</text>
+<rect class="svg-net" x="196" y="122" width="126" height="76" rx="10"/>
+<text x="259" y="147" text-anchor="middle" class="b">PoE switch</text>
+<text x="259" y="165" text-anchor="middle" class="s">24-port PoE+</text>
+<text x="259" y="183" text-anchor="middle" class="s">powers cameras</text>
+<rect class="svg-new" x="191" y="117" width="136" height="86" rx="13"/>
+<rect class="svg-tagbg" x="278" y="108" width="46" height="18" rx="9"/>
+<text x="301" y="121" text-anchor="middle" class="tag">NEW</text>
+<path class="svg-line" d="M156,160 H196" marker-end="url(#a5)"/>
+<rect class="svg-net" x="372" y="130" width="130" height="60" rx="10"/>
+<text x="437" y="156" text-anchor="middle" class="b">Small switch</text>
+<text x="437" y="174" text-anchor="middle" class="s">5 ports</text>
+<path class="svg-line" d="M322,160 H372" marker-end="url(#a5)"/>
+<rect class="svg-box" x="556" y="20" width="170" height="84" rx="10"/>
+<text x="641" y="49" text-anchor="middle" class="big">NVR</text>
+<text x="641" y="67" text-anchor="middle" class="s">records the big copy</text>
+<text x="641" y="85" text-anchor="middle" class="s">1 × 8 TB</text>
+<path class="svg-thick" d="M502,150 C530,150 530,62 556,62"/>
+<rect class="svg-hcs" x="556" y="216" width="170" height="84" rx="10"/>
+<text x="641" y="245" text-anchor="middle" class="big">HCS mini PC</text>
+<text x="641" y="263" text-anchor="middle" class="s">watches each horse</text>
+<text x="641" y="281" text-anchor="middle" class="s">keeps event clips</text>
+<path class="svg-thick" d="M502,170 C530,170 530,258 556,258"/>
+<path class="svg-sub" d="M641,104 V210" marker-end="url(#g5)"/>
+<text x="650" y="150" class="g">small copy</text>
+<text x="650" y="166" class="s">ch. N02</text>
+<rect class="svg-net" x="780" y="216" width="160" height="84" rx="10"/>
+<text x="860" y="245" text-anchor="middle" class="big">4G router</text>
+<text x="860" y="263" text-anchor="middle" class="s">SIM card</text>
+<text x="860" y="281" text-anchor="middle" class="s">data plan</text>
+<path class="svg-thick" d="M726,258 H780"/>
+<rect class="svg-cloud" x="780" y="20" width="160" height="84" rx="10"/>
+<text x="860" y="49" text-anchor="middle" class="b">Owners' phones</text>
+<text x="860" y="67" text-anchor="middle" class="s">alerts, clips,</text>
+<text x="860" y="85" text-anchor="middle" class="s">live view</text>
+<path class="svg-dash" d="M860,216 V110" marker-end="url(#h5)"/>
+<text x="870" y="160" class="s">over 4G</text>
+<rect class="svg-box" x="196" y="318" width="306" height="46" rx="10"/>
+<text x="349" y="337" text-anchor="middle" class="b">UPS 1500 VA</text>
+<text x="349" y="355" text-anchor="middle" class="s">PoE switch, NVR, HCS, router</text>
+<rect class="svg-new" x="191" y="313" width="316" height="56" rx="13"/>
+<rect class="svg-tagbg" x="458" y="304" width="46" height="18" rx="9"/>
+<text x="481" y="317" text-anchor="middle" class="tag">NEW</text>
+<path class="svg-ups" d="M502,341 H860 V306"/><path class="svg-ups" d="M641,341 V306"/><path class="svg-ups" d="M259,318 V204"/>
+<path class="svg-ups" d="M760,341 V62 H730"/>
+</svg>
+      <figcaption>The stable after step 5. The part added in this step is marked <strong>NEW</strong>. Green is HCS. Dotted brown lines are UPS power.</figcaption>
+    </figure>
+    <div class="cols">
+      <div><h3>What to buy</h3><ul><li>1 × TP-Link TL-SG1428PE 24-port PoE+ switch: 5,000 EGP (<a href="https://www.jumia.com.eg/slp/24-port-switch-with-sfp-uplink">Jumia</a>). Up to 250 W; 24 cameras need ≈ 156 W.</li>
+<li>1 × APC Easy UPS SMV1500AI-GR 1500 VA: 14,250 – 18,499 EGP (<a href="https://sama-link.com/?p=22369">Sama-link</a>, <a href="https://egyptlaptop.com/apc-easy-ups-smv-1500va-schuko-outlet-smv1500ai-gr">Egyptlaptop</a>)</li></ul></div>
+      <div><h3>How to connect it</h3><ul><li>Put the rack in the middle of the stable, so no camera cable is longer than 100 m.</li>
+<li>Camera 1 moves from the injector to a PoE switch port. PoE switch → small switch.</li>
+<li>Plug the PoE switch, NVR, mini PC and router into the UPS.</li>
+<li>Put the cameras on their own VLAN with no internet access.</li></ul></div>
+    </div>
+    <div class="test"><h3>Test before step 6</h3><ol><li>Camera 1 comes back on, powered by the switch, and HCS still sees box 1.</li>
+<li>Unplug the UPS from the wall: everything stays on, and the NVR keeps recording.</li></ol></div>
+    <p class="label">The small switch from step 2 stays: the PoE switch's spare ports are just enough for cameras, so the mini PC and router hang off the small switch.</p>
+  </section>
+  <section class="step" id="step-6">
+    <div class="step-head"><span class="step-num">6</span><h2>All 24 boxes</h2></div>
+    <div class="step-meta"><span class="pill">This step ≈ 116,200 – 193,900 EGP</span><span class="pill run">Spent so far ≈ 222,500 – 314,300 EGP</span></div>
+    <p class="why">Only now, with every piece tested on one box, buy the rest. Each new camera is a copy of camera 1.</p>
+    <figure class="diagram scroll">
+      <svg viewBox="0 0 960 380" role="img" aria-labelledby="d6-t"><title id="d6-t">The stable after step 6</title>
+<defs><marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#463e30"/></marker><marker id="g6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b6230"/></marker><marker id="h6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9a5a24"/></marker></defs>
+<rect class="svg-box" x="16" y="120" width="140" height="80" rx="10"/>
+<text x="86" y="147" text-anchor="middle" class="big">24 cameras</text>
+<text x="86" y="165" text-anchor="middle" class="s">one per box</text>
+<text x="86" y="183" text-anchor="middle" class="s">Cat6 each ≤ 100 m</text>
+<rect class="svg-new" x="11" y="115" width="150" height="90" rx="13"/>
+<rect class="svg-tagbg" x="112" y="106" width="46" height="18" rx="9"/>
+<text x="135" y="119" text-anchor="middle" class="tag">NEW</text>
+<rect class="svg-net" x="196" y="122" width="126" height="76" rx="10"/>
+<text x="259" y="147" text-anchor="middle" class="b">PoE switch</text>
+<text x="259" y="165" text-anchor="middle" class="s">24-port PoE+</text>
+<text x="259" y="183" text-anchor="middle" class="s">powers cameras</text>
+<path class="svg-line" d="M156,160 H196" marker-end="url(#a6)"/>
+<rect class="svg-net" x="372" y="130" width="130" height="60" rx="10"/>
+<text x="437" y="156" text-anchor="middle" class="b">Small switch</text>
+<text x="437" y="174" text-anchor="middle" class="s">5 ports</text>
+<path class="svg-line" d="M322,160 H372" marker-end="url(#a6)"/>
+<rect class="svg-box" x="556" y="20" width="170" height="84" rx="10"/>
+<text x="641" y="49" text-anchor="middle" class="big">NVR</text>
+<text x="641" y="67" text-anchor="middle" class="s">records the big copy</text>
+<text x="641" y="85" text-anchor="middle" class="s">4 × 8 TB (3 new)</text>
+<path class="svg-thick" d="M502,150 C530,150 530,62 556,62"/>
+<rect class="svg-hcs" x="556" y="216" width="170" height="84" rx="10"/>
+<text x="641" y="245" text-anchor="middle" class="big">HCS mini PC</text>
+<text x="641" y="263" text-anchor="middle" class="s">watches each horse</text>
+<text x="641" y="281" text-anchor="middle" class="s">keeps event clips</text>
+<path class="svg-thick" d="M502,170 C530,170 530,258 556,258"/>
+<path class="svg-sub" d="M641,104 V210" marker-end="url(#g6)"/>
+<text x="650" y="150" class="g">small copy</text>
+<text x="650" y="166" class="s">ch. N02</text>
+<rect class="svg-net" x="780" y="216" width="160" height="84" rx="10"/>
+<text x="860" y="245" text-anchor="middle" class="big">4G router</text>
+<text x="860" y="263" text-anchor="middle" class="s">SIM card</text>
+<text x="860" y="281" text-anchor="middle" class="s">data plan</text>
+<path class="svg-thick" d="M726,258 H780"/>
+<rect class="svg-cloud" x="780" y="20" width="160" height="84" rx="10"/>
+<text x="860" y="49" text-anchor="middle" class="b">Owners' phones</text>
+<text x="860" y="67" text-anchor="middle" class="s">alerts, clips,</text>
+<text x="860" y="85" text-anchor="middle" class="s">live view</text>
+<path class="svg-dash" d="M860,216 V110" marker-end="url(#h6)"/>
+<text x="870" y="160" class="s">over 4G</text>
+<rect class="svg-box" x="196" y="318" width="306" height="46" rx="10"/>
+<text x="349" y="337" text-anchor="middle" class="b">UPS 1500 VA</text>
+<text x="349" y="355" text-anchor="middle" class="s">PoE switch, NVR, HCS, router</text>
+<path class="svg-ups" d="M502,341 H860 V306"/><path class="svg-ups" d="M641,341 V306"/><path class="svg-ups" d="M259,318 V204"/>
+<path class="svg-ups" d="M760,341 V62 H730"/>
+</svg>
+      <figcaption>The stable after step 6. The part added in this step is marked <strong>NEW</strong>. Green is HCS. Dotted brown lines are UPS power.</figcaption>
+    </figure>
+    <div class="cols">
+      <div><h3>What to buy</h3><ul><li>23 × the same camera: 52,279 – 101,177 EGP</li>
+<li>3 × WD Purple 8 TB drives: 49,500 – 65,697 EGP (4 drives ≈ 41 days of 24/7 recording)</li>
+<li>Cat6 cable, e.g. 2 × 305 m boxes: 14,398 – 27,058 EGP (<a href="https://eg.pricena.com/en/product/dlink-cat6-utp-cable-price-in-egypt">Pricena</a>, <a href="https://2b.com.eg/en/manhattan-704878-bulk-cable-cat6-305m-gray.html">2B</a>). Measure the real stable first.</li></ul></div>
+      <div><h3>How to connect it</h3><ul><li>One Cat6 cable from each camera to the PoE switch, each under 100 m.</li>
+<li>Every camera gets the same <a href="#settings">settings</a> as camera 1.</li>
+<li>In the NVR, add them in box order: camera N = channel N.</li>
+<li>In HCS, add one address per box: channel N's small copy is <code>/Streaming/Channels/N02</code> (box 2 = <code>202</code>, box 24 = <code>2402</code>). Name each after its box.</li></ul></div>
+    </div>
+    <div class="test"><h3>Test before step going live</h3><ol><li>The NVR shows and records all 24 cameras.</li>
+<li>HCS shows live status for every box in the owner's app.</li>
+<li>Check the NVR keeps up serving all 24 small copies to HCS while recording (≈ 34 Mbps out; its limit is 160 Mbps). Watch the first nights closely.</li></ol></div>
+    <p class="label">Ask one distributor to quote the whole of this step; prices vary a lot between shops.</p>
+  </section>
+
+  <section id="settings">
+    <h2>Camera settings</h2>
+    <p>The same for every camera. Set them in step 1 and copy them to the other 23 in step 6.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Setting</th><th>Set it to</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td>Main stream (big copy, for the NVR)</td><td>2688×1520, H.265, 15 fps, VBR, max 3 Mbps</td><td>Full detail for 24/7 recording.</td></tr>
+        <tr><td>Sub-stream (small copy, for HCS)</td><td>1280×720, <strong>H.264</strong>, 10 fps</td><td>HCS only needs a small picture; the big one costs 5–9× more computer power to read (measured).</td></tr>
+        <tr><td>I-frame interval on the sub-stream</td><td><strong>10</strong> (same as the frame rate)</td><td>HCS reads only these full pictures.</td></tr>
+        <tr><td>H.264+ / H.265+ (Smart Codec)</td><td><strong>Off</strong> on the sub-stream</td><td>These modes space the full pictures far apart.</td></tr>
+      </tbody>
+    </table></div>
+    <p class="label">More detail, wiring for all 24 boxes and the evidence behind every number: <a href="/report/stable-24-plan#install">installer sheet in the main report</a>.</p>
+  </section>
+
+  <section id="terms">
+    <h2>Words used on this page</h2>
+    <dl class="terms">
+      <dt>PoE injector</dt><dd>A small adapter that puts power into one network cable, for one camera.</dd>
+      <dt>PoE switch</dt><dd>The same for many cameras at once: a network switch whose ports also supply power.</dd>
+      <dt>NVR</dt><dd>Network Video Recorder. The box with hard drives that records the cameras 24/7.</dd>
+      <dt>Big copy / small copy</dt><dd>Each camera sends two versions of its video: a detailed one the NVR records, and a light one HCS watches.</dd>
+      <dt>RTSP</dt><dd>The standard address format for reading a camera's live video, as in <code>rtsp://NVR-IP/Streaming/Channels/102</code>.</dd>
+      <dt>VLC</dt><dd>A free video player that can open RTSP addresses; used here to check a stream before HCS uses it.</dd>
+      <dt>UPS</dt><dd>A battery that keeps the equipment running through a power cut.</dd>
+      <dt>VLAN</dt><dd>A separate network on the same switch. Keeps the cameras cut off from the internet.</dd>
+    </dl>
+  </section>
+</main>
+<footer><div class="wrap">Horse Care Solutions (HCS) · private planning report, 2 December 2026 · prices change often, so confirm every price with the seller before buying.</div></footer>
+</body>
+</html>
