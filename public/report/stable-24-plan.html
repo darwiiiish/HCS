@@ -76,11 +76,13 @@ th { font-weight: 600; background: var(--paper-2); }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 tr:last-child td { border-bottom: 0; }
 tr.total td { font-weight: 700; background: var(--paper-2); }
-code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; font-size: 0.92em; }
+code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; font-size: 0.92em; overflow-wrap: anywhere; }
 figure { margin: 20px 0; }
 figure svg { width: 100%; height: auto; display: block; }
 figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
 .diagram { background: var(--card); border: 1px solid var(--rule); border-radius: 10px; padding: 12px; }
+.diagram { overflow-x: auto; }
+@media (max-width: 760px) { .diagram svg { min-width: 720px; } .diagram.small svg { min-width: 420px; } }
 .svg-ink { fill: var(--ink); } .svg-muted { fill: var(--muted); }
 .svg-box { fill: var(--paper-2); stroke: var(--ink-2); stroke-width: 1.2; }
 .svg-hcs { fill: var(--good-bg); stroke: var(--good); stroke-width: 1.4; }
@@ -255,7 +257,7 @@ footer { padding: 32px 0 56px; color: var(--muted); font-size: 13px; border-top:
     <p class="kicker">3 · Where HCS runs</p>
     <h2>Cloud or on-premises</h2>
         <div class="grid g2">
-      <figure class="diagram" style="margin:0">
+      <figure class="diagram small" style="margin:0">
         <svg viewBox="0 0 470 330" role="img" aria-labelledby="cl-t"><title id="cl-t">Cloud option</title>
           <defs><marker id="ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" style="color:var(--ink-2)"/></marker></defs>
           <text x="16" y="24" class="b">A · Cloud</text>
@@ -272,7 +274,7 @@ footer { padding: 32px 0 56px; color: var(--muted); font-size: 13px; border-top:
           <text x="16" y="320" class="s">How HCS runs today (DEPLOYMENT.md). Video crosses the internet all the time.</text>
         </svg>
       </figure>
-      <figure class="diagram" style="margin:0">
+      <figure class="diagram small" style="margin:0">
         <svg viewBox="0 0 470 330" role="img" aria-labelledby="op-t"><title id="op-t">On-premises option</title>
           <defs><marker id="ar5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" style="color:var(--ink-2)"/></marker></defs>
           <text x="16" y="24" class="b">B · On-premises</text>
@@ -391,24 +393,24 @@ footer { padding: 32px 0 56px; color: var(--muted); font-size: 13px; border-top:
         <title id="net-t">Stable network: 24 cameras, PoE switch, NVR, HCS box, router</title>
         <defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" style="color:var(--ink-2)"/></marker></defs>
         <text x="20" y="24" class="b">Row A · boxes 1–12</text>
-        <text x="20" y="304" class="b">Row B · boxes 13–24</text>
+        <text x="20" y="380" class="b">Row B · boxes 13–24</text>
         <g id="rowA">
-          <rect class="svg-box" x="20" y="36" width="70" height="44" rx="6"/><text x="55" y="63" text-anchor="middle" class="s">Box 1 📷</text>
-          <rect class="svg-box" x="100" y="36" width="70" height="44" rx="6"/><text x="135" y="63" text-anchor="middle" class="s">Box 2 📷</text>
-          <rect class="svg-box" x="180" y="36" width="70" height="44" rx="6"/><text x="215" y="63" text-anchor="middle" class="s">Box 3 📷</text>
+          <rect class="svg-box" x="20" y="36" width="70" height="44" rx="6"/><text x="55" y="63" text-anchor="middle" class="s">Box 1</text>
+          <rect class="svg-box" x="100" y="36" width="70" height="44" rx="6"/><text x="135" y="63" text-anchor="middle" class="s">Box 2</text>
+          <rect class="svg-box" x="180" y="36" width="70" height="44" rx="6"/><text x="215" y="63" text-anchor="middle" class="s">Box 3</text>
           <text x="290" y="63" text-anchor="middle" class="s">· · ·</text>
-          <rect class="svg-box" x="330" y="36" width="70" height="44" rx="6"/><text x="365" y="63" text-anchor="middle" class="s">Box 12 📷</text>
+          <rect class="svg-box" x="330" y="36" width="70" height="44" rx="6"/><text x="365" y="63" text-anchor="middle" class="s">Box 12</text>
         </g>
         <g>
-          <rect class="svg-box" x="20" y="316" width="70" height="44" rx="6"/><text x="55" y="343" text-anchor="middle" class="s">Box 13 📷</text>
-          <rect class="svg-box" x="100" y="316" width="70" height="44" rx="6"/><text x="135" y="343" text-anchor="middle" class="s">Box 14 📷</text>
-          <rect class="svg-box" x="180" y="316" width="70" height="44" rx="6"/><text x="215" y="343" text-anchor="middle" class="s">Box 15 📷</text>
+          <rect class="svg-box" x="20" y="316" width="70" height="44" rx="6"/><text x="55" y="343" text-anchor="middle" class="s">Box 13</text>
+          <rect class="svg-box" x="100" y="316" width="70" height="44" rx="6"/><text x="135" y="343" text-anchor="middle" class="s">Box 14</text>
+          <rect class="svg-box" x="180" y="316" width="70" height="44" rx="6"/><text x="215" y="343" text-anchor="middle" class="s">Box 15</text>
           <text x="290" y="343" text-anchor="middle" class="s">· · ·</text>
-          <rect class="svg-box" x="330" y="316" width="70" height="44" rx="6"/><text x="365" y="343" text-anchor="middle" class="s">Box 24 📷</text>
+          <rect class="svg-box" x="330" y="316" width="70" height="44" rx="6"/><text x="365" y="343" text-anchor="middle" class="s">Box 24</text>
         </g>
         <path class="svg-line" d="M55,80 V150 H440" /><path class="svg-line" d="M135,80 V150"/><path class="svg-line" d="M215,80 V150"/><path class="svg-line" d="M365,80 V150"/>
         <path class="svg-line" d="M55,316 V250 H440" /><path class="svg-line" d="M135,316 V250"/><path class="svg-line" d="M215,316 V250"/><path class="svg-line" d="M365,316 V250"/>
-        <text x="60" y="140" class="s">one Cat6 cable per camera, each ≤ 100 m</text>
+        <text x="60" y="170" class="s">one Cat6 cable per camera, each ≤ 100 m</text>
         <rect class="svg-net" x="440" y="160" width="190" height="80" rx="8"/>
         <text x="535" y="186" text-anchor="middle" class="b">24-port PoE+ switch</text>
         <text x="535" y="206" text-anchor="middle" class="s">TP-Link TL-SG1428PE</text>
@@ -423,7 +425,7 @@ footer { padding: 32px 0 56px; color: var(--muted); font-size: 13px; border-top:
         <path class="svg-thick" d="M630,215 C665,215 665,312 700,312"/>
         <path class="svg-line" d="M840,312 H870"/>
         <rect class="svg-box" x="440" y="300" width="190" height="56" rx="8"/><text x="535" y="324" text-anchor="middle" class="b">UPS 1500 VA</text><text x="535" y="342" text-anchor="middle" class="s">switch, NVR, HCS box, router</text>
-        <text x="20" y="400" class="s">Layout of two rows of 12 is an example. Put the rack in the middle so no cable is longer than 100 m (the Ethernet limit).</text>
+        <text x="20" y="408" class="s">Layout of two rows of 12 is an example. Put the rack in the middle so no cable is longer than 100 m (the Ethernet limit).</text>
       </svg>
     </figure>
     <div class="grid g3">
