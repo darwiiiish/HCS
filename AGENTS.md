@@ -9,3 +9,5 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 <!-- END:nextjs-agent-rules -->
 
 Verify hero calls to action with real touch interactions in English and Arabic at mobile widths, including the 720px breakpoint. Mobile controls must stay clickable when desktop scroll animations are disabled.
+
+Report pages in `public/report/` are light mode only, and lead with a short summary and the ordered steps to take; put technical evidence lower down.
