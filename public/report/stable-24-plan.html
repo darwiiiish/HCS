@@ -164,15 +164,16 @@ footer { padding: 32px 0 56px; color: var(--muted); font-size: 13px; border-top:
       <li><strong>Hardware:</strong> one Hikvision camera per box (24), one PoE switch, one NVR with 4 × 8 TB drives, cable and a UPS. <strong>≈ 165,000–257,000 EGP.</strong></li>
       <li><strong>How HCS gets the video:</strong> from the NVR. The NVR records every camera and passes each one's small stream on to HCS, so HCS only needs the NVR's address.</li>
       <li><strong>Computer for HCS:</strong> 16 cores and 16 GB of memory. Each camera needs about half a core (measured).</li>
-      <li><strong>The one decision:</strong> if the stable can get a business line with <strong>at least 50 Mbps upload</strong>, run HCS in the <strong>cloud</strong> (≈ 14–16k EGP a month). If not, put <strong>one HCS mini PC in the stable</strong> (≈ 55k EGP once).</li>
-      <li><strong>Before buying everything:</strong> test one camera through the NVR, and test the chosen computer. <a href="#plan">The six steps are below.</a></li>
+      <li><strong>Where HCS runs:</strong> on <strong>one mini PC in the stable</strong> (≈ 55k EGP once). The stable has no phone line, so the internet is a <strong>4G router with a SIM card</strong>, and mobile data cannot carry 24 cameras to a cloud server all day.</li>
+      <li><strong>Internet:</strong> the provider's own 4G home router and a monthly data plan (≈ 250–720 EGP). It is only used when an owner opens live video or a clip.</li>
+      <li><strong>Before buying everything:</strong> check the mobile signal, test one camera through the NVR, and test the mini PC. <a href="#plan">The six steps are below.</a></li>
     </ul>
   </div>
 
   <ul class="toc" aria-label="On this page">
     <li><a href="#system">The system</a></li>
     <li><a href="#plan">What to do</a></li>
-    <li><a href="#decide">Cloud or stable</a></li>
+    <li><a href="#where">Where HCS runs</a></li>
     <li><a href="#buy">Shopping list</a></li>
     <li><a href="#install">Installer sheet</a></li>
     <li><a href="#evidence">Where the numbers come from</a></li>
@@ -222,7 +223,7 @@ footer { padding: 32px 0 56px; color: var(--muted); font-size: 13px; border-top:
         <text x="885" y="133" text-anchor="middle" class="s">live view</text>
         <text x="472" y="206" text-anchor="middle" class="s">HCS reads rtsp://NVR/Streaming/Channels/102, 202, 302 … one per camera</text>
       </svg>
-      <figcaption>Green is HCS. Where the HCS box sits (cloud server or a mini PC in the stable) is the one decision, explained below.</figcaption>
+      <figcaption>Green is HCS. It runs on a mini PC in the stable, next to the NVR; <a href="#where">why</a>.</figcaption>
     </figure>
 
     <figure class="diagram only-narrow">
@@ -258,7 +259,7 @@ footer { padding: 32px 0 56px; color: var(--muted); font-size: 13px; border-top:
         <text x="180" y="498" text-anchor="middle" class="s">alerts, clips, live view</text>
         <text x="180" y="546" text-anchor="middle" class="s">HCS reads one NVR channel per camera</text>
       </svg>
-      <figcaption>Green is HCS. Where the HCS box sits is the one decision, explained below.</figcaption>
+      <figcaption>Green is HCS. It runs on a mini PC in the stable; <a href="#where">why</a>.</figcaption>
     </figure>
     <div class="note"><strong>The trade-off:</strong> if the NVR stops, HCS stops seeing too. Keep the NVR on the UPS, and check the NVR handles all 24 small streams going out at once (its limit is 160 Mbps out; HCS needs ≈ 34 Mbps, per the <a href="https://www.getic.com/files/catalogue/3096/datasheetofds7732nik4_16pnvre_471410_20221026-6384bc1fb0a32.pdf">datasheet</a>).</div>
   </section>
@@ -266,12 +267,12 @@ footer { padding: 32px 0 56px; color: var(--muted); font-size: 13px; border-top:
   <!-- ============ PLAN ============ -->
   <section id="plan">
     <h2>What to do, in order</h2>
-    <p>Test small before buying everything. Steps 1 and 2 can run in the same week.</p>
+    <p>Test small before buying everything. Steps 1, 2 and 3 can run in the same week.</p>
     <ol class="plan">
       <li>
-        <h3>Ask WE for an internet quote</h3>
-        <p>Ask for a dedicated business line with <strong>at least 50 Mbps upload</strong>. WE sells it as "IP Transit"; the price is by quote (<a href="https://te.eg/web/te-business/ip-transit">Telecom Egypt</a>). Upload is what matters, not download.</p>
-        <p class="done"><strong>Done when:</strong> you have a price and a yes or no. That answer <a href="#decide">decides cloud or stable</a>.</p>
+        <h3>Check the mobile signal and get a 4G router <span class="cost">plan ≈ 250–720 EGP / month</span></h3>
+        <p>Run a speed test with each network's SIM (WE, Vodafone, Orange) where the rack will stand. Pick the strongest, and use that provider's own 4G home router: Vodafone's home bundles only work on its own routers (<a href="https://web.vodafone.com.eg/en/wireless-net">Vodafone</a>). The router must have an Ethernet port for the switch.</p>
+        <p class="done"><strong>Done when:</strong> the router is at the stable and the speed test there shows at least ≈ 2 Mbps upload, enough for one owner watching one camera live.</p>
       </li>
       <li>
         <h3>Buy one camera and the NVR, and test them with HCS <span class="cost">≈ 13,300–17,300 EGP</span></h3>
@@ -279,8 +280,8 @@ footer { padding: 32px 0 56px; color: var(--muted); font-size: 13px; border-top:
         <p class="done"><strong>Done when:</strong> HCS correctly shows standing, lying and eating for that horse, by day and at night.</p>
       </li>
       <li>
-        <h3>Get the HCS computer and run the 30-minute test on it</h3>
-        <p>Cloud: rent a Hetzner CCX43 (16 vCPU). Stable: buy the Beelink SER8 mini PC. Run the same benchmark we ran (section <a href="#evidence">Where the numbers come from</a>) on that exact machine.</p>
+        <h3>Buy the HCS mini PC and run the 30-minute test on it <span class="cost">≈ 54,600 EGP</span></h3>
+        <p>Beelink SER8 (Ryzen 7, 16 threads, 32 GB). Run the same benchmark we ran (section <a href="#evidence">Where the numbers come from</a>) on that exact machine.</p>
         <p class="done"><strong>Done when:</strong> the machine keeps up with about one picture per second for every camera, with room to spare.</p>
       </li>
       <li>
@@ -300,69 +301,65 @@ footer { padding: 32px 0 56px; color: var(--muted); font-size: 13px; border-top:
     </ol>
   </section>
 
-  <!-- ============ DECIDE ============ -->
-  <section id="decide">
-    <h2>The one decision: where HCS runs</h2>
-    <p>HCS needs to see every camera's small stream, from the NVR, all the time. Either the video goes <strong>out</strong> to a cloud server, or the HCS computer sits <strong>inside</strong> the stable. The stable's internet decides.</p>
-    <p class="question">Can the stable get a dedicated line with at least 50 Mbps upload?</p>
+  <!-- ============ WHERE ============ -->
+  <section id="where">
+    <h2>Why HCS runs in the stable</h2>
+    <p>The stable has no phone line, so its internet is a SIM-card router. That settles where HCS runs.</p>
     <div class="choices">
       <div class="choice">
-        <p class="ans">YES →</p>
-        <h3>Run HCS in the cloud</h3>
+        <h3>One HCS mini PC in the stable</h3>
         <ul>
-          <li>This is how HCS runs today. <strong>Nothing new to build.</strong></li>
-          <li>Needs ≈ 34 Mbps upload, all day and night (24 × 1.4 Mbps).</li>
-          <li>If the internet drops, HCS stops seeing. The NVR keeps recording.</li>
-          <li>Cost: server ≈ <strong>13,800–16,200 EGP a month</strong>, plus the business line.</li>
+          <li><strong>Video never leaves the stable.</strong> HCS reads the NVR over the local network.</li>
+          <li>Mobile data is used only when an owner opens live view (≈ 0.63 GB per camera per hour) or plays a clip (≈ 1.6 MB per clip minute).</li>
+          <li>If the 4G signal drops, HCS keeps watching and recording clips; alerts arrive when the signal is back.</li>
+          <li>Cost: mini PC ≈ <strong>54,600 EGP once</strong>, then only the data plan.</li>
+          <li>Needs some setup work: all of HCS on the box, plus a secure outgoing tunnel so phones can reach it. Mobile networks usually do not give the router an address phones can reach directly.</li>
         </ul>
         <figure class="diagram small">
-          <svg viewBox="0 0 440 200" role="img" aria-labelledby="cl-t"><title id="cl-t">Cloud: video leaves the stable to the HCS server</title>
-            <defs><marker id="ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9a5a24"/></marker><marker id="ar4b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#463e30"/></marker></defs>
-            <rect class="svg-box" x="8" y="10" width="160" height="110" rx="10"/><text x="88" y="34" text-anchor="middle" class="b">The stable</text>
-            <text x="88" y="62" text-anchor="middle" class="s">cameras + NVR</text>
-            <text x="88" y="80" text-anchor="middle" class="s">+ small tunnel box</text>
-            <rect class="svg-hcs" x="262" y="10" width="170" height="110" rx="10"/><text x="347" y="34" text-anchor="middle" class="b">Cloud server</text>
-            <text x="347" y="62" text-anchor="middle" class="s">all of HCS</text>
-            <text x="347" y="80" text-anchor="middle" class="s">16 vCPU</text>
-            <path class="svg-dash" d="M168,65 H262" marker-end="url(#ar4)"/>
-            <text x="215" y="56" text-anchor="middle" class="s">34 Mbps</text>
-            <rect class="svg-box" x="262" y="150" width="170" height="42" rx="10"/><text x="347" y="176" text-anchor="middle">Owners' phones</text>
-            <path class="svg-line" d="M347,120 V150" marker-end="url(#ar4b)"/>
-          </svg>
-        </figure>
-      </div>
-      <div class="choice">
-        <p class="ans">NO →</p>
-        <h3>Put one HCS mini PC in the stable</h3>
-        <ul>
-          <li>Video never leaves the stable. A normal internet line is enough.</li>
-          <li>Upload only when an owner opens live view: ≈ 1.4 Mbps per camera watched.</li>
-          <li>If the internet drops, HCS keeps watching and recording clips; alerts arrive when the line is back.</li>
-          <li>Cost: mini PC ≈ <strong>54,600 EGP once</strong>. About four months of cloud rent.</li>
-          <li>Needs some setup work: all of HCS on the box, plus a secure tunnel so phones can reach it.</li>
-        </ul>
-        <figure class="diagram small">
-          <svg viewBox="0 0 440 200" role="img" aria-labelledby="op-t"><title id="op-t">Stable: HCS runs on a mini PC next to the cameras</title>
+          <svg viewBox="0 0 440 200" role="img" aria-labelledby="op-t"><title id="op-t">HCS runs on a mini PC next to the NVR; only alerts and watched video go out over 4G</title>
             <defs><marker id="ar5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#463e30"/></marker><marker id="ar5b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9a5a24"/></marker></defs>
             <rect class="svg-box" x="8" y="10" width="270" height="110" rx="10"/><text x="143" y="34" text-anchor="middle" class="b">The stable</text>
             <rect class="svg-box" x="22" y="48" width="104" height="56" rx="8"/><text x="74" y="72" text-anchor="middle" class="s">cameras</text><text x="74" y="90" text-anchor="middle" class="s">+ NVR</text>
             <rect class="svg-hcs" x="160" y="48" width="104" height="56" rx="8"/><text x="212" y="72" text-anchor="middle" class="b">HCS</text><text x="212" y="90" text-anchor="middle" class="s">mini PC</text>
             <path class="svg-line" d="M126,76 H160" marker-end="url(#ar5)"/>
-            <rect class="svg-cloud" x="322" y="48" width="110" height="56" rx="18"/><text x="377" y="81" text-anchor="middle">Internet</text>
+            <rect class="svg-cloud" x="322" y="48" width="110" height="56" rx="18"/><text x="377" y="72" text-anchor="middle">4G router</text><text x="377" y="90" text-anchor="middle" class="s">SIM card</text>
             <path class="svg-dash" d="M278,76 H322" marker-end="url(#ar5b)"/>
             <rect class="svg-box" x="322" y="150" width="110" height="42" rx="10"/><text x="377" y="176" text-anchor="middle">Owners' phones</text>
             <path class="svg-line" d="M377,104 V150" marker-end="url(#ar5)"/>
+            <text x="143" y="150" text-anchor="middle" class="s">only alerts and watched video</text>
+            <text x="143" y="168" text-anchor="middle" class="s">go out over 4G</text>
           </svg>
         </figure>
       </div>
+      <div class="choice">
+        <h3>Why not the cloud</h3>
+        <p>In the cloud, all 24 small streams would have to leave the stable all the time:</p>
+        <ul>
+          <li>≈ 34 Mbps of upload, 24 hours a day <span class="badge b-est">Calculated</span></li>
+          <li>≈ <strong>10.9 TB of data a month</strong></li>
+          <li>The biggest WE Air 4G+ plan listed is <strong>325 GB a month</strong> for 650 EGP (<a href="https://te.eg/wps/portal/te/Personal/We-Air-4G?1dmy&amp;urile=wcm:path:/te/residential/gis/packages/package3/package3">WE Air 4G+</a>), about <strong>33 times too small</strong>.</li>
+        </ul>
+        <p>4G upload also changes with the signal and the time of day, and a dropped signal would leave HCS blind. The cloud only makes sense with a fixed business line of at least 50 Mbps upload, which this stable does not have.</p>
+      </div>
     </div>
-    <div class="note bad"><strong>Not possible today: half and half.</strong> Running only the AI at the stable while the rest of HCS stays in the cloud would send alerts but <strong>no video clips</strong>, because HCS only plays clips stored on its own disk (<code>backend/src/recordings/recordings.service.ts</code>). That needs a clip-upload feature first.</div>
+    <h3>How much mobile data to buy <span class="badge b-est">Calculated</span></h3>
+    <p>Live view uses the small stream: 1.4 Mbps × 3,600 s ÷ 8 ≈ <strong>0.63 GB per camera per hour</strong> watched. Clips and alerts are tiny next to that.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Monthly plan</th><th class="num">Price (EGP)</th><th class="num">Hours of live view a month</th><th class="num">≈ per day</th></tr></thead>
+      <tbody>
+        <tr><td>WE Air 4G+ 90 GB</td><td class="num">250</td><td class="num">≈ 143 camera-hours</td><td class="num">≈ 4.8 h</td></tr>
+        <tr><td><strong>WE Air 4G+ 180 GB</strong></td><td class="num">400</td><td class="num">≈ 285 camera-hours</td><td class="num">≈ 9.5 h</td></tr>
+        <tr><td>WE Air 4G+ 325 GB</td><td class="num">650</td><td class="num">≈ 515 camera-hours</td><td class="num">≈ 17 h</td></tr>
+        <tr><td>Vodafone home wireless 250 GB</td><td class="num">720</td><td class="num">≈ 395 camera-hours</td><td class="num">≈ 13 h</td></tr>
+      </tbody>
+    </table></div>
+    <p class="label">"Camera-hours" adds up every owner and camera: 3 owners each watching one camera for 1 hour is 3 camera-hours. Plan prices from <a href="https://te.eg/wps/portal/te/Personal/We-Air-4G?1dmy&amp;urile=wcm:path:/te/residential/gis/packages/package3/package3">WE Air 4G+</a> and <a href="https://web.vodafone.com.eg/en/wireless-net">Vodafone</a> pages read 2 Dec 2026; their pages disagree with each other in places and prices may exclude tax, so confirm in the shop. Start with the 180 GB plan and change it after the first month's usage.</p>
   </section>
 
   <!-- ============ BUY ============ -->
   <section id="buy">
     <h2>Shopping list</h2>
-    <p>Needed in both cases. Prices are the range of listings found on 2 Dec 2026, with links. <span class="badge b-doc">Listings</span></p>
+    <p>Prices are the range of listings found on 2 Dec 2026, with links. <span class="badge b-doc">Listings</span></p>
     <div class="tablewrap"><table>
       <thead><tr><th>Item</th><th class="num">Qty</th><th class="num">Unit price (EGP)</th><th class="num">Total (EGP)</th><th>Source</th></tr></thead>
       <tbody>
@@ -373,21 +370,15 @@ footer { padding: 32px 0 56px; color: var(--muted); font-size: 13px; border-top:
         <tr><td>Cat6 cable, 305 m box (2 boxes = 610 m, an example)</td><td class="num">2</td><td class="num">7,199 – 13,529</td><td class="num">14,398 – 27,058</td><td><a href="https://eg.pricena.com/en/product/dlink-cat6-utp-cable-price-in-egypt">Pricena</a>, <a href="https://2b.com.eg/en/manhattan-704878-bulk-cable-cat6-305m-gray.html">2B</a></td></tr>
         <tr><td>APC Easy UPS SMV1500AI-GR 1500 VA</td><td class="num">1</td><td class="num">14,250 – 18,499</td><td class="num">14,250 – 18,499</td><td><a href="https://sama-link.com/?p=22369">Sama-link</a>, <a href="https://egyptlaptop.com/apc-easy-ups-smv-1500va-schuko-outlet-smv1500ai-gr">Egyptlaptop</a></td></tr>
         <tr class="total"><td>Subtotal</td><td></td><td></td><td class="num">165,200 – 256,629</td><td>≈ US$3,060 – 4,750</td></tr>
+        <tr><td>HCS mini PC: Beelink SER8, Ryzen 7 8845HS, 8 cores / 16 threads, 32 GB, 1 TB</td><td class="num">1</td><td class="num">54,600</td><td class="num">54,600</td><td><a href="https://www.amazon.eg/-/en/Beelink-SER8-PCIe4-0-Computer-Triple-Display/dp/B0D49PCZYX">Amazon.eg</a>. <span class="badge b-risk">Not tested</span> run step 3 first</td></tr>
+        <tr><td>4G home router from the chosen network, plus SIM</td><td class="num">1</td><td class="num">≈ 1,200</td><td class="num">≈ 1,200</td><td><a href="https://mobilemasr.com/en/blogs/we-air-router-without-a-landline-4g">Mobilemasr guide</a> for the WE Air router. <span class="badge b-risk">Not verified</span> ask the shop</td></tr>
+        <tr class="total"><td>Total, one-time</td><td></td><td></td><td class="num">≈ 221,000 – 312,400</td><td>≈ US$4,090 – 5,790</td></tr>
+        <tr><td>Data plan, monthly</td><td></td><td></td><td class="num">250 – 720 / month</td><td>See <a href="#where">how much data to buy</a></td></tr>
       </tbody>
     </table></div>
     <p class="label">Not included: installation labour, conduit and trunking, rack, connectors, camera mounts, VAT where not shown. Cable length depends on the real stable layout.</p>
 
-    <h3>Plus the HCS computer: one of these</h3>
-    <div class="tablewrap"><table>
-      <thead><tr><th>Option</th><th>Machine</th><th class="num">Cost (EGP)</th><th>Status</th></tr></thead>
-      <tbody>
-        <tr><td>Cloud</td><td>Hetzner CCX43: 16 dedicated AMD vCPU, 64 GB (€234.99 Helsinki, €276.49 Nuremberg, excl. VAT)</td><td class="num">13,759 – 16,188 / month</td><td><span class="badge b-est">Matches the 16-core plan</span></td></tr>
-        <tr><td>Cloud, cheaper</td><td>Hetzner AX42: Ryzen 7 PRO 8700GE, 8 cores / 16 threads, 64 GB (€99 + €49 setup)</td><td class="num">5,796 / month + 2,869</td><td><span class="badge b-risk">Not tested</span> faster cores; test first</td></tr>
-        <tr><td>Stable</td><td>Beelink SER8: Ryzen 7 8845HS, 8 cores / 16 threads, 32 GB, 1 TB (<a href="https://www.amazon.eg/-/en/Beelink-SER8-PCIe4-0-Computer-Triple-Display/dp/B0D49PCZYX">Amazon.eg</a>)</td><td class="num">54,600 once</td><td><span class="badge b-risk">Not tested</span> faster cores; test first</td></tr>
-      </tbody>
-    </table></div>
-    <p class="label">Hetzner prices from <a href="https://www.hetzner.com/cloud/general-purpose/">Hetzner Cloud</a> and <a href="https://www.hetzner.com/dedicated-rootserver/ax42/">AX42</a>, read 2 Dec 2026. Hetzner does not charge for incoming traffic (≈ 10.9 TB a month here) (<a href="https://docs.hetzner.com/cloud/billing/faq/">Hetzner</a>). The cloud option also needs the business internet line from step 1.</p>
-  </section>
+    </section>
 
   <!-- ============ INSTALL ============ -->
   <section id="install">
@@ -432,9 +423,9 @@ footer { padding: 32px 0 56px; color: var(--muted); font-size: 13px; border-top:
         <text x="535" y="222" text-anchor="middle" class="s">powers every camera</text>
         <path class="svg-line" d="M440,150 V160"/><path class="svg-line" d="M440,250 V240"/>
         <rect class="svg-box" x="700" y="60" width="150" height="56" rx="8"/><text x="775" y="84" text-anchor="middle" class="b">NVR</text><text x="775" y="102" text-anchor="middle" class="s">records + feeds HCS</text>
-        <rect class="svg-hcs" x="700" y="172" width="150" height="56" rx="8"/><text x="775" y="196" text-anchor="middle" class="b">HCS mini PC</text><text x="775" y="214" text-anchor="middle" class="s">only if HCS is at the stable</text>
-        <rect class="svg-box" x="700" y="284" width="150" height="56" rx="8"/><text x="775" y="308" text-anchor="middle" class="b">Router</text><text x="775" y="326" text-anchor="middle" class="s">firewall</text>
-        <rect class="svg-cloud" x="875" y="284" width="95" height="56" rx="20"/><text x="922" y="316" text-anchor="middle">Internet</text>
+        <rect class="svg-hcs" x="700" y="172" width="150" height="56" rx="8"/><text x="775" y="196" text-anchor="middle" class="b">HCS mini PC</text><text x="775" y="214" text-anchor="middle" class="s">runs all of HCS</text>
+        <rect class="svg-box" x="700" y="284" width="150" height="56" rx="8"/><text x="775" y="308" text-anchor="middle" class="b">4G router</text><text x="775" y="326" text-anchor="middle" class="s">SIM card, firewall</text>
+        <rect class="svg-cloud" x="875" y="284" width="95" height="56" rx="20"/><text x="922" y="312" text-anchor="middle">Mobile</text><text x="922" y="328" text-anchor="middle">network</text>
         <path class="svg-thick" d="M630,185 C665,185 665,88 700,88"/>
         <path class="svg-thick" d="M630,200 H700"/>
         <path class="svg-thick" d="M630,215 C665,215 665,312 700,312"/>
@@ -444,10 +435,11 @@ footer { padding: 32px 0 56px; color: var(--muted); font-size: 13px; border-top:
       </svg>
     </figure>
     <ul class="clean">
+      <li><strong>4G router placement:</strong> where the speed test was best, often high up or near a window. If the signal is weak inside, an outdoor antenna for the router helps; check the router has antenna sockets.</li>
       <li><strong>Power:</strong> 24 cameras × 6.5 W = 156 W. The switch supplies up to 250 W (<a href="https://www.tp-link.com/baltic/products/details/tl-sg1428pe.html">TP-Link</a>), so it runs at most 62% full.</li>
-      <li><strong>Ports:</strong> 24 ports for cameras plus 2 more for the NVR and router. An HCS mini PC at the stable needs one more port: a copper SFP module or a small extra gigabit switch.</li>
+      <li><strong>Ports:</strong> 24 ports for cameras plus 2 more for the NVR and router. The HCS mini PC needs one more port: a copper SFP module or a small extra gigabit switch.</li>
       <li><strong>Separate camera network:</strong> put the cameras on their own VLAN with no internet access.</li>
-      <li><strong>Security:</strong> never open camera or NVR ports on the router. HCS reaches the cameras from inside the stable, or through an encrypted tunnel in the cloud option.</li>
+      <li><strong>Security:</strong> never open camera or NVR ports on the router. HCS reads the NVR from inside the stable; phones reach HCS through its encrypted outgoing tunnel.</li>
     </ul>
   </section>
 
@@ -584,11 +576,12 @@ footer { padding: 32px 0 56px; color: var(--muted); font-size: 13px; border-top:
     <h2>Not checked yet</h2>
     <p>These are why the plan starts with one camera and one test machine.</p>
     <ul class="clean">
-      <li><span class="badge b-risk">Not verified</span> Speed of the CCX43, AX42 or Beelink. They have newer processors than the test server and should be faster, but the test was not run on them. <strong>Step 3 covers this.</strong></li>
+      <li><span class="badge b-risk">Not verified</span> Speed of the Beelink mini PC. It has a much newer processor than the test server and should be faster, but the test was not run on it. <strong>Step 3 covers this.</strong></li>
+      <li><span class="badge b-risk">Not verified</span> The 4G signal and upload speed at the stable, and the router price. <strong>Step 1 covers this.</strong></li>
       <li><span class="badge b-risk">Not verified</span> A physical camera, NVR or DVR. HCS was tested with real stall footage played as camera streams, not with these exact devices. <strong>Step 2 covers this.</strong></li>
       <li><span class="badge b-risk">Not verified</span> The NVR serving all 24 small streams to HCS at the same time, on top of recording. Its datasheet allows 160 Mbps out; HCS needs ≈ 34 Mbps. <strong>Check after step 5, before relying on it.</strong></li>
       <li><span class="badge b-risk">Not verified</span> How well the AI works with a new stable's camera angles and lighting. The models were trained on overhead stall-corner views. <strong>Step 2 covers this.</strong></li>
-      <li><span class="badge b-doc">Listings</span> Egyptian prices vary a lot between shops and change often. Ask one distributor for one quote.</li>
+      <li><span class="badge b-doc">Listings</span> Data plan prices: WE's and Vodafone's own pages list different prices in places. Egyptian prices vary a lot between shops and change often. Ask one distributor for one quote.</li>
       <li><span class="badge b-est">Assumed</span> The example layout (two rows of 12), cable length (610 m) and clip minutes per horse. Measure the real stable.</li>
     </ul>
   </section>
@@ -607,6 +600,7 @@ footer { padding: 32px 0 56px; color: var(--muted); font-size: 13px; border-top:
       <dt>Tunnel</dt><dd>An encrypted connection out to HCS, so no ports are opened on the stable's router.</dd>
       <dt>Core / vCPU</dt><dd>One unit of a computer's processing power. A cloud "vCPU" is one rented core.</dd>
       <dt>YOLO</dt><dd>The type of AI model HCS uses to see where the horse is and what it is doing.</dd>
+      <dt>4G router</dt><dd>A router that gets internet from a mobile SIM card instead of a phone line.</dd>
       <dt>Upload</dt><dd>Data leaving the stable to the internet. Home internet lines usually have much less upload than download.</dd>
     </dl>
   </section>
