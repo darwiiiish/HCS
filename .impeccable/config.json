@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "public/report/stable-24-plan.html"
+        ],
+        "createdAt": "2026-12-02T17:58:19.592Z",
+        "reason": "Claude: .tablewrap is a scroll wrapper; th/td carry 10px 14px padding, verified in screenshots"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "public/report/stable-24-plan.html"
+        ],
+        "createdAt": "2026-12-02T17:58:19.614Z",
+        "reason": "Claude: HCS brand paper palette used site-wide (--paper #faf6ea), report matches the landing site"
+      }
+    ]
+  }
+}
