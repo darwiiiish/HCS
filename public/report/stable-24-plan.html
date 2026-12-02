@@ -61,14 +61,14 @@ p { max-width: 72ch; }
 .stat { font-family: "Bodoni Moda", serif; font-size: 2.1rem; line-height: 1.1; color: var(--moss-2); }
 .stat small { font-family: "Archivo", sans-serif; font-size: 0.9rem; color: var(--muted); }
 .label { font-size: 13px; color: var(--muted); }
-.badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; vertical-align: middle; }
+.badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; vertical-align: middle; }
 .b-meas { background: var(--good-bg); color: var(--good); }
 .b-doc { background: var(--code-bg); color: var(--ink-2); }
 .b-est { background: var(--warn-bg); color: var(--warn); }
 .b-risk { background: var(--bad-bg); color: var(--bad); }
-.note { border-left: 3px solid var(--honey); background: var(--card); padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 16px 0; max-width: 80ch; }
-.note.bad { border-color: var(--bad); }
-.note.good { border-color: var(--good); }
+.note { border: 1px solid var(--rule); background: var(--warn-bg); padding: 14px 18px; border-radius: 10px; margin: 16px 0; max-width: 80ch; }
+.note.bad { background: var(--bad-bg); }
+.note.good { background: var(--good-bg); }
 .tablewrap { overflow-x: auto; margin: 12px 0; border: 1px solid var(--rule); border-radius: 10px; }
 table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 14.5px; background: var(--card); }
 th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
@@ -76,7 +76,7 @@ th { font-weight: 600; background: var(--paper-2); }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 tr:last-child td { border-bottom: 0; }
 tr.total td { font-weight: 700; background: var(--paper-2); }
-code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; font-size: 0.92em; overflow-wrap: anywhere; }
+code { background: var(--code-bg); padding: 2px 6px; border-radius: 4px; font-size: 0.92em; overflow-wrap: anywhere; }
 figure { margin: 20px 0; }
 figure svg { width: 100%; height: auto; display: block; }
 figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
