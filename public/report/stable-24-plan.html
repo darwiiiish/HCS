@@ -162,9 +162,10 @@ footer { padding: 32px 0 56px; color: var(--muted); font-size: 13px; border-top:
     <h2>In short</h2>
     <ul>
       <li><strong>Hardware:</strong> one Hikvision camera per box (24), one PoE switch, one NVR with 4 × 8 TB drives, cable and a UPS. <strong>≈ 165,000–257,000 EGP.</strong></li>
+      <li><strong>How HCS gets the video:</strong> from the NVR. The NVR records every camera and passes each one's small stream on to HCS, so HCS only needs the NVR's address.</li>
       <li><strong>Computer for HCS:</strong> 16 cores and 16 GB of memory. Each camera needs about half a core (measured).</li>
       <li><strong>The one decision:</strong> if the stable can get a business line with <strong>at least 50 Mbps upload</strong>, run HCS in the <strong>cloud</strong> (≈ 14–16k EGP a month). If not, put <strong>one HCS mini PC in the stable</strong> (≈ 55k EGP once).</li>
-      <li><strong>Before buying everything:</strong> test one camera and test the chosen computer. <a href="#plan">The six steps are below.</a></li>
+      <li><strong>Before buying everything:</strong> test one camera through the NVR, and test the chosen computer. <a href="#plan">The six steps are below.</a></li>
     </ul>
   </div>
 
@@ -182,88 +183,84 @@ footer { padding: 32px 0 56px; color: var(--muted); font-size: 13px; border-top:
   <!-- ============ SYSTEM ============ -->
   <section id="system">
     <h2>The system in one picture</h2>
-    <p>Each camera sends <strong>two copies</strong> of its video at the same time. The <strong>big copy</strong> (4 MP) goes to the NVR, the normal CCTV recorder. The <strong>small copy</strong> (720p) goes to HCS, which watches the horse and sends alerts. The two work side by side: if one stops, the other keeps going.</p>
+    <p>Each camera sends <strong>two copies</strong> of its video to the NVR, the normal CCTV recorder. The NVR <strong>records the big copy</strong> (4 MP) and <strong>passes the small copy</strong> (720p) on to HCS. HCS watches the horse and sends alerts. HCS talks to one box, the NVR, instead of 24 cameras.</p>
 
     <figure class="diagram only-wide">
-      <svg viewBox="0 0 960 330" role="img" aria-labelledby="sys-t">
-        <title id="sys-t">Cameras send a big stream to the NVR and a small stream to HCS, which sends alerts to the owner's app</title>
+      <svg viewBox="0 0 960 230" role="img" aria-labelledby="sys-t">
+        <title id="sys-t">Cameras feed the NVR; the NVR records and passes the small stream to HCS, which sends alerts to the owner's app</title>
         <defs>
           <marker id="aM" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#463e30"/></marker>
           <marker id="aG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b6230"/></marker>
         </defs>
-        <rect class="svg-box" x="16" y="120" width="160" height="96" rx="10"/>
-        <text x="96" y="152" text-anchor="middle" class="big">24 cameras</text>
-        <text x="96" y="174" text-anchor="middle" class="s">one per box,</text>
-        <text x="96" y="191" text-anchor="middle" class="s">night vision</text>
-        <rect class="svg-net" x="226" y="136" width="140" height="64" rx="10"/>
-        <text x="296" y="163" text-anchor="middle" class="b">PoE switch</text>
-        <text x="296" y="183" text-anchor="middle" class="s">power + data</text>
-        <path class="svg-line" d="M176,168 H226" marker-end="url(#aM)"/>
-
-        <rect class="svg-box" x="476" y="24" width="220" height="100" rx="10"/>
-        <text x="586" y="56" text-anchor="middle" class="big">NVR recorder</text>
-        <text x="586" y="78" text-anchor="middle" class="s">records everything, 24/7</text>
-        <text x="586" y="96" text-anchor="middle" class="s">4 × 8 TB ≈ 41 days</text>
-        <rect class="svg-hcs" x="476" y="206" width="220" height="100" rx="10"/>
-        <text x="586" y="238" text-anchor="middle" class="big">HCS</text>
-        <text x="586" y="260" text-anchor="middle" class="s">watches each horse,</text>
-        <text x="586" y="278" text-anchor="middle" class="s">keeps short event clips</text>
-
-        <path class="svg-main" d="M366,158 C420,158 420,74 476,74" marker-end="url(#aM)"/>
-        <text x="384" y="44" class="b">big copy</text>
-        <text x="384" y="60" class="s">4 MP · 3 Mbps</text>
-        <path class="svg-sub" d="M366,178 C420,178 420,256 476,256" marker-end="url(#aG)"/>
-        <text x="384" y="292" class="g">small copy</text>
-        <text x="384" y="308" class="s">720p · 1.4 Mbps</text>
-
-        <rect class="svg-box" x="764" y="206" width="180" height="100" rx="10"/>
-        <text x="854" y="238" text-anchor="middle" class="big">Owner's app</text>
-        <text x="854" y="260" text-anchor="middle" class="s">alerts, clips,</text>
-        <text x="854" y="278" text-anchor="middle" class="s">live view</text>
-        <path class="svg-sub" d="M696,256 H764" marker-end="url(#aG)"/>
-        <text x="764" y="74" class="s">The NVR is your normal CCTV:</text>
-        <text x="764" y="92" class="s">play back any hour on site.</text>
+        <rect class="svg-box" x="8" y="60" width="140" height="96" rx="10"/>
+        <text x="78" y="94" text-anchor="middle" class="big">24 cameras</text>
+        <text x="78" y="116" text-anchor="middle" class="s">one per box,</text>
+        <text x="78" y="133" text-anchor="middle" class="s">night vision</text>
+        <path class="svg-line" d="M148,108 H188" marker-end="url(#aM)"/>
+        <rect class="svg-net" x="188" y="76" width="124" height="64" rx="10"/>
+        <text x="250" y="103" text-anchor="middle" class="b">PoE switch</text>
+        <text x="250" y="123" text-anchor="middle" class="s">power + data</text>
+        <path class="svg-main" d="M312,108 H372" marker-end="url(#aM)"/>
+        <text x="342" y="66" text-anchor="middle" class="s">both</text>
+        <text x="342" y="82" text-anchor="middle" class="s">copies</text>
+        <rect class="svg-box" x="372" y="44" width="200" height="128" rx="10"/>
+        <text x="472" y="78" text-anchor="middle" class="big">NVR recorder</text>
+        <text x="472" y="102" text-anchor="middle" class="s">records the big copy 24/7</text>
+        <text x="472" y="120" text-anchor="middle" class="s">4 × 8 TB ≈ 41 days</text>
+        <text x="472" y="146" text-anchor="middle" class="s">passes the small copy on</text>
+        <path class="svg-sub" d="M572,108 H640" marker-end="url(#aG)"/>
+        <text x="606" y="66" text-anchor="middle" class="g">small</text>
+        <text x="606" y="82" text-anchor="middle" class="g">copy</text>
+        <rect class="svg-hcs" x="640" y="60" width="148" height="96" rx="10"/>
+        <text x="714" y="94" text-anchor="middle" class="big">HCS</text>
+        <text x="714" y="116" text-anchor="middle" class="s">watches each horse,</text>
+        <text x="714" y="133" text-anchor="middle" class="s">keeps event clips</text>
+        <path class="svg-sub" d="M788,108 H818" marker-end="url(#aG)"/>
+        <rect class="svg-box" x="818" y="60" width="134" height="96" rx="10"/>
+        <text x="885" y="94" text-anchor="middle" class="big">Owner's app</text>
+        <text x="885" y="116" text-anchor="middle" class="s">alerts, clips,</text>
+        <text x="885" y="133" text-anchor="middle" class="s">live view</text>
+        <text x="472" y="206" text-anchor="middle" class="s">HCS reads rtsp://NVR/Streaming/Channels/102, 202, 302 … one per camera</text>
       </svg>
       <figcaption>Green is HCS. Where the HCS box sits (cloud server or a mini PC in the stable) is the one decision, explained below.</figcaption>
     </figure>
 
     <figure class="diagram only-narrow">
-      <svg viewBox="0 0 360 482" role="img" aria-labelledby="sysm-t">
-        <title id="sysm-t">Cameras send a big stream to the NVR and a small stream to HCS, which sends alerts to the owner's app</title>
+      <svg viewBox="0 0 360 560" role="img" aria-labelledby="sysm-t">
+        <title id="sysm-t">Cameras feed the NVR; the NVR records and passes the small stream to HCS, which sends alerts to the owner's app</title>
         <defs>
           <marker id="aM2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#463e30"/></marker>
           <marker id="aG2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2b6230"/></marker>
         </defs>
-        <rect class="svg-box" x="90" y="8" width="180" height="62" rx="10"/>
-        <text x="180" y="35" text-anchor="middle" class="big">24 cameras</text>
-        <text x="180" y="55" text-anchor="middle" class="s">one per box</text>
-        <path class="svg-line" d="M180,70 V104" marker-end="url(#aM2)"/>
-        <rect class="svg-net" x="110" y="104" width="140" height="56" rx="10"/>
-        <text x="180" y="128" text-anchor="middle" class="b">PoE switch</text>
-        <text x="180" y="147" text-anchor="middle" class="s">power + data</text>
-        <path class="svg-main" d="M150,160 C150,200 90,200 90,250" marker-end="url(#aM2)"/>
-        <path class="svg-sub" d="M210,160 C210,200 270,200 270,250" marker-end="url(#aG2)"/>
-        <text x="8" y="206" class="b">big copy</text>
-        <text x="8" y="222" class="s">4 MP</text>
-        <text x="352" y="206" text-anchor="end" class="g">small copy</text>
-        <text x="352" y="222" text-anchor="end" class="s">720p</text>
-        <rect class="svg-box" x="8" y="250" width="164" height="92" rx="10"/>
-        <text x="90" y="280" text-anchor="middle" class="big">NVR recorder</text>
-        <text x="90" y="302" text-anchor="middle" class="s">records 24/7</text>
-        <text x="90" y="320" text-anchor="middle" class="s">≈ 41 days</text>
-        <rect class="svg-hcs" x="188" y="250" width="164" height="92" rx="10"/>
-        <text x="270" y="280" text-anchor="middle" class="big">HCS</text>
-        <text x="270" y="302" text-anchor="middle" class="s">watches each horse,</text>
-        <text x="270" y="320" text-anchor="middle" class="s">keeps event clips</text>
-        <path class="svg-sub" d="M270,342 V392" marker-end="url(#aG2)"/>
-        <rect class="svg-box" x="188" y="392" width="164" height="80" rx="10"/>
-        <text x="270" y="422" text-anchor="middle" class="big">Owner's app</text>
-        <text x="270" y="444" text-anchor="middle" class="s">alerts, clips, live view</text>
-        <text x="8" y="374" class="s">Normal CCTV:</text>
-        <text x="8" y="392" class="s">play back on site.</text>
+        <rect class="svg-box" x="80" y="8" width="200" height="60" rx="10"/>
+        <text x="180" y="34" text-anchor="middle" class="big">24 cameras</text>
+        <text x="180" y="54" text-anchor="middle" class="s">one per box</text>
+        <path class="svg-line" d="M180,68 V96" marker-end="url(#aM2)"/>
+        <rect class="svg-net" x="80" y="96" width="200" height="56" rx="10"/>
+        <text x="180" y="120" text-anchor="middle" class="b">PoE switch</text>
+        <text x="180" y="139" text-anchor="middle" class="s">power + data</text>
+        <path class="svg-main" d="M180,152 V188" marker-end="url(#aM2)"/>
+        <text x="192" y="175" class="s">both copies</text>
+        <rect class="svg-box" x="80" y="188" width="200" height="104" rx="10"/>
+        <text x="180" y="216" text-anchor="middle" class="big">NVR recorder</text>
+        <text x="180" y="238" text-anchor="middle" class="s">records the big copy 24/7,</text>
+        <text x="180" y="255" text-anchor="middle" class="s">≈ 41 days</text>
+        <text x="180" y="276" text-anchor="middle" class="s">passes the small copy on</text>
+        <path class="svg-sub" d="M180,292 V330" marker-end="url(#aG2)"/>
+        <text x="192" y="316" class="g">small copy</text>
+        <rect class="svg-hcs" x="80" y="330" width="200" height="80" rx="10"/>
+        <text x="180" y="360" text-anchor="middle" class="big">HCS</text>
+        <text x="180" y="382" text-anchor="middle" class="s">watches each horse,</text>
+        <text x="180" y="398" text-anchor="middle" class="s">keeps event clips</text>
+        <path class="svg-sub" d="M180,410 V446" marker-end="url(#aG2)"/>
+        <rect class="svg-box" x="80" y="446" width="200" height="72" rx="10"/>
+        <text x="180" y="476" text-anchor="middle" class="big">Owner's app</text>
+        <text x="180" y="498" text-anchor="middle" class="s">alerts, clips, live view</text>
+        <text x="180" y="546" text-anchor="middle" class="s">HCS reads one NVR channel per camera</text>
       </svg>
       <figcaption>Green is HCS. Where the HCS box sits is the one decision, explained below.</figcaption>
     </figure>
+    <div class="note"><strong>The trade-off:</strong> if the NVR stops, HCS stops seeing too. Keep the NVR on the UPS, and check the NVR handles all 24 small streams going out at once (its limit is 160 Mbps out; HCS needs ≈ 34 Mbps, per the <a href="https://www.getic.com/files/catalogue/3096/datasheetofds7732nik4_16pnvre_471410_20221026-6384bc1fb0a32.pdf">datasheet</a>).</div>
   </section>
 
   <!-- ============ PLAN ============ -->
@@ -277,8 +274,8 @@ footer { padding: 32px 0 56px; color: var(--muted); font-size: 13px; border-top:
         <p class="done"><strong>Done when:</strong> you have a price and a yes or no. That answer <a href="#decide">decides cloud or stable</a>.</p>
       </li>
       <li>
-        <h3>Buy one camera and test it with HCS <span class="cost">≈ 2,300–4,400 EGP</span></h3>
-        <p>Hikvision DS-2CD2143G2-I, 2.8 mm lens. Mount it high in a stall corner, apply the <a href="#install">installer settings</a>, and connect HCS to its small (720p) stream.</p>
+        <h3>Buy one camera and the NVR, and test them with HCS <span class="cost">≈ 13,300–17,300 EGP</span></h3>
+        <p>Hikvision DS-2CD2143G2-I camera (2.8 mm lens) and the DS-7732NI-K4 NVR. Mount the camera high in a stall corner, apply the <a href="#install">installer settings</a>, add it to the NVR, and point HCS at the NVR's small stream for that channel (<code>/Streaming/Channels/102</code>).</p>
         <p class="done"><strong>Done when:</strong> HCS correctly shows standing, lying and eating for that horse, by day and at night.</p>
       </li>
       <li>
@@ -288,7 +285,7 @@ footer { padding: 32px 0 56px; color: var(--muted); font-size: 13px; border-top:
       </li>
       <li>
         <h3>Buy the rest of the equipment <span class="cost">≈ 165–257k EGP in total</span></h3>
-        <p>23 more cameras, the PoE switch, the NVR, 4 drives, cable and the UPS. Ask one distributor to quote the whole <a href="#buy">shopping list</a>; prices vary a lot between shops.</p>
+        <p>23 more cameras, the PoE switch, 4 drives, cable and the UPS (the NVR is already bought). Ask one distributor to quote the whole <a href="#buy">shopping list</a>; prices vary a lot between shops.</p>
       </li>
       <li>
         <h3>Install and wire the stable</h3>
@@ -297,7 +294,7 @@ footer { padding: 32px 0 56px; color: var(--muted); font-size: 13px; border-top:
       </li>
       <li>
         <h3>Connect HCS to all 24 cameras and go live</h3>
-        <p>Add each camera's small stream to HCS and name it after its box. Watch the first nights closely.</p>
+        <p>In HCS, add one address per box: the NVR's small stream for that channel (channel 1 is <code>/Streaming/Channels/102</code>, channel 2 is <code>202</code>, and so on). Name each after its box. Watch the first nights closely.</p>
         <p class="done"><strong>Done when:</strong> every box shows live status in the owner's app.</p>
       </li>
     </ol>
@@ -306,7 +303,7 @@ footer { padding: 32px 0 56px; color: var(--muted); font-size: 13px; border-top:
   <!-- ============ DECIDE ============ -->
   <section id="decide">
     <h2>The one decision: where HCS runs</h2>
-    <p>HCS needs to see every camera's small stream all the time. Either the video goes <strong>out</strong> to a cloud server, or the HCS computer sits <strong>inside</strong> the stable. The stable's internet decides.</p>
+    <p>HCS needs to see every camera's small stream, from the NVR, all the time. Either the video goes <strong>out</strong> to a cloud server, or the HCS computer sits <strong>inside</strong> the stable. The stable's internet decides.</p>
     <p class="question">Can the stable get a dedicated line with at least 50 Mbps upload?</p>
     <div class="choices">
       <div class="choice">
@@ -395,7 +392,7 @@ footer { padding: 32px 0 56px; color: var(--muted); font-size: 13px; border-top:
   <!-- ============ INSTALL ============ -->
   <section id="install">
     <h2>Installer sheet</h2>
-    <p>Give this to whoever installs the cameras. Every camera gets the same settings.</p>
+    <p>Give this to whoever installs the cameras. Every camera gets the same settings; the NVR passes the small stream on exactly as the camera sends it.</p>
 
     <h3>Camera settings</h3>
     <div class="tablewrap"><table>
@@ -405,6 +402,7 @@ footer { padding: 32px 0 56px; color: var(--muted); font-size: 13px; border-top:
         <tr><td>Sub-stream (for HCS)</td><td>1280×720, <strong>H.264</strong>, 10 fps</td><td>HCS only needs a small picture. The big stream costs 5–9× more computer power to read (measured).</td></tr>
         <tr><td>I-frame interval on the sub-stream</td><td><strong>10</strong> (same as the frame rate), never more than 2.5 seconds apart</td><td>HCS only reads these full pictures. If they come less often, HCS needs much more computer power.</td></tr>
         <tr><td>H.264+ / H.265+ (Smart Codec)</td><td><strong>Off</strong> on the sub-stream</td><td>These modes move the full pictures around (<a href="https://us-legacy.hikvision.com/sites/default/files/hikvision_h.265_final.pdf">Hikvision</a>); other video software makers report long gaps with them (<a href="https://www.bensoftware.com/forum/discussion/comment/10592/">SecuritySpy forum</a>).</td></tr>
+        <tr><td>NVR</td><td>Add all 24 cameras, in box order (camera 1 = channel 1). Keep RTSP on.</td><td>HCS reads channel N's small stream at <code>/Streaming/Channels/N02</code> (<a href="https://supportusa.hikvision.com/support/solutions/articles/17000129064">Hikvision support</a>).</td></tr>
         <tr><td>Mounting</td><td>High in a stall corner, looking down over the whole box, out of the horse's reach and away from the bedding</td><td>The HCS models were trained on this view. Ammonia from urine corrodes metal, so check housings yearly.</td></tr>
       </tbody>
     </table></div>
@@ -433,7 +431,7 @@ footer { padding: 32px 0 56px; color: var(--muted); font-size: 13px; border-top:
         <text x="535" y="206" text-anchor="middle" class="s">TP-Link TL-SG1428PE</text>
         <text x="535" y="222" text-anchor="middle" class="s">powers every camera</text>
         <path class="svg-line" d="M440,150 V160"/><path class="svg-line" d="M440,250 V240"/>
-        <rect class="svg-box" x="700" y="60" width="150" height="56" rx="8"/><text x="775" y="84" text-anchor="middle" class="b">NVR</text><text x="775" y="102" text-anchor="middle" class="s">takes the big copies</text>
+        <rect class="svg-box" x="700" y="60" width="150" height="56" rx="8"/><text x="775" y="84" text-anchor="middle" class="b">NVR</text><text x="775" y="102" text-anchor="middle" class="s">records + feeds HCS</text>
         <rect class="svg-hcs" x="700" y="172" width="150" height="56" rx="8"/><text x="775" y="196" text-anchor="middle" class="b">HCS mini PC</text><text x="775" y="214" text-anchor="middle" class="s">only if HCS is at the stable</text>
         <rect class="svg-box" x="700" y="284" width="150" height="56" rx="8"/><text x="775" y="308" text-anchor="middle" class="b">Router</text><text x="775" y="326" text-anchor="middle" class="s">firewall</text>
         <rect class="svg-cloud" x="875" y="284" width="95" height="56" rx="20"/><text x="922" y="316" text-anchor="middle">Internet</text>
@@ -558,12 +556,12 @@ footer { padding: 32px 0 56px; color: var(--muted); font-size: 13px; border-top:
     </details>
 
     <details>
-      <summary>Other ways to connect: through the NVR, or with a DVR</summary>
+      <summary>Other ways to connect: cameras directly, or with a DVR</summary>
       <div class="inner">
         <div class="two">
           <div>
-            <h3>HCS reads the video from the NVR</h3>
-            <p>Works too. Needed if the cameras plug into the NVR's own PoE ports, because they then sit on a private NVR network. The downside: if the NVR goes down, HCS goes blind too. That is why the plan above has both read the cameras directly. The NVR serves channel 1's small stream at <code>/Streaming/Channels/102</code> (<a href="https://supportusa.hikvision.com/support/solutions/articles/17000129064">Hikvision support</a>); its outgoing limit is 160 Mbps (datasheet).</p>
+            <h3>HCS reads the cameras directly</h3>
+            <p>Also works: HCS takes each camera's small stream straight from the switch, next to the NVR. The upside: if the NVR goes down, HCS keeps watching. The downside: HCS needs 24 camera addresses and logins instead of one NVR, and the cameras must not sit on the NVR's own private PoE ports. Each camera allows up to 6 live viewers, so the NVR and HCS can both read it.</p>
           </div>
           <div>
             <h3>A DVR with older analog cameras <span class="badge b-risk">Not verified</span></h3>
@@ -588,6 +586,7 @@ footer { padding: 32px 0 56px; color: var(--muted); font-size: 13px; border-top:
     <ul class="clean">
       <li><span class="badge b-risk">Not verified</span> Speed of the CCX43, AX42 or Beelink. They have newer processors than the test server and should be faster, but the test was not run on them. <strong>Step 3 covers this.</strong></li>
       <li><span class="badge b-risk">Not verified</span> A physical camera, NVR or DVR. HCS was tested with real stall footage played as camera streams, not with these exact devices. <strong>Step 2 covers this.</strong></li>
+      <li><span class="badge b-risk">Not verified</span> The NVR serving all 24 small streams to HCS at the same time, on top of recording. Its datasheet allows 160 Mbps out; HCS needs ≈ 34 Mbps. <strong>Check after step 5, before relying on it.</strong></li>
       <li><span class="badge b-risk">Not verified</span> How well the AI works with a new stable's camera angles and lighting. The models were trained on overhead stall-corner views. <strong>Step 2 covers this.</strong></li>
       <li><span class="badge b-doc">Listings</span> Egyptian prices vary a lot between shops and change often. Ask one distributor for one quote.</li>
       <li><span class="badge b-est">Assumed</span> The example layout (two rows of 12), cable length (610 m) and clip minutes per horse. Measure the real stable.</li>
