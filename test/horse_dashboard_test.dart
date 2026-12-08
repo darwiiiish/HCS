@@ -126,8 +126,6 @@ void main() {
     await tester.tap(find.text('Profile'));
     await _settle(tester);
     expect(find.text('sara.el-masry@example.com'), findsOneWidget);
-    // Members start on the Caring Plan.
-    expect(find.text('Caring Plan'), findsOneWidget);
     expect(find.text('SE'), findsOneWidget);
     Navigator.of(tester.element(find.text('SE'))).pop();
     await _settle(tester);
@@ -143,14 +141,10 @@ void main() {
     expect(find.byType(HorseDashboardScreen), findsNothing);
   });
 
-  testWidgets('the profile says which plan the member is on', (tester) async {
+  testWidgets('the profile names no plan or membership', (tester) async {
     await _pumpDashboard(
       tester,
-      member: const Member(
-        id: 'm',
-        email: 'sara.el-masry@example.com',
-        plan: MembershipPlan.diagnosing,
-      ),
+      member: const Member(id: 'm', email: 'sara.el-masry@example.com'),
     );
 
     await tester.tap(find.byIcon(Icons.menu));
@@ -158,9 +152,9 @@ void main() {
     await tester.tap(find.text('Profile'));
     await _settle(tester);
 
-    expect(find.text('MEMBERSHIP'), findsOneWidget);
-    expect(find.text('Diagnosing Plan'), findsOneWidget);
-    expect(find.text('Caring Plan'), findsNothing);
+    expect(find.text('SIGNED IN AS'), findsOneWidget);
+    expect(find.text('MEMBERSHIP'), findsNothing);
+    expect(find.textContaining('Plan'), findsNothing);
   });
 
   // Once for the file: registering the families again in a later test hangs

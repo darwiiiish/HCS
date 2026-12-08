@@ -107,7 +107,7 @@ class _RequestAccessSheetState extends State<_RequestAccessSheet> {
         name: name,
         email: email,
         message: message,
-        subject: l.membershipEmailSubject,
+        subject: l.accessEmailSubject,
         language: language,
       );
       if (!mounted) return;
@@ -185,9 +185,9 @@ class _RequestAccessSheetState extends State<_RequestAccessSheet> {
   }
 
   List<Widget> _formView(AppLocalizations l) => [
-    _heading(l.membershipTitle),
+    _heading(l.accessTitle),
     const SizedBox(height: 8),
-    _body(l.membershipMessage),
+    _body(l.accessIntro),
     const SizedBox(height: 16),
     PortalField(
       controller: _name,

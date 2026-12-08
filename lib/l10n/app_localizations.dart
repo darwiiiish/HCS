@@ -412,23 +412,23 @@ abstract class AppLocalizations {
   /// **'REQUEST ACCESS'**
   String get requestAccess;
 
-  /// No description provided for @membershipTitle.
+  /// No description provided for @accessTitle.
   ///
   /// In en, this message translates to:
-  /// **'Become a member'**
-  String get membershipTitle;
+  /// **'Request access'**
+  String get accessTitle;
 
-  /// No description provided for @membershipMessage.
+  /// No description provided for @accessIntro.
   ///
   /// In en, this message translates to:
-  /// **'Membership is arranged by the HCS team. Get in touch and they will set up your account and give you your sign-in details.'**
-  String get membershipMessage;
+  /// **'HCS accounts are set up by the HCS team for horses in stalls fitted with HCS cameras. Send us your details and the team will get back to you.'**
+  String get accessIntro;
 
-  /// No description provided for @membershipEmailSubject.
+  /// No description provided for @accessEmailSubject.
   ///
   /// In en, this message translates to:
-  /// **'Membership enquiry'**
-  String get membershipEmailSubject;
+  /// **'Access request'**
+  String get accessEmailSubject;
 
   /// No description provided for @accessNameHint.
   ///
@@ -556,12 +556,6 @@ abstract class AppLocalizations {
   /// **'Signed in as'**
   String get profileSignedInAs;
 
-  /// No description provided for @profileMembership.
-  ///
-  /// In en, this message translates to:
-  /// **'Membership'**
-  String get profileMembership;
-
   /// No description provided for @rolePrivateMember.
   ///
   /// In en, this message translates to:
@@ -573,18 +567,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'HCS admin'**
   String get roleHcsAdmin;
-
-  /// No description provided for @planCaring.
-  ///
-  /// In en, this message translates to:
-  /// **'Caring Plan'**
-  String get planCaring;
-
-  /// No description provided for @planDiagnosing.
-  ///
-  /// In en, this message translates to:
-  /// **'Diagnosing Plan'**
-  String get planDiagnosing;
 
   /// No description provided for @memberFallbackName.
   ///
@@ -2047,7 +2029,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourDrawerProfileBody.
   ///
   /// In en, this message translates to:
-  /// **'Your name, email and membership.'**
+  /// **'Your name and email.'**
   String get tourDrawerProfileBody;
 
   /// No description provided for @tourDrawerAcademyBody.
@@ -2185,7 +2167,7 @@ abstract class AppLocalizations {
   /// No description provided for @supportEmpty.
   ///
   /// In en, this message translates to:
-  /// **'How can we help? Write to HCS support about your horses, your membership or the app, and the team will answer here.'**
+  /// **'How can we help? Write to HCS support about your horses, your account or the app, and the team will answer here.'**
   String get supportEmpty;
 
   /// No description provided for @supportHint.

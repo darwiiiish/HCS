@@ -15,35 +15,18 @@ void main() {
     ...extra,
   };
 
-  test('reads the plan the API names', () {
-    expect(
-      Member.fromJson(json({'plan': 'diagnosing'})).plan,
-      MembershipPlan.diagnosing,
-    );
-    expect(
-      Member.fromJson(json({'plan': 'caring'})).plan,
-      MembershipPlan.caring,
-    );
+  test('reads no plan: HCS sells nothing in the app, so it names none', () {
+    final member = Member.fromJson(json({'plan': 'diagnosing'}));
+    expect(member.email, 'sara@example.com');
   });
 
-  test(
-    'falls back to the Caring Plan with no plan, or one it does not know',
-    () {
-      expect(Member.fromJson(json()).plan, MembershipPlan.caring);
-      expect(
-        Member.fromJson(json({'plan': 'premium'})).plan,
-        MembershipPlan.caring,
-      );
-    },
-  );
-
-  group('when an admin changes the plan', () {
+  group('when an admin changes the member', () {
     const signedIn = Member(id: 'member-1', email: 'sara@example.com');
     final moved = Member.fromJson({
       'id': 'member-1',
       'email': 'sara@example.com',
       'role': 'member',
-      'plan': 'diagnosing',
+      'fullName': 'Sara Haddad',
     });
 
     // A member who has already taken the Academy's tour.
@@ -70,7 +53,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('the profile opened afterwards shows the new plan', (
+    testWidgets('the profile opened afterwards shows the new name', (
       tester,
     ) async {
       final auth = await pumpApp(tester);
@@ -79,20 +62,18 @@ void main() {
       await tester.pumpAndSettle();
       await openProfile(tester);
 
-      expect(find.text('Diagnosing Plan'), findsOneWidget);
-      expect(find.text('Caring Plan'), findsNothing);
+      expect(find.text('Sara Haddad'), findsWidgets);
     });
 
     testWidgets('a profile that is already open follows it', (tester) async {
       final auth = await pumpApp(tester);
       await openProfile(tester);
-      expect(find.text('Caring Plan'), findsOneWidget);
+      expect(find.text('Sara Haddad'), findsNothing);
 
       auth.hcsChanges(moved);
       await tester.pumpAndSettle();
 
-      expect(find.text('Diagnosing Plan'), findsOneWidget);
-      expect(find.text('Caring Plan'), findsNothing);
+      expect(find.text('Sara Haddad'), findsWidgets);
     });
   });
 }

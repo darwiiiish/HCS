@@ -232,7 +232,7 @@ void main() {
       final j = await launch(tester, remembered: false);
 
       await press(tester, _text('REQUEST ACCESS'));
-      expect(_text('Become a member'), findsOneWidget);
+      expect(_text('Request access'), findsOneWidget);
 
       // Empty: says what is missing and sends nothing.
       await press(tester, _text('SEND REQUEST'));

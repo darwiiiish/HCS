@@ -334,7 +334,7 @@ void main() {
       await tester.tap(find.text('REQUEST ACCESS'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Become a member'), findsOneWidget);
+      expect(find.text('Request access'), findsOneWidget);
       expect(find.text('SEND REQUEST'), findsOneWidget);
       // No phone number is asked for; the message's hint lists what HCS
       // needs to know.
@@ -379,7 +379,7 @@ void main() {
           'name': 'Sara Haddad',
           'email': 'sara@example.com',
           'message': '2 horses, cameras with Wi-Fi and RTSP.',
-          'subject': 'Membership enquiry',
+          'subject': 'Access request',
           'language': 'en',
         },
       ]);
