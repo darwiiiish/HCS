@@ -74,6 +74,8 @@ services:
       CLUB_TIMEZONE: ${CLUB_TIMEZONE:-UTC}
       INGEST_MIN_CONFIDENCE: ${INGEST_MIN_CONFIDENCE:-0.5}
       LONG_LIE_MINUTES: ${LONG_LIE_MINUTES:-180}
+      # Store reviewers' demo members: their horses live a made-up day.
+      DEMO_MEMBER_EMAILS: ${DEMO_MEMBER_EMAILS:-}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3001}
       CORS_ALLOW_LOCALHOST: "false"
       # Requests per member per minute.
