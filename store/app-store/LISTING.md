@@ -66,24 +66,46 @@ Upload in order: 1 stable, 2 sign in, 3 reports, 4 daily report, 5 hydration.
 
 ## App Review information
 
-HCS accounts are made by HCS, so the reviewer cannot get in on their own. Use
-the same demo member as for Google Play (see the Play listing's App access):
-one horse with some days of data, on the live server. Keep it after launch.
+HCS accounts are made by HCS, so the reviewer cannot get in on their own.
+Give a demo member whose email is in the server's `DEMO_MEMBER_EMAILS`: the
+server writes a made-up day for its horse every few minutes and keeps 14
+days of reports filed (backend `src/demo`), so Dashboard and Reports are
+never empty, whenever Apple looks. Sign in with it on an iPad before you
+submit. Keep it after launch. Use a password that is easy to type: a few
+wrong tries lock sign-in for a minute.
 
-> Sign in with the demo member below. The account has one horse, "Obsidian
-> Crown", with reports for the last days. There is no two-factor step.
+Paste into **Notes** (and, while a rejection is open, as the reply in App
+Review):
+
+> **Demo account**
 > Email: `<demo email>`
 > Password: `<demo password>`
+> No two-factor step. The account has one horse, "Obsidian Crown". Its
+> Dashboard shows today as it goes, and Reports holds a daily report for
+> each of the last 14 days. Nothing needs a special device or location.
+> Every account in the app is the same kind; HCS staff work in a separate
+> web admin site, not in this app.
 >
-> Accounts are created by HCS for its members (a horse stabled at the club);
-> people who are not members can tap Request Access on the sign-in page.
-> A member deletes their account in the app: Menu, Profile, Delete account,
-> then their password. Please do not delete the demo account, or tell us
-> and we will make it again.
+> **Payments (guideline 3.1.1)**
+> The app is free and sells nothing: it has no purchases, prices,
+> subscriptions or links to buy, and nothing in it is locked behind a
+> payment. HCS installs cameras in the stalls of a stable and services them
+> on site; the horse owner or the stable arranges that with HCS directly,
+> outside the app, as an on-site installation and service agreement. HCS
+> then creates the owner's account. The app is the companion to that
+> physical service: it shows the owner their horse from the cameras HCS
+> installed, and the daily care reports. These are services delivered and
+> used outside the app (guideline 3.1.3(e)). In build 10 we removed the
+> plan name the previous build showed on the profile page, and the "Become
+> a member" wording on the sign-in page, which may have suggested something
+> to buy.
 >
-> The stall camera and the daily reports come from HCS's cameras at the
-> club. The automatic description of what the horse does is a monitoring aid,
-> not a veterinary diagnosis.
+> **Other**
+> People who are not HCS clients can tap Request Access on the sign-in page
+> to contact HCS; it sells nothing. A member deletes their account in the
+> app: Menu, Profile, Delete account, then their password. Please do not
+> delete the demo account. The description of what the horse does is a
+> monitoring aid, not a veterinary diagnosis.
 
 Contact: the name, phone and HCS@horsecaresolutions.com of whoever answers
 Apple during review.
@@ -119,7 +141,7 @@ search, purchases, usage data, diagnostics.
 
 | | |
 |---|---|
-| Version | 1.0.0 (build 1); every upload needs a higher build number in `pubspec.yaml` |
+| Version | 1.0.1 (build 10) after the 2 Dec 2026 rejection of 1.0.1 (9); every upload needs a higher build number in `pubspec.yaml` |
 | Build | the `flutter build ipa --release --dart-define=...` line in [DEPLOYMENT.md](../../DEPLOYMENT.md) |
 | Output | `build/ios/ipa/*.ipa`; upload with Transporter, or open `build/ios/archive/Runner.xcarchive` in Xcode's Organizer |
 | Signing | Automatic, with the HCS team picked in Xcode (Runner and NotificationService targets, Signing & Capabilities) |
