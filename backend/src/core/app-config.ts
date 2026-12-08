@@ -99,6 +99,18 @@ export class AppConfig implements OnModuleInit {
   }
 
   /**
+   * The demo members (store reviewers' sign-in): their horses live a made-up
+   * day, written as it goes (DemoFeed), so their dashboard and reports are
+   * never empty. Comma-separated emails; unset, there are none.
+   */
+  get demoMemberEmails(): string[] {
+    return (this.config.get<string>('DEMO_MEMBER_EMAILS') ?? '')
+      .split(',')
+      .map((email) => email.trim().toLowerCase())
+      .filter(Boolean);
+  }
+
+  /**
    * Whether any http://localhost:<port> origin may call the API from a
    * browser, for dev servers on whatever port they pick. Defaults to on
    * outside production.

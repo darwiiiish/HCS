@@ -6,6 +6,7 @@ import { CamerasModule } from './cameras/cameras.module';
 import { AppConfig } from './core/app-config';
 import { CoreModule } from './core/core.module';
 import { DaysModule } from './days/days.module';
+import { DemoModule } from './demo/demo.module';
 import { EventsModule } from './events/events.module';
 import { AppVersionController } from './app-version.controller';
 import { HealthController } from './health.controller';
@@ -57,6 +58,7 @@ import { VlmModule } from './vlm/vlm.module';
     VitalsModule, // the four vitals' goals and sources, as the stable sets them
     DaysModule, // a day, live
     ReportsModule, // finished days, filed
+    DemoModule, // demo members' horses live a made-up day (store review)
 
     // The mobile app's reads, and notifications to members' phones.
     MeModule,
