@@ -69,13 +69,27 @@ describe('demoDay', () => {
       expect(totals.drinkingSeconds).toBeGreaterThan(4 * 60);
       expect(totals.meals).toBe(4);
       expect(totals.eatingSeconds).toBeGreaterThan(4 * 3600);
-      expect(totals.activeHours).toBeGreaterThan(3);
+      expect(totals.activeHours).toBeGreaterThan(1.4);
       expect(totals.careVisits).toBeGreaterThanOrEqual(4);
-      expect(totals.wellness).toBeGreaterThan(0.8);
+      expect(totals.wellness).toBeGreaterThan(0.75);
 
       const report = draftReport(day, events, targets, null, { water: true, feed: true }, day.end);
       expect(report.title).toBeTruthy();
       expect((report.moments as unknown[]).length).toBeGreaterThan(0);
+    }
+  });
+
+  it('names two weeks of days in more than one way, all of them good', () => {
+    const titles = new Set<string>();
+    for (let i = 1; i <= 14; i++) {
+      const day = dayOf(`2026-11-${String(i).padStart(2, '0')}`);
+      const events = stored(demoDay('horse-x', null, day, zone));
+      const report = draftReport(day, events, targets, null, { water: true, feed: true }, day.end);
+      titles.add(report.title);
+    }
+    expect(titles.size).toBeGreaterThanOrEqual(2);
+    for (const title of titles) {
+      expect(['Long Day Outside', 'Settled & Steady', 'Deep Rest & Cadence']).toContain(title);
     }
   });
 

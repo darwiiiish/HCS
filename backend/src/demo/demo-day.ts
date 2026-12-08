@@ -87,9 +87,14 @@ export function demoDay(horseId: string, stallId: string | null, day: ClubDay, z
     });
   }
 
-  // Out: the morning in the paddock, and a walk most afternoons. Back in
-  // before the grain, which is fed in the stall.
-  const paddock = at(8.6, 8);
+  // Out: the morning in the paddock, back in before the grain, which is fed
+  // in the stall. How long varies, so the folio's days are not all named
+  // alike (narrate): about half are a long morning out with an afternoon
+  // walk ("Long Day Outside"), a third a shorter one ("Settled & Steady"),
+  // the rest a short turnout ("Deep Rest & Cadence").
+  const kind = random();
+  const outing = kind < 0.5 ? 'long' : kind < 0.85 ? 'steady' : 'short';
+  const paddock = at(outing === 'long' ? 8.6 : outing === 'steady' ? 9.4 : 10.2, 8);
   const paddockEnd = midnight.plus({ hours: 12, minutes: Math.round(between(0, 8)) });
   add(EventKind.activity, paddock, paddockEnd, {
     name: 'Paddock Time',
@@ -97,7 +102,7 @@ export function demoDay(horseId: string, stallId: string | null, day: ClubDay, z
     location: 'Meadow Paddock',
     quality: Math.round(between(0.75, 0.95) * 100) / 100,
   });
-  if (random() < 0.8) {
+  if (outing === 'long' && random() < 0.8) {
     spell(EventKind.activity, at(15.5, 15), between(25, 40), {
       name: 'Hand Walk',
       place: 'paddock',
