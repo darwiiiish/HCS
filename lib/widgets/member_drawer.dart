@@ -565,7 +565,6 @@ class _MemberProfileSheet extends StatelessWidget {
     final rows = <(String, String)>[
       (l.profileName, member.nameIn(l)),
       (l.profileSignedInAs, member.email.isEmpty ? '—' : member.email),
-      (l.profileMembership, member.plan.label(l)),
     ];
     return SafeArea(
       child: Container(

@@ -174,17 +174,17 @@ class AppLocalizationsHe extends AppLocalizations {
   String get forgotBackToSignIn => 'חזרה להתחברות';
 
   @override
-  String get requestAccess => 'בקשת חברות';
+  String get requestAccess => 'בקשת גישה';
 
   @override
-  String get membershipTitle => 'הצטרפות ל-HCS';
+  String get accessTitle => 'בקשת גישה';
 
   @override
-  String get membershipMessage =>
-      'צוות HCS מסדר את החברות. צור קשר והם יפתחו לך חשבון וימסרו לך את פרטי ההתחברות.';
+  String get accessIntro =>
+      'צוות HCS פותח חשבונות לסוסים בתאים שמותקנות בהם מצלמות HCS. שלחו לנו את הפרטים והצוות יחזור אליכם.';
 
   @override
-  String get membershipEmailSubject => 'פנייה בנושא חברות';
+  String get accessEmailSubject => 'בקשת גישה';
 
   @override
   String get accessNameHint => 'שמך';
@@ -254,19 +254,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get profileSignedInAs => 'מחובר בתור';
 
   @override
-  String get profileMembership => 'חברות';
-
-  @override
   String get rolePrivateMember => 'חבר פרטי';
 
   @override
   String get roleHcsAdmin => 'מנהל HCS';
-
-  @override
-  String get planCaring => 'תוכנית טיפול';
-
-  @override
-  String get planDiagnosing => 'תוכנית אבחון';
 
   @override
   String get memberFallbackName => 'חבר';
@@ -1144,7 +1135,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get tourReportBackBody => 'הקש על חזרה.';
 
   @override
-  String get tourDrawerProfileBody => 'השם, המייל והחברות שלך.';
+  String get tourDrawerProfileBody => 'השם והמייל שלך.';
 
   @override
   String get tourDrawerAcademyBody => 'הפעל את הסיור שוב בכל עת.';
@@ -1218,7 +1209,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get supportEmpty =>
-      'איך אפשר לעזור? כתבו לתמיכה של HCS על הסוסים, על החברות או על האפליקציה, והצוות יענה כאן.';
+      'איך אפשר לעזור? כתבו לתמיכה של HCS על הסוסים, על החשבון או על האפליקציה, והצוות יענה כאן.';
 
   @override
   String get supportHint => 'הודעה';

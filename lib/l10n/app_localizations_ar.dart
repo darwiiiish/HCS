@@ -178,17 +178,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get forgotBackToSignIn => 'العودة إلى تسجيل الدخول';
 
   @override
-  String get requestAccess => 'طلب العضوية';
+  String get requestAccess => 'طلب الوصول';
 
   @override
-  String get membershipTitle => 'انضم إلى HCS';
+  String get accessTitle => 'طلب الوصول';
 
   @override
-  String get membershipMessage =>
-      'يرتّب فريق HCS العضويات. تواصل معهم وسيُنشئون حسابك ويعطونك بيانات الدخول.';
+  String get accessIntro =>
+      'يُنشئ فريق HCS الحسابات للخيول في المرابط المزوّدة بكاميرات HCS. أرسل بياناتك وسيتواصل معك الفريق.';
 
   @override
-  String get membershipEmailSubject => 'استفسار عن العضوية';
+  String get accessEmailSubject => 'طلب وصول';
 
   @override
   String get accessNameHint => 'اسمك';
@@ -258,19 +258,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileSignedInAs => 'مسجّل الدخول باسم';
 
   @override
-  String get profileMembership => 'العضوية';
-
-  @override
   String get rolePrivateMember => 'عضو خاص';
 
   @override
   String get roleHcsAdmin => 'مسؤول HCS';
-
-  @override
-  String get planCaring => 'خطة الرعاية';
-
-  @override
-  String get planDiagnosing => 'خطة التشخيص';
 
   @override
   String get memberFallbackName => 'عضو';
@@ -1175,7 +1166,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tourReportBackBody => 'انقر على الرجوع.';
 
   @override
-  String get tourDrawerProfileBody => 'اسمك وبريدك وعضويتك.';
+  String get tourDrawerProfileBody => 'اسمك وبريدك.';
 
   @override
   String get tourDrawerAcademyBody => 'أعد هذه الجولة متى شئت.';
@@ -1249,7 +1240,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get supportEmpty =>
-      'كيف يمكننا مساعدتك؟ اكتب إلى دعم HCS بخصوص خيولك أو عضويتك أو التطبيق، وسيرد عليك الفريق هنا.';
+      'كيف يمكننا مساعدتك؟ اكتب إلى دعم HCS بخصوص خيولك أو حسابك أو التطبيق، وسيرد عليك الفريق هنا.';
 
   @override
   String get supportHint => 'رسالة';

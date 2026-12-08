@@ -7,7 +7,6 @@ class Member {
     required this.email,
     this.fullName = '',
     this.role = MemberRole.member,
-    this.plan = MembershipPlan.caring,
     this.languages = const [AppLanguage.english],
     this.language = AppLanguage.english,
   });
@@ -22,7 +21,6 @@ class Member {
       email: json['email'] as String,
       fullName: json['fullName'] as String? ?? '',
       role: json['role'] == 'admin' ? MemberRole.admin : MemberRole.member,
-      plan: MembershipPlan.fromApi(json['plan'] as String?),
       languages: languages.isEmpty ? const [AppLanguage.english] : languages,
       language:
           AppLanguage.fromCode(json['language'] as String?) ??
@@ -40,9 +38,6 @@ class Member {
   final String fullName;
 
   final MemberRole role;
-
-  /// The plan HCS has put the member on; an admin changes it.
-  final MembershipPlan plan;
 
   /// The languages HCS lets this member use the app in; never empty.
   final List<AppLanguage> languages;
@@ -74,14 +69,3 @@ class Member {
 }
 
 enum MemberRole { member, admin }
-
-/// What the member has signed up for with HCS.
-enum MembershipPlan {
-  caring,
-  diagnosing;
-
-  /// The plan the API names; the Caring Plan for one it does not know, or
-  /// from an older API that names none.
-  static MembershipPlan fromApi(String? name) =>
-      name == 'diagnosing' ? diagnosing : caring;
-}

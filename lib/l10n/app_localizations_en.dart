@@ -181,14 +181,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get requestAccess => 'REQUEST ACCESS';
 
   @override
-  String get membershipTitle => 'Become a member';
+  String get accessTitle => 'Request access';
 
   @override
-  String get membershipMessage =>
-      'Membership is arranged by the HCS team. Get in touch and they will set up your account and give you your sign-in details.';
+  String get accessIntro =>
+      'HCS accounts are set up by the HCS team for horses in stalls fitted with HCS cameras. Send us your details and the team will get back to you.';
 
   @override
-  String get membershipEmailSubject => 'Membership enquiry';
+  String get accessEmailSubject => 'Access request';
 
   @override
   String get accessNameHint => 'Your name';
@@ -260,19 +260,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileSignedInAs => 'Signed in as';
 
   @override
-  String get profileMembership => 'Membership';
-
-  @override
   String get rolePrivateMember => 'Private member';
 
   @override
   String get roleHcsAdmin => 'HCS admin';
-
-  @override
-  String get planCaring => 'Caring Plan';
-
-  @override
-  String get planDiagnosing => 'Diagnosing Plan';
 
   @override
   String get memberFallbackName => 'Member';
@@ -1157,7 +1148,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tourReportBackBody => 'Tap back.';
 
   @override
-  String get tourDrawerProfileBody => 'Your name, email and membership.';
+  String get tourDrawerProfileBody => 'Your name and email.';
 
   @override
   String get tourDrawerAcademyBody => 'Replay this tour any time.';
@@ -1232,7 +1223,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get supportEmpty =>
-      'How can we help? Write to HCS support about your horses, your membership or the app, and the team will answer here.';
+      'How can we help? Write to HCS support about your horses, your account or the app, and the team will answer here.';
 
   @override
   String get supportHint => 'Message';

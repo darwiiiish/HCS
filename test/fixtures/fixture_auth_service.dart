@@ -128,7 +128,6 @@ class FixtureAuthService implements AuthService {
         email: current.email,
         fullName: current.fullName,
         role: current.role,
-        plan: current.plan,
         languages: current.languages,
         language: language,
       ),
