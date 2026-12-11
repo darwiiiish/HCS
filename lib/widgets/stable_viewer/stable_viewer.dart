@@ -2,6 +2,8 @@
 // class documentation for why, and why pubspec.yaml pins the package exactly.
 // ignore_for_file: implementation_imports
 
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_3d_controller/flutter_3d_controller.dart';
@@ -9,6 +11,7 @@ import 'package:flutter_3d_controller/src/core/modules/model_viewer/model_viewer
 import 'package:flutter_3d_controller/src/data/datasources/i_flutter_3d_datasource.dart';
 import 'package:flutter_3d_controller/src/data/repositories/flutter_3d_repository.dart';
 import 'package:flutter_3d_controller/src/utils/utils.dart';
+import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 
 import '../../config/stable_rig.dart';
 import '../../theme/stable_look.dart';
@@ -159,6 +162,67 @@ class _StableViewerState extends State<StableViewer> {
   String get _tapListener => 'hcsHorseTap_$_id';
   String get _idleListener => 'hcsIdleLoop_$_id';
 
+  /// On the iPhone taps on a horse are told apart here, from Flutter's own
+  /// touches, and the page only says which horse is under one. A touch on a
+  /// webview there goes through Flutter's iOS workaround for WebKit, which
+  /// resets the webview's touch recognizer as each touch starts
+  /// (flutter/flutter#175099), and the second of two quick taps did not
+  /// reliably reach the page, so a double tap never had the horse rear.
+  /// Android's webview gets every touch, and the page tells taps apart there.
+  static bool get _tapsFromApp =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+
+  /// The same one-finger tap the stage script looks for: down and up within
+  /// [_tapSlop] logical pixels (CSS pixels in the page) and [_tapLongest].
+  static const double _tapSlop = 10;
+  static const Duration _tapLongest = Duration(milliseconds: 450);
+
+  InAppWebViewController? _webView;
+  final Set<int> _fingers = {};
+  ({int pointer, Offset at, Duration time})? _press;
+
+  void _onPointerDown(PointerDownEvent event) {
+    _fingers.add(event.pointer);
+    _press = _fingers.length == 1
+        ? (
+            pointer: event.pointer,
+            at: event.localPosition,
+            time: event.timeStamp,
+          )
+        : null;
+  }
+
+  void _onPointerUp(PointerUpEvent event) {
+    _fingers.remove(event.pointer);
+    final press = _press;
+    _press = null;
+    if (press == null || press.pointer != event.pointer) return;
+    if (event.timeStamp - press.time > _tapLongest) return;
+    final moved = event.localPosition - press.at;
+    if (moved.dx.abs() > _tapSlop || moved.dy.abs() > _tapSlop) return;
+    unawaited(_aimTap(event.localPosition));
+  }
+
+  void _onPointerCancel(PointerCancelEvent event) {
+    _fingers.remove(event.pointer);
+    _press = null;
+  }
+
+  /// Asks the page which horse is at [at], and tells the stage if one is.
+  Future<void> _aimTap(Offset at) async {
+    final webView = _webView;
+    if (webView == null) return;
+    try {
+      final bay = await webView.evaluateJavascript(
+        source:
+            'window.__hcsHorseAt ? window.__hcsHorseAt(${at.dx}, ${at.dy}) : 0',
+      );
+      if (bay is num && bay > 0) _onHorseTap(bay.toInt());
+    } catch (_) {
+      // The page is gone or not loaded yet: the tap meets no horse.
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -206,6 +270,7 @@ class _StableViewerState extends State<StableViewer> {
     faceLight: widget.faceLight,
     rendering: widget.rendering,
     look: widget.look,
+    tapsFromApp: _tapsFromApp,
   );
 
   @override
@@ -264,6 +329,7 @@ class _StableViewerState extends State<StableViewer> {
               // false: no interceptor for the camera calls to re-sync; see
               // activeGestureInterceptor above.
               _adopt(IFlutter3DDatasource(_id, webViewController, false));
+              _webView = webViewController;
               webViewController.addJavaScriptHandler(
                 handlerName: 'hcsHorseTap',
                 callback: (args) {
@@ -280,6 +346,15 @@ class _StableViewerState extends State<StableViewer> {
               );
             },
     );
-    return kIsWeb ? viewer : StablePage(viewer: viewer);
+    if (kIsWeb) return viewer;
+    final page = StablePage(viewer: viewer);
+    if (!_tapsFromApp) return page;
+    return Listener(
+      behavior: HitTestBehavior.translucent,
+      onPointerDown: _onPointerDown,
+      onPointerUp: _onPointerUp,
+      onPointerCancel: _onPointerCancel,
+      child: page,
+    );
   }
 }
