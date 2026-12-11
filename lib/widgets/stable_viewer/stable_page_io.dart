@@ -205,7 +205,7 @@ class _StablePageState extends State<StablePage> {
   String _html(String template) {
     final v = _viewer;
     return HTMLBuilder.build(
-      htmlTemplate: template,
+      htmlTemplate: _unzoomable(template),
       src: '/model',
       alt: v.alt,
       poster: v.poster,
@@ -260,4 +260,18 @@ class _StablePageState extends State<StablePage> {
       debugLogging: v.debugLogging,
     );
   }
+
+  /// The template with the page made unzoomable. Its viewport lets the page
+  /// zoom, so the iPhone's webview holds every tap back until it knows it is
+  /// not the first of a double tap to zoom, and only `<body>` has
+  /// `touch-action: none`. The second of two quick taps on a horse then
+  /// reached the stage script after the double-tap window (HorseTapStreak) had
+  /// closed, and the horse nudged rather than reared. Android never zooms
+  /// on a double tap, so it never waited.
+  static String _unzoomable(String template) => template
+      .replaceFirst(
+        'initial-scale=1"',
+        'initial-scale=1, maximum-scale=1, user-scalable=no"',
+      )
+      .replaceFirst('<style>', '<style>\n    html { touch-action: none; }');
 }

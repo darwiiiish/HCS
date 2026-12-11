@@ -131,6 +131,10 @@ window.__stageBoostTo = function () {};''';
 /// here rather than in Dart, and what the fallback at the bottom costs. It
 /// hangs off the element rather than off `window`, so that two stages on one
 /// page address their own scene.
+///
+/// With [tapsFromApp] the page does not report taps on a horse itself: the
+/// app tells taps apart and asks `__hcsHorseAt` which horse is under one.
+/// StableViewer says why the iPhone does that.
 String stableStageScript({
   required String viewerId,
   required bool capPixelDensity,
@@ -141,6 +145,7 @@ String stableStageScript({
   required FaceLightRig faceLight,
   required StableRendering rendering,
   required StableLook look,
+  bool tapsFromApp = false,
 }) {
   return '''
 ${_frameCapJs(capFrameRate)}
@@ -684,6 +689,10 @@ ${_pixelDensityCapJs(capPixelDensity)}
     send("hcsHorseTap", bay);
   }
 
+  // For the app, when it tells taps apart itself: the bay of the horse at a
+  // point on the page, or 0.
+  window.__hcsHorseAt = horseAt;
+
   // A finger on the stage orbits or zooms the camera, which wants the full
   // rate while it is down and while the camera settles after it lifts.
   window.addEventListener("pointerdown", function (event) {
@@ -699,7 +708,9 @@ ${_pixelDensityCapJs(capPixelDensity)}
     fingers = Math.max(0, fingers - 1);
     var down = press;
     press = null;
-    if (!down || down.id !== event.pointerId) return;
+    if (${tapsFromApp ? 'true' : 'false'} || !down || down.id !== event.pointerId) {
+      return;
+    }
     if (Date.now() - down.at > TAP_MS) return;
     if (Math.abs(event.clientX - down.x) > TAP_SLOP ||
         Math.abs(event.clientY - down.y) > TAP_SLOP) return;
